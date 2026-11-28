@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.268.3 - claims read again against their primary sources after an outside read: the Shopify post dates the Policy and FAQs tool removal to 15 January 2027, says Checkout WebMCP works on the three-page checkout and calls two dates announcement dates; the health sites post says OpenAI states robots.txt rules may not apply to ChatGPT-User; the MCP server card, agentic commerce, resource discovery, commerce discovery, llms.txt and x402 guides and seven more posts get narrower wording (the card's MUST NOT scope and same-origin rule, continue_url as a MUST, url or data in an ARD entry, endpoint optional in UCP, the llms.txt v2 changes, RateLimit revision 12, RFC 6585, the CredentialBlob limit, TRACE levels, OKF reserved names) and four links point at their canonical addresses; the hosted llms.txt validator no longer reads the last line of a truncated file as a malformed link entry
 // turva.dev worker v3.268.2 - the table in /blog/measuring-the-ai-patch-surge is now a two-column Month and CVEs table of twelve rows in date order, with the same figures, because the four-column form left empty cells that the phone card view showed as empty headings; the post text outside the table is unchanged, and the MCP server card moves to 1.15.4 (version fields only, the length stays 5279) after two code comments and the get_page description and server instructions of turva-mcp were corrected to say that a refused path sends no request. SITEMAP_LASTMOD stays.
 // turva.dev worker v3.268.1 - the post /blog/why-i-built-two-cloudflare-agent-features-myself (2026-11-27) gets its Frequently asked section with four question and answer pairs on the Search for Agents ETag, Markdown for Agents on a Worker-served site, the Workers AI toMarkdown conversion and how to check for a removed ETag, and the path joins GUIDE_PAGE_FAQ, so the page publishes FAQPage structured data; the post text is otherwise unchanged, and no signed surface changes bytes.
 // turva.dev worker v3.268.0 - Poppy discovery document, a blog date spacing fix and a paragraph fix (Tek-926, 2026-11-27): GET and HEAD /.well-known/poppy.json serves the website-only form of the Personal Agent Protocol 0.1 document (protocol_version, organization and an empty web object) with the same caching and weak ETag as the other static well-known JSON files; there is no apis or agent field because turva handles no Poppy Session tokens and its OAuth metadata has only closed endpoints and no poppy_domains, and the path is declared in OPENAPI_SPEC but not in the catalogs, which list turva's own APIs; article p.date moves its top margin from -.35rem to 1.2rem so the date no longer sits against the H1; the post why-i-built-two-cloudflare-agent-features-myself gets a blank line so the scanner search sentence is its own paragraph. llms.txt and the other signed surfaces are unchanged.
@@ -738,7 +739,7 @@ I switched it on at about 15:25 UTC and measured the whole site before and after
 
 The ETag was gone. Cloudflare removed the Worker's weak ETag from all 87 HTML pages I fetched, and nothing replaced it. Markdown and JSON responses kept theirs.
 
-I read the reason this way. The tag is a hash of the bytes the Worker sends, and once the edge adds four tags it delivers different bytes, so the tag would describe a body nobody received. Search for Agents converts nothing. It does change the body after the Worker has hashed it, so I expect the same reason applies as for a conversion. A client that fetched an HTML page while the feature was on got no tag, so it had nothing to send in If-None-Match and no way to get a 304 the next time.
+I read the reason this way. The tag is a hash of the bytes the Worker sends, and once the edge adds four tags it delivers different bytes, so the tag would describe a body nobody received. Search for Agents converts nothing. It does change the body after the Worker has hashed it, so I expect the same reason applies as for a conversion. A client that fetched an HTML page while the feature was on got no tag, so it had nothing to send in If-None-Match. The Worker sends no Last-Modified date either, so If-Modified-Since had nothing to compare against and there was no way to get a 304 the next time.
 
 The search endpoint was the other problem. /.well-known/search answered 503 with a try-again-later message about the index at 15:27 and again at 15:35, while every page already advertised it. Cloudflare's documentation says to wait for the crawl and indexing before searching, so that is expected for a new index. I switched the feature off at 15:37:35, about twelve minutes in, so I do not know how the endpoint answers once indexing has finished. The home page came back with the same ETag it had before.
 
@@ -771,6 +772,8 @@ Very close on prose. For the 87 pages of turva.dev, the median word-by-word simi
 **How do I check whether a switch removed my ETag?**
 
 Request an HTML page before and after you turn the switch on and compare the ETag headers. Then send the ETag in If-None-Match: a 304 means conditional requests still work. If the tag is missing only after the switch, the switch removed it.
+
+Corrected 2026-11-28. The sentence on the missing tag now also says that the Worker sends no Last-Modified date, which is why a conditional request by date could not return a 304 either.
 
 ## Related
 
@@ -825,7 +828,7 @@ A third county shows the other side. Keski-Pohjanmaa, which runs as Soite, disal
 
 ## What it means for a patient's assistant
 
-The crawlers in the disallowed list collect content for training or for an index. When a patient asks ChatGPT or Claude about their health station and the assistant fetches the page for that question, it identifies itself with a different user agent, such as ChatGPT-User or Claude-User. Neither robots.txt names those, so the rules for \`User-agent: *\` apply to them. In both files those are the managed group's \`Allow: /\` and, after the managed block, the site's own group, which disallows system paths such as \`/admin/\` and \`/search/\` and leaves the content pages open.
+The crawlers in the disallowed list collect content for training or for an index. When a patient asks ChatGPT or Claude about their health station and the assistant fetches the page for that question, it identifies itself with a different user agent, such as ChatGPT-User or Claude-User. Neither robots.txt names those, so for a fetcher that follows robots.txt the rules for \`User-agent: *\` are the ones that apply. In both files those are the managed group's \`Allow: /\` and, after the managed block, the site's own group, which disallows system paths such as \`/admin/\` and \`/search/\` and leaves the content pages open. Anthropic says Claude-User lets site owners control which sites these user-initiated requests can reach. OpenAI says robots.txt rules may not apply to ChatGPT-User, because a user initiates those requests.
 
 The signal leaves one use open. Cloudflare's text defines \`ai-input\` as feeding content into an AI model for real-time answers, and these files do not set it. Their own preamble says that a signal left unset neither grants nor restricts permission.
 
@@ -871,7 +874,9 @@ Both run a Cloudflare setting that adds a content signal and AI crawler rules to
 
 **Does blocking AI training crawlers stop a patient's AI assistant from reading the site?**
 
-Not in these two robots.txt files. They disallow crawlers that collect for training or indexing, and they do not name the user agents that assistants use when they fetch a page for a user's question, so the rules for all user agents apply to them, and those leave the content pages open.
+Not in these two robots.txt files. They disallow crawlers that collect for training or indexing, and they do not name the user agents that assistants use when they fetch a page for a user's question, so a fetcher that follows robots.txt falls under the rules for all user agents, and those leave the content pages open. OpenAI says robots.txt rules may not apply to ChatGPT-User at all.
+
+Corrected 2026-11-28. Two sentences said the rules for all user agents apply to ChatGPT-User and Claude-User. Those rules apply to a fetcher that follows robots.txt, and OpenAI says robots.txt rules may not apply to ChatGPT-User, so both now say that.
 
 ## Related
 
@@ -1379,7 +1384,7 @@ Three incidents landed close together. PHP2Shell is a pair of unauthenticated re
 
 Corrected 2026-11-01. The sentence above called the leaked key "a master key". LiteLLM's account calls it an administrative key to an internal deployment of its Agent Platform, and the sentence now says administrative key.
 
-The background is volume. [Google's Threat Intelligence Group](https://cloud.google.com/blog/topics/threat-intelligence/vulnerability-discovery-and-exploitation-trends-in-the-ai-era/) counted 5 045 disclosed vulnerabilities in January 2026 and 10 740 in August. It also found that only 0,23 percent of the vulnerabilities disclosed in 2026 up to August had been seen exploited. Few become an attack. The patching load grows with the count all the same.
+The background is volume. [Google's Threat Intelligence Group](https://cloud.google.com/blog/topics/threat-intelligence/vulnerability-discovery-and-exploitation-trends-in-the-ai-era) counted 5 045 disclosed vulnerabilities in January 2026 and 10 740 in August. It also found that only 0,23 percent of the vulnerabilities disclosed in 2026 up to August had been seen exploited. Few become an attack. The patching load grows with the count all the same.
 
 On 22 October Jason D. Clinton, deputy CISO at Anthropic, wrote [on his own X account](https://x.com/JasonDClinton/status/2113325263157395456) that things "are going to get a lot worse before they get better". He asked security leaders to go to their boards for help with the basics, not with AI, and added: "(we need to hold on for ~18 months.)" In August he had [written](https://x.com/JasonDClinton/status/2090543566682718542) that network isolation was needed now. I count keeping work apart among the basics, and it is the part I can do on my own machine.
 
@@ -1684,29 +1689,30 @@ Each store used to serve catalog and cart tools for agents at /api/mcp. A deprec
 
 The same capabilities now sit at /api/ucp/mcp on the store's own domain, built on the Universal Commerce Protocol, or UCP. Shopify documents them as two services. [Storefront Catalog MCP](https://shopify.dev/docs/agents/catalog/storefront-catalog) searches and looks up products, and [Cart MCP](https://shopify.dev/docs/agents/carts-and-checkout/cart-mcp) builds carts. One tool stayed where it was: the [Policy and FAQs tool](https://shopify.dev/docs/agents/catalog/policy-and-faqs-tool), which answers questions about store policies, is still on /api/mcp.
 
-Updated 2026-11-01. Shopify now marks the Policy and FAQs tool deprecated and points new integrations to Ask MCP. The existing tool still works at /api/mcp, and the deprecation does not remove it.
+Updated 2026-11-28. Shopify marks the Policy and FAQs tool deprecated and says it will be removed on 15 January 2027. Integrations must migrate to Ask MCP before then, and the tool remains available at /api/mcp until that date.
 
 For a merchant this matters in two places. An app, chat widget or agent integration that still calls the old catalog or cart tools on /api/mcp no longer gets them. A checklist or audit that names the old interface is out of date too. Mine was one of them.
 
 ## What do the new UCP versions change for a store?
 
-On 4 September 2026 Shopify storefronts began advertising [UCP version 2026-08-25](https://shopify.dev/changelog/posts/08-25-is-now-supported) in their discovery profile at /.well-known/ucp. The changelog says the set of capabilities Shopify supports did not change and that merchants need to change nothing.
+On 4 September 2026 Shopify announced that storefronts advertise [UCP version 2026-08-25](https://shopify.dev/changelog/posts/08-25-is-now-supported) in their discovery profile at /.well-known/ucp. The changelog says the set of capabilities Shopify supports did not change and that merchants need to change nothing.
 
 On 16 October 2026 [Checkout MCP and Cart MCP added the UCP buyer consent extension](https://shopify.dev/changelog/posts/checkout-mcp-and-cart-mcp-now-support-ucp-buyer-consent). An agent that declares it can show the buyer the same privacy and marketing choices as your own checkout, such as an email or SMS opt-in, and your store receives those choices with the cart, checkout and order. If the agent sends no choice, Shopify applies your store's default settings for the buyer's country, and when the country is unknown, consent defaults to opt-out. Agents that do not declare the extension are not affected.
 
 ## What changed at checkout?
 
-On 5 August 2026 Shopify added [WebMCP tools to Liquid storefronts](https://shopify.dev/changelog/posts/webmcp-liquid-hydrogen). WebMCP is a proposed web standard that lets a page register tools with the browser, so an agent working in the shopper's own tab can search, update the cart and go to checkout without simulating clicks. Agent support is limited to Chromium-based browsers through an origin trial.
+On 5 August 2026 Shopify announced [WebMCP tools on Liquid storefronts](https://shopify.dev/changelog/posts/webmcp-liquid-hydrogen). WebMCP is a proposed web standard that lets a page register tools with the browser, so an agent working in the shopper's own tab can search, update the cart and go to checkout without simulating clicks. Agent support is limited to Chromium-based browsers through an origin trial.
 
 On 28 September 2026 the same approach reached checkout. [Checkout WebMCP](https://shopify.dev/docs/agents/carts-and-checkout/checkout-webmcp) lets the agent read and update the checkout in the shopper's tab, and complete it only after the buyer's permission. It needs no merchant configuration, but it does not cover every checkout. According to Shopify's [carts and checkout overview](https://shopify.dev/docs/agents/carts-and-checkout), checkout registers no tools for:
 
-- the standard three-page checkout, unless the buyer checks out with Shop Pay
 - B2B checkout
 - embedded checkout, and checkouts in mobile checkout SDKs
 - checkouts with merchandise from another shop
 - draft orders, order edits and payment collection
 
-In those cases the buyer finishes on the checkout page. If your store uses the three-page checkout, an agent in the browser reaches checkout and then hands it back to the buyer unless they pay with Shop Pay.
+In those cases the buyer finishes on the checkout page.
+
+Updated 2026-11-28. Checkout WebMCP also works on the three-page checkout. The agent moves the buyer between the steps and places the order from the last step after the buyer confirms it.
 
 ## What is Shop MCP?
 
@@ -1762,7 +1768,7 @@ Until 18 October my Shopify agent storefront check described Shopify's remote in
 
 **Does a Shopify store still serve agent tools at /api/mcp?**
 
-Only the Policy and FAQs tool, which Shopify now marks deprecated for new integrations in favor of Ask MCP. Shopify removed the catalog and cart tools there, and the same capabilities are now at /api/ucp/mcp on the store's domain.
+Only the Policy and FAQs tool, and only until 15 January 2027, when Shopify says it will be removed in favor of Ask MCP. Shopify removed the catalog and cart tools there, and the same capabilities are now at /api/ucp/mcp on the store's domain.
 
 **What did the 2 November date change?**
 
@@ -1777,6 +1783,8 @@ Corrected 2026-10-30. The sentence before the list of files said three public fi
 Updated 2026-11-05. Since 31 October 2026 I no longer sell the Shopify check, and its old addresses redirect to the audit page. The section on my own Shopify check is a record of what changed on 18 October.
 
 Updated 2026-11-06. The 2 November date has passed, and the answer now says what the date changed.
+
+Corrected 2026-11-28. Two sentences gave the dates of Shopify's changelog posts as the days the changes took effect. They now say Shopify announced the changes on those days.
 
 ## Related
 
@@ -2289,7 +2297,7 @@ Corrected 2026-11-02. A sentence said a browser runs JavaScript from every page 
 
 ## Why turn off the JavaScript optimizer?
 
-A browser runs the JavaScript of the pages it opens. Brave runs it in V8, the engine from Chromium, which compiles frequently run code to machine code while the page runs. Microsoft's Edge vulnerability research team wrote, in [its post on the Super Duper Secure Mode experiment](https://microsoftedge.github.io/edgevr/posts/Super-Duper-Secure-Mode), that CVE data after 2019 showed roughly 45% of the CVEs issued for V8 were related to the JIT engine. By their estimate, turning the JIT off would remove roughly half of the V8 bugs that must be fixed. The Chromium project [reports a related figure](https://www.chromium.org/Home/chromium-security/memory-safety/) for the whole browser: around 70% of the high-severity security bugs it analyzed since 2015 are memory safety problems.
+A browser runs the JavaScript of the pages it opens. Brave runs it in V8, the engine from Chromium, which compiles frequently run code to machine code while the page runs. Microsoft's Edge vulnerability research team wrote, in [its post on the Super Duper Secure Mode experiment](https://microsoftedge.github.io/edgevr/posts/Super-Duper-Secure-Mode/), that CVE data after 2019 showed roughly 45% of the CVEs issued for V8 were related to the JIT engine. By their estimate, turning the JIT off would remove roughly half of the V8 bugs that must be fixed. The Chromium project [reports a related figure](https://www.chromium.org/Home/chromium-security/memory-safety/) for the whole browser: around 70% of the high-severity security bugs it analyzed since 2015 are memory safety problems.
 
 ## How far do I turn it off?
 
@@ -2472,7 +2480,7 @@ Three specifications I build my site on released new versions between late July 
 
 On 28 July the Model Context Protocol released its 2026-07-28 revision, which removed protocol sessions and the initialize handshake, made the protocol stateless, required servers to answer a new server/discover call and deprecated OAuth Dynamic Client Registration, which stays a supported fallback for now. I had built my own MCP server on a library path that would never serve the new revision, so the update was a rewrite and not a version bump. It went live the next morning. The next day I found that a request on the new revision needs its protocol version and method as headers, and on 1 August that a tool call needs the tool's name as a header too. I found both by measuring my own client, not by reading.
 
-On 10 August llms.txt published its second version. The file format did not change at all. What changed is discovery: a page can now name its Markdown version and the llms.txt that covers it, in the HTML head or in an HTTP Link header. On 24 August I made every page on my site answer at its own .md address and pointed every link in my llms.txt at those addresses.
+In August 2026 llms.txt published its second version. The file syntax did not change. Version 2 accepts page.md as well as page.html.md as a page's Markdown address, defines what an llms.txt in a subpath covers and drops the mechanical meaning of the Optional section. The change that mattered most for my site is discovery: a page can now name its Markdown version and the llms.txt that covers it, in the HTML head or in an HTTP Link header. On 24 August I made every page on my site answer at its own .md address and pointed every link in my llms.txt at those addresses.
 
 On 26 August the Agentic Resource Discovery draft, version 0.91, renamed its well-known file from ai-catalog.json to ard.json and said a conformant client must read the new path. The scanner I measure with still read the old path when I added the new one, so my site serves both.
 
@@ -2517,6 +2525,8 @@ Corrected 2026-09-29. One sentence said the reading costs the same when nothing 
 Corrected 2026-10-02. One sentence called this revision the largest breaking set the protocol has had. The changelog lists the changes but does not compare their size with earlier revisions, so the sentence now lists them without the comparison. No technical statement changed.
 
 Updated 2026-11-06. The section on what happens when nothing has changed now says that the run of 1 September was a second read under the schedule I had then.
+
+Corrected 2026-11-28. A sentence said llms.txt published its second version on 10 August and that the file format did not change at all. The specification's change page dates version 2 to August 2026, and version 2 also changed the accepted Markdown addresses, the reach of a file in a subpath and the Optional section, so the sentence now says the file syntax did not change and names those changes.
 
 ## Related
 
@@ -3267,10 +3277,10 @@ This article examines what a TRACE Trust Record attests to, and why runtime evid
 | What a Trust Record attests | What it does not establish |
 | --- | --- |
 | Which model ran, on what hardware, under which policy, against which class of data and which tools it called, as a claim that at Level 0 a privileged operator can forge | Whether the systems the agent touched were readable to it, or should have been |
-| At Level 1 and above, that the record was signed inside a verified TEE the operator cannot rewrite afterwards | Whether the tool it called should have been callable at all, or whether the decision boundary around it was written down anywhere |
+| At Level 1 and above, a signed report from the processor showing where it ran | Whether the tool it called should have been callable at all, or whether the decision boundary around it was written down anywhere |
 | At Level 2, that the record has not been altered since it was logged in a transparency log | The state of the machine that produced the report, even when the producer checked it |
 
-The Linux Foundation now governs TRACE, short for Trust, Runtime Attestation and Compliance Evidence. OPAQUE contributed the specification, announced on 25 August 2026, and developed it together with AMD, Intel, Microsoft and the Technology Innovation Institute. The idea is one signed artifact, called a Trust Record, that says which model ran, on what hardware, under which policy, against which class of data and which tools it called. The point of signing it inside a trusted execution environment is that, at Level 1 and above, the operator cannot rewrite it afterwards. An ordinary audit log is written by the system being audited. This one is not.
+The Linux Foundation now governs TRACE, short for Trust, Runtime Attestation and Compliance Evidence. OPAQUE contributed the specification, announced on 25 August 2026, and developed it together with AMD, Intel, Microsoft and the Technology Innovation Institute. The idea is one signed artifact, called a Trust Record, that says which model ran, on what hardware, under which policy, against which class of data and which tools it called. The point of signing it inside a trusted execution environment is that, at Level 1 and above, the record also carries a signed report from the processor showing where it ran. At Level 2 it is also published to an append-only log that others can audit. An ordinary audit log is written by the system being audited. This one is not.
 
 That is a real distinction and it is the same distinction my own work rests on. A number someone reports about themselves is a claim. A number a third party can check is evidence. TRACE moves runtime logging from the first category toward the second.
 
@@ -3323,6 +3333,8 @@ Corrected 2026-09-28. A paragraph paraphrased the project's limitations page as 
 Corrected 2026-11-02. A sentence called the download figure the contributing vendor's own number and said it counts installs. The Linux Foundation's announcement gives it as PyPI downloads and names no source for it, so the sentence now says that. Another sentence said a Trust Record proves how an agent ran. It now says attests, because a Level 0 record can be forged, as the project's limitations page says.
 
 Corrected 2026-11-04. The table's first column was headed "establishes", and its first row stated which model ran without naming a level. At Level 0 a privileged operator can produce a valid-looking record for a run that never happened, so the header now says attests and the first row says it is a claim at that level. No other claim changed.
+
+Corrected 2026-11-28. A sentence and a table row said that at Level 1 and above the operator cannot rewrite the record afterwards. The TRACE trust levels page gives Level 1 a signed report from the processor and leaves the append-only log to Level 2, so both now say that.
 
 ## Related
 
@@ -3401,7 +3413,7 @@ The sample is fourteen surfaces I picked by hand. It is not a random draw and it
 
 An agent that lands on a code host today can read the marketing copy. On the paths this scan read, nothing on the site told it what the site is able to do in a format an agent parses. An agent that relies only on the paths this scan checked and needs one of those capabilities therefore depends on a human who already knows the endpoint exists.
 
-The fixes are small and mostly mechanical. A server card is a JSON file at a known path. An API catalog is a linkset. A Link header is one line of response configuration. None of it requires rebuilding a forge, and none of it was found published at the paths this scan checked on any of the fourteen surfaces I measured, GitLab's 403 answers included, which this scan recorded as a check that got no answer rather than a confirmed absence.
+The fixes are small and mostly mechanical. A server card is a JSON document that an AI catalog entry points to or carries inline. An API catalog is a linkset. A Link header is one line of response configuration. None of it requires rebuilding a forge, and none of it was found published at the paths this scan checked on any of the fourteen surfaces I measured, GitLab's 403 answers included, which this scan recorded as a check that got no answer rather than a confirmed absence.
 
 If you want to check a site yourself, the scanner is public and the free llms.txt validator is at [turva.dev/llms-txt-validator](https://turva.dev/llms-txt-validator). The audit and the other services are at [turva.dev/services](https://turva.dev/services).
 
@@ -3413,7 +3425,7 @@ No. GitHub works, and so does its MCP server, which I used on the same day I ran
 
 **Why would a code host publish an MCP server card?**
 
-So that an agent arriving at the domain can learn that a server exists, where it is and what it does, without a human pasting the endpoint into a config file first. The card is a JSON file at a known path. It does not change the forge and it does not expose anything the docs do not already say.
+So that an agent arriving at the domain can learn that a server exists, where it is and what it does, without a human pasting the endpoint into a config file first. The card is a JSON document at a location the catalog names, or inline in the catalog. It does not change the forge and it does not expose anything the docs do not already say.
 
 **How do I check a host myself?**
 
@@ -3428,6 +3440,8 @@ Corrected 2026-09-28. Two sentences read as findings about every possible discov
 Corrected 2026-09-28. The H2 heading itself still generalized across the whole domain after the paragraph below it was narrowed to the paths this scan checked. The heading now names the same paths instead of all of github.com.
 
 Corrected 2026-10-02. A sentence said the two passes were metadata published so people can log in and not so agents can find anything. The scanner counts that check in its discovery group and OAuth discovery tells an agent where to request access. It now says: "Both passes were OAuth and OpenID Connect discovery metadata, which tells a client where to log in and request tokens. Neither announced an MCP server or any code host action, so no host passed a check for what an agent can do there."
+
+Corrected 2026-11-28. Two sentences said a server card is a JSON file at a known path. The draft extension specification lets a card live at any unreserved address that an AI catalog entry names, or inline in the entry, so both now say that.
 
 ## Related
 
@@ -3821,7 +3835,7 @@ The binding's documentation says, in a section titled Accuracy, that the API "is
 
 Corrected 2026-10-31. Cloudflare revised this documentation page on 21 October 2026. The quoted Accuracy wording was on the page when this post was written, and the section now says the API provides an approximate limit with eventually consistent counts.
 
-Measured from here, permissive looks like this. A parallel burst of 300 requests, ten at a time, returned 279 responses of 200 and 21 of 429. That run tagged each request with its index, so it could see where the refusals sat: all of them pooled at the end, indexes 240 through 299. A second run from another network split 281 and 19. A single request sent straight after the burst was refused on one network and served on the other, which is eventual consistency behaving exactly as advertised, and why the Retry-After: 60 on the 429 states the minimum wait RFC 9110 defines, not a measured one.
+Measured from here, permissive looks like this. A parallel burst of 300 requests, ten at a time, returned 279 responses of 200 and 21 of 429. That run tagged each request with its index, so it could see where the refusals sat: all of them pooled at the end, indexes 240 through 299. A second run from another network split 281 and 19. A single request sent straight after the burst was refused on one network and served on the other, which is eventual consistency behaving exactly as advertised, and why the Retry-After: 60 on the 429 is a fixed wait the server asks for, as RFC 6585 allows, not a measured one.
 
 The contrast that stings is local. A wrangler dev run enforces the limit exactly, 100 requests pass and the rest are refused, so the environment where you would naturally verify your own code is the one environment that behaves nothing like production.
 
@@ -3837,9 +3851,9 @@ Expect most of the burst to pass and a tail of it to be refused. My two runs spl
 
 ## One header was from a retired revision
 
-The guide on this site names the current pair of fields, RateLimit and RateLimit-Policy. The code was sending RateLimit-Limit and RateLimit-Policy. Before touching anything I went to the IETF archive to check which surface was right, and the answer was unambiguous. Revision 11 of draft-ietf-httpapi-ratelimit-headers, the active revision from May 2026, defines exactly two fields, RateLimit-Policy and RateLimit. RateLimit-Limit belongs to the early revisions, and where revision 11 mentions it at all is inside a section whose own heading says it is to be removed before publication as an RFC, in a survey of the legacy header names the draft is trying to replace. The site was sending one field from the current draft and one from a retired lineage in the same response. The guide had been right all along. Only the code was wrong.
+The guide on this site names the current pair of fields, RateLimit and RateLimit-Policy. The code was sending RateLimit-Limit and RateLimit-Policy. Before touching anything I went to the IETF archive to check which surface was right, and the answer was unambiguous. Revision 11 of draft-ietf-httpapi-ratelimit-headers, the active revision from May 2026 until revision 12 followed on 20 November 2026, defines exactly two fields, RateLimit-Policy and RateLimit. RateLimit-Limit belongs to the early revisions. Revision 11 does not define it. The name appears there only inside X-RateLimit-Limit, in a survey of header fields currently used on the web, in a section the draft marks to be removed before publication as an RFC. The site was sending one field from the current draft and one from a retired lineage in the same response. The guide had been right all along. Only the code was wrong.
 
-The fix shipped yesterday: RateLimit-Limit is gone and RateLimit-Policy stays. The field the current draft does define, RateLimit, was deliberately not added. Revision 11 makes its r parameter, the remaining quota, required, and Cloudflare's limit() returns a success boolean and nothing else, no remaining and no reset, so sending RateLimit would mean inventing the very number the field exists to carry. The draft also says the policy field alone lets a client control its own flow of requests, and positions the RateLimit field for limits that are highly dynamic. This limit is a static 100 per 60 seconds. For a static limit, RateLimit-Policy alone is a correct form, and the only one this Worker can send without inventing a number.
+The fix shipped yesterday: RateLimit-Limit is gone and RateLimit-Policy stays. The field the current draft does define, RateLimit, was deliberately not added. Revision 11 made its r parameter, the remaining quota, required, and revision 12 keeps it required under the name a. Cloudflare's limit() returns a success boolean and nothing else, no remaining and no reset, so sending RateLimit would mean inventing the very number the field exists to carry. Revision 11 also says the policy field alone lets a client control its own flow of requests, and positions the RateLimit field for limits that are highly dynamic. This limit is a static 100 per 60 seconds. For a static limit, RateLimit-Policy alone is a correct form, and the only one this Worker can send without inventing a number.
 
 ## What to take from it
 
@@ -3862,6 +3876,8 @@ Corrected 2026-09-29. A sentence said that from the outside a guard that has fai
 Corrected 2026-11-02. A sentence said RateLimit-Policy alone is the correct form for a static limit. The draft also lets a server send both fields, so it now says a correct form, and the only one this Worker can send without inventing a number.
 
 Corrected 2026-11-11. The closing line offered an audit that reads agent-facing claims the way a skeptic would. The audit reads what a site publishes and does not read its code. This post says reading the code is the check that catches the defect, so the line now says that.
+
+Corrected 2026-11-28. Revision 12 of the draft followed on 20 November 2026, so the section now dates revision 11 and says revision 12 keeps the remaining quota parameter required under the name a. A sentence said revision 11 mentions RateLimit-Limit, and it now says the name appears there only inside X-RateLimit-Limit. Another said the Retry-After value is the minimum wait RFC 9110 defines. That minimum applies to redirects, so the sentence now names RFC 6585, which lets a 429 say how long to wait. No number changed.
 
 ## Related
 
@@ -3958,7 +3974,7 @@ That has a consequence worth sitting with. Access to Mythos is controlled by Ant
 
 ## The same technology closed a bug bounty
 
-In January 2026 the curl project shut down its bug bounty. Twenty reports arrived in the first twenty-one days of the year, seven of them in one 16-hour window, and none was a real vulnerability, according to [Bugcrowd's account of the shutdown](https://www.bugcrowd.com/blog/hacker-opinion-piece-how-lazy-hacking-killed-curls-bug-bounty). Daniel Stenberg called such reports AI slop. HackerOne reported March 2026 submissions up 76 % year over year, with the share of valid findings steady at roughly 25 % ([HackerOne](https://www.hackerone.com/blog/continuous-threat-exposure-management-remediation-crisis)). Google raised the proof it requires in its open-source reward program after a surge of low-quality reports ([Google's rule update](https://bughunters.google.com/blog/ossvrp-rule-updates-2026)). GitHub tightened its requirements.
+In January 2026 the curl project shut down its bug bounty. Twenty reports arrived in the first twenty-one days of the year, seven of them in one 16-hour window, and none was a real vulnerability, according to [Bugcrowd's account of the shutdown](https://www.bugcrowd.com/blog/hacker-opinion-piece-how-lazy-hacking-killed-curls-bug-bounty/). Daniel Stenberg called such reports AI slop. HackerOne reported March 2026 submissions up 76 % year over year, with the share of valid findings steady at roughly 25 % ([HackerOne](https://www.hackerone.com/blog/continuous-threat-exposure-management-remediation-crisis)). Google raised the proof it requires in its open-source reward program after a surge of low-quality reports ([Google's rule update](https://bughunters.google.com/blog/ossvrp-rule-updates-2026)). GitHub tightened its requirements.
 
 So in the same six months, one organization shipped 1150 real CVEs and credited AI-assisted discovery for the rise, and another ended its bug bounty when its share of real findings collapsed, with AI slop the first of three causes its lead developer names.
 
@@ -4028,7 +4044,7 @@ Move every secret into storage the operating system encrypts and scopes to your 
 
 If git authenticates with a personal access token pasted into a credentials file, drop that. Use a credential manager that speaks OAuth, so the token lives in the OS store, refreshes on its own, and never lands in a file you can commit or copy by accident.
 
-One trap to know if you are on Windows and your forge is not GitHub. The common advice is git-credential-oauth with the wincred store. That store writes to Windows Credential Manager, which caps a single entry at 2560 bytes ([CRED_MAX_CREDENTIAL_BLOB_SIZE in the CREDENTIAL structure](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw)). Some forges issue OAuth tokens well past that, and the write fails with a bare "CredWrite failed" while fetch still works, so nothing looks wrong until you notice every command re-authenticating. Git Credential Manager's Bitbucket provider splits a large token across entries. At [Git Credential Manager commit 9c3b25d](https://github.com/git-ecosystem/git-credential-manager/tree/9c3b25dcc030ae95bf489c5a3f9ec15b8914950d), its GitLab provider and the generic store path write the token as one entry, so the Windows size limit still applies there. If a self-hosted forge keeps opening a browser prompt on push, a token over the limit is one possible cause.
+One trap to know if you are on Windows and your forge is not GitHub. The common advice is git-credential-oauth with the wincred store. That store writes to Windows Credential Manager, which limits the secret-data field of each credential, CredentialBlob, to 2560 bytes ([CRED_MAX_CREDENTIAL_BLOB_SIZE in the CREDENTIAL structure](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw)). Some forges issue OAuth tokens well past that, and the write fails with a bare "CredWrite failed" while fetch still works, so nothing looks wrong until you notice every command re-authenticating. Git Credential Manager's Bitbucket provider splits a large token across entries. At [Git Credential Manager commit 9c3b25d](https://github.com/git-ecosystem/git-credential-manager/tree/9c3b25dcc030ae95bf489c5a3f9ec15b8914950d), its GitLab provider and the generic store path write the token as one entry, so the Windows size limit still applies there. If a self-hosted forge keeps opening a browser prompt on push, a token over the limit is one possible cause.
 
 ## A small vault for everything else
 
@@ -4058,7 +4074,7 @@ Because the file is no longer only yours. A coding agent reads your files and ru
 
 **Why does a git push keep asking for authentication on Windows?**
 
-Windows Credential Manager caps a single entry at 2560 bytes and some forges issue OAuth tokens past that. The write fails while fetch still works, so nothing looks wrong until every command re-authenticates. Git Credential Manager's Bitbucket provider splits a large token across entries, but its GitLab provider and generic store write one entry, so a token over the limit can still fail there.
+Windows Credential Manager limits the secret-data field of each credential to 2560 bytes and some forges issue OAuth tokens past that. The write fails while fetch still works, so nothing looks wrong until every command re-authenticates. Git Credential Manager's Bitbucket provider splits a large token across entries, but its GitLab provider and generic store write one entry, so a token over the limit can still fail there.
 
 Corrected 2026-10-02. Two sentences claimed more than their sources. The Linux sentence said the Secret Service encrypts the value and only your account can decrypt it. It now says: "On Linux libsecret through the Secret Service, whose backend usually encrypts the value at rest. The specification leaves access control to the implementation, so check what your keyring does when the machine is locked and which applications it lets read the value." The credential manager sentence said splitting a large token across entries is how Git Credential Manager handles it for self-hosted forges. At commit 9c3b25d, only the Bitbucket provider splits. It now says: "Git Credential Manager's Bitbucket provider splits a large token across entries. At Git Credential Manager commit 9c3b25d, its GitLab provider and the generic store path write the token as one entry, so the Windows size limit still applies there. If a self-hosted forge keeps opening a browser prompt on push, a token over the limit is one possible cause." The summary and the frequently asked answer on storage still stated the Linux guarantee without that limit, and both now carry it.
 
@@ -4069,6 +4085,8 @@ Corrected 2026-10-30. A sentence said most people authenticate git with a person
 Corrected 2026-11-04. One sentence said "every plaintext secret on your disk is readable by the agent, and by every backup or synced folder that copies your working directory", and the FAQ answer said such a copy also runs your build. A copy of the working directory holds only the files inside it, and both sentences now say that. No other claim changed.
 
 Corrected 2026-11-06. A sentence said "I build this into my own setup because I sell the audit that checks for it." The audit reads a product's public surfaces and does not check how a team stores its secrets, so the sentence now says what the audit asks.
+
+Corrected 2026-11-28. Two sentences said Windows Credential Manager caps a single entry at 2560 bytes. The limit applies to the secret-data field of each credential, CredentialBlob, so both now say that.
 
 ## Related
 
@@ -4791,7 +4809,7 @@ Google Cloud shipped the Open Knowledge Format a couple of weeks ago, and the po
 
 ## What it actually is
 
-OKF represents a body of knowledge as a folder of markdown files. Each file is one concept, with a block of YAML frontmatter and a free-form body. The only required field is type. The rest is optional and open. Concepts link to each other with plain markdown links, so the folder reads as a graph. It is vendor-neutral, a person can read it, and an agent can parse it without a client. Google Cloud published it in June 2026 as version 0.1.
+OKF represents a body of knowledge as a folder of markdown files. Each concept file has a block of YAML frontmatter and a free-form body, and the names index.md and log.md are reserved for an optional directory listing and an optional update history. The only required field is type. The rest is optional and open. Concepts link to each other with plain markdown links, so the folder reads as a graph. It is an open format, a person can read it, and an agent can parse it without bespoke SDKs. Google Cloud published it in June 2026 as version 0.1.
 
 ## What it is not
 
@@ -4814,6 +4832,8 @@ For an agent-readiness audit of whether AI agents can find and read what your si
 Corrected 2026-10-23. A sentence said version 0.1 does not fix what any field means. Section 4.1 of the spec defines the required type field and five recommended fields, so the sentence now says: "It requires a type field and gives a short definition for each of five recommended fields, but it registers no type values and does not say how two teams should agree on the same names."
 
 Corrected 2026-11-11. The closing line offered an audit of how legibly AI agents read a site and the data behind it. The audit reads what the site and its API publish and not the data behind them, so the line now says that.
+
+Corrected 2026-11-28. A sentence said each file is one concept. The specification reserves index.md and log.md for other uses, so it now says that. The same paragraph called the format vendor-neutral, a word the specification does not use, and now says an agent can parse it without bespoke SDKs, as the specification puts it.
 
 ## Related
 
@@ -5624,7 +5644,7 @@ A checkout endpoint does not have to support instant payment to be real. The ACP
 
 ## UCP, the fourth surface
 
-The Universal Commerce Protocol adds a profile at /.well-known/ucp. The profile is a JSON object whose ucp member lists the services the business offers under namespaced keys, each with a version, a transport and an endpoint. It also carries two more blocks, capabilities and payment_handlers, that state what an agent may do through the profile and how it may pay. The same rule holds as for the three surfaces above: a capability the profile declares has to answer at the endpoint behind it. An empty block is more honest than a declared one nothing serves.
+The Universal Commerce Protocol adds a profile at /.well-known/ucp. The profile is a JSON object whose ucp member lists the services the business offers under namespaced keys. Each service binding states a version, a specification URL and a transport, and usually an endpoint, which the specification marks optional. It also carries two more blocks, capabilities and payment_handlers, that state what an agent may do through the profile and how it may pay. The same rule holds as for the three surfaces above: a capability the profile declares has to answer at the endpoint behind it. An empty block is more honest than a declared one nothing serves.
 
 A storefront that runs UCP over MCP carries a checkout state called requires_escalation. It means the agent has reached the edge of what it may finish alone, because the business needs buyer input its API cannot collect or buyer review that policy, regulatory or entitlement rules require. The UCP checkout specification then requires the business to return a continue_url and at least one message naming which of the two it needs. The specification also requires the platform to use that continue_url, so a person completes the step in the business's own interface before the session continues. It is a handoff inside a checkout and not a substitute for one.
 
@@ -7102,7 +7122,7 @@ The file opens with the site name as an H1, then a short summary as a blockquote
 
 The llms.txt of turva.dev departs from the file-list format on purpose. It lists its agent endpoints as plain addresses, for two reasons. First, two of them answer a plain GET with something other than 200 by design, the MCP endpoint with 405 and the x402 endpoint with 402. Second, the whole group keeps one plain format, with no mix of linked and unlinked lines within it. Its pricing, business details, engagement model and contact sections also carry plain values, so those lines were never links to begin with.
 
-The proposal reached v2 in August 2026 and the file format did not change. What changed is how an agent finds the machine-readable forms. A page now names them with two standard link relations, given either as HTML link elements or as an HTTP Link header. The relation rel="alternate" type="text/markdown" is for the markdown version of the page, and rel="describedby" is for the llms.txt that covers it.
+The proposal reached v2 in August 2026 and the file syntax did not change. The main change is how an agent finds the machine-readable forms. A page now names them with two standard link relations, given either as HTML link elements or as an HTTP Link header. The relation rel="alternate" type="text/markdown" is for the markdown version of the page, and rel="describedby" is for the llms.txt that covers it.
 
 v2 also accepts both address forms for a markdown version, page.html.md and page.md. It drops the context expansion tooling that v1 described, so the Optional section is a convention for secondary links and carries no mechanical meaning any more.
 
@@ -7154,7 +7174,7 @@ The site name and a short summary, then the key pages and resources as markdown 
 
 **What changed in v2 of llms.txt?**
 
-The file format did not change. v2 added two standard link relations so an agent finds a page's markdown version and its llms.txt without guessing. It also accepted page.md alongside page.html.md as the address of a markdown version and defined what an llms.txt in a subpath covers. It dropped the context expansion tooling along with the mechanical meaning of the Optional section.
+The file syntax did not change. v2 added two standard link relations so an agent finds a page's markdown version and its llms.txt without guessing. It also accepted page.md alongside page.html.md as the address of a markdown version and defined what an llms.txt in a subpath covers. It dropped the context expansion tooling along with the mechanical meaning of the Optional section.
 
 ## Sources
 
@@ -7203,7 +7223,7 @@ A useful card states the server name, the endpoint and the transport, in a shape
 
 Finding a card is not the same as confirming the server works. A card can exist at a stale path, point to an endpoint that has moved, or name a transport the client does not support. A client that stops at the card being found has not checked any of that. The card, the live endpoint and the client's own protocol support all have to agree before a connection succeeds, and only the connection attempt itself confirms that they do.
 
-The extension specification adds that a client MUST NOT treat a card's contents as authoritative for security or access-control decisions. It also says that a client SHOULD verify the card's claims against the live connection, preferring the runtime values where the two disagree.
+The draft extension specification says that a client MUST NOT treat a card's contents as authoritative for security or access-control decisions for which the live connection is the source of truth. It also says that a client SHOULD verify the card's claims against the live connection, preferring the runtime values where the two disagree. Information that has no runtime equivalent, such as extension information, falls under a separate rule: a client may rely on it for a security decision only when the card was retrieved over HTTPS from the same origin as the remote's url without a redirect to another origin, not from another origin or inline in a catalog entry.
 
 ## How it fits with other discovery files
 
@@ -7312,7 +7332,7 @@ x402 is a way for a site to ask an agent to pay before it returns a resource, us
 
 ## Micropayments for AI services
 
-A micropayment is a very small charge, for example one per request to a paid API. The [x402 documentation](https://docs.x402.org/) lists built-in micropayment support for usage-based services among the reasons to use the protocol, and it names batch settlement on EVM for high-volume use. That is the protocol's own claim. It does not show that a given site can collect such a charge, so the three states later in this guide, declaration, acceptance and settlement, still apply.
+A micropayment is a very small charge, for example one per request to a paid API. The [x402 documentation](https://docs.x402.org/introduction) lists built-in micropayment support for usage-based services among the reasons to use the protocol, and it names batch settlement on EVM for high-volume use. That is the protocol's own claim. It does not show that a given site can collect such a charge, so the three states later in this guide, declaration, acceptance and settlement, still apply.
 
 ## How the flow works
 
@@ -7355,7 +7375,7 @@ Checkout is one stopping point. An agent can find a product and compare options,
 ## Sources
 
 - [x402 protocol site](https://x402.org/)
-- [x402 documentation](https://docs.x402.org/)
+- [x402 documentation](https://docs.x402.org/introduction)
 - [x402 repository](https://github.com/x402-foundation/x402)
 - [a2a-x402 extension](https://github.com/google-agentic-commerce/a2a-x402)
 - [Agent Payments Protocol (AP2) repository](https://github.com/google-agentic-commerce/AP2)
@@ -7651,7 +7671,7 @@ The separate MCP Server Card discovery document, from the extension repository t
 
 **What is an ai-catalog.json?**
 
-An ai-catalog.json is a static JSON manifest at /.well-known/ai-catalog.json that lists the agentic resources a site offers, such as its MCP server, A2A agent and API. Each has an identifier, type, url and description. That lets agents and registries discover them from one file. Since ARD v0.91 the same manifest shape is published as /.well-known/ard.json, and ai-catalog.json is the predecessor path that a client may still consult.
+An ai-catalog.json is a static JSON manifest at /.well-known/ai-catalog.json that lists the agentic resources a site offers, such as its MCP server, A2A agent and API. Each entry has an identifier, a display name and a type. It carries either a url to the artifact or the artifact itself inline as data, and a description is optional. That lets agents and registries discover them from one file. Since ARD v0.91 the same manifest shape is published as /.well-known/ard.json, and ai-catalog.json is the predecessor path that a client may still consult.
 
 **Does Agentic Resource Discovery affect search ranking?**
 
@@ -8165,7 +8185,7 @@ The discovery layer is settling on a small set of standards. An A2A Agent Card d
 
 UCP writes down the boundary between what an agent may finish alone and what a person has to approve. Its checkout capability is a state machine. One of its states, requires_escalation, means the business needs buyer input its API cannot collect or buyer review that policy, regulatory or entitlement rules require, so programmatic execution stops there. Escalation is not failure.
 
-The UCP specification defines an Embedded Checkout Protocol, which is checkout's own use of the shared Embedded Protocol transport rather than a mechanism built for escalation alone. It can carry an embedded checkout through a whole session, including the steps where the buyer has to enter something or approve something. When the checkout state says requires_escalation, the platform can hand the buyer to a continue_url instead, so the session is not thrown away.
+The UCP specification defines an Embedded Checkout Protocol, which is checkout's own use of the shared Embedded Protocol transport rather than a mechanism built for escalation alone. It can carry an embedded checkout through a whole session, including the steps where the buyer has to enter something or approve something. When the checkout state says requires_escalation, the specification requires the platform to hand the buyer to the continue_url the business provides, so the session is not thrown away.
 
 The UCP cart carries a signals object for abuse prevention, and the specification is explicit that its values must not be buyer-asserted claims. A site that treats escalation as a dead end loses the sale at the exact point where a human was willing to finish it.
 
@@ -8971,7 +8991,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.268.2",
+    "version": "3.268.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. It also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9293,7 +9313,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.268.2",
+  "version": "3.268.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -9995,7 +10015,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-11-25";
+const SITEMAP_LASTMOD = "2026-11-28";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -10285,6 +10305,7 @@ const META_BY_PATH = {
     title: "Why I built two Cloudflare agent features myself · turva.dev",
     description: "Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.",
     date: "2026-11-27",
+    modified: "2026-11-28",
     kind: "Build notes",
     image: "/og-why-i-built-two-cloudflare-agent-features-myself.jpg",
     imageAlt: "turva.dev blog card: Why I built two Cloudflare agent features myself. One Cloudflare switch removed the ETag from all 87 HTML pages.",
@@ -10293,6 +10314,7 @@ const META_BY_PATH = {
     title: "The top Finnish health sites say no to AI training · turva.dev",
     description: "Of 33 Finnish health service sites, the two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.",
     date: "2026-11-23",
+    modified: "2026-11-28",
     kind: "Research",
     image: "/og-finnish-health-sites-and-ai-training.jpg",
     imageAlt: "turva.dev blog card: The top Finnish health sites say no to AI training. Two of 33 sites rise above Level 1, both through one Cloudflare setting.",
@@ -10365,7 +10387,7 @@ const META_BY_PATH = {
     titleTag: "What Shopify changed for agent shopping · turva.dev",
     description: "Shopify moved store agent tools to /api/ucp/mcp and opened checkout to agents. What a merchant can check publicly and what stays hidden.",
     date: "2026-10-18",
-    modified: "2026-11-13",
+    modified: "2026-11-28",
     kind: "Protocol notes",
     image: "/og-what-shopify-changed-for-agent-shopping.jpg",
     imageAlt: "What Shopify changed for agent shopping since August, a turva.dev protocol note for merchants on the new agent tools, checkout and catalog data.",
@@ -10437,7 +10459,7 @@ const META_BY_PATH = {
     title: "Why I publish every guide for free · turva.dev",
     description: "I answer for client work under my own name. The rules I measure sites against move monthly. What moved from July to September, and one finding that was wrong.",
     date: "2026-09-29",
-    modified: "2026-11-06",
+    modified: "2026-11-28",
     kind: "Build notes",
     image: "/og-why-i-publish-every-guide.jpg",
     imageAlt: "turva.dev blog card: why I publish every guide for free, because the rules move monthly and the reading has to be done before a client needs it.",
@@ -10530,7 +10552,7 @@ const META_BY_PATH = {
     titleTag: "TRACE runtime attestation and its limits · turva.dev",
     description: "This article examines what a TRACE Trust Record attests to, and why runtime evidence does not itself establish the right permissions or correct decisions.",
     date: "2026-08-30",
-    modified: "2026-11-04",
+    modified: "2026-11-28",
     kind: "Protocol notes",
     image: "/og-trace-runtime-attestation.jpg",
     imageAlt: "turva.dev blog card: The Linux Foundation now governs TRACE. Its own documentation is where the limits are: three trust levels, and Level 0 records a privileged operator can forge.",
@@ -10540,7 +10562,7 @@ const META_BY_PATH = {
     titleTag: "Agent discovery on thirteen code hosts · turva.dev",
     description: "Fourteen code-host surfaces were scanned on one day. The findings concern public discovery paths, not the full capabilities of each hosting service.",
     date: "2026-08-22",
-    modified: "2026-11-05",
+    modified: "2026-11-28",
     kind: "Research",
     image: "/og-agent-readiness-code-hosts.jpg",
     imageAlt: "turva.dev blog card: Fourteen code host surfaces scanned with an independent scanner on one day. Not one served an MCP server card, and the highest reading was Level 1 of 5.",
@@ -10603,7 +10625,7 @@ const META_BY_PATH = {
     titleTag: "Every response promised a rate limit · turva.dev",
     description: "A response header advertised a request limit that no code enforced. The investigation separates a published policy, the code and what a probe can show.",
     date: "2026-07-18",
-    modified: "2026-11-11",
+    modified: "2026-11-28",
     kind: "Build notes",
     image: "/og-enforcing-the-rate-limit-i-advertised.jpg",
     imageAlt: "turva.dev blog card: Every response promised a rate limit. Nothing enforced it."
@@ -10622,7 +10644,7 @@ const META_BY_PATH = {
     title: "Reducing secret exposure in coding-agent workflows · turva.dev",
     description: "Ways to reduce secret exposure when coding agents work with a repository, including credential storage and the permissions around runtime access.",
     date: "2026-07-12",
-    modified: "2026-11-06",
+    modified: "2026-11-28",
     kind: "Lab notes",
     image: "/og-agent-secret-hygiene.jpg",
     imageAlt: "turva.dev blog card: Coding agents run with your shell, so plaintext secrets on disk are exposed to them."
@@ -10734,7 +10756,7 @@ const META_BY_PATH = {
     title: "What the Open Knowledge Format is, and what it is not · turva.dev",
     description: "An early reading of Open Knowledge Format version 0.1 separates the file structure it defines from the semantic promises it leaves open.",
     date: "2026-06-27",
-    modified: "2026-11-11",
+    modified: "2026-11-28",
     kind: "Protocol notes",
     image: "/og-open-knowledge-format.jpg",
     imageAlt: "turva.dev blog card: Google Cloud shipped the Open Knowledge Format. What it is, what it is not yet, and how it relates to an agent-readiness audit."
@@ -15824,6 +15846,13 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   }
   // A list line that looks like a link entry but is not one (Tek-730) turns the links check to a warn.
   const lookalikes = unparsedLinkEntries(lines, fenced, new Set(proseLinks.map((m) => m.at)), codeSpanMask(linkText, linkBlocks), defAt, htmlLine);
+  // A truncated read can end inside a list line, so that last line is left out of this check:
+  // calling a line malformed when the read cut it is unsupported (Codex K3 104, 2026-11-28).
+  if (f.truncated) {
+    const cut = lines.length;
+    lookalikes.unparsed = lookalikes.unparsed.filter((n) => n !== cut);
+    lookalikes.marker = lookalikes.marker.filter((n) => n !== cut);
+  }
   if (lookalikes.unparsed.length + lookalikes.marker.length > 0) {
     const lk = checks[checks.length - 1];
     lk.status = "warn";
