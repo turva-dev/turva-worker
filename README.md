@@ -176,7 +176,7 @@ Requires Node.js, npm and a Cloudflare account. Wrangler is a development depend
 
 1. Replace the page content, business identity, canonical URLs, service data, payment links and discovery metadata in [the Worker source](turva-worker/src/worker.ts) with your own.
 2. Set your Worker name, domain routes and `zone_name` in [wrangler.jsonc](turva-worker/wrangler.jsonc). Both `workers_dev` and preview URLs are disabled, so configure routes and proxied DNS for the hostnames you intend to serve.
-3. Use your own `RATE_LIMITER`, `PARITY_LIMITER` and `BRIEFIT` bindings. `BRIEFIT` is a KV namespace that stores separately managed client briefs, and those records are not included in this repository. Remove the corresponding functionality if your site does not need it.
+3. Use your own `RATE_LIMITER`, `PARITY_LIMITER`, `VALIDATOR_LIMITER`, `VALIDATOR_HOST_LIMITER` and `BRIEFIT` bindings. The Markdown parity check and the hosted llms.txt validator fail closed: they answer 503 when their limiter bindings (`PARITY_LIMITER`, or `VALIDATOR_LIMITER` and `VALIDATOR_HOST_LIMITER`) are missing. `BRIEFIT` is a KV namespace that stores separately managed client briefs, and those records are not included in this repository. Remove the corresponding functionality if your site does not need it.
 4. Replace the IndexNow key and scheduled submission configuration, or remove the scheduled task if you do not use it.
 5. Publish your own verification key and regenerate the detached signatures for your response bytes. Modified manifests need new signatures. Keep the private signing key outside the repository and publish only the public key and signatures.
 

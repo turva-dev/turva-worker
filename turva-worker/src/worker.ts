@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.270.0 - outside-read fixes: the WebMCP get_services advisory price carries the first-month opt-out (CSP hash moved), the front page advisory lines name it, /contact description names email or Signal, two guide lines narrowed, OpenAPI 500 and 400 bodies and Markdown negotiation, the x402 priceNote scoped to the three services, /legal says up to two documents and the in-process read of turva.dev, the parity page points to Accept: application/json when the JSON is not embedded, and the llms.txt validator no longer reads a heading line inside a raw HTML block as a misplaced heading; two research posts (567 sites, Finnish B2B) no longer say a person can use the sites without trouble, which the scan did not test; the brief page contact line names the first reply and its channel; MCP card 1.15.5.
 // turva.dev worker v3.269.1 - US spelling in /blog/four-more-outside-reads-of-my-tla-plus-models (neighbor, modeled).
 // turva.dev worker v3.269.0 - new Lab notes post /blog/four-more-outside-reads-of-my-tla-plus-models (2026-11-29), four more outside reads of my TLA+ models (rounds 5 to 8), with its OG card, a new first Blog line in LLMS_TXT (re-sign), its /blog index row (52 articles), META_BY_PATH, CANONICAL_PATHS and SITEMAP_ENTRIES rows. SITEMAP_LASTMOD stays, because no non-blog page text changed.
 // turva.dev worker v3.268.5 - two sentences in the Finnish health post narrowed to what the reading measured, with a dated correction, and the OpenAPI description of the validator's 429 now says each limit is counted separately at every Cloudflare location, as the validator page does.
@@ -326,7 +327,7 @@ max_age: 604800
 // an injected tag or script has no open destination to send anything to. media-src is not narrowed with them.
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-HRUEGFYBCWqdCCaEUNQ8ZUHTo953ESaM5zqy5+2+i0Q='",
+  "script-src 'self' 'sha256-RUaYx0GxkBRZ9opF4nl3h3juSLwLUN2EaRl+PBznnUE='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -3313,7 +3314,7 @@ The scanner added one check to its set during these ten weeks, Agentic Resource 
 
 ## What the Level 0 notes say
 
-For each site I wrote down the single sharpest finding, the thing I would fix first. Sixty-eight of the 74 Level 0 sites have such a note. Robots.txt appears in 45 of those notes and the sitemap in 38, and 29 notes mention both. The pattern in those 29 is what looked to me like a robots.txt the CMS shipped by default and a sitemap that is either missing at every standard address or never announced in robots.txt, so an agent that follows the rules gets no list of pages to read. These sites work for a person. A person does not start from the sitemap.
+For each site I wrote down the single sharpest finding, the thing I would fix first. Sixty-eight of the 74 Level 0 sites have such a note. Robots.txt appears in 45 of those notes and the sitemap in 38, and 29 notes mention both. The pattern in those 29 is what looked to me like a robots.txt the CMS shipped by default and a sitemap that is either missing at every standard address or never announced in robots.txt, so an agent that follows the rules gets no list of pages to read. A person browsing the site does not start from the sitemap.
 
 Of the 485 Level 1 sites, 439 have such a note, and those notes are more varied. The sitemap appears in 102 notes, llms.txt in 99, robots.txt in 72, structured data in 49 and an MCP server in 35. Level 1 is where the site can be found and the rest is missing, and the rest is where the work is.
 
@@ -3331,7 +3332,7 @@ Run isitagentready.com on your domain and read the level, then read which checks
 
 **Are these 567 sites broken?**
 
-No. They load and a person can use them without trouble. The level measures something else, whether a machine reading on someone's behalf can find the site, read it without a browser, learn what the company sells and find a declared interface to act through. Level 1 is where most sites in this sample sat on the day I wrote to them.
+No. They answered the scanner's requests, and the scan did not test how people use them. The level measures something else, whether a machine reading on someone's behalf can find the site, read it without a browser, learn what the company sells and find a declared interface to act through. Level 1 is where most sites in this sample sat on the day I wrote to them.
 
 **Why do Finnish and other sites land on the same floor?**
 
@@ -3359,7 +3360,7 @@ Corrected 2026-11-17. Two sentences said the scanner and the level measure wheth
 
 Corrected 2026-11-21. A third sentence said four levels separate the typical site from a site an agent can read and act on. It now names Level 5, which is what the scan measures. The card's alt text also said Finnish and foreign sites alike, a reading that the body dropped on 2026-09-27, and it now uses the card's own words for the floor. No number changed.
 
-Corrected 2026-11-29. The 13 November correction said the CMS default is my reading of the notes, while the paragraph itself still stated it as a finding. The paragraph now says it is what the notes looked like to me. No number changed.
+Corrected 2026-11-29. The 13 November correction said the CMS default is my reading of the notes, while the paragraph itself still stated it as a finding. The paragraph now says it is what the notes looked like to me. Two more sentences claimed something the scan did not test. One answer said a person can use these sites without trouble, and the paragraph on the Level 0 notes said these sites work for a person. That answer now says only that the sites answered the scanner's requests, and that paragraph no longer says how the sites work for a person. No number changed.
 
 ## Related
 
@@ -4219,7 +4220,7 @@ Updated 2026-11-01. The scanner, isitagentready.com, does not score llms.txt tod
 
 On the isitagentready Level scale almost all of the sixteen landed at Level 1 of 5, which I read as the floor a default CMS ships, a couple sat at Level 0, and only one reached Level 2. None reached Level 3 or above.
 
-That does not mean these are broken websites. They load, and a person can use them without trouble. The scanner measures something else, what the site publishes for an AI agent to read.
+That does not mean these are broken websites. They answered the scanner's requests, and the scan did not test how people use them. The scanner measures something else, what the site publishes for an AI agent to read.
 
 ## The three gaps that showed up almost everywhere
 
@@ -4246,6 +4247,8 @@ Corrected 2026-09-27. One more sentence still said these sites rank in search, w
 Corrected 2026-10-16. One sentence called Level 1 the floor an ordinary CMS site reaches. That is my reading, and the scan did not record which CMS each site runs, so the sentence now marks it as my reading. No number changed.
 
 Corrected 2026-11-21. A sentence said the real llms.txt was exactly why two sites sat at the top of the range. The scan cannot show a cause, as the 17 July note above says, so the sentence now says only that both sat at the top. Another sentence said the scanner measures whether an AI agent can act on a site. The scanner reads what a site publishes, so that sentence now says so. No number changed.
+
+Corrected 2026-11-29. A sentence said a person can use these sites without trouble, which the scan did not test. It now says only that they answered the scanner's requests. No number changed.
 
 ## Related
 
@@ -4635,7 +4638,7 @@ Send a JSON request:
 
     {"url": "https://turva.dev/tools", "strict": false, "frontMatter": "keep"}
 
-The optional fields are markdownUrl and selector. The response is the report in the same JSON format as the command's --format json output. Its summary.exitCode carries the same 0, 1 or 2.
+The optional fields are markdownUrl, selector, strict and frontMatter. The response is the report in the same JSON format as the command's --format json output. Its summary.exitCode carries the same 0, 1 or 2.
 
 - HTTP 200 carries a pass or a fail.
 - 400, 413 and 415 mean that the request was malformed.
@@ -5822,7 +5825,7 @@ This example uses an invented business and invented readings. The sample's scann
 - [Website and API agent-readiness audit](/agent-readiness-audit). €4,300. Find out what automated clients can access and what selected AI assistants say about your product. I combine a technical scan, manual review and a recorded set of AI questions, and include one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. Delivered within two weeks of the agreed written kickoff, for up to two targets named in the written scope.
 - [Active security testing](/services#active-security-testing). Price agreed for the engagement. An add-on to the audit: with GLM 5.3 and Burp Suite Professional for web traffic, I test the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so. A test starts only after you sign a written authorization.
 - [Implementation](/services#implementation). €1,500 per day. I make your existing website readable by AI agents. Work outside an audit's fix list is scoped separately in days, and the complete fix list is a fixed €499 add-on sold only with the audit.
-- [Ongoing advisory](/services#advisory). €3,000 per month. Keep track of what changes after the audit. I repeat the measurements, review relevant work your team ships and help you decide what to do next. Minimum three months.
+- [Ongoing advisory](/services#advisory). €3,000 per month. Keep track of what changes after the audit. I repeat the measurements, review relevant work your team ships and help you decide what to do next. Minimum three months. You can end the retainer by email during the first month if you are not satisfied, so that only the first month is charged.
 - [MCP server security test](/services#mcp-server-security-test). Price agreed for the engagement. A security test of one MCP server from the outside. Before the test you fill in a table of your tools, and a scripted walkthrough takes every tool that the table allows to be run through the same list of checks. Two test runs with GLM 5.3 follow it. You can buy the test without an audit, and it starts only after you sign a written authorization.
 - [Agent operations and MCP server design](/services#agent-operations). Price agreed for the engagement. Get written limits for the agent that your company already runs. I review the data and permissions an agent relies on, the decisions it can make, and when a person needs to take over. I design and build an MCP interface with agreed tools, data sources and access rules.
 
@@ -5955,7 +5958,7 @@ You work directly with me, in writing. I send a first reply within one business 
 - [Website and API agent-readiness audit](/agent-readiness-audit). €4,300. Find out what automated clients can access and what selected AI assistants say about your product. I combine a technical scan, manual review and a recorded set of AI questions, and include one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. Delivered within two weeks of the agreed written kickoff, for up to two targets named in the written scope.
 - [Active security testing](/services#active-security-testing). Price agreed for the engagement. An add-on to the audit: with GLM 5.3 and Burp Suite Professional for web traffic, I test the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so. A test starts only after you sign a written authorization.
 - [Implementation](/services#implementation). €1,500 per day. I make your existing website readable by AI agents. Work outside an audit's fix list is scoped separately in days, and the complete fix list is a fixed €499 add-on sold only with the audit.
-- [Ongoing advisory](/services#advisory). €3,000 per month. Keep track of what changes after the audit. I repeat the measurements, review relevant work your team ships and help you decide what to do next. Minimum three months.
+- [Ongoing advisory](/services#advisory). €3,000 per month. Keep track of what changes after the audit. I repeat the measurements, review relevant work your team ships and help you decide what to do next. Minimum three months. You can end the retainer by email during the first month if you are not satisfied, so that only the first month is charged.
 - [MCP server security test](/services#mcp-server-security-test). Price agreed for the engagement. A security test of one MCP server from the outside. Before the test you fill in a table of your tools, and a scripted walkthrough takes every tool that the table allows to be run through the same list of checks. Two test runs with GLM 5.3 follow it. You can buy the test without an audit, and it starts only after you sign a written authorization.
 - [Agent operations and MCP server design](/services#agent-operations). Price agreed for the engagement. Get written limits for the agent that your company already runs. I review the data and permissions an agent relies on, the decisions it can make, and when a person needs to take over. I design and build an MCP interface with agreed tools, data sources and access rules.
 
@@ -6753,7 +6756,7 @@ Analyses saved before 25 September 2026 also held addresses. Those addresses wer
 
 Cloudflare's own processing follows its [privacy policy](https://www.cloudflare.com/privacypolicy/).
 
-The llms.txt validator fetches two documents from the site you name, with new requests that do not pass on the headers of your request. Cloudflare's [HTTP headers documentation](https://developers.cloudflare.com/fundamentals/reference/http-headers/) says that when that site is not hosted on Cloudflare, the Worker controls the CF-Connecting-IP and X-Real-IP headers, and the validator sets both to the fixed address 2a06:98c0:3600::103, which that documentation names for a Worker's requests to another Cloudflare zone. On 22 October 2026 turva.dev measured the two requests the validator made to one test site outside Cloudflare, one for /llms.txt and one for the home page, as the test site recorded them. Both carried the fixed address in CF-Connecting-IP. Neither carried X-Real-IP or X-Forwarded-For, although the validator sets X-Real-IP, and no header held the IP address of the person who ran the test. The connection came from a Cloudflare address.
+The llms.txt validator fetches up to two documents from the site you name, with new requests that do not pass on the headers of your request. Cloudflare's [HTTP headers documentation](https://developers.cloudflare.com/fundamentals/reference/http-headers/) says that when that site is not hosted on Cloudflare, the Worker controls the CF-Connecting-IP and X-Real-IP headers, and the validator sets both to the fixed address 2a06:98c0:3600::103, which that documentation names for a Worker's requests to another Cloudflare zone. On 22 October 2026 turva.dev measured the two requests the validator made to one test site outside Cloudflare, one for /llms.txt and one for the home page, as the test site recorded them. Both carried the fixed address in CF-Connecting-IP. Neither carried X-Real-IP or X-Forwarded-For, although the validator sets X-Real-IP, and no header held the IP address of the person who ran the test. The connection came from a Cloudflare address. When the site you name is turva.dev itself, the validator reads its pages inside the process and does not fetch them over the network. A network error on the first request ends the run before the second.
 
 ### International transfers
 
@@ -6876,7 +6879,7 @@ If Cloudflare's bot protection is triggered, it can set one of its own security 
 This page is updated when the terms or the privacy sections change. The terms apply to engagements started on or after the Terms date below, and the privacy sections apply from the Privacy date below.
 
 - **Terms last updated:** 2026-11-21
-- **Privacy last updated:** 2026-11-21
+- **Privacy last updated:** 2026-11-29
 `,
 
   "/guides/open-knowledge-format": `# Open Knowledge Format explained
@@ -7929,7 +7932,7 @@ A site can keep its interactive build for people and serve prerendered or Markdo
 
 ## Content parity
 
-Whichever form a client is served, technical scan and manual review both check the same requirement: the content in that response must match what a person sees on the rendered page. A prerendered response that leaves out sections, or a Markdown twin that drifts from the live page, fails that check even if the response itself loads instantly. Content parity is a maintenance commitment, not a one-time build step.
+Whichever form a client is served, the content in that response must match what a person sees on the rendered page. A scan checks that the response is served, and a person compares its content with the rendered page in the manual review. A prerendered response that leaves out sections, or a Markdown twin that drifts from the live page, fails that comparison even if the response itself loads instantly. Content parity is a maintenance commitment, not a one-time build step.
 
 ## How to verify
 
@@ -8105,7 +8108,7 @@ Among the 439 Level 1 sites with a note, robots.txt appears in 72, structured da
 
 The discovery and content gaps rarely need a rebuild. That work is mostly at the edge and in a few small files. The result shows up in a scanner on the next run against the version of the site that is live then. Rendering and data correctness can reach into the application or the system the data comes from, so their effort is estimated site by site. For discovery, a site does not have to change its structure. It has to publish what agents already look for and verify with a fresh scan that the fix landed.
 
-turva.dev runs this exact review and reports each gap with a concrete fix. For an audit, contact info@turva.dev.
+turva.dev runs this exact review and reports each gap with a concrete fix or the reason the gap is left open. For an audit, contact info@turva.dev.
 
 ## Frequently asked
 
@@ -9093,7 +9096,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.269.1",
+    "version": "3.270.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. It also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9212,8 +9215,8 @@ const OPENAPI_SPEC = JSON.stringify({
     "/api/acp/checkout_sessions/{session_id}": { "get": { "summary": "Retrieve an ACP checkout session", "operationId": "acpGetCheckoutSession", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "session", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "GET only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/complete": { "post": { "summary": "Complete an ACP checkout session", "operationId": "acpCompleteCheckoutSession", "description": "Scope is agreed in writing before payment; no API completes it. The response is 422 intervention_required, never 200.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "422": { "description": "intervention_required: human confirmation in writing is required before this session can complete", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/cancel": { "post": { "summary": "Cancel an ACP checkout session", "operationId": "acpCancelCheckoutSession", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "canceled", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/llms-txt-validator": { "get": { "summary": "llms.txt validator, JSON form", "operationId": "validateLlmsTxt", "description": "Send Accept: application/json to get the report as JSON; without that header the same address answers the HTML page. The validator always reads /llms.txt at the root of the host, and a path in the address is reported and not used.", "parameters": [{ "name": "url", "in": "query", "required": true, "description": "A public domain such as example.com.", "schema": { "type": "string" } }], "responses": { "200": { "description": "The report: target, summary and checks", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "No address, an address that is not a public domain, or a file that could not be fetched; the body is { error }", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Rate limited. The site-wide limiter answers in plain text. The validator also has its own limits, about 10 validations per minute per IP address and about 30 per minute per checked site, each counted separately at every Cloudflare location, and answers a JSON request with { error }. Retry-After is 60 seconds", "content": { "text/plain": { "schema": { "type": "string" } }, "application/json": { "schema": { "type": "object" } } } }, "503": { "description": "The validator's rate limiter is unavailable, so nothing was fetched; a JSON request gets { error }", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/markdown-parity-check": { "post": { "summary": "Compare the main content of a turva.dev page with its Markdown version", "operationId": "checkMarkdownParity", "description": "Checks the published pages of turva.dev only; any other address answers 403. The response is the report in the JSON format of the markdown-parity-check package, and summary.exitCode carries 0, 1 or 2.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string", "description": "Full https address of a published turva.dev page" }, "markdownUrl": { "type": "string", "description": "Optional separate Markdown address on the same site" }, "selector": { "type": "string", "description": "Optional CSS selector for the HTML content" }, "strict": { "type": "boolean", "description": "Count warnings as failures" }, "frontMatter": { "type": "string", "enum": ["keep", "strip"], "description": "Keep or strip front matter at the top of the Markdown" } } } } } }, "responses": { "200": { "description": "A pass or a fail report", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "Malformed request or invalid field", "content": { "application/json": { "schema": { "type": "object" } } } }, "403": { "description": "This version does not check that address", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "Request body larger than 8192 bytes", "content": { "application/json": { "schema": { "type": "object" } } } }, "415": { "description": "Send application/json. The answer is a JSON report when the request sends Accept: application/json, and the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "422": { "description": "The address was refused or the comparison could not finish", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Too many checks; Retry-After says when to retry. The check's own limiter answers with a JSON report when the request sends Accept: application/json or a JSON body, and with the HTML page otherwise; the site-wide limiter answers with plain text", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "503": { "description": "Busy or unavailable; Retry-After says when to retry. A JSON report when the request sends Accept: application/json or a JSON body, the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } } } } },
+    "/llms-txt-validator": { "get": { "summary": "llms.txt validator, JSON form", "operationId": "validateLlmsTxt", "description": "Send Accept: application/json to get the report as JSON. Without that header the same address answers the HTML page. With Accept: text/markdown it answers the Markdown version of that page instead, which carries no report. The validator always reads /llms.txt at the root of the host, and a path in the address is reported and not used.", "parameters": [{ "name": "url", "in": "query", "required": true, "description": "A public domain such as example.com.", "schema": { "type": "string" } }], "responses": { "200": { "description": "The report: target, summary and checks", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "No address, an address that is not a public domain, or a file that could not be fetched. The body is { error }, or { error, docs } when url is missing", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Rate limited. The site-wide limiter answers in plain text. The validator also has its own limits, about 10 validations per minute per IP address and about 30 per minute per checked site, each counted separately at every Cloudflare location, and answers a JSON request with { error }. Retry-After is 60 seconds", "content": { "text/plain": { "schema": { "type": "string" } }, "application/json": { "schema": { "type": "object" } } } }, "503": { "description": "The validator's rate limiter is unavailable, so nothing was fetched; a JSON request gets { error }", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/markdown-parity-check": { "post": { "summary": "Compare the main content of a turva.dev page with its Markdown version", "operationId": "checkMarkdownParity", "description": "Checks the published pages of turva.dev only; any other address answers 403. The response is the report in the JSON format of the markdown-parity-check package, and summary.exitCode carries 0, 1 or 2.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string", "description": "Full https address of a published turva.dev page" }, "markdownUrl": { "type": "string", "description": "Optional separate Markdown address on the same site" }, "selector": { "type": "string", "description": "Optional CSS selector for the HTML content" }, "strict": { "type": "boolean", "description": "Count warnings as failures" }, "frontMatter": { "type": "string", "enum": ["keep", "strip"], "description": "Keep or strip front matter at the top of the Markdown" } } } } } }, "responses": { "200": { "description": "A pass or a fail report", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "Malformed request or invalid field", "content": { "application/json": { "schema": { "type": "object" } } } }, "403": { "description": "This version does not check that address", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "Request body larger than 8192 bytes", "content": { "application/json": { "schema": { "type": "object" } } } }, "415": { "description": "Send application/json. The answer is a JSON report when the request sends Accept: application/json, and the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "422": { "description": "The address was refused or the comparison could not finish", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Too many checks; Retry-After says when to retry. The check's own limiter answers with a JSON report when the request sends Accept: application/json or a JSON body, and with the HTML page otherwise; the site-wide limiter answers with plain text", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "500": { "description": "An unhandled error. The body is plain text", "content": { "text/plain": { "schema": { "type": "string" } } } }, "503": { "description": "Busy or unavailable; Retry-After says when to retry. A JSON report when the request sends Accept: application/json or a JSON body, the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } } } } },
     "/api/acp": { "get": { "summary": "ACP base: lists the checkout session routes and points at the discovery manifest", "operationId": "getAcpIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/v1/tasks/{id}": { "get": { "summary": "A2A task lookup", "operationId": "getA2aTask", "description": "message:send answers at once with a message and never creates a task, so every task id is unknown and this answers the A2A error -32001 task not found.", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "404": { "description": "task not found (-32001)", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/v1/tasks/{id}:cancel": { "post": { "summary": "A2A task cancel", "operationId": "cancelA2aTask", "description": "No task is ever created, so a cancel on any task id answers the A2A error -32001 task not found.", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "404": { "description": "task not found (-32001)", "content": { "application/json": { "schema": { "type": "object" } } } } } } }
@@ -9236,7 +9239,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4BgElMW97UJ4obftRZnaC5N6FclTKU3v50sqm0BSvSR8yhE5r5TJ6jWKaBtch1YBsW0XFQIYrXwToxOUBPzFCA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"gzQqaQaJDfs0Lnkqwf9FTwuJl7PxgPwj8Blu3Bi9D-8ZfMArLVDkIBe57Cm7VDgo3Q-CvbVrsQzNxbGOAUdDAA\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Zk0KEjfitHuiZUWdgsBpBKMsELaYo-PDzqEajhqoGyIPb30VB7dbUOIF_eJh0PaYEDj8uNvoRtISw1FiY76FBA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"gzQqaQaJDfs0Lnkqwf9FTwuJl7PxgPwj8Blu3Bi9D-8ZfMArLVDkIBe57Cm7VDgo3Q-CvbVrsQzNxbGOAUdDAA\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9250,7 +9253,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.4",
+  "version": "1.15.5",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9259,7 +9262,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.4",
+    "version": "1.15.5",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
@@ -9415,7 +9418,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.269.1",
+  "version": "3.270.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -9592,7 +9595,7 @@ const X402_MANIFEST = JSON.stringify({
   "network": "eip155:8453",
   "asset": "USDC",
   "scheme": "exact",
-  "priceNote": "The USDC amounts are the EUR list prices converted at 1.1404 USDC per EUR, the rate read on 2026-07-01, and rounded to the nearest whole USDC. They do not follow the market. The written quote sets the amount and the currency that are settled.",
+  "priceNote": "The USDC amounts of the three services are the EUR list prices converted at 1.1404 USDC per EUR, the rate read on 2026-07-01, and rounded to the nearest whole USDC. They do not follow the market. The two 0.001 USDC entries are discovery probes and not converted prices. The written quote sets the amount and the currency that are settled.",
   "accepts": [
     {
       "scheme": "exact",
@@ -10000,9 +10003,9 @@ const WEBMCP_SCRIPT = `<script>
  name: 'get_services',
  description: 'Return the services offered by turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) as the full services page in markdown, together with fixed prices in EUR for the three priced services and the active security testing add-on to the audit, quoted on request.',
  inputSchema: { type: 'object', properties: {} },
- outputSchema: { type: 'object', properties: { markdown: { type: 'string' }, pricing: { type: 'object', properties: { currency: { type: 'string' }, vatIncluded: { type: 'boolean' }, audit: { type: 'object' }, advisory: { type: 'object' }, implementation: { type: 'object' } }, required: ['currency', 'vatIncluded', 'audit', 'advisory', 'implementation'] }, bundledImplementation: { type: 'array', items: { type: 'object' } }, quotedAddOns: { type: 'array', items: { type: 'object' } }, error: { type: 'string' }, status: { type: 'number' } }, required: ['pricing'] },
+ outputSchema: { type: 'object', properties: { markdown: { type: 'string' }, pricing: { type: 'object', properties: { currency: { type: 'string' }, vatIncluded: { type: 'boolean' }, audit: { type: 'object' }, advisory: { type: 'object', properties: { price: { type: 'number' }, unit: { type: 'string' }, minimumCommitmentMonths: { type: 'number' }, firstMonthOptOut: { type: 'string' } }, required: ['price', 'unit', 'minimumCommitmentMonths', 'firstMonthOptOut'] }, implementation: { type: 'object' } }, required: ['currency', 'vatIncluded', 'audit', 'advisory', 'implementation'] }, bundledImplementation: { type: 'array', items: { type: 'object' } }, quotedAddOns: { type: 'array', items: { type: 'object' } }, error: { type: 'string' }, status: { type: 'number' } }, required: ['pricing'] },
  execute: async function() {
- var pricing = { currency: 'EUR', vatIncluded: false, audit: { price: 4300, unit: 'fixed' }, advisory: { price: 3000, unit: 'month', minimumCommitmentMonths: 3 }, implementation: { price: 1500, unit: 'day' } };
+ var pricing = { currency: 'EUR', vatIncluded: false, audit: { price: 4300, unit: 'fixed' }, advisory: { price: 3000, unit: 'month', minimumCommitmentMonths: 3, firstMonthOptOut: 'The retainer can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged.' }, implementation: { price: 1500, unit: 'day' } };
  var bundled = [{ name: 'Audit fix implementation', price: 499, currency: 'EUR', unit: 'fixed', requires: 'audit', soldSeparately: false }];
  var quoted = [{ name: 'Active security testing', price: 'on request', requires: 'audit', soldSeparately: false, url: 'https://turva.dev/services#active-security-testing' }];
  var got = await readOwn('/services', 'text/markdown');
@@ -10765,7 +10768,7 @@ const META_BY_PATH = {
     description: "Almost all of sixteen selected Finnish B2B sites read Level 1 of 5, and none read above Level 2. A historical sample, followed by the 567-site study.",
     date: "2026-07-07",
     kind: "Research",
-    modified: "2026-11-21",
+    modified: "2026-11-29",
     image: "/og-agent-readiness-finnish-b2b.jpg",
     imageAlt: "turva.dev blog card: I ran an independent scanner over sixteen Finnish B2B sites. Almost every one landed at isitagentready Level 1 of 5, and the same three gaps showed up almost everywhere."
   },
@@ -10960,7 +10963,7 @@ const META_BY_PATH = {
   },
   "/contact": {
     title: "Contact Erik Rekola · turva.dev",
-    description: "Send a website or API URL and the question you need answered. First reply within one business day. All communication stays in writing.",
+    description: "Send a website or API URL and the question you need answered. First reply within one business day by email or Signal. All communication stays in writing.",
     image: "/og-contact.jpg",
     imageAlt: "turva.dev contact card: async only, a first response within one business day by email or Signal."
   },
@@ -13873,8 +13876,8 @@ function briefHtmlPage(rec: BriefRec, canonicalUrl: string) {
   // was Finnish but the skip link, the footer and this line were English, and "sisalto" was
   // written without umlauts. The nav stays English, because it leads to English pages.
   const contactLine = language === "fi"
-    ? "Kysymykset suomeksi tai englanniksi: <a href=\"mailto:info@turva.dev\">info@turva.dev</a>. Vastaan kirjallisesti yhden arkipäivän kuluessa."
-    : "Questions in English or Finnish: <a href=\"mailto:info@turva.dev\">info@turva.dev</a>. I reply in writing within one business day.";
+    ? "Kysymykset suomeksi tai englanniksi: <a href=\"mailto:info@turva.dev\">info@turva.dev</a>. Lähetän ensimmäisen vastauksen sähköpostilla yhden arkipäivän kuluessa."
+    : "Questions in English or Finnish: <a href=\"mailto:info@turva.dev\">info@turva.dev</a>. I send a first reply by email within one business day.";
   return `<!doctype html>
 <html lang="${language}">
 <head>
@@ -15862,8 +15865,10 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
       }
       if (sx.under[i]) continue;
       if (isH2At(lines, i, h2Mask)) { inSection = true; counted = false; seenH2 = true; itemOpen = false; if (!isAtxH2(l)) i++; continue; }
-      const h1 = /^ {0,3}#(?:[ \t]|$)/.test(l) || sx.text[i];
-      if (misplaced === -1 && i > firstIdx && (h1 || (!seenH2 && /^ {0,3}#{3,6}(?:[ \t]|$)/.test(l)))) misplaced = i;
+      // A line inside a raw HTML block is no heading for these checks either (h2Mask also holds the fenced lines,
+      // which were skipped above, so here it only adds the HTML block lines).
+      const h1 = !h2Mask[i] && (/^ {0,3}#(?:[ \t]|$)/.test(l) || sx.text[i]);
+      if (misplaced === -1 && i > firstIdx && (h1 || (!seenH2 && !h2Mask[i] && /^ {0,3}#{3,6}(?:[ \t]|$)/.test(l)))) misplaced = i;
       if (h1) { inSection = false; itemOpen = false; continue; }
       // A link on a line that continues an open list item counts as that item's link (Tek-560):
       // a marker alone on its line, a link on the next line, or a lazy continuation line. A blank
@@ -17825,15 +17830,17 @@ function parityResultHtml(input: ParityReport, status: number | undefined) {
     out += `<p>Aligned: ${c.htmlMatched} of ${c.htmlBlocks} HTML blocks and ${c.markdownMatched} of ${c.markdownBlocks} Markdown blocks.</p>`;
   }
   const shown = r.findings.slice(0, PARITY_FINDINGS_SHOWN);
-  if (r.findings.length > shown.length) out += `<p class="verr">Showing the first ${shown.length} of ${r.findings.length} findings. The JSON report below lists all of them.</p>`;
+  // The JSON report is embedded only up to PARITY_JSON_EMBED_MAX characters, so the pointer to the full list follows that choice.
+  const json = jsonBidiEscape(mpcRenderJson(input));
+  const embedJson = json.length <= PARITY_JSON_EMBED_MAX;
+  if (r.findings.length > shown.length) out += `<p class="verr">Showing the first ${shown.length} of ${r.findings.length} findings. ${embedJson ? "The JSON report below lists all of them." : "The JSON report lists all of them. Request it with Accept: application/json."}</p>`;
   if (shown.length) {
     out += `<h3>Findings</h3>\n    ` + shown.map((f) => `<div class="chk ${cls[f.severity] || "info"}"><span class="s">${sev[f.severity] || escapeHtml(f.severity)}</span> <span class="l">${escapeHtml(f.code)}, ${dir[f.direction] || escapeHtml(f.direction)}: ${escapeHtml(stripBidi(f.message))}</span>${where("HTML", f.html)}${where("Markdown", f.markdown)}${f.before !== undefined || f.after !== undefined ? `<span class="d">Before: ${escapeHtml(stripBidi(f.before === undefined ? "none" : f.before))}. After: ${escapeHtml(stripBidi(f.after === undefined ? "none" : f.after))}.</span>` : ""}</div>`).join("\n    ");
   } else if (s.result !== "error") {
     out += `<p>No findings.</p>`;
   }
   out += `<h3>Limits of this result</h3><ul>${r.limitations.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
-  const json = jsonBidiEscape(mpcRenderJson(input));
-  if (json.length <= PARITY_JSON_EMBED_MAX) {
+  if (embedJson) {
     out += `<h3>JSON report</h3>
     <p class="fine"><button type="button" class="copy-btn" id="mpc-copy" hidden>Copy JSON</button><button type="button" class="copy-btn" id="mpc-save" hidden>Save JSON</button></p>
     <p class="fine" id="mpc-json-status" role="status" aria-live="polite"></p>

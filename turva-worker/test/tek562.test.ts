@@ -153,10 +153,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-11-26 (site 3.265.3): the card moved to MCP 1.15.2 after six tool descriptions and the server instructions of turva-mcp were reworded, which the card does not carry; only the two version fields changed, the length stays 5279 and the sha256 is new; the stored signature must be renewed by the resign script before the ship.
 // 2026-11-26 (site 3.265.4): the card moved to MCP 1.15.3 after the get_principles description of turva-mcp was reworded, which the card does not carry; only the two version fields changed, the length stays 5279 and the sha256 is new; the stored signature must be renewed by the resign script before the ship.
 // 2026-11-28 (site 3.268.2): the card moved to MCP 1.15.4 after two code comments and the get_page description and server instructions of turva-mcp were corrected, which the card does not carry; only the two version fields changed, the length stays 5279 and the sha256 is new; the stored signature must be renewed by the resign script before the ship.
+// 2026-11-29 (site 3.270.0): the card moved to MCP 1.15.5 after code comments, README lines and the descriptions of the sample report sections and the page index title of turva-mcp were corrected, and the privacy text says up to two documents, which the card does not carry; only the two version fields changed, the length stays 5279 and the sha256 is new; the stored signature must be renewed by the resign script before the ship.
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5279);
-  assert.equal(await sha256Hex(b), "31985cc8593af6b260dd1ce6ccd4b8e4795ef8ecbe3609aaefaeeee2cd23681b");
+  assert.equal(await sha256Hex(b), "f3b974bc63756974e73dd264f3bada816cb03fc6d647adefb224feed19ce0a4d");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -215,6 +216,23 @@ test("hosted validator: a single-line setext H2 is a section and its links are t
   assert.match(two.detail, /2 sections, 2 carrying a file list/);
   const atFileStart = await sections("Links\n---\n\n" + link);
   assert.equal(atFileStart.status, "pass", "a text line at the start of the file is a heading");
+});
+
+// 2026-11-29 (site 3.270.0): a line inside a raw HTML block is no heading for the misplaced-heading check
+// either. Before, "# Inside" or "### Inside" in such a block raised "The heading at line N is out of place".
+// The package turva-llms-txt-validator 0.8.6 carries the same cases in test/rawhtml-headings-2026-11-29.test.ts.
+test("hosted validator: a heading line inside a raw HTML block is no misplaced heading", async () => {
+  const wrap = (middle: string) => "# Site\n\n> summary\n\n" + middle + "\n\n## Docs\n\n- [A](https://example.com/a): x\n";
+  for (const middle of ["<div>\n# Inside\n</div>", "<div>\n### Inside\n</div>", "<?x\n# Inside\n?>", "```\n# Inside\n### Deeper\n```"]) {
+    const s = await sections(wrap(middle));
+    assert.equal(s.status, "pass", middle + ": " + s.detail);
+  }
+  // Control: the same lines outside a block still warn.
+  for (const middle of ["# Inside", "### Inside"]) {
+    const s = await sections(wrap(middle));
+    assert.equal(s.status, "warn", middle);
+    assert.match(s.detail, /The heading at line 5 is out of place/);
+  }
 });
 
 test("hosted validator: what stays out of H2", async () => {
