@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.269.1 - US spelling in /blog/four-more-outside-reads-of-my-tla-plus-models (neighbor, modeled).
 // turva.dev worker v3.269.0 - new Lab notes post /blog/four-more-outside-reads-of-my-tla-plus-models (2026-11-29), four more outside reads of my TLA+ models (rounds 5 to 8), with its OG card, a new first Blog line in LLMS_TXT (re-sign), its /blog index row (52 articles), META_BY_PATH, CANONICAL_PATHS and SITEMAP_ENTRIES rows. SITEMAP_LASTMOD stays, because no non-blog page text changed.
 // turva.dev worker v3.268.5 - two sentences in the Finnish health post narrowed to what the reading measured, with a dated correction, and the OpenAPI description of the validator's 429 now says each limit is counted separately at every Cloudflare location, as the validator page does.
 // turva.dev worker v3.268.4 - claims narrowed after the outside reads of 2026-11-28: the Open Knowledge Format guide closes with the audit offer the blog post got on 2026-11-11 and a dated correction; the agent commerce discovery FAQ says a UCP service usually has an endpoint, which the specification marks optional; the validator page says the Signature-Agent header is sent while the signing key is configured and that the rate limits are approximate and counted per Cloudflare location; the agentic commerce guide says the scanner reads the ACP file and detects x402 by probing /api; eight reply promises name the first reply and its channel; the measurement guide says which sources an assistant named; the Cloudflare post counts twelve card pages and narrows three sentences with a dated correction; the search usage, its empty answer and the markdown 404 say every page except the home page is listed in llms.txt; the 567 sites post marks the CMS default as a reading; the sample report says every fact the page text shows is right; and the catch-all 500 answer carries cache-control no-store.
@@ -746,7 +747,7 @@ In round 5 my ship script compared one repository's state stamp after it read th
 
 In round 6 the reader found that a fix from round 5 had widened a named race window in the send tool. The code comment still called it a window of microseconds. A double send still needs two runs that resolve the same reservation and two senders, so the fault stayed a B, but the sentence explaining the fix was wrong.
 
-In round 8 the same send tool had a guard that round 7 fixed for one form of a folder name, a name starting with a dot and a slash. The guard was still case-sensitive, and Windows treats a folder name with a capital letter as the same folder. Round 7 closed the named case, and round 8 tried its neighbour. No folder on disk had a capital letter, so the fault had no trigger yet.
+In round 8 the same send tool had a guard that round 7 fixed for one form of a folder name, a name starting with a dot and a slash. The guard was still case-sensitive, and Windows treats a folder name with a capital letter as the same folder. Round 7 closed the named case, and round 8 tried its neighbor. No folder on disk had a capital letter, so the fault had no trigger yet.
 
 ## What went wrong on my side?
 
@@ -767,7 +768,7 @@ Each round ended in a fix chain of 6 to 10 sessions, run one after another. Some
 - Round 7: five decisions changed code. One tool now reads six of its inputs as strict UTF-8, where the old code wrote a replacement character without a word.
 - Round 8: the first session made three code changes, among them the case-insensitive guard. A sixth session then made the model library refuse a manifest whose extends field does not match the .tla file, so the 60-row mistake now fails the run, and it added a guard that refuses a batch number beyond the safe integer range.
 
-The model library grew from 120 models to 290. Every change to a modelled tool leaves its models drifted until I read the diff and acknowledge them, most of them by a regression run of the real code. The four chains acknowledged 115, 196, 262 and 254 drifted models, and the sixth session of round 8 acknowledged 154 more after its own changes. After round 8 none was left.
+The model library grew from 120 models to 290. Every change to a modeled tool leaves its models drifted until I read the diff and acknowledge them, most of them by a regression run of the real code. The four chains acknowledged 115, 196, 262 and 254 drifted models, and the sixth session of round 8 acknowledged 154 more after its own changes. After round 8 none was left.
 
 Near the end of each chain I ran the full mutation suite of my tools in 48 parallel parts: 2 011 of 2 011 caught in round 5, 2 099 of 2 099 in round 6 and 2 190 of 2 190 in round 7. In round 8 the full run caught 2 302 of 2 302 before the sixth session, and that session then reran the mutations of the four tools it touched.
 
@@ -9092,7 +9093,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.269.0",
+    "version": "3.269.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. It also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9414,7 +9415,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.269.0",
+  "version": "3.269.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"

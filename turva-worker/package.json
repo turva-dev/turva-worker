@@ -1,6 +1,6 @@
 {
   "name": "turva-worker",
-  "version": "3.269.0",
+  "version": "3.269.1",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -21,7 +21,7 @@
     "@cloudflare/workers-types": "^4.20260523.1",
     "@types/node": "^22.20.5",
     "typescript": "^7.0.2",
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.169.1"
   },
   "overrides": {
     "@cloudflare/workers-types": "$@cloudflare/workers-types"
