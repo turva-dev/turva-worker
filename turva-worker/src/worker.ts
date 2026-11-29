@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.269.0 - new Lab notes post /blog/four-more-outside-reads-of-my-tla-plus-models (2026-11-29), four more outside reads of my TLA+ models (rounds 5 to 8), with its OG card, a new first Blog line in LLMS_TXT (re-sign), its /blog index row (52 articles), META_BY_PATH, CANONICAL_PATHS and SITEMAP_ENTRIES rows. SITEMAP_LASTMOD stays, because no non-blog page text changed.
 // turva.dev worker v3.268.5 - two sentences in the Finnish health post narrowed to what the reading measured, with a dated correction, and the OpenAPI description of the validator's 429 now says each limit is counted separately at every Cloudflare location, as the validator page does.
 // turva.dev worker v3.268.4 - claims narrowed after the outside reads of 2026-11-28: the Open Knowledge Format guide closes with the audit offer the blog post got on 2026-11-11 and a dated correction; the agent commerce discovery FAQ says a UCP service usually has an endpoint, which the specification marks optional; the validator page says the Signature-Agent header is sent while the signing key is configured and that the rate limits are approximate and counted per Cloudflare location; the agentic commerce guide says the scanner reads the ACP file and detects x402 by probing /api; eight reply promises name the first reply and its channel; the measurement guide says which sources an assistant named; the Cloudflare post counts twelve card pages and narrows three sentences with a dated correction; the search usage, its empty answer and the markdown 404 say every page except the home page is listed in llms.txt; the 567 sites post marks the CMS default as a reading; the sample report says every fact the page text shows is right; and the catch-all 500 answer carries cache-control no-store.
 // turva.dev worker v3.268.3 - claims read again against their primary sources after an outside read: the Shopify post dates the Policy and FAQs tool removal to 15 January 2027, says Checkout WebMCP works on the three-page checkout and calls two dates announcement dates; the health sites post says OpenAI states robots.txt rules may not apply to ChatGPT-User; the MCP server card, agentic commerce, resource discovery, commerce discovery, llms.txt and x402 guides and seven more posts get narrower wording (the card's MUST NOT scope and same-origin rule, continue_url as a MUST, url or data in an ARD entry, endpoint optional in UCP, the llms.txt v2 changes, RateLimit revision 12, RFC 6585, the CredentialBlob limit, TRACE levels, OKF reserved names) and four links point at their canonical addresses; the hosted llms.txt validator no longer reads the last line of a truncated file as a malformed link entry
@@ -474,6 +475,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 
 ## Blog
 - [Blog](https://turva.dev/blog.md)
+- [Four more outside reads of my TLA+ models](https://turva.dev/blog/four-more-outside-reads-of-my-tla-plus-models.md)
 - [Why I built two Cloudflare agent features myself](https://turva.dev/blog/why-i-built-two-cloudflare-agent-features-myself.md)
 - [The top Finnish health sites say no to AI training](https://turva.dev/blog/finnish-health-sites-and-ai-training.md)
 - [Everyone has the same models. My harness is the difference.](https://turva.dev/blog/everyone-has-the-same-models.md)
@@ -701,6 +703,94 @@ Corrected 2026-09-28. The engagement principles said no tracking, no analytics, 
 `;
 
 const PAGE_MARKDOWN = {
+  "/blog/four-more-outside-reads-of-my-tla-plus-models": `# Four more outside reads of my TLA+ models
+
+2026-11-29
+
+In October I called [TLA+ on my own tools, in numbers](/blog/tla-plus-in-numbers) the fourth and last part of this series. It was the last part, but the reviews kept going. From 17 to 25 November my TLA+ models had four more outside reads, all of them by ChatGPT, and after each read I ran a chain of fix sessions. This post covers rounds 5 to 8. I have no ninth round planned.
+
+## What was read?
+
+My tools are scripts that keep state on disk or do something that cannot be undone, such as sending an email or writing a shared log. I write a TLA+ model for each such tool I have got to, and TLC checks the model. For every round I built anonymized packages of models, their stored TLC runs and the code they describe, and ChatGPT read them one package at a time.
+
+Round 5 read 9 packages with 95 models. Round 6 read 16 packages with 158 gradable models. Rounds 7 and 8 read only what had changed since the round before, in 13 packages each. Round 8 had 64 gradable models. I count that change set from file bytes and records, not from the decision label a model carries, because a label also marks models that were only acknowledged and not changed.
+
+Each finding came back as a claim with a severity. Sonnet subagents then checked every claim against the real code, and each claim got a final level from A, the most serious, down to C.
+
+## What did the four rounds find?
+
+| Round | Claims | ChatGPT high | Final A | Final B | Refuted |
+|---|---|---|---|---|---|
+| 5 | 162 | 10 | 0 | 7 | 0 |
+| 6 | 276 | 17 | 0 | 13 | 1 |
+| 7 | 248 | 10 | 0 | 11 | 1 |
+| 8 | 198 | 4 | 0 | 8 | 0 |
+
+For comparison, rounds 1 to 4 in October raised 68, 49, 37 and 35 claims, and their final A counts were 2, 2, 0 and 0. So rounds 3 to 8 had no final A.
+
+Most claims were C. The prompt asked for missing runs and missing tests, and a reader that is asked for gaps finds many. In round 8, 60 of the 198 claims were missing tests and another 60 said a report or text of mine was wrong. Volume says little about severity here.
+
+Every round also returned objects marked ok, where the reader saw nothing wrong. I had those attacked too. In round 8, 113 of 117 held, 2 gave new C findings, and 2 could not be reproduced. One attacker ran about 115 TLC runs, and every stored run it repeated gave the stored verdict.
+
+## What do the refuted claims mean?
+
+Rounds 1 to 5 had no refuted claim at all. In round 6 the reader said a model computed something at pick time that the code took from an earlier directory walk, so the model would miss a case the code allows. That was the first refuted claim. Verification found that state already in a stored trace of the same model, with the same failing result. So the reader described the code correctly, but the claim that the model lacked that case was wrong. Round 7 refuted one more: the reader said a count in my own package README was wrong, and the count was right.
+
+Zero refuted claims do not show that the reader was right. In October I ran a pair test with 26 confirmed claims, each with one fact changed. In 25 of them the change made the claim false. The verifiers refuted none of the 26, and they confirmed 8 of the 25 whose changed fact was false. The details are in [TLA+ on my own tools, in numbers](/blog/tla-plus-in-numbers). Their check is weaker than the word confirmed suggests. I did not repeat the test for rounds 5 to 8, so the same caution applies to them.
+
+## Where did several of the faults sit?
+
+At the edge of an earlier fix, in rounds 5, 6 and 8.
+
+In round 5 my ship script compared one repository's state stamp after it read the deploy stamp and the other repository's only before it. The claim sat on the path next to a fix from round 4, not on the fix itself.
+
+In round 6 the reader found that a fix from round 5 had widened a named race window in the send tool. The code comment still called it a window of microseconds. A double send still needs two runs that resolve the same reservation and two senders, so the fault stayed a B, but the sentence explaining the fix was wrong.
+
+In round 8 the same send tool had a guard that round 7 fixed for one form of a folder name, a name starting with a dot and a slash. The guard was still case-sensitive, and Windows treats a folder name with a capital letter as the same folder. Round 7 closed the named case, and round 8 tried its neighbour. No folder on disk had a capital letter, so the fault had no trigger yet.
+
+## What went wrong on my side?
+
+Several faults were mine, not the reader's. In round 6 two hand-written copies of returned reports differed from the originals until a hash check forced a fresh write, and my parser read 4 of 17 objects from one report because of a fence regex. Each was caught by a check of mine before verification began.
+
+In round 7 my own summary called one TLC failure new. I had rerun it and got the same result. The library already had the same model failing with two writers, so the rerun showed only that the verdict repeats. An independent checker who read the library found it.
+
+Round 7 also found that my last acknowledgment of drifted models had updated each file hash and left the old line numbers. The package README showed old numbers as current.
+
+In round 8 the README said four models extended the original model. My builder wrote that sentence from a field in the model manifest, not from the EXTENDS line in the .tla file. The field was wrong on 60 rows, and 38 of them claimed an extension the .tla file did not have. A sentence derived from a field inherits the field's error, and the reader sees it as a fact.
+
+## What did the fixes change?
+
+Each round ended in a fix chain of 6 to 10 sessions, run one after another. Some decisions changed code. The other decisions became named limits, written into comments and README text and into the models.
+
+- Round 5: six decisions changed code, among them the ship script's missing comparison.
+- Round 6: nine decisions moved the set of inputs that pass, all in the safe direction.
+- Round 7: five decisions changed code. One tool now reads six of its inputs as strict UTF-8, where the old code wrote a replacement character without a word.
+- Round 8: the first session made three code changes, among them the case-insensitive guard. A sixth session then made the model library refuse a manifest whose extends field does not match the .tla file, so the 60-row mistake now fails the run, and it added a guard that refuses a batch number beyond the safe integer range.
+
+The model library grew from 120 models to 290. Every change to a modelled tool leaves its models drifted until I read the diff and acknowledge them, most of them by a regression run of the real code. The four chains acknowledged 115, 196, 262 and 254 drifted models, and the sixth session of round 8 acknowledged 154 more after its own changes. After round 8 none was left.
+
+Near the end of each chain I ran the full mutation suite of my tools in 48 parallel parts: 2 011 of 2 011 caught in round 5, 2 099 of 2 099 in round 6 and 2 190 of 2 190 in round 7. In round 8 the full run caught 2 302 of 2 302 before the sixth session, and that session then reran the mutations of the four tools it touched.
+
+## What did checking cost?
+
+Checking round 5 took 18 Sonnet subagents and 5 954 303 tokens, about 36 800 per claim. Round 6 took 6 246 108 tokens and round 7 took 5 374 939, about 22 600 and 21 700 per claim. Those two figures also include the agents around the verification, such as the ones that collected the reports or checked the summary, so they are not a clean comparison with round 5. I did not total round 8. The figures come from the subagent tool's own reports, not from a bill.
+
+## What does this not show?
+
+TLC checks a model, and the model is an upper bound on what the code may do. When a fix only narrows what a tool does, I acknowledged its models by a regression run of the real code, without a new model check, because the new refusal is a step the model already allows. That is a reasoned shortcut, and it is the place I would look first for a mistake.
+
+The replays ran against mocks. I did not measure the real sync client, real git, wrangler or GitHub.
+
+A delta read covers only what changed. I have not measured whether it left an old edge unread.
+
+The prompt and the package format changed between rounds, and rounds 7 and 8 read only changes, so the eight rounds are not one series under the same conditions.
+
+## Related
+
+- [TLA+ on my own tools, in numbers](/blog/tla-plus-in-numbers)
+- [Three outside reviews of my TLA+ models](/blog/three-outside-reviews-of-my-tla-plus-models)
+- [The checks that pass for the wrong reason](/blog/checks-that-pass-for-the-wrong-reason)
+`,
   "/blog/why-i-built-two-cloudflare-agent-features-myself": `# Why I built two Cloudflare agent features myself
 
 2026-11-27
@@ -4666,8 +4756,9 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 
 ## Browse all articles
 
-51 articles.
+52 articles.
 
+- [Four more outside reads of my TLA+ models](/blog/four-more-outside-reads-of-my-tla-plus-models). 2026-11-29. Lab notes. Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.
 - [Why I built two Cloudflare agent features myself](/blog/why-i-built-two-cloudflare-agent-features-myself). 2026-11-27. Build notes. Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.
 - [The top Finnish health sites say no to AI training](/blog/finnish-health-sites-and-ai-training). 2026-11-23. Research. Of 33 Finnish health service sites, the two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.
 - [Everyone has the same models. My harness is the difference.](/blog/everyone-has-the-same-models) 2026-11-17. Lab notes. The models are the same for anyone, and I think the edge is the harness around them. Here is a month of my Claude Code gate logs and how blocks were answered.
@@ -9001,7 +9092,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.268.5",
+    "version": "3.269.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. It also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9144,7 +9235,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4BgElMW97UJ4obftRZnaC5N6FclTKU3v50sqm0BSvSR8yhE5r5TJ6jWKaBtch1YBsW0XFQIYrXwToxOUBPzFCA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"b15n1gCY3kfcjzx-PLlQcctNOuL964H3I14Zd2iFnEyS9WVPEmWdakC2zPsveGjA_g_IXj2HKvT1Tla3XHbbAw\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4BgElMW97UJ4obftRZnaC5N6FclTKU3v50sqm0BSvSR8yhE5r5TJ6jWKaBtch1YBsW0XFQIYrXwToxOUBPzFCA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"gzQqaQaJDfs0Lnkqwf9FTwuJl7PxgPwj8Blu3Bi9D-8ZfMArLVDkIBe57Cm7VDgo3Q-CvbVrsQzNxbGOAUdDAA\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9323,7 +9414,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.268.5",
+  "version": "3.269.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10065,6 +10156,7 @@ const SITEMAP_ENTRIES = [
   ["/guides/letting-agents-act-on-data", "monthly", "0.7"],
   ["/guides/ai-agent-use-cases", "monthly", "0.7"],
   ["/blog", "weekly", "0.7"],
+  ["/blog/four-more-outside-reads-of-my-tla-plus-models", "monthly", "0.6"],
   ["/blog/why-i-built-two-cloudflare-agent-features-myself", "monthly", "0.6"],
   ["/blog/finnish-health-sites-and-ai-training", "monthly", "0.6"],
   ["/blog/everyone-has-the-same-models", "monthly", "0.6"],
@@ -10301,7 +10393,7 @@ function getBlogFeedXml() {
   return _blogFeedCache;
 }
 
-const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
+const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
 
 function getCanonicalForPath(pathname: string) {
   if (CANONICAL_PATHS.has(pathname)) {
@@ -10311,6 +10403,14 @@ function getCanonicalForPath(pathname: string) {
 }
 
 const META_BY_PATH = {
+  "/blog/four-more-outside-reads-of-my-tla-plus-models": {
+    title: "Four more outside reads of my TLA+ models · turva.dev",
+    description: "Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.",
+    date: "2026-11-29",
+    kind: "Lab notes",
+    image: "/og-four-more-outside-reads-of-my-tla-plus-models.jpg",
+    imageAlt: "turva.dev card: Four more outside reads of my TLA+ models, a lab note on review rounds 5 to 8 and their fix chains.",
+  },
   "/blog/why-i-built-two-cloudflare-agent-features-myself": {
     title: "Why I built two Cloudflare agent features myself · turva.dev",
     description: "Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.",
