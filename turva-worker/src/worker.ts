@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.268.4 - claims narrowed after the outside reads of 2026-11-28: the Open Knowledge Format guide closes with the audit offer the blog post got on 2026-11-11 and a dated correction; the agent commerce discovery FAQ says a UCP service usually has an endpoint, which the specification marks optional; the validator page says the Signature-Agent header is sent while the signing key is configured and that the rate limits are approximate and counted per Cloudflare location; the agentic commerce guide says the scanner reads the ACP file and detects x402 by probing /api; eight reply promises name the first reply and its channel; the measurement guide says which sources an assistant named; the Cloudflare post counts twelve card pages and narrows three sentences with a dated correction; the search usage, its empty answer and the markdown 404 say every page except the home page is listed in llms.txt; the 567 sites post marks the CMS default as a reading; the sample report says every fact the page text shows is right; and the catch-all 500 answer carries cache-control no-store.
 // turva.dev worker v3.268.3 - claims read again against their primary sources after an outside read: the Shopify post dates the Policy and FAQs tool removal to 15 January 2027, says Checkout WebMCP works on the three-page checkout and calls two dates announcement dates; the health sites post says OpenAI states robots.txt rules may not apply to ChatGPT-User; the MCP server card, agentic commerce, resource discovery, commerce discovery, llms.txt and x402 guides and seven more posts get narrower wording (the card's MUST NOT scope and same-origin rule, continue_url as a MUST, url or data in an ARD entry, endpoint optional in UCP, the llms.txt v2 changes, RateLimit revision 12, RFC 6585, the CredentialBlob limit, TRACE levels, OKF reserved names) and four links point at their canonical addresses; the hosted llms.txt validator no longer reads the last line of a truncated file as a malformed link entry
 // turva.dev worker v3.268.2 - the table in /blog/measuring-the-ai-patch-surge is now a two-column Month and CVEs table of twelve rows in date order, with the same figures, because the four-column form left empty cells that the phone card view showed as empty headings; the post text outside the table is unchanged, and the MCP server card moves to 1.15.4 (version fields only, the length stays 5279) after two code comments and the get_page description and server instructions of turva-mcp were corrected to say that a refused path sends no request. SITEMAP_LASTMOD stays.
 // turva.dev worker v3.268.1 - the post /blog/why-i-built-two-cloudflare-agent-features-myself (2026-11-27) gets its Frequently asked section with four question and answer pairs on the Search for Agents ETag, Markdown for Agents on a Worker-served site, the Workers AI toMarkdown conversion and how to check for a removed ETag, and the path joins GUIDE_PAGE_FAQ, so the page publishes FAQPage structured data; the post text is otherwise unchanged, and no signed surface changes bytes.
@@ -711,7 +712,7 @@ If your origin serves only HTML and you have no Worker of your own, the switches
 
 ## Why the Worker serves Markdown itself
 
-Every page here is Markdown in the Worker's source file. The Worker renders the prose of every HTML page from it and answers a request for text/markdown with the authored text, the page's Markdown twin, as [The twin is the page](/blog/the-twin-is-the-page) describes. On ten card pages, the home page among them, the layout around that prose stays code. The Markdown is the source of the text, so a converter that reads my HTML has to rebuild what the Worker already holds.
+Every page here is Markdown in the Worker's source file. The Worker renders the prose of every HTML page from it and answers a request for text/markdown with the authored text, the page's Markdown twin, as [The twin is the page](/blog/the-twin-is-the-page) describes. On twelve card pages, the home page among them, the layout around that prose stays code. The Markdown is the source of the text, so a converter that reads my HTML has to rebuild what the Worker already holds.
 
 The Markdown also does more than answer an Accept header. I build llms-full.txt from it, the get_page tool of my MCP server reads it and the search route below searches it. I generate each page's FAQ structured data from it, and the parity test compares the HTML against it on every sitemap page except /auth.md and the two tool pages. Every page also answers at a .md address, and a request for a missing page that asks for Markdown gets a Markdown 404. A converter answers requests for pages. It gives me no source to build the rest from.
 
@@ -739,7 +740,7 @@ I switched it on at about 15:25 UTC and measured the whole site before and after
 
 The ETag was gone. Cloudflare removed the Worker's weak ETag from all 87 HTML pages I fetched, and nothing replaced it. Markdown and JSON responses kept theirs.
 
-I read the reason this way. The tag is a hash of the bytes the Worker sends, and once the edge adds four tags it delivers different bytes, so the tag would describe a body nobody received. Search for Agents converts nothing. It does change the body after the Worker has hashed it, so I expect the same reason applies as for a conversion. A client that fetched an HTML page while the feature was on got no tag, so it had nothing to send in If-None-Match. The Worker sends no Last-Modified date either, so If-Modified-Since had nothing to compare against and there was no way to get a 304 the next time.
+I read the reason this way. The tag is a hash of the bytes the Worker sends, and once the edge adds four tags it delivers different bytes, so the tag would describe a body nobody received. Search for Agents converts no response the Worker sends. It does change the body after the Worker has hashed it, so I expect the same reason applies as for a conversion. A client that fetched an HTML page while the feature was on got no tag, so it had nothing to send in If-None-Match. The Worker sends no Last-Modified date either, so If-Modified-Since had nothing to compare against and there was no way to revalidate a stored copy and get a 304 the next time.
 
 The search endpoint was the other problem. /.well-known/search answered 503 with a try-again-later message about the index at 15:27 and again at 15:35, while every page already advertised it. Cloudflare's documentation says to wait for the crawl and indexing before searching, so that is expected for a new index. I switched the feature off at 15:37:35, about twelve minutes in, so I do not know how the endpoint answers once indexing has finished. The home page came back with the same ETag it had before.
 
@@ -749,7 +750,7 @@ The Worker has its own route at /.well-known/search. It is a keyword search over
 
 I left out the Accept-Query header. It would advertise the QUERY method, and this route answers GET and HEAD and turns QUERY away with a 405. The scanner accepts either that header or the results heading. Mine has the heading. The four agent: tags exist only in the HTML head. The Markdown twins carry no agent: front matter, and the scanner's pass note says so.
 
-Three limits apply. My search is a plain substring match that does not stem words or know synonyms, while Cloudflare's documentation describes hybrid vector and keyword search, which is the better design for a question in natural language. Authoring the Markdown is work, and Cloudflare's switch saves it for a site that has none. I also did not measure how many clients send If-None-Match to turva.dev, so I cannot say what the lost tag would have cost.
+Three limits apply. My search is a plain substring match that does not stem words or know synonyms, while Cloudflare's documentation describes hybrid vector and keyword search, which is likely a better fit for a question in natural language. I did not compare the two. Authoring the Markdown is work, and Cloudflare's switch saves it for a site that has none. I also did not measure how many clients send If-None-Match to turva.dev, so I cannot say what the lost tag would have cost.
 
 The scanner's check for search is informational and does not affect the level or the score. Level 5 held with the switch on and with it off.
 
@@ -774,6 +775,8 @@ Very close on prose. For the 87 pages of turva.dev, the median word-by-word simi
 Request an HTML page before and after you turn the switch on and compare the ETag headers. Then send the ETag in If-None-Match: a 304 means conditional requests still work. If the tag is missing only after the switch, the switch removed it.
 
 Corrected 2026-11-28. The sentence on the missing tag now also says that the Worker sends no Last-Modified date, which is why a conditional request by date could not return a 304 either.
+
+Corrected 2026-11-29. Four sentences said more than the measurements. Where the verify script lists twelve card pages, the post said ten. The sentence "Search for Agents converts nothing" left out that its AI Search index does crawl and convert pages, so it now says the feature converts no response the Worker sends. The sentence that there was "no way to get a 304" left out that a request with If-None-Match: * still gets one without revalidating anything stored, so it now says no stored copy could be revalidated. Hybrid search was called "the better design" for a question in natural language without a comparison, and it is now called likely a better fit.
 
 ## Related
 
@@ -3216,7 +3219,7 @@ The scanner added one check to its set during these ten weeks, Agentic Resource 
 
 ## What the Level 0 notes say
 
-For each site I wrote down the single sharpest finding, the thing I would fix first. Sixty-eight of the 74 Level 0 sites have such a note. Robots.txt appears in 45 of those notes and the sitemap in 38, and 29 notes mention both. The pattern in those 29 is a robots.txt the CMS shipped by default and a sitemap that is either missing at every standard address or never announced in robots.txt, so an agent that follows the rules gets no list of pages to read. These sites work for a person. A person does not start from the sitemap.
+For each site I wrote down the single sharpest finding, the thing I would fix first. Sixty-eight of the 74 Level 0 sites have such a note. Robots.txt appears in 45 of those notes and the sitemap in 38, and 29 notes mention both. The pattern in those 29 is what looked to me like a robots.txt the CMS shipped by default and a sitemap that is either missing at every standard address or never announced in robots.txt, so an agent that follows the rules gets no list of pages to read. These sites work for a person. A person does not start from the sitemap.
 
 Of the 485 Level 1 sites, 439 have such a note, and those notes are more varied. The sitemap appears in 102 notes, llms.txt in 99, robots.txt in 72, structured data in 49 and an MCP server in 35. Level 1 is where the site can be found and the rest is missing, and the rest is where the work is.
 
@@ -3261,6 +3264,8 @@ Corrected 2026-11-13. The paragraph on the Level 0 notes said the pattern in tho
 Corrected 2026-11-17. Two sentences said the scanner and the level measure whether a machine can act on a site. The scanner reads what a site publishes and does not complete an action, so both sentences now say that. No number changed.
 
 Corrected 2026-11-21. A third sentence said four levels separate the typical site from a site an agent can read and act on. It now names Level 5, which is what the scan measures. The card's alt text also said Finnish and foreign sites alike, a reading that the body dropped on 2026-09-27, and it now uses the card's own words for the floor. No number changed.
+
+Corrected 2026-11-29. The 13 November correction said the CMS default is my reading of the notes, while the paragraph itself still stated it as a finding. The paragraph now says it is what the notes looked like to me. No number changed.
 
 ## Related
 
@@ -4432,7 +4437,7 @@ Fetched content is checked and discarded. The response uses a no-store header.
 
 The address you enter is part of the request URL, so it appears in the Worker logs, which are kept for at most seven days as the [legal page](/legal) describes. The validator's code sends the checked site new requests with its own user agent and accept headers and does not pass on the headers of your request.
 
-The hosted validator signs its requests with Web Bot Auth, which builds on HTTP Message Signatures. Each request carries a Signature-Agent header that names https://turva.dev, and turva.dev publishes the public key at https://turva.dev/.well-known/http-message-signatures-directory. Requests carry the User-Agent turva-llms-txt-validator (+https://turva.dev/llms-txt-validator). One IP address can run about 10 validations per minute, and all visitors together can validate one site about 30 times per minute. The npm package does not sign its requests.
+The hosted validator signs its requests with Web Bot Auth, which builds on HTTP Message Signatures. While its signing key is configured, each request carries a Signature-Agent header that names https://turva.dev, and turva.dev publishes the public key at https://turva.dev/.well-known/http-message-signatures-directory. Without a usable key the request goes out unsigned. Requests carry the User-Agent turva-llms-txt-validator (+https://turva.dev/llms-txt-validator). The limits are approximate and each Cloudflare location counts them separately: at each location one IP address can run about 10 validations per minute, and all visitors together can validate one site about 30 times per minute. The npm package does not sign its requests.
 
 Cloudflare's [HTTP headers documentation](https://developers.cloudflare.com/fundamentals/reference/http-headers/) says that when the checked site is not hosted on Cloudflare, the Worker controls the CF-Connecting-IP and X-Real-IP headers. The validator therefore sets both to the fixed address 2a06:98c0:3600::103, which that documentation names for a Worker's requests to another Cloudflare zone. The same documentation says Cloudflare adds a CF-Worker header carrying the name of the zone that runs the validator, turva.dev.
 
@@ -4639,7 +4644,7 @@ The image is 216 by 36 pixels, has a dark background and is under one kilobyte.
 
 ## Want to know where your site stands?
 
-An audit shows what needs attention and what to fix first. Services and prices are on the [services page](/services). Email [info@turva.dev](mailto:info@turva.dev) and you get a reply within one business day.
+An audit shows what needs attention and what to fix first. Services and prices are on the [services page](/services). Email [info@turva.dev](mailto:info@turva.dev) and you get a first reply by email within one business day.
 
 All free tools on this site are collected on [the tools page](/tools).
 `,
@@ -5081,7 +5086,7 @@ Corrected 2026-11-13. Two sentences referred to an argument this post does not m
 
 Northwind Fasteners Oy and all readings in this report are invented. The example shows what a client receives: the finding, its evidence, who makes the correction and how the result is checked.
 
-Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 17 November 2026.
+Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 29 November 2026.
 
 ## What to fix first
 
@@ -5291,7 +5296,7 @@ The surfaces the scanner does not score, read by hand on 2026-09-03 and 2026-09-
 | First response as a bot | Every page returns its full HTML on the first response. No script shell, no prerender. | No finding. The content is there, it is only expensive to read. |
 | JSON-LD, product pages | Product node on all 138 pages: price 0.00, priceCurrency EUR, availability InStock. The 19 products with variants publish one node for the whole product and nothing per variant. The 12 products priced per box of 100 carry no unit. | F1 |
 | JSON-LD, home and category pages | Organization node with name and logo, no address, no taxID, no sameAs. WebSite node present. No BreadcrumbList. | F9 adds the address. The rest is recorded, no fix in this round. Completeness, not correctness. |
-| Head metadata and Open Graph | Title and description present on all seven pages read. og:image missing on the five product pages. | Recorded, no fix in this round. The missing image changes how a shared link looks, and every fact on the page is right. |
+| Head metadata and Open Graph | Title and description present on all seven pages read. og:image missing on the five product pages. | Recorded, no fix in this round. The missing image changes how a shared link looks and changes no fact on the page. |
 | HTTP response headers | Content-Type correct. No Link, no RateLimit-Policy, no security headers except HSTS. | F3 adds the Link relations. Security headers are in the internet.nl reading below. |
 | /.well-known/ | Empty. Every path under it returns the HTML 404 page with status 200. | F3 and F6 populate it. The soft 404 is F6's first line. |
 | robots.txt | The CMS default. One wildcard group, Disallow: /wp-admin/, no Sitemap line, no AI crawler, no Content-Signal. | F5 |
@@ -5670,7 +5675,7 @@ Usually the case of the extension URI is the cause. Some fix texts show an upper
 
 **What does a UCP profile declare?**
 
-A UCP profile at /.well-known/ucp lists the services the business offers, each with a transport and an endpoint. It also holds two blocks, one for capabilities and one for payment handlers. The specification requires the services and payment_handlers blocks to be present even when empty and lets the capabilities block be omitted. An empty block therefore declares nothing of its kind through UCP, which is the truthful state for a business that sells on a written quote. An empty block is not a standard statement about how the business takes payment. The business therefore says that in its own words, for example on its pages or in its ACP session messages.
+A UCP profile at /.well-known/ucp lists the services the business offers, each with a transport and usually an endpoint, which the specification marks optional. It also holds two blocks, one for capabilities and one for payment handlers. The specification requires the services and payment_handlers blocks to be present even when empty and lets the capabilities block be omitted. An empty block therefore declares nothing of its kind through UCP, which is the truthful state for a business that sells on a written quote. An empty block is not a standard statement about how the business takes payment. The business therefore says that in its own words, for example on its pages or in its ACP session messages.
 
 ## Sources
 
@@ -5695,7 +5700,7 @@ I'm Erik. I compare what your web page, its structured data and your API say abo
 
 [Request an audit](/contact)
 
-We work in writing. I reply within one business day. [Scope and pricing](/services).
+We work in writing. I send a first reply within one business day by email or Signal. [Scope and pricing](/services).
 
 Technical agent-readiness of turva.dev: 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-11-25. Business ID 3600281-7, registered in Finland, based in Tampere and run by Erik Rekola.
 
@@ -5794,7 +5799,7 @@ Send your website or API URL and the question you have. If you're unsure which s
 
 [Request an audit](/contact) [info@turva.dev](mailto:info@turva.dev)
 
-I'll reply within one business day and explain the next step.
+I'll send a first reply within one business day by email or Signal and explain the next step.
 
 ## Markdown views
 
@@ -5846,7 +5851,7 @@ only, as [the measurement post](/blog/cheaper-pages-revisited) records.
 
 Start with the question you need answered. I can audit a website or API and help implement the findings, or support your team over time.
 
-You work directly with me, in writing. I reply within one business day. All prices exclude VAT.
+You work directly with me, in writing. I send a first reply within one business day by email or Signal. All prices exclude VAT.
 
 [Choose a starting point](#choose-a-starting-point) [Read a sample audit report](/samples/audit-report)
 
@@ -6248,7 +6253,7 @@ Full detail is in the [terms and data handling](/legal).
 
 ## Tell me what you need
 
-Email [info@turva.dev](mailto:info@turva.dev) with the URL and your question. The audit has a fixed price of €4,300 plus VAT, and the day rate, the monthly price and the correction add-on price stated above are fixed as well. I'll reply within one business day with a proposed scope and start date. For the services whose price is agreed for the engagement, the same reply proposes a price.
+Email [info@turva.dev](mailto:info@turva.dev) with the URL and your question. The audit has a fixed price of €4,300 plus VAT, and the day rate, the monthly price and the correction add-on price stated above are fixed as well. I'll send a first reply by email within one business day with a proposed scope and start date. For the services whose price is agreed for the engagement, the same reply proposes a price.
 
 We work in writing. There are no calls or calendar links.
 
@@ -6381,7 +6386,7 @@ Active security testing is an add-on to an audit, priced by quote for each writt
 
 ## Tell me what you want to understand
 
-Send the URLs of up to two targets and your question to [info@turva.dev](mailto:info@turva.dev). I reply within one business day. The audit price is fixed at €4,300 plus VAT and covers up to two targets.
+Send the URLs of up to two targets and your question to [info@turva.dev](mailto:info@turva.dev). I send a first reply by email within one business day. The audit price is fixed at €4,300 plus VAT and covers up to two targets.
 
 We work in writing, with no calls or meetings.
 
@@ -6446,7 +6451,7 @@ VAT is added according to Finnish law. Reverse charge applies to business custom
 
 ## Tell me about your project
 
-Send the URL and the question you want answered to [info@turva.dev](mailto:info@turva.dev). I reply within one business day. Everything is handled in writing, and you can also use the [contact page](/contact).
+Send the URL and the question you want answered to [info@turva.dev](mailto:info@turva.dev). I send a first reply by email within one business day. Everything is handled in writing, and you can also use the [contact page](/contact).
 
 [Discuss a project](/contact)
 `,
@@ -6455,7 +6460,7 @@ Send the URL and the question you want answered to [info@turva.dev](mailto:info@
 
 Send your website or API URL and your question. If you're unsure which service fits, describe the problem in your own words.
 
-I'll reply within one business day with a proposed next step, scope and start date. We work in writing.
+I'll send a first reply within one business day by email or Signal with a proposed next step, scope and start date. We work in writing.
 
 ## Website or API audit
 
@@ -6811,7 +6816,9 @@ So OKF is not a replacement for an llms.txt or a markdown surface on a site. It 
 
 ## What to do with it today
 
-OKF is new and small, version 0.2 since July 2026, and the semantic half is still open. That makes it worth understanding now and worth watching, but early to build an entire knowledge catalog on. A site that already serves markdown to agents and keeps an llms.txt has the instinct OKF formalizes, and adopting it later will be a short step rather than a rebuild. For an audit of the data behind a site, not only the pages agents see, contact info@turva.dev.
+OKF is new and small, version 0.2 since July 2026, and the semantic half is still open. That makes it worth understanding now and worth watching, but early to build an entire knowledge catalog on. A site that already serves markdown to agents and keeps an llms.txt has the instinct OKF formalizes, and adopting it later will be a short step rather than a rebuild. For an agent-readiness audit of whether AI agents can find and read what your site and API publish, contact info@turva.dev.
+
+Corrected 2026-11-29. The closing line offered an audit of the data behind a site. The audit reads what the site and its API publish and not the data behind them, so the line now says that.
 
 ## Frequently asked
 
@@ -7771,7 +7778,7 @@ A person reads the surfaces a scanner does not score. One is whether an example 
 
 ## What an observed AI answer shows
 
-Asking a named assistant a buyer's question and recording what it says is a third kind of evidence, distinct from both of the above. It shows what that assistant retrieved and how it answered on that date, not what the site's technical readiness is. The answer can change on a later run without the site changing at all.
+Asking a named assistant a buyer's question and recording what it says is a third kind of evidence, distinct from both of the above. It shows which sources that assistant named and what it answered on that date, not what the site's technical readiness is. The answer can change on a later run without the site changing at all.
 
 ## Recording the method and the date
 
@@ -8080,7 +8087,7 @@ Publish the surfaces agents read, then measure the result. That means llms.txt, 
 
 **How does the engagement work?**
 
-Async only. No calls, no calendar links, no discovery meetings. Replies within one business day. Fixed scope per engagement, written before payment, and an open-source reference implementation you can read before deciding.
+Async only. No calls, no calendar links, no discovery meetings. First reply within one business day by email or Signal. Fixed scope per engagement, written before payment, and an open-source reference implementation you can read before deciding.
 
 ## Sources
 
@@ -8204,7 +8211,7 @@ Each one ends the purchase silently for the agent it stops. The agent does not c
 
 Whether an agent can buy is observable, the same way agent-readiness is. Declare the offer as structured data, expose a checkout an agent can call, publish the discovery files the protocols define, and back every claim with an endpoint that answers. Then test it the way an agent would, by driving the path end to end and watching where it stops.
 
-turva.dev built its own agent commerce surface this way, across A2A, AP2, ACP and x402. The default run on the independent scanner's own page checks the ACP and x402 discovery files and leaves out the A2A Agent Card and the AP2 declaration. The path stops on purpose before payment. The ACP checkout answers not_ready_for_payment and the x402 endpoint answers 402 whether or not a payment is sent, because turva.dev sells on a written quote. Tested 2026-09-28 by sending a POST to /api/acp/checkout_sessions and a GET to /x402: both answered exactly as described. The test shows where the path stops. It does not show a payment accepted or settled automatically.
+turva.dev built its own agent commerce surface this way, across A2A, AP2, ACP and x402. The default run on the independent scanner's own page reads the ACP discovery file, detects x402 by probing /api for a 402 answer, and leaves out the A2A Agent Card and the AP2 declaration. The path stops on purpose before payment. The ACP checkout answers not_ready_for_payment and the x402 endpoint answers 402 whether or not a payment is sent, because turva.dev sells on a written quote. Tested 2026-09-28 by sending a POST to /api/acp/checkout_sessions and a GET to /x402: both answered exactly as described. The test shows where the path stops. It does not show a payment accepted or settled automatically.
 
 For a website or API, the [audit](/agent-readiness-audit) covers the commerce surfaces among the rest.
 
@@ -8991,7 +8998,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.268.3",
+    "version": "3.268.4",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. It also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9313,7 +9320,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.268.3",
+  "version": "3.268.4",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10015,7 +10022,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-11-28";
+const SITEMAP_LASTMOD = "2026-11-29";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -10220,7 +10227,7 @@ function searchResponse(body: string, status: number) {
   return new Response(body, { status: status, headers: headers });
 }
 function serveSiteSearch(url: URL) {
-  const usage = "Usage: GET https://turva.dev/.well-known/search?q={query}, with the search words in q (at most " + SEARCH_MAX_QUERY + " characters) and an optional limit from 1 to " + SEARCH_MAX_LIMIT + ". The answer is Markdown. Every page is listed in https://turva.dev/llms.txt.\n";
+  const usage = "Usage: GET https://turva.dev/.well-known/search?q={query}, with the search words in q (at most " + SEARCH_MAX_QUERY + " characters) and an optional limit from 1 to " + SEARCH_MAX_LIMIT + ". The answer is Markdown. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
   const q = (url.searchParams.get("q") || "").replace(/[\x00-\x1f\x7f]+/g, " ").replace(/\s+/g, " ").trim();
   if (q === "") return searchResponse("# Search query missing\n\nThe q parameter is empty or absent.\n\n" + usage, 400);
   if (q.length > SEARCH_MAX_QUERY) return searchResponse("# Search query too long\n\nThe q parameter is longer than " + SEARCH_MAX_QUERY + " characters.\n\n" + usage, 400);
@@ -10237,7 +10244,7 @@ function serveSiteSearch(url: URL) {
   const shown = hits.slice(0, limit);
   let out = '# Search results for: "' + q.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"\n\n';
   if (hits.length === 0) {
-    out += "0 results. Keyword search over turva.dev's own pages. Every page is listed in https://turva.dev/llms.txt.\n";
+    out += "0 results. Keyword search over turva.dev's own pages. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
     return searchResponse(out, 200);
   }
   out += hits.length + (hits.length === 1 ? " result" : " results") + (hits.length > shown.length ? ", showing the first " + shown.length : "") + ". Keyword search over turva.dev's own pages.\n";
@@ -10305,7 +10312,7 @@ const META_BY_PATH = {
     title: "Why I built two Cloudflare agent features myself · turva.dev",
     description: "Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.",
     date: "2026-11-27",
-    modified: "2026-11-28",
+    modified: "2026-11-29",
     kind: "Build notes",
     image: "/og-why-i-built-two-cloudflare-agent-features-myself.jpg",
     imageAlt: "turva.dev blog card: Why I built two Cloudflare agent features myself. One Cloudflare switch removed the ETag from all 87 HTML pages.",
@@ -10543,7 +10550,7 @@ const META_BY_PATH = {
     description: "Of 567 selected company websites, 485 read Level 1 of 5, 85,5 percent. The sample is a prospecting list, and the scanner's check set changed during the study.",
     date: "2026-09-03",
     kind: "Research",
-    modified: "2026-11-21",
+    modified: "2026-11-29",
     image: "/og-website-agent-readiness-567-sites.jpg",
     imageAlt: "turva.dev blog card: 567 company sites read with one independent scanner in ten weeks: 85,5 percent at Level 1 of 5, 13,1 percent at Level 0, and the floor is the same in Finland and elsewhere.",
   },
@@ -11215,7 +11222,7 @@ function serve405(allow: string, pathLower: string) {
 // HTML page escapes it, and markdown has no escaping that a reader of the raw text sees.
 function serve404(pathname: string, request?: Request | null) {
   if ((request && wantsMarkdown(request)) || /\.md$/i.test(pathname || "")) {
-    const md = "# Page not found\n\nThis address does not exist on turva.dev. It may have moved.\n\nEvery page is listed in https://turva.dev/llms.txt, and the markdown version of each page is at its own address with .md added. Try the [home page](https://turva.dev/index.md), the [guides](https://turva.dev/guides.md) or the [blog](https://turva.dev/blog.md).\n";
+    const md = "# Page not found\n\nThis address does not exist on turva.dev. It may have moved.\n\nEvery page except the home page is listed in https://turva.dev/llms.txt, and the markdown version of each page is at its own address with .md added. Try the [home page](https://turva.dev/index.md), the [guides](https://turva.dev/guides.md) or the [blog](https://turva.dev/blog.md).\n";
     const mdHeaders = new Headers({
       "content-type": "text/markdown; charset=utf-8",
       "cache-control": "no-store",
@@ -18387,6 +18394,9 @@ const worker_default: SatisfiesExportedHandler<{ fetch(request: Request, env: En
       console.error("Worker error:", err && err.stack ? err.stack : String(err));
       const errHeaders = new Headers({ "content-type": "text/plain; charset=utf-8" });
       applySecurityHeaders(errHeaders, "default");
+      // Never cached, like the 429 above: the parity page says every response to a check is
+      // no-store, and an unhandled error is a response too (outside read 2026-11-28, F3).
+      errHeaders.set("cache-control", "no-store");
       const errResponse = new Response("Internal Server Error", { status: 500, headers: errHeaders });
       return isHead ? stripBody(errResponse) : errResponse;
     }

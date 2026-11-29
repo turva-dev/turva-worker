@@ -270,7 +270,8 @@ test("hosted validator: #Project with === is still not an H1, and a setext H2 en
 // fails until the date in the page is set to the release day and both pinned values are updated together.
 const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-11-17: F3, F1 and F7 wording and the scope line under the security scan table (Astra and buyer read, K7, K8, P2).
-const SAMPLE_REPORT_PIN = { digest: "fbfbe0fe92c9b864520031afd5551637bc4ee58a559a722cfd322d03d64392af", revised: "17 November 2026" };
+// 2026-11-29: the head metadata row now says the missing image changes no fact on the page (outside read F15).
+const SAMPLE_REPORT_PIN = { digest: "6424773be72140b16a51d6bd285b1e597f22dafcbce4ec7c48d407acd93d5040", revised: "29 November 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");
@@ -286,7 +287,8 @@ async function assertRevisionDateBoundToContent(page: string, pin: { digest: str
 
 test("page text: services reply promise, validator implementation sentence, legal re-scan window and sample dates", async () => {
   const services = await (await get("/services.md")).text();
-  assert.ok(services.includes("I reply within one business day. All prices exclude VAT."));
+  // 2026-11-29 (outside read F7): the promise names the first reply and its channels, as /contact does.
+  assert.ok(services.includes("I send a first reply within one business day by email or Signal. All prices exclude VAT."));
   assert.ok(!services.includes("I acknowledge a new message"));
   const validator = await (await get("/llms-txt-validator.md")).text();
   // 2026-11-21 (kierros 29 S1-4): the sentence names both ways implementation is sold, the audit add-on and separately scoped days.

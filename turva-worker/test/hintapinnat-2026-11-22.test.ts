@@ -5,8 +5,9 @@ import worker from "../src/worker.ts";
 // The two-target limit of the audit ("up to two targets named in the written scope, at one fixed price", as the audit
 // page words it) must stand on every surface that carries the audit price next to prose a person or an agent reads. The
 // list is the price surface list H1 to H9 of the fix round of 2026-11-22. The structured price surfaces E2 to E6 (server
-// card, OpenAPI document, x402, AP2, MPP and UCP manifests) carry numbers and no prose field, so they must not gain the
-// sentence. The cases read what the Worker serves, not the source text.
+// card, OpenAPI document, x402, AP2, MPP and UCP manifests) are machine price records: a short description field such as
+// x402's names the service and its price and is no prose a reader weighs scope by, so they must not gain the sentence.
+// The cases read what the Worker serves, not the source text.
 
 const SENTENCE = "up to two targets named in the written scope";
 

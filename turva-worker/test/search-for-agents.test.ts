@@ -39,7 +39,7 @@ test("an empty, missing or too long q answers 400 markdown that is not an HTML p
   assert.equal((await get("/.well-known/search?q=" + "a".repeat(200))).status, 200, "200 characters is the limit and passes");
 });
 
-test("a method other than GET and HEAD answers 405 with Allow", async () => {
+test("POST answers 405 with Allow naming GET and HEAD", async () => {
   const r = await get("/.well-known/search?q=llms.txt", { method: "POST", body: "x" });
   assert.equal(r.status, 405);
   assert.match(r.headers.get("allow") || "", /GET, HEAD/);

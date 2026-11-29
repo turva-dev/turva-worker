@@ -285,3 +285,28 @@ test("WL-30: the hop limit stops a long chain and an off-host redirect is refuse
   assert.equal(check(off.json, "http-status")!.status, "fail");
   assert.ok(!fetched(off.calls, "https://other-host.example/llms.txt"), "the off-host target is never fetched");
 });
+
+// ---- 2026-11-29 (outside read F3): the unhandled 500 is no-store too ----
+
+// The parity page says every response to a check carries a no-store header. The 429 branch set it
+// and the catch-all 500 did not. An env whose validator binding throws makes handleRequest fail,
+// so the request reaches the catch-all branch; without the fix cache-control is absent.
+test("F3: an exception inside handleRequest answers 500 with cache-control no-store, for GET and HEAD", async () => {
+  const throwing = new Proxy({}, {
+    get(_t, k) {
+      if (k === "RATE_LIMITER" || typeof k === "symbol") return undefined;
+      throw new Error("test: binding " + String(k) + " unavailable");
+    }
+  });
+  const errorLog = console.error;
+  console.error = () => {};
+  try {
+    for (const method of ["GET", "HEAD"]) {
+      const r = await call("https://turva.dev/llms-txt-validator?url=https://example.com/llms.txt", { method }, throwing);
+      assert.equal(r.status, 500, method);
+      assert.equal(r.headers.get("cache-control"), "no-store", method + ": the 500 must not be stored");
+    }
+  } finally {
+    console.error = errorLog;
+  }
+});
