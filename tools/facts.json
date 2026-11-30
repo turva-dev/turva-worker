@@ -3,7 +3,7 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.271.0",
+    "site": "3.271.1",
     "mcp": "1.15.7"
   },
   "mtaSts": {
