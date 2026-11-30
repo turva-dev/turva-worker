@@ -3,7 +3,7 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.272.1",
+    "site": "3.272.2",
     "mcp": "1.15.7"
   },
   "mtaSts": {
@@ -114,7 +114,7 @@
           "authMd"
         ]
       },
-      "commerceSuffix": " (optional, not scored)",
+      "commerceSuffix": " (optional)",
       "categories": [
         {
           "id": "discoverability",

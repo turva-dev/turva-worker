@@ -484,8 +484,10 @@ check(CATS.length > 0 && CATS.every((c) => typeof c.countsInScore === 'boolean')
   'every category declares countsInScore as a boolean (Tek-911)');
 check(CATS.filter((c) => c.countsInScore === true).length === 4 && CATS.filter((c) => c.countsInScore === false).map((c) => c.id).join(',') === 'commerce',
   `the scanner's page shape holds: four scored categories and commerce as the one that is not scored (scored ${CATS.filter((c) => c.countsInScore === true).map((c) => c.id).join(', ') || 'none'}; not scored ${CATS.filter((c) => c.countsInScore === false).map((c) => c.id).join(', ') || 'none'})`);
-check(COMMERCE_SUFFIX.trim().length > 0 && /not scored/.test(COMMERCE_SUFFIX),
-  `facts.json commerceSuffix says the category is not scored (saw ${JSON.stringify(iar.commerceSuffix)})`);
+// Tek-938 (2026-11-30): the suffix reads " (optional)" as the scanner's own page labels the category; that the
+// category does not count is carried by countsInScore, checked on the line above, not by the wording.
+check(COMMERCE_SUFFIX.trim().length > 0 && /\boptional\b/i.test(COMMERCE_SUFFIX),
+  `facts.json commerceSuffix marks the category optional (saw ${JSON.stringify(iar.commerceSuffix)})`);
 {
   const disc = CATS.find((c) => c.id === 'api_auth_mcp_a2a_discovery');
   check(!!disc && !/a2a/i.test(disc.label) && /skill discovery$/i.test(disc.label),

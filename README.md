@@ -154,7 +154,7 @@ isitagentready.com groups its checks into five categories. In the recorded snaps
 | Content | 100/100 |
 | Bot Access Control | 100/100 |
 | API, Auth, MCP & Skill Discovery | 100/100 |
-| Commerce (optional, not scored) | 100/100 |
+| Commerce (optional) | 100/100 |
 
 Commerce is shown for information and passes. Individual check counts are omitted because the scanner's public page and MCP interface report different check sets.
 

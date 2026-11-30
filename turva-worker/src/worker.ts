@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.272.2 - Commerce label (2026-11-30, Tek-938): the home page evidence board and the /evidence twin label the Commerce tile "Commerce (optional)", the way the scanner's own page labels it, without the words "not scored"; that Commerce does not count stays in facts.json countsInScore
 // turva.dev worker v3.272.1 - shorter home page card (2026-11-30): the third card of "See what the work looks like", My own site, keeps the evidence link, the Level 5 reading, the Cloudflare disclosure and its three links, names the run date 2026-11-29, and drops the second-run, neutral-check and Commerce details that the scanner evidence section and the linked raw response already carry
 // turva.dev worker v3.272.0 - mobile menu and blog search (2026-11-30): the nav switches to the Menu button at 900px instead of 760px, with a 12px gap when the row wraps; /nav.js closes the open menu on Escape from anywhere on the page, on a press outside the menu and when the page comes back from the back-forward cache; the /blog filter matches every word of the query in any order instead of the whole query as one string.
 // turva.dev worker v3.271.1 - the hosted llms.txt validator reads a link text with balanced or backslash-escaped brackets as CommonMark does (Tek-937, 2026-11-30): a link such as [rewrite Optional[T] to T](url) counts as a link and no longer gets the lookalike warning, a link inside a link text keeps the outer text from being a link, and unbalanced brackets still warn; mirrored in turva-llms-txt-validator 0.9.1. No page text changed, so SITEMAP_LASTMOD stays.
@@ -5873,7 +5874,7 @@ Scanner: isitagentready.com, third party, Cloudflare.
 - Content Accessibility: 100/100.
 - Bot Access Control: 100/100.
 - API, Auth, MCP & Skill Discovery: 100/100.
-- Commerce (optional, not scored): 100/100.
+- Commerce (optional): 100/100.
 
 Verified 100/100, Level 5, Agent-Native.
 
@@ -9128,7 +9129,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.272.1",
+    "version": "3.272.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9450,7 +9451,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.272.1",
+  "version": "3.272.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -13371,7 +13372,7 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
       <li class="cell"><span class="cat">Content Accessibility:</span> <span class="val">100/100.</span></li>
       <li class="cell"><span class="cat">Bot Access Control:</span> <span class="val">100/100.</span></li>
       <li class="cell"><span class="cat">API, Auth, MCP &amp; Skill Discovery:</span> <span class="val">100/100.</span></li>
-      <li class="cell"><span class="cat">Commerce (optional, not scored):</span> <span class="val">100/100.</span></li>
+      <li class="cell"><span class="cat">Commerce (optional):</span> <span class="val">100/100.</span></li>
     </ul>
     <p class="board-sum">Verified <b>100/100</b>, <span class="pill">Level 5</span>, <span class="pill">Agent-Native</span>.</p>
   </section>
