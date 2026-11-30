@@ -498,6 +498,37 @@ check(COMMERCE_SUFFIX.trim().length > 0 && /not scored/.test(COMMERCE_SUFFIX),
   const evFiles = [...new Set(evLinks.map((m) => m[0]))];
   check(evFiles.length > 0 && evFiles.every((p) => existsSync(join(ROOT, 'turva-worker/public' + p))),
     `every evidence file the sentences link exists under public/evidence (${evFiles.join(', ') || 'none'})`);
+  // Tek-934 (2026-11-30). The scanner's page sends 22 checks by default and shows five of them as optional rows
+  // that it leaves out of the category score. A buyer who opens the page sees every row, so every row stays green:
+  // the linked JSON must have every check of the default run passing (optional rows and commerce included) and
+  // the not-run checks neutral, and each category's reading computed the page's way must equal its pageReading.
+  const PS = (iar.pageShape && typeof iar.pageShape === 'object') ? iar.pageShape : {};
+  const notRun: string[] = Array.isArray(PS.notRun) ? PS.notRun.map(String) : [];
+  const optional: string[] = Array.isArray(PS.optional) ? PS.optional.map(String) : [];
+  const evJson = evFiles.filter((p) => p.endsWith('.json'));
+  check(notRun.length > 0 && optional.length > 0 && evJson.length > 0,
+    `facts.json pageShape names the not-run and optional checks, and the sentences link an evidence JSON (notRun ${notRun.length}, optional ${optional.length}, json ${evJson.length})`);
+  for (const p of evJson) {
+    let ev: any = null;
+    try { ev = JSON.parse(readFileSync(join(ROOT, 'turva-worker/public' + p), 'utf8')); } catch { ev = null; }
+    const groups: Record<string, any> = ev && ev.checks && typeof ev.checks === 'object' ? ev.checks : {};
+    const rows = Object.entries(groups).flatMap(([g, v]) =>
+      Object.entries(v && typeof v === 'object' ? v : {}).map(([n, x]: [string, any]) => ({ g, n, s: x && x.status })));
+    const ran = rows.filter((r) => !notRun.includes(r.n));
+    const notGreen = ran.filter((r) => r.s !== 'pass').map((r) => `${r.n}=${r.s}`);
+    const notRunBad = notRun.filter((n) => !rows.some((r) => r.n === n && r.s === 'neutral'));
+    check(!!ev && ev.level === 5 && ran.length > 0 && notGreen.length === 0 && notRunBad.length === 0,
+      `evidence ${p}: Level 5, every check of the page's default run passes with the optional rows and commerce, and the not-run checks are neutral (level ${ev && ev.level}, ran ${ran.length}, not pass: ${notGreen.join(', ') || 'none'}, not neutral: ${notRunBad.join(', ') || 'none'})`);
+    const unmapped = Object.keys(groups).filter((g) => !CATS.some((c) => (c as any).evidenceKey === g));
+    check(Object.keys(groups).length > 0 && unmapped.length === 0,
+      `evidence ${p}: every check group maps to a facts.json category by evidenceKey (unmapped: ${unmapped.join(', ') || 'none'})`);
+    for (const c of CATS) {
+      const inCat = ran.filter((r) => r.g === (c as any).evidenceKey && !optional.includes(r.n));
+      const reading = `${inCat.filter((r) => r.s === 'pass').length}/${inCat.length}`;
+      check(inCat.length > 0 && typeof (c as any).pageReading === 'string' && reading === (c as any).pageReading,
+        `evidence ${p}: ${c.label} reads ${reading} the page's way, facts.json pageReading ${JSON.stringify((c as any).pageReading)}`);
+    }
+  }
 }
 for (const k of Object.keys(src)) {
   check(containsAny(src[k].text, slashVariants(iar.score)), `${src[k].rel} shows ${iar.score}`);

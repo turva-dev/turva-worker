@@ -100,10 +100,26 @@
       "score": "100/100",
       "_categoryScoreComment": "The score field was added 2026-08-30. measuredAt moved from 2026-08-20 to 2026-08-30 the same day as its own change and its own deploy, because the date is mirrored on five published surfaces (worker.ts in three places, the HOME_JSON lastVerified field, README.md and docs/agent-readiness.md). Behind the date are three independent runs on the same day, and all three gave exactly what 2026-08-20 gave: Level 5/5 and every category full. So the number did not change, it was measured again, and the page's own text says that a new run is a new measurement and not a confirmation of the old one. Before that, every surface repeated the TOTAL score in every category, and the gate checked it with a line that required cell.val === iar.score. That holds only while everything passes. THE VALUE IS A SCORE OUT OF A HUNDRED, NOT CHECKS OUT OF CHECKS, and that is forced and not chosen: the scanner reports a different DENOMINATOR on its public page than on its MCP interface (commerce 5/5 against 4/4, api/auth 9 against 8), but the SHARE is the same in both, since 9/9 and 8/8 are each 100. The form 100/100 was chosen because the home page table already uses it. The field checks does not return: it is the number of checks, and verify.mts fails the run if it appears.",
       "_scoredSetComment": "Added 2026-11-24 (Tek-911). The scanner's own web page now sends a default check list that leaves out a2aAgentCard and ap2, and it marks the Commerce category optional: its checks are shown for information and do not affect the score. turva measures with that same list, because a buyer verifies a result by opening the scanner's page. So the scored categories are the four with countsInScore true, and Commerce is countsInScore false and keeps its score (the scanner still shows it). A category that does not count is always written with the suffix in commerceSuffix wherever it is listed with its score: verify.mts builds that display label from this file and compares the board, the evidence twin and the README table with it. The category id api_auth_mcp_a2a_discovery stays: it is a public key in turva-mcp's get_agent_readiness output, and renaming it would break clients for no gain. Its label follows the scanner's page, API, Auth, MCP & Skill Discovery. The old label survives only as historicalProse, which verify.mts reads for the dated sample report and nowhere else. The scanner's other surfaces (scan_site without enabledChecks, the API, its llms.txt) still describe the older shape; the UI default is the one followed.",
+      "_pageShapeComment": "Added 2026-11-30 (Tek-934). The scanner's page script read on 2026-11-30 sends 22 checks by default (every check except notRun) and shows the five in optional as rows marked OPTIONAL that it leaves out of the category score and its denominator. pageReading is the category reading the page shows for turva.dev, computed the page's way: checks in the default run, minus the optional ones, passing over all. It is not the check count Tek-296 dropped from published claims: no public sentence carries it, and it is anchored to one surface, the page, whose list turva sends through the API. verify.mts reads the evidence JSON the site links, recomputes every pageReading from it, and fails the run unless every check of the default run passes, the optional rows and commerce included, and the notRun checks are neutral.",
+      "pageShape": {
+        "notRun": [
+          "a2aAgentCard",
+          "ap2"
+        ],
+        "optional": [
+          "searchForAgents",
+          "personalAgentProtocol",
+          "oauthDiscovery",
+          "oauthProtectedResource",
+          "authMd"
+        ]
+      },
       "commerceSuffix": " (optional, not scored)",
       "categories": [
         {
           "id": "discoverability",
+          "evidenceKey": "discoverability",
+          "pageReading": "4/4",
           "label": "Discoverability",
           "countsInScore": true,
           "score": "100/100",
@@ -111,6 +127,8 @@
         },
         {
           "id": "content",
+          "evidenceKey": "contentAccessibility",
+          "pageReading": "1/1",
           "label": "Content Accessibility",
           "countsInScore": true,
           "score": "100/100",
@@ -120,6 +138,8 @@
         },
         {
           "id": "bot_access_control",
+          "evidenceKey": "botAccessControl",
+          "pageReading": "3/3",
           "label": "Bot Access Control",
           "countsInScore": true,
           "score": "100/100",
@@ -127,6 +147,8 @@
         },
         {
           "id": "api_auth_mcp_a2a_discovery",
+          "evidenceKey": "discovery",
+          "pageReading": "5/5",
           "label": "API, Auth, MCP & Skill Discovery",
           "countsInScore": true,
           "score": "100/100",
@@ -140,6 +162,8 @@
         },
         {
           "id": "commerce",
+          "evidenceKey": "commerce",
+          "pageReading": "4/4",
           "label": "Commerce",
           "countsInScore": false,
           "score": "100/100",
@@ -166,7 +190,7 @@
         },
         "readme": {
           "countSentence": "groups its checks into {countWord} categories",
-          "allSentence": "passes every scored check and every commerce check the scanner's default run includes"
+          "allSentence": "passes every check the scanner's default run includes, optional rows and commerce included"
         }
       }
     }

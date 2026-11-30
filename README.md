@@ -146,7 +146,7 @@ The published turva.dev reference build recorded 100/100, Level 5 Agent-Native o
 
 ### isitagentready.com category breakdown
 
-isitagentready.com groups its checks into five categories. turva.dev passes every scored check and every commerce check the scanner's default run includes in the recorded snapshot. Four of the five count toward the score. Commerce is optional on the scanner's page and does not count.
+isitagentready.com groups its checks into five categories. In the recorded snapshot turva.dev passes every check the scanner's default run includes, optional rows and commerce included. Four of the five categories count toward the score. Commerce is optional on the scanner's page and does not count. Several checks across the Content and API categories also appear on the page as optional rows that stay out of the score.
 
 | Category | Result |
 | --- | --- |
