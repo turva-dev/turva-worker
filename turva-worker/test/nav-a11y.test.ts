@@ -113,9 +113,9 @@ test("the example pre blocks on the two tool pages, the blog posts and /badge ca
 // node:test run has no layout engine; the measured side of each case is in the batch notes.
 const workerSrc = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
 
-test("K1 and K2: the 760px nav rule lets the row wrap and declares no horizontal padding", () => {
-  const m = /@media \(max-width:760px\)\{\.turva-nav\{([^}]*)\}/.exec(workerSrc);
-  assert.ok(m, "the 760px .turva-nav rule exists");
+test("K1 and K2: the 900px nav rule lets the row wrap and declares no horizontal padding", () => {
+  const m = /@media \(max-width:900px\)\{\.turva-nav\{([^}]*)\}/.exec(workerSrc);
+  assert.ok(m, "the 900px .turva-nav rule exists");
   const body = m[1];
   assert.ok(!/flex-wrap:\s*nowrap/.test(body), "nowrap pushes the Menu button off screen at 200% text");
   assert.ok(/flex-wrap:\s*wrap/.test(body), "the row may wrap");
@@ -125,9 +125,9 @@ test("K1 and K2: the 760px nav rule lets the row wrap and declares no horizontal
   assert.ok(!/(^|;)\s*padding:\s*\S+\s+\S+/.test(body), "no two-value padding shorthand");
   assert.ok(/padding-block:\s*10px/.test(body), "the vertical 10px stays");
   // When the row wraps, justify-content:space-between would put the lone Menu item at the left edge (Tek-355: logo left, Menu right).
-  const media = workerSrc.slice(workerSrc.indexOf("@media (max-width:760px){.turva-nav{"));
+  const media = workerSrc.slice(workerSrc.indexOf("@media (max-width:900px){.turva-nav{"));
   const nm = /\.turva-nav \.nv-mobile\{([^}]*)\}/.exec(media);
-  assert.ok(nm && /margin-left:\s*auto/.test(nm[1]), "the 760px .nv-mobile rule carries margin-left:auto: " + (nm && nm[1]));
+  assert.ok(nm && /margin-left:\s*auto/.test(nm[1]), "the 900px .nv-mobile rule carries margin-left:auto: " + (nm && nm[1]));
 });
 
 test("K3: .board-src may break the scanner host name", () => {

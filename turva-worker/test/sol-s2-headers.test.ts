@@ -190,9 +190,51 @@ test("WL-20: focusout closes the menu for an outside target and for a null targe
 
 test("WL-20: Escape still closes the menu and returns focus to the summary", async () => {
   const h = await navHarness();
-  h.fire("keydown", { key: "Escape" });
+  // The listener is on the document: a key event from inside the menu bubbles there, and one that
+  // starts at the body (Safari leaves focus there after a press on the summary) reaches it too.
+  h.fireDoc("keydown", { key: "Escape" });
   assert.equal(h.details.open, false);
   assert.equal(h.summary.focused, 1);
+});
+
+test("the mobile menu closes on a press outside it, not on a press inside it", async () => {
+  const inner = {};
+  let h = await navHarness();
+  h.inside.add(inner);
+  h.fireDoc("pointerdown", { target: inner });
+  assert.equal(h.details.open, true, "a press inside the menu keeps it open");
+  h.fireDoc("pointerdown", { target: {} });
+  assert.equal(h.details.open, false, "a press outside the menu closes it with no focus change");
+});
+
+test("the mobile menu closes when the page returns from the back-forward cache", async () => {
+  const js = await (await call("https://turva.dev/nav.js")).text();
+  const details: any = { open: true, querySelector: () => null, contains: () => false, addEventListener() {} };
+  const doc: any = { querySelector: () => details, hasFocus: () => true, addEventListener() {} };
+  const winListeners: Record<string, (e: any) => void> = {};
+  const win = { addEventListener: (t: string, fn: (e: any) => void) => { winListeners[t] = fn; } };
+  new Function("document", "window", js)(doc, win);
+  winListeners.pageshow({ persisted: false });
+  assert.equal(details.open, true, "a first load leaves the menu alone");
+  winListeners.pageshow({ persisted: true });
+  assert.equal(details.open, false, "a restored page comes back with the menu closed");
+});
+
+test("the blog filter matches every word of the query in any order", async () => {
+  const js = await (await call("https://turva.dev/blog-filter.js")).text();
+  const mk = (search: string) => ({ hidden: false, getAttribute: (n: string) => (n === "data-search" ? search : "Research") });
+  const posts = [mk("cloudflare switches removed the etag"), mk("cloudflare runs the scanner"), mk("tla+ models")];
+  const el = (): any => ({ hidden: true, textContent: "", value: "", addEventListener(this: any, t: string, fn: () => void) { this[t] = fn; }, querySelectorAll: () => [], focus() {} });
+  const els: Record<string, any> = { bfilter: el(), bsearch: el(), bcount: el(), bempty: el(), bclear: el() };
+  const doc = { getElementById: (id: string) => els[id], querySelectorAll: () => posts };
+  new Function("document", js)(doc);
+  const search = (q: string) => { els.bsearch.value = q; els.bsearch.input(); return posts.map((p) => !p.hidden); };
+  assert.deepEqual(search("etag cloudflare"), [true, false, false], "both words, apart and in the other order");
+  assert.deepEqual(search("cloudflare"), [true, true, false]);
+  assert.deepEqual(search("  tla+   models "), [false, false, true], "extra spaces are not words");
+  assert.deepEqual(search("cloudflare zebra"), [false, false, false]);
+  assert.equal(els.bcount.textContent, "0 articles.");
+  assert.equal(els.bempty.hidden, false);
 });
 
 // ---- WL-23: a request body stream that errors answers 400 with no-store ----

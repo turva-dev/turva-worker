@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.272.0 - mobile menu and blog search (2026-11-30): the nav switches to the Menu button at 900px instead of 760px, with a 12px gap when the row wraps; /nav.js closes the open menu on Escape from anywhere on the page, on a press outside the menu and when the page comes back from the back-forward cache; the /blog filter matches every word of the query in any order instead of the whole query as one string.
 // turva.dev worker v3.271.1 - the hosted llms.txt validator reads a link text with balanced or backslash-escaped brackets as CommonMark does (Tek-937, 2026-11-30): a link such as [rewrite Optional[T] to T](url) counts as a link and no longer gets the lookalike warning, a link inside a link text keeps the outer text from being a link, and unbalanced brackets still warn; mirrored in turva-llms-txt-validator 0.9.1. No page text changed, so SITEMAP_LASTMOD stays.
 // turva.dev worker v3.271.0 - K8 standards changes (2026-11-30): the hosted llms.txt validator follows llms.txt v2.1, so a relative link passes with a note when no Base URL line names its base, an invalid Base URL line warns, and H3 or deeper headings before the first H2 no longer count as out of place (P1); /guides/llms-txt adds v2.1 and a FAQ answer; text fixes with dated Updated notes in six posts (Shopify agentic checkout rename, the ChatGPT checkout setting and the four channels' regional conditions read on 30 November, the Monetization Gateway beta, Web Bot Auth draft-01 key address and signing on request, Project Glasswing Specialized Access, the SSH pilot sentence, the validator launch post); /guides/agentic-resource-discovery says AI Catalog v0.9 makes displayName optional and still defines ai-catalog.json as its own path; SITEMAP_LASTMOD moves to 2026-11-30.
 // turva.dev worker v3.270.2 - the MCP server card moves to MCP 1.15.7 after the agent-readiness note of turva-mcp says the scanner's page also shows optional rows outside the score in two other categories and that every check of the page's default run passes in the recorded reading (Tek-934, Tek-935); only the two version fields of the card change, and the OpenAPI and A2A card versions follow the site
@@ -9126,7 +9127,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.271.1",
+    "version": "3.272.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9448,7 +9449,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.271.1",
+  "version": "3.272.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -13465,7 +13466,7 @@ ${footerHtml()}
 
 // Defined before CARDPAGE_CSS on purpose: that constant is built at module load and reads this one.
 const NAV_MOBILE_CSS = `.turva-nav .nv-mobile{display:none;}
-@media (max-width:760px){.turva-nav{flex-wrap:wrap;justify-content:space-between;position:relative;padding-block:10px;}.turva-nav > ul.nv-menu{display:none;}.turva-nav .nv-mobile{display:block;flex:0 0 auto;margin-left:auto;}.turva-nav .nv-mobile summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,0.24);border-radius:7px;color:#F2F4F3;font-weight:600;font-size:.875rem;user-select:none;}.turva-nav .nv-mobile summary::-webkit-details-marker{display:none;}.turva-nav .nv-mobile summary::after{content:"+";content:"+" / "";font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;line-height:1;}.turva-nav .nv-mobile[open] summary::after{content:"\\2212";content:"\\2212" / "";}.turva-nav .nv-mobile summary:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}.turva-nav .nv-mobile .nv-list{position:absolute;left:0;right:0;top:100%;z-index:10;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:0;background:#0A1316;border-bottom:0.5px solid rgba(255,255,255,0.14);padding:6px 0 10px;box-shadow:0 14px 30px rgba(0,0,0,0.35);}.turva-nav .nv-mobile .nv-list li{margin:0;}.turva-nav .nv-mobile .nv-list a{display:block;box-sizing:border-box;min-height:44px;padding:12px clamp(16px,4vw,24px);font-size:1rem;color:#F2F4F3;}.turva-nav .nv-mobile .nv-list a[aria-current]{color:#5DF18F;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:#5DF18F;}}`;
+@media (max-width:900px){.turva-nav{flex-wrap:wrap;justify-content:space-between;position:relative;gap:12px;padding-block:10px;}.turva-nav > ul.nv-menu{display:none;}.turva-nav .nv-mobile{display:block;flex:0 0 auto;margin-left:auto;}.turva-nav .nv-mobile summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,0.24);border-radius:7px;color:#F2F4F3;font-weight:600;font-size:.875rem;user-select:none;}.turva-nav .nv-mobile summary::-webkit-details-marker{display:none;}.turva-nav .nv-mobile summary::after{content:"+";content:"+" / "";font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;line-height:1;}.turva-nav .nv-mobile[open] summary::after{content:"\\2212";content:"\\2212" / "";}.turva-nav .nv-mobile summary:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}.turva-nav .nv-mobile .nv-list{position:absolute;left:0;right:0;top:100%;z-index:10;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:0;background:#0A1316;border-bottom:0.5px solid rgba(255,255,255,0.14);padding:6px 0 10px;box-shadow:0 14px 30px rgba(0,0,0,0.35);}.turva-nav .nv-mobile .nv-list li{margin:0;}.turva-nav .nv-mobile .nv-list a{display:block;box-sizing:border-box;min-height:44px;padding:12px clamp(16px,4vw,24px);font-size:1rem;color:#F2F4F3;}.turva-nav .nv-mobile .nv-list a[aria-current]{color:#5DF18F;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:#5DF18F;}}`;
 // Hoisted 2026-09-25 (Tek-475, K5-P1, approved round 19): the .turva-nav skeleton
 // below was written three times, byte-identical, in serveGuideHtml, serveHomeHtml and
 // CARDPAGE_CSS. Defined here, right after NAV_MOBILE_CSS and before CARDPAGE_CSS, for
@@ -18123,9 +18124,14 @@ const BLOG_FILTER_JS = `(function () {
   var kind = "";
   function apply() {
     var q = input.value.trim().toLowerCase();
+    // Every word must be in the title or summary, in any order, so "etag cloudflare" finds the
+    // post that has both words apart.
+    var words = q ? q.split(/ +/) : [];
     var n = 0;
     posts.forEach(function (p) {
-      var ok = (!kind || p.getAttribute("data-kind") === kind) && (!q || (p.getAttribute("data-search") || "").indexOf(q) !== -1);
+      var hay = p.getAttribute("data-search") || "";
+      var ok = !kind || p.getAttribute("data-kind") === kind;
+      for (var i = 0; ok && i < words.length; i++) ok = hay.indexOf(words[i]) !== -1;
       p.hidden = !ok;
       if (ok) n++;
     });
@@ -18152,7 +18158,8 @@ const BLOG_FILTER_JS = `(function () {
 `;
 
 // Served at /nav.js, allowed by script-src 'self'. Closes the mobile menu (details.nv-mobile) on
-// Escape, returning focus to its summary, and when focus leaves the details element, so an open
+// Escape, returning focus to its summary, when focus leaves the details element, on a press
+// outside it and when the page comes back from the back-forward cache, so an open
 // menu never keeps covering the focused control behind it (WCAG 2.4.11). No library, no CSP
 // change, no inline script. Backticks and a dollar-brace pair stay out of this literal so the
 // served bytes are the source bytes. The page works without it: the menu still opens and closes.
@@ -18160,7 +18167,9 @@ const NAV_JS = `(function () {
   var d = document.querySelector("details.nv-mobile");
   if (!d) return;
   var s = d.querySelector("summary");
-  d.addEventListener("keydown", function (e) {
+  // On the document, not the menu: Safari does not focus the summary on a press, so the key event
+  // of a menu opened by a press starts at the body and never passes through the menu.
+  document.addEventListener("keydown", function (e) {
     if ((e.key === "Escape" || e.key === "Esc") && d.open) {
       d.open = false;
       if (s) s.focus();
@@ -18170,6 +18179,11 @@ const NAV_JS = `(function () {
   // button on click), so a null target during a press is not the focus leaving.
   var pressed = false;
   d.addEventListener("pointerdown", function () { pressed = true; });
+  // A press outside the menu closes it. focusout alone misses this when nothing in the menu holds
+  // focus, which is the usual state after a press on the summary in Safari and on a touch screen.
+  document.addEventListener("pointerdown", function (e) {
+    if (d.open && e.target && !d.contains(e.target)) d.open = false;
+  });
   document.addEventListener("pointerup", function () { pressed = false; });
   document.addEventListener("pointercancel", function () { pressed = false; });
   d.addEventListener("focusout", function (e) {
@@ -18180,6 +18194,11 @@ const NAV_JS = `(function () {
     // it (a window switch), which is not a reason to close.
     if (to ? !d.contains(to) : !pressed && document.hasFocus()) d.open = false;
   });
+  // A page restored from the back-forward cache comes back as it was left, with the menu open
+  // over the content after a menu link and the back button.
+  if (typeof window !== "undefined") {
+    window.addEventListener("pageshow", function (e) { if (e.persisted) d.open = false; });
+  }
 })();
 `;
 
