@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.270.1 - audit round 31 fixes (2026-11-29): a new unedited scanner raw response /evidence/isitagentready-turva-dev-2026-11-29.json, the front page and two guides carry the 2026-11-29 measurement date and a neutral sentence, corrections in three posts (the AI patch surge numbers, the runtime attestation post, the TLA+ in numbers post), the OpenAPI info description says This document also lists, the MCP card version moves to 1.15.6
 // turva.dev worker v3.270.0 - outside-read fixes: the WebMCP get_services advisory price carries the first-month opt-out (CSP hash moved), the front page advisory lines name it, /contact description names email or Signal, two guide lines narrowed, OpenAPI 500 and 400 bodies and Markdown negotiation, the x402 priceNote scoped to the three services, /legal says up to two documents and the in-process read of turva.dev, the parity page points to Accept: application/json when the JSON is not embedded, and the llms.txt validator no longer reads a heading line inside a raw HTML block as a misplaced heading; two research posts (567 sites, Finnish B2B) no longer say a person can use the sites without trouble, which the scan did not test; the brief page contact line names the first reply and its channel; MCP card 1.15.5.
 // turva.dev worker v3.269.1 - US spelling in /blog/four-more-outside-reads-of-my-tla-plus-models (neighbor, modeled).
 // turva.dev worker v3.269.0 - new Lab notes post /blog/four-more-outside-reads-of-my-tla-plus-models (2026-11-29), four more outside reads of my TLA+ models (rounds 5 to 8), with its OG card, a new first Blog line in LLMS_TXT (re-sign), its /blog index row (52 articles), META_BY_PATH, CANONICAL_PATHS and SITEMAP_ENTRIES rows. SITEMAP_LASTMOD stays, because no non-blog page text changed.
@@ -1768,6 +1769,8 @@ Updated 2026-10-31. The section on the outside reviews now also reports a second
 
 Corrected 2026-11-02. A sentence defined a vacuity check as showing that a property can fail at all. In the literature vacuity means a property that holds trivially, so the sentence now says this registry uses the word for that negative control.
 
+Updated 2026-11-29. This post called itself the fourth and last part and said that no fifth review was planned. Four more outside reviews followed from 17 to 25 November, and [Four more outside reads of my TLA+ models](/blog/four-more-outside-reads-of-my-tla-plus-models) reports them. The text above is left as it was written.
+
 ## Related
 
 - [Twelve days of TLA+ on my own tools](/blog/twelve-days-of-tla-plus)
@@ -3380,7 +3383,7 @@ This article examines what a TRACE Trust Record attests to, and why runtime evid
 | At Level 1 and above, a signed report from the processor showing where it ran | Whether the tool it called should have been callable at all, or whether the decision boundary around it was written down anywhere |
 | At Level 2, that the record has not been altered since it was logged in a transparency log | The state of the machine that produced the report, even when the producer checked it |
 
-The Linux Foundation now governs TRACE, short for Trust, Runtime Attestation and Compliance Evidence. OPAQUE contributed the specification, announced on 25 August 2026, and developed it together with AMD, Intel, Microsoft and the Technology Innovation Institute. The idea is one signed artifact, called a Trust Record, that says which model ran, on what hardware, under which policy, against which class of data and which tools it called. The point of signing it inside a trusted execution environment is that, at Level 1 and above, the record also carries a signed report from the processor showing where it ran. At Level 2 it is also published to an append-only log that others can audit. An ordinary audit log is written by the system being audited. This one is not.
+The Linux Foundation now governs TRACE, short for Trust, Runtime Attestation and Compliance Evidence. OPAQUE contributed the specification, announced on 25 August 2026, and developed it together with AMD, Intel, Microsoft and the Technology Innovation Institute. The idea is one signed artifact, called a Trust Record, that says which model ran, on what hardware, under which policy, against which class of data and which tools it called. The point of signing it inside a trusted execution environment is that, at Level 1 and above, the record also carries a signed report from the processor showing where it ran. At Level 2 it is also published to an append-only log that others can audit, so at that level the record no longer rests only on the system being audited.
 
 That is a real distinction and it is the same distinction my own work rests on. A number someone reports about themselves is a claim. A number a third party can check is evidence. TRACE moves runtime logging from the first category toward the second.
 
@@ -3435,6 +3438,8 @@ Corrected 2026-11-02. A sentence called the download figure the contributing ven
 Corrected 2026-11-04. The table's first column was headed "establishes", and its first row stated which model ran without naming a level. At Level 0 a privileged operator can produce a valid-looking record for a run that never happened, so the header now says attests and the first row says it is a claim at that level. No other claim changed.
 
 Corrected 2026-11-28. A sentence and a table row said that at Level 1 and above the operator cannot rewrite the record afterwards. The TRACE trust levels page gives Level 1 a signed report from the processor and leaves the append-only log to Level 2, so both now say that.
+
+Corrected 2026-11-29. A paragraph ended with "An ordinary audit log is written by the system being audited. This one is not." That holds only for the Level 2 log, and the post itself says a privileged operator can produce a valid-looking Level 0 record, so the sentence now says it of Level 2.
 
 ## Related
 
@@ -4068,9 +4073,9 @@ This explains capacity. It is not proof of cause. Microsoft's own post attribute
 
 MDASH is over a hundred agents, multi-model debate across model families, and a separate pipeline that proves candidates before a human ever sees them. Microsoft reports it at 88,45 % on [CyberGym](https://arxiv.org/abs/2506.02548), a benchmark for real-world vulnerability discovery, in its [12 May 2026 announcement](https://www.microsoft.com/en-us/security/blog/2026/05/12/defense-at-ai-speed-microsofts-new-multi-model-agentic-security-system-tops-leading-industry-benchmark/). Anthropic's gated frontier model, Claude Mythos, is reported at 83,1 % on the same benchmark; the same Microsoft post names that figure as the entry just below its own, and [GeekWire's coverage](https://www.geekwire.com/2026/microsofts-multi-agent-ai-system-tops-anthropics-mythos-on-cybersecurity-benchmark/) attributes it to Mythos.
 
-I am not going to tell you the orchestration layer beats the model. Those two figures come from two different parties. Microsoft names its side of the setup, the CyberGym default level 1 configuration across 1507 tasks from 188 OSS-Fuzz projects, but Anthropic's system card gives only part of its setup for Mythos, pass@1 over the same 1507 tasks with no extended thinking, and does not name the CyberGym difficulty level, so the two scores cannot be assumed to share a setup, and a gap of 5,35 percentage points does not show that either approach is better. What the pair does establish is an order of magnitude: an orchestration layer running an ensemble, distilled models included, lands in the same range as the most capable model anyone has built.
+I am not going to tell you the orchestration layer beats the model. Those two figures come from two different parties. Microsoft names its side of the setup, the CyberGym default level 1 configuration across 1507 tasks from 188 OSS-Fuzz projects, but Anthropic's system card gives only part of its setup for Mythos, pass@1 over the same 1507 tasks with no extended thinking, and does not name the CyberGym difficulty level, so the two scores cannot be assumed to share a setup, and a gap of 5,35 percentage points does not show that either approach is better. What the pair does establish is an order of magnitude: an orchestration layer running an ensemble, distilled models included, lands in the same range as Anthropic's gated frontier model.
 
-That has a consequence worth sitting with. Access to Mythos is controlled by Anthropic under Project Glasswing. Orchestration is controlled by nobody, and it is described in a public blog post. If the scaffolding carries that much of the capability, the interesting question is not how far open weights trail the frontier model. It is how far an open harness trails MDASH. Scaffolding is cheaper to copy than a frontier model.
+That has a consequence worth sitting with. Anthropic gives access to Claude Mythos Preview through its [Project Glasswing](https://www.anthropic.com/glasswing) and writes that it does not plan to make that model generally available. Orchestration is controlled by nobody, and it is described in a public blog post. If the scaffolding carries that much of the capability, the interesting question is not how far open weights trail the frontier model. It is how far an open harness trails MDASH. Scaffolding is cheaper to copy than a frontier model.
 
 ## The same technology closed a bug bounty
 
@@ -4115,6 +4120,8 @@ Corrected 2026-10-23. The bounty section said curl had no money to fund a filter
 Corrected 2026-11-02. The table gave 33,4 % of the July 2025 CVEs as rated Moderate. Recounted from Microsoft's CVRF data as pulled on 14 October 2026, 225 of the 527 CVEs this post counted have Moderate as their first severity rating, which is 42,7 %, and I could not reproduce 33,4 % by any rule I tried. The table and the sentence under it now carry the recount. The July 2026 figure is unchanged. A section also stated as fact that the bugs were discoverable the entire time. Microsoft's figures are recall on 28 and 7 confirmed cases, so that sentence and the next paragraph now mark it as my reading.
 
 Corrected 2026-11-04. A sentence said the supply of findable bugs tripled, with the words "Instead it tripled", and the heading above it said the well did not run dry. The post counts CVEs in monthly Microsoft documents, about 3,0 times the eight-month sample baseline and about 2,7 times the 21-month average. The sentence now says the count rose and marks what follows about supply as my reading, and the heading names the count. No count changed.
+
+Corrected 2026-11-29. Two sentences claimed more than the post's sources. One said the orchestration layer lands in the same range as "the most capable model anyone has built", and one said that access to Mythos "is controlled by Anthropic under Project Glasswing" without a source. The first now names Anthropic's gated frontier model, and the second cites Anthropic's Project Glasswing page, which says the initiative gives access to Claude Mythos Preview and that Anthropic does not plan to make it generally available.
 
 ## Related
 
@@ -5800,7 +5807,7 @@ I'm Erik. I compare what your web page, its structured data and your API say abo
 
 We work in writing. I send a first reply within one business day by email or Signal. [Scope and pricing](/services).
 
-Technical agent-readiness of turva.dev: 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-11-25. Business ID 3600281-7, registered in Finland, based in Tampere and run by Erik Rekola.
+Technical agent-readiness of turva.dev: 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-11-29. Business ID 3600281-7, registered in Finland, based in Tampere and run by Erik Rekola.
 
 Example from a fictional audit, finding F1.
 
@@ -5839,9 +5846,9 @@ Sample report. See how I explain a finding, show the evidence and describe the f
 
 Research. Read what I measured across company websites and AI assistants. Each study includes its methods, dates and limits. These are research observations, not client results. [Website agent-readiness study](/blog/website-agent-readiness-567-sites), [What AI assistants call an agent-readiness audit](/blog/what-ai-assistants-call-an-agent-readiness-audit) and [Thirty days after the brief](/blog/thirty-days-after-the-brief).
 
-My own site. I use turva.dev to put this work into practice. You can inspect the source code and the published checks. The [public scanner](https://isitagentready.com/) link opens the scanner's start page, where you can run a new check of your own. That page does not show the recorded result below. I publish [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-11-25.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. A second run a few seconds later returned the same result. It shows Level 5 with every scored check passing. Commerce is optional on that page, so its checks are shown for information and do not count toward the score. Cloudflare runs the scanner and also hosts this site. You can also [read the source](https://github.com/turva-dev/turva-worker).
+My own site. I use turva.dev to put this work into practice. You can inspect the source code and the published checks. The [public scanner](https://isitagentready.com/) link opens the scanner's start page, where you can run a new check of your own. That page does not show the recorded result below. I publish [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-11-29.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. A second run a few seconds later returned the same result. It shows Level 5 with every scored check passing. The two checks that page leaves out of its default run, A2A Agent Card and AP2, appear in the file as neutral and do not count. Commerce is optional on that page, so its checks are shown for information and do not count toward the score. Cloudflare runs the scanner and also hosts this site. You can also [read the source](https://github.com/turva-dev/turva-worker).
 
-Independent agent-readiness scan of turva.dev. Measured 2026-11-25.
+Independent agent-readiness scan of turva.dev. Measured 2026-11-29.
 
 Scanner: isitagentready.com, third party, Cloudflare.
 
@@ -5853,7 +5860,7 @@ Scanner: isitagentready.com, third party, Cloudflare.
 
 Verified 100/100, Level 5, Agent-Native.
 
-I also publish the site's security checks. Hardenize reads the domain's security configuration, and Internet.nl tests the website and the mail against current internet standards. They measure different things from the agent-readiness scan, and like it they are measurable rather than asserted. I measured all three on 2026-11-15. I measured the scanner again on 2026-11-25, and the reading above is that later one.
+I also publish the site's security checks. Hardenize reads the domain's security configuration, and Internet.nl tests the website and the mail against current internet standards. They measure different things from the agent-readiness scan, and like it they are measurable rather than asserted. I measured all three on 2026-11-15. I measured the scanner again on 2026-11-29, and the reading above is that later one.
 
 - Hardenize: all 24 categories passed. [hardenize.com/report/turva.dev](https://www.hardenize.com/report/turva.dev)
 - Internet.nl website test: 98/100. [internet.nl/site/turva.dev](https://internet.nl/site/turva.dev/)
@@ -7167,13 +7174,13 @@ Observed AI answers are a third kind of evidence, separate from the scan and the
 
 ## Findings and verification
 
-Each scored check passes or fails. The scanner also reports some checks as information only, marked OK or INFO, and those carry no score. Each failure comes with a concrete fix instruction or the reason the gap is left open, plus a link to this site's guide for that surface where one exists. Your own team can do the work from the report, so implementation is optional.
+Each scored check passes or fails. The scanner also reports some checks as information only, marked OK or INFO, and those carry no score. A check a run leaves out is marked neutral in the scanner's raw response and does not count either. Each failure comes with a concrete fix instruction or the reason the gap is left open, plus a link to this site's guide for that surface where one exists. Your own team can do the work from the report, so implementation is optional.
 
-turva.dev applies the same standard to its own site. Measured by an independent scanner, turva.dev reaches 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-11-25. The scanner's public link opens its start page, where anyone can run a new check. That page does not keep the result recorded here.
+turva.dev applies the same standard to its own site. Measured by an independent scanner, turva.dev reaches 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-11-29. The scanner's public link opens its start page, where anyone can run a new check. That page does not keep the result recorded here.
 
-turva.dev publishes [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-11-25.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. A second run a few seconds later returned the same result. Commerce is optional on that page, so the scanner shows its checks for information and does not count them toward the score. Cloudflare runs the scanner and also hosts turva.dev.
+turva.dev publishes [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-11-29.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. A second run a few seconds later returned the same result. The two checks that page leaves out of its default run, A2A Agent Card and AP2, appear in the file as neutral and do not count. Commerce is optional on that page, so the scanner shows its checks for information and does not count them toward the score. Cloudflare runs the scanner and also hosts turva.dev.
 
-The 2026-11-25 reading is one scan on one day against one named scanner. It does not stand in for manual review or for how an assistant answers a buyer's question. It counts as one input among the three above, not a summary of all of them. A rescan after a fix shows whether that fix passed. The audit a client receives runs the same three kinds of check against their site.
+The 2026-11-29 reading is one scan on one day against one named scanner. It does not stand in for manual review or for how an assistant answers a buyer's question. It counts as one input among the three above, not a summary of all of them. A rescan after a fix shows whether that fix passed. The audit a client receives runs the same three kinds of check against their site.
 
 ## How do I audit my website for AI agent readiness?
 
@@ -7882,7 +7889,7 @@ Asking a named assistant a buyer's question and recording what it says is a thir
 
 Each conclusion should say which of the three it rests on and when it was taken. This is the standard turva.dev applies to its own site. An audit reports the exact checks that pass or fail. Each failure comes with a concrete fix or the reason the gap is left open. The categories the report named are the ones a later scan is checked against.
 
-Measured by an independent scanner, turva.dev reaches 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-11-25. The scanner's public link opens its start page, where anyone can run a new check. That page does not keep the result recorded here. turva.dev publishes [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-11-25.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. A second run a few seconds later returned the same result. A later scan can read a different check set, so it is reported as a new measurement and never as a re-confirmation of the old one.
+Measured by an independent scanner, turva.dev reaches 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-11-29. The scanner's public link opens its start page, where anyone can run a new check. That page does not keep the result recorded here. turva.dev publishes [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-11-29.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. A second run a few seconds later returned the same result. The two checks that page leaves out of its default run, A2A Agent Card and AP2, appear in the file as neutral and do not count. A later scan can read a different check set, so it is reported as a new measurement and never as a re-confirmation of the old one.
 
 For an audit that reports measured results, naming the method behind each one, contact info@turva.dev.
 
@@ -9096,8 +9103,8 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.270.0",
-    "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. It also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
+    "version": "3.270.1",
+    "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
   },
@@ -9239,7 +9246,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Zk0KEjfitHuiZUWdgsBpBKMsELaYo-PDzqEajhqoGyIPb30VB7dbUOIF_eJh0PaYEDj8uNvoRtISw1FiY76FBA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"gzQqaQaJDfs0Lnkqwf9FTwuJl7PxgPwj8Blu3Bi9D-8ZfMArLVDkIBe57Cm7VDgo3Q-CvbVrsQzNxbGOAUdDAA\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"mjrLkP8eVkthxBvNteXXaKLxCrutXjgE06boIQkAIdDMBzkT2kqwmxMUYUQv-IF05AdYyR0SrVBFXSXawRfCDg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"gzQqaQaJDfs0Lnkqwf9FTwuJl7PxgPwj8Blu3Bi9D-8ZfMArLVDkIBe57Cm7VDgo3Q-CvbVrsQzNxbGOAUdDAA\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9253,7 +9260,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.5",
+  "version": "1.15.6",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9262,7 +9269,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.5",
+    "version": "1.15.6",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
@@ -9418,7 +9425,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.270.0",
+  "version": "3.270.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -9518,7 +9525,7 @@ const AI_CATALOG = JSON.stringify({
       "displayName": "turva.dev MCP server",
       "type": "application/mcp-server-card+json",
       "url": "https://turva.dev/.well-known/mcp/server-card.json",
-      "description": "Public read-only MCP server: service catalog, own agent-readiness scores, security evidence, engagement principles."
+      "description": "Public read-only MCP server: service catalog, own agent-readiness scores, security evidence, engagement principles, contact and privacy details, a page index and page markdown."
     },
     {
       "identifier": "urn:air:turva.dev:agent:a2a",
@@ -10491,7 +10498,7 @@ const META_BY_PATH = {
     title: "TLA+ on my own tools, in numbers · turva.dev",
     description: "Four outside reviews raised 189 claims and none was refuted, which says little, and a full mutation run caught 1 002 of 1 002 in 64 minutes.",
     date: "2026-10-22",
-    modified: "2026-11-02",
+    modified: "2026-11-29",
     kind: "Lab notes",
     image: "/og-tla-plus-in-numbers.jpg",
     imageAlt: "TLA+ on my own tools, in numbers, a turva.dev lab note that closes the series with timeline, reviews, mutation runs and cost.",
@@ -10666,7 +10673,7 @@ const META_BY_PATH = {
     titleTag: "TRACE runtime attestation and its limits · turva.dev",
     description: "This article examines what a TRACE Trust Record attests to, and why runtime evidence does not itself establish the right permissions or correct decisions.",
     date: "2026-08-30",
-    modified: "2026-11-28",
+    modified: "2026-11-29",
     kind: "Protocol notes",
     image: "/og-trace-runtime-attestation.jpg",
     imageAlt: "turva.dev blog card: The Linux Foundation now governs TRACE. Its own documentation is where the limits are: three trust levels, and Level 0 records a privileged operator can forge.",
@@ -10750,7 +10757,7 @@ const META_BY_PATH = {
     description: "A comparison of selected Microsoft security-update datasets examines changes in reported vulnerability counts and severity, with the comparison limits stated.",
     date: "2026-07-15",
     kind: "Research",
-    modified: "2026-11-04",
+    modified: "2026-11-29",
     image: "/og-measuring-the-ai-patch-surge.jpg",
     imageAlt: "turva.dev blog card: Microsoft said the patches would get bigger. I measured how much bigger. Twelve months of MSRC data: the July package is 3,0 times the sampled baseline, and the CVE mix moved the severity figures."
   },
@@ -11606,7 +11613,7 @@ function serveMtaStsPolicy() {
   return new Response(MTA_STS_POLICY, { status: 200, headers });
 }
 
-const HOME_JSON = JSON.stringify({ "name": "turva.dev", "url": "https://turva.dev/", "description": "Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.", "founder": "Erik Rekola", "location": { "city": "Tampere", "country": "FI" }, "businessId": "3600281-7", "email": "info@turva.dev", "signal": "https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK", "sameAs": ["https://www.wikidata.org/wiki/Q140276251", "https://www.linkedin.com/in/erikrekola/", "https://github.com/turva-dev", "https://tietopalvelu.ytj.fi/yritys/3600281-7"], "services": [{ "name": "Audit", "price": 4300, "currency": "EUR", "unit": "fixed", "duration": "2 weeks", "durationFrom": "agreed written kickoff", "vatIncluded": false }, { "name": "Advisory", "price": 3000, "currency": "EUR", "unit": "month", "minimumCommitment": "3 months", "firstMonthOptOut": "The retainer can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged.", "vatIncluded": false }, { "name": "Implementation", "price": 1500, "currency": "EUR", "unit": "day", "vatIncluded": false }, { "name": "MCP server security test", "pricing": "on request" }, { "name": "Agent operations", "pricing": "on request" }, { "name": "MCP server design", "pricing": "on request" }], "bundledImplementation": [{ "name": "Audit fix implementation", "price": 499, "currency": "EUR", "unit": "fixed", "vatIncluded": false, "requires": "Audit", "scope": "Exactly the fixes the audit report lists.", "soldSeparately": false }], "quotedAddOns": [{ "name": "Active security testing", "pricing": "on request", "requires": "Audit", "scope": "Tests the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so, with GLM 5.3 and Burp Suite Professional for web traffic, and starts only after you sign a written authorization.", "soldSeparately": false, "url": "https://turva.dev/services#active-security-testing" }], "engagement": "Async only. No calls, no calendar links. Reply within one business day. Fixed scope written before payment.", "useCases": ["Reading a product catalog and completing a checkout for a buyer", "Watching an API and acting when a threshold is crossed", "Guiding a field technician from the same data an expert would use", "Triaging incoming requests and resolving the routine ones", "Operating a remote system over an unreliable link", "Reconciling records across systems and flagging mismatches", "Making a time-critical decision locally when no human can respond in time"], "resources": { "guides": "https://turva.dev/guides", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "openapi": "https://turva.dev/openapi.json", "mcp": "https://mcp.turva.dev/mcp", "apiCatalog": "https://turva.dev/.well-known/api-catalog" }, "lastVerified": "2026-11-25" }, null, 2);
+const HOME_JSON = JSON.stringify({ "name": "turva.dev", "url": "https://turva.dev/", "description": "Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.", "founder": "Erik Rekola", "location": { "city": "Tampere", "country": "FI" }, "businessId": "3600281-7", "email": "info@turva.dev", "signal": "https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK", "sameAs": ["https://www.wikidata.org/wiki/Q140276251", "https://www.linkedin.com/in/erikrekola/", "https://github.com/turva-dev", "https://tietopalvelu.ytj.fi/yritys/3600281-7"], "services": [{ "name": "Audit", "price": 4300, "currency": "EUR", "unit": "fixed", "duration": "2 weeks", "durationFrom": "agreed written kickoff", "vatIncluded": false }, { "name": "Advisory", "price": 3000, "currency": "EUR", "unit": "month", "minimumCommitment": "3 months", "firstMonthOptOut": "The retainer can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged.", "vatIncluded": false }, { "name": "Implementation", "price": 1500, "currency": "EUR", "unit": "day", "vatIncluded": false }, { "name": "MCP server security test", "pricing": "on request" }, { "name": "Agent operations", "pricing": "on request" }, { "name": "MCP server design", "pricing": "on request" }], "bundledImplementation": [{ "name": "Audit fix implementation", "price": 499, "currency": "EUR", "unit": "fixed", "vatIncluded": false, "requires": "Audit", "scope": "Exactly the fixes the audit report lists.", "soldSeparately": false }], "quotedAddOns": [{ "name": "Active security testing", "pricing": "on request", "requires": "Audit", "scope": "Tests the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so, with GLM 5.3 and Burp Suite Professional for web traffic, and starts only after you sign a written authorization.", "soldSeparately": false, "url": "https://turva.dev/services#active-security-testing" }], "engagement": "Async only. No calls, no calendar links. Reply within one business day. Fixed scope written before payment.", "useCases": ["Reading a product catalog and completing a checkout for a buyer", "Watching an API and acting when a threshold is crossed", "Guiding a field technician from the same data an expert would use", "Triaging incoming requests and resolving the routine ones", "Operating a remote system over an unreliable link", "Reconciling records across systems and flagging mismatches", "Making a time-critical decision locally when no human can respond in time"], "resources": { "guides": "https://turva.dev/guides", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "openapi": "https://turva.dev/openapi.json", "mcp": "https://mcp.turva.dev/mcp", "apiCatalog": "https://turva.dev/.well-known/api-catalog" }, "lastVerified": "2026-11-29" }, null, 2);
 const API_INDEX_JSON = JSON.stringify({ "service": "turva.dev", "version": "v1", "description": "Agent endpoint index for turva.dev. The machine-readable surfaces an AI agent can read and call.", "endpoints": { "a2aMessageSend": "https://turva.dev/v1/message:send", "agentCard": "https://turva.dev/.well-known/agent-card.json", "openapi": "https://turva.dev/openapi.json", "apiCatalog": "https://turva.dev/.well-known/api-catalog", "mcp": "https://mcp.turva.dev/mcp", "mcpServerCard": "https://turva.dev/.well-known/mcp/server-card.json", "aiPlugin": "https://turva.dev/.well-known/ai-plugin.json", "agentJson": "https://turva.dev/.well-known/agent.json", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "signatures": "https://turva.dev/.well-known/signatures.json", "jwks": "https://turva.dev/.well-known/jwks.json" }, "homepage": "https://turva.dev/", "contact": "info@turva.dev" }, null, 2);
 
 // RFC 9110 12.5.1: a q-value is a preference and q=0 is a refusal. Splitting on ";"

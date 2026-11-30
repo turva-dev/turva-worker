@@ -3,8 +3,8 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.270.0",
-    "mcp": "1.15.5"
+    "site": "3.270.1",
+    "mcp": "1.15.6"
   },
   "mtaSts": {
     "txtId": "20260910202321",
@@ -94,7 +94,7 @@
     "githubPerson": "https://github.com/erekola"
   },
   "agentReadiness": {
-    "measuredAt": "2026-11-25",
+    "measuredAt": "2026-11-29",
     "isitagentready": {
       "level": "Level 5",
       "score": "100/100",
@@ -166,7 +166,7 @@
         },
         "readme": {
           "countSentence": "groups its checks into {countWord} categories",
-          "allSentence": "passes every scored check and every commerce check the scanner shows"
+          "allSentence": "passes every scored check and every commerce check the scanner's default run includes"
         }
       }
     }

@@ -139,14 +139,14 @@ See [docs/endpoints.md](docs/endpoints.md) for the other endpoints, including A2
 
 ## Scanner results
 
-The published turva.dev reference build recorded 100/100, Level 5 Agent-Native on [isitagentready.com](https://isitagentready.com/) on 2026-11-25. This is a dated measurement of this domain. A fork needs its own checks.
+The published turva.dev reference build recorded 100/100, Level 5 Agent-Native on [isitagentready.com](https://isitagentready.com/) on 2026-11-29. This is a dated measurement of this domain. A fork needs its own checks.
 
 <details>
 <summary>Category results and measurement limits</summary>
 
 ### isitagentready.com category breakdown
 
-isitagentready.com groups its checks into five categories. turva.dev passes every scored check and every commerce check the scanner shows in the recorded snapshot. Four of the five count toward the score. Commerce is optional on the scanner's page and does not count.
+isitagentready.com groups its checks into five categories. turva.dev passes every scored check and every commerce check the scanner's default run includes in the recorded snapshot. Four of the five count toward the score. Commerce is optional on the scanner's page and does not count.
 
 | Category | Result |
 | --- | --- |
