@@ -139,10 +139,11 @@ test("Tek-496, links: one line ending may stand around the destination, a blank 
   assert.match(broken.checks.find((c: { id: string }) => c.id === "links").detail, /^1 link, all absolute URLs/);
 });
 
-test("Tek-496, structure: a heading before the first H2 or a second H1 warns and names its line", async () => {
-  const extra = await check(base.replace("## Docs", "### Extra heading\n\n## Docs"));
+test("Tek-496, structure: a second H1 warns and names its line, an H3 before the first H2 passes since llms.txt v2.1", async () => {
+  const extra = await check(base.replace("## Docs", "# Extra heading\n\n## Docs"));
   assert.equal(status(extra, "sections"), "warn");
   assert.match(extra.checks.find((c: { id: string }) => c.id === "sections").detail, /heading at line 5 is out of place/);
+  assert.equal(status(await check(base.replace("## Docs", "### Extra heading\n\n## Docs")), "sections"), "pass");
   assert.equal(status(await check(base.replace("## Docs", "# Another\n\n## Docs")), "sections"), "warn");
   assert.equal(status(await check(base + "\n# Another\n"), "sections"), "warn");
   assert.equal(status(await check(base + "\n### Sub\n\n- [B](https://example.com/b)\n"), "sections"), "pass");

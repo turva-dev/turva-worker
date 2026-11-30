@@ -131,7 +131,7 @@ test("LV-04 regression: fenced code inside list containers is no link", async ()
 test("LV-12 regression: a rejected code span closer can open the next span", async () => {
   await expectAll([
     [H + G + "\n`unclosed\n\n`[Literal](relative)`\n", one],
-    [H + G + "\n`a\n\n`b` tail [Real](relative) `c`\n", { lnk: "warn", lnkRe: /^2 links, 1 relative/ }],
+    [H + G + "\n`a\n\n`b` tail [Real](relative) `c`\n", { lnk: "pass", lnkRe: /^2 links, 1 relative/ }],
   ]);
 });
 
@@ -173,16 +173,16 @@ test("LV-06 control: a soft break and a non-interrupting line stay inside the la
 
 test("LV-07: an empty destination is a relative link, also in a paragraph", async () => {
   await expectAll([
-    [H + G + "- [Bad]()\n", { lnk: "warn", lnkRe: /^2 links, 1 relative/, lnkNot: /not a Markdown link/ }],
-    [H + G + "- [Bad](<>)\n", { lnk: "warn", lnkRe: /^2 links, 1 relative/, lnkNot: /not a Markdown link/ }],
-    [H + G + "\nSee [Bad]() for more.\n", { lnk: "warn", lnkRe: /^2 links, 1 relative/ }],
-    [H + G + "\nSee [Bad](<>) for more.\n", { lnk: "warn", lnkRe: /^2 links, 1 relative/ }],
-    [H + "- [Bad]()\n", { lnk: "warn", lnkRe: /^1 link, 1 relative/, lnkNot: /not a Markdown link/ }],
+    [H + G + "- [Bad]()\n", { lnk: "pass", lnkRe: /^2 links, 1 relative/, lnkNot: /not a Markdown link/ }],
+    [H + G + "- [Bad](<>)\n", { lnk: "pass", lnkRe: /^2 links, 1 relative/, lnkNot: /not a Markdown link/ }],
+    [H + G + "\nSee [Bad]() for more.\n", { lnk: "pass", lnkRe: /^2 links, 1 relative/ }],
+    [H + G + "\nSee [Bad](<>) for more.\n", { lnk: "pass", lnkRe: /^2 links, 1 relative/ }],
+    [H + "- [Bad]()\n", { lnk: "pass", lnkRe: /^1 link, 1 relative/, lnkNot: /not a Markdown link/ }],
   ]);
 });
 test("LV-07 control: a fragment link is relative as before", async () => {
   await expectAll([
-    [H + G + "- [Bad](#x)\n", { lnk: "warn", lnkRe: /^2 links, 1 relative/ }],
+    [H + G + "- [Bad](#x)\n", { lnk: "pass", lnkRe: /^2 links, 1 relative/ }],
   ]);
 });
 
@@ -241,14 +241,14 @@ test("LV-11 control: a definition line does not resolve against itself", async (
 
 test("LV-13: a quote ends a paragraph for code span pairing", async () => {
   await expectAll([
-    [H + G + "\n`before\n> [Bad](relative) after`\n", { lnk: "warn", lnkRe: /^2 links, 1 relative/ }],
-    [H + G + "\nparagraph `before\n> [Bad](relative) after`\n", { lnk: "warn", lnkRe: /^2 links, 1 relative/ }],
+    [H + G + "\n`before\n> [Bad](relative) after`\n", { lnk: "pass", lnkRe: /^2 links, 1 relative/ }],
+    [H + G + "\nparagraph `before\n> [Bad](relative) after`\n", { lnk: "pass", lnkRe: /^2 links, 1 relative/ }],
   ]);
 });
 test("LV-13 control: inside one quote a span still pairs, and the 1. and newline boundaries are unchanged", async () => {
   await expectAll([
     [H + G + "\n> `a\n> [Bad](relative) b`\n", one],
-    [H + G + "\n`example\n1. [Example](relative)\nend`\n", { lnk: "warn", lnkRe: /^2 links, 1 relative/ }],
+    [H + G + "\n`example\n1. [Example](relative)\nend`\n", { lnk: "pass", lnkRe: /^2 links, 1 relative/ }],
     [H + G + "\n`example\nplain [Example](relative)\nend`\n", one],
   ]);
 });
@@ -312,7 +312,7 @@ test("LV-17 control: ASCII case and different labels", async () => {
 });
 
 test("LV-18: a destination is not decoded like an HTML attribute", async () => {
-  const rel = { lnk: "warn", lnkRe: /^1 link, 1 relative/ };
+  const rel = { lnk: "pass", lnkRe: /^1 link, 1 relative/ };
   await expectAll([
     [H + "- [Guide](https&#58//example.com/a)\n", rel],
     [H + "- [Guide](https&#x3a//example.com/a)\n", rel],

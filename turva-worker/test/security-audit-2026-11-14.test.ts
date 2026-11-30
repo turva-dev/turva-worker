@@ -389,7 +389,7 @@ test("the relative and hostless counts of the links check stay the same", async 
   const base = "# Example\n\n> Summary.\n\n## Docs\n\n";
   const detail = async (t: string) => (await validate(base + t + "\n")).checks.find((c) => c.id === "links")!.detail;
   assert.match(String(await detail("- [a](https://example.com/a)\n- [b](/b)\n- [c](https://)\n- [d](mailto:x@example.com)")), /^4 links, 1 relative and 2 that are not valid http or https URLs\./);
-  assert.match(String(await detail("- [a][r]\n- [b][r]\n- [c][r]\n\n[r]: /rel")), /^3 links, 3 relative\./);
+  assert.match(String(await detail("- [a][r]\n- [b][r]\n- [c][r]\n\n[r]: /rel")), /^3 links, 3 relative and 0 absolute\. The relative links resolve against the address/);
 });
 
 // ---- invisible characters in the JSON detail ----

@@ -98,7 +98,8 @@ test("Tek-560 V02: a backslash escape in the destination is unescaped before the
   assert.equal(await status(esc, "links"), "pass");
   assert.equal((await check(esc)).summary, "valid");
   assert.equal(await status(base.replace("https://example.com/guide", "https://example.com/gu" + BS + "ide"), "links"), "pass");
-  assert.equal(await status(base.replace("https://example.com/guide", BS + "/guide"), "links"), "warn");
+  // A relative destination is still relative, and since llms.txt v2.1 (2026-11-30) that passes with a note.
+  assert.equal(await status(base.replace("https://example.com/guide", BS + "/guide"), "links"), "pass");
 });
 
 test("Tek-560 V03: CR-only and CRLF line endings read like LF", async () => {

@@ -229,12 +229,12 @@ test("hosted validator: a heading line inside a raw HTML block is no misplaced h
     const s = await sections(wrap(middle));
     assert.equal(s.status, "pass", middle + ": " + s.detail);
   }
-  // Control: the same lines outside a block still warn.
-  for (const middle of ["# Inside", "### Inside"]) {
-    const s = await sections(wrap(middle));
-    assert.equal(s.status, "warn", middle);
-    assert.match(s.detail, /The heading at line 5 is out of place/);
-  }
+  // Control: an H1 line outside a block still warns. An H3 in the top section passes since llms.txt v2.1 (2026-11-30).
+  const h1 = await sections(wrap("# Inside"));
+  assert.equal(h1.status, "warn");
+  assert.match(h1.detail, /The heading at line 5 is out of place/);
+  const h3 = await sections(wrap("### Inside"));
+  assert.equal(h3.status, "pass", h3.detail);
 });
 
 test("hosted validator: what stays out of H2", async () => {

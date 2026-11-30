@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.271.0 - K8 standards changes (2026-11-30): the hosted llms.txt validator follows llms.txt v2.1, so a relative link passes with a note when no Base URL line names its base, an invalid Base URL line warns, and H3 or deeper headings before the first H2 no longer count as out of place (P1); /guides/llms-txt adds v2.1 and a FAQ answer; text fixes with dated Updated notes in six posts (Shopify agentic checkout rename, the ChatGPT checkout setting and the four channels' regional conditions read on 30 November, the Monetization Gateway beta, Web Bot Auth draft-01 key address and signing on request, Project Glasswing Specialized Access, the SSH pilot sentence, the validator launch post); /guides/agentic-resource-discovery says AI Catalog v0.9 makes displayName optional and still defines ai-catalog.json as its own path; SITEMAP_LASTMOD moves to 2026-11-30.
 // turva.dev worker v3.270.2 - the MCP server card moves to MCP 1.15.7 after the agent-readiness note of turva-mcp says the scanner's page also shows optional rows outside the score in two other categories and that every check of the page's default run passes in the recorded reading (Tek-934, Tek-935); only the two version fields of the card change, and the OpenAPI and A2A card versions follow the site
 // turva.dev worker v3.270.1 - audit round 31 fixes (2026-11-29): a new unedited scanner raw response /evidence/isitagentready-turva-dev-2026-11-29.json, the front page and two guides carry the 2026-11-29 measurement date and a neutral sentence, corrections in three posts (the AI patch surge numbers, the runtime attestation post, the TLA+ in numbers post), the OpenAPI info description says This document also lists, the MCP card version moves to 1.15.6
 // turva.dev worker v3.270.0 - outside-read fixes: the WebMCP get_services advisory price carries the first-month opt-out (CSP hash moved), the front page advisory lines name it, /contact description names email or Signal, two guide lines narrowed, OpenAPI 500 and 400 bodies and Markdown negotiation, the x402 priceNote scoped to the three services, /legal says up to two documents and the in-process read of turva.dev, the parity page points to Accept: application/json when the JSON is not embedded, and the llms.txt validator no longer reads a heading line inside a raw HTML block as a misplaced heading; two research posts (567 sites, Finnish B2B) no longer say a person can use the sites without trouble, which the scan did not test; the brief page contact line names the first reply and its channel; MCP card 1.15.5.
@@ -1502,11 +1503,13 @@ My lab stays on the workstation, and so do the encrypted vault and everything th
 
 ## Why a hybrid and not a full move?
 
-I first planned to move all agent work into the virtual machine, and I ran a pilot before deciding. The pilot measured what a session loses there. In the Claude desktop app a session in the virtual machine runs over SSH, and it has no browser pane, no terminal panel and no command panel. The browser extension I use is not available there either. The app's [documentation on scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks) names two places where they run, the local machine and the cloud, and does not mention an SSH target. For the way I work, each missing panel is more manual work for me, every day.
+I first planned to move all agent work into the virtual machine, and I ran a pilot before deciding. The pilot measured what a session loses there. In the pilot, a session in the virtual machine ran over SSH in the Claude desktop app, and it had no browser pane, no terminal panel and no command panel. The browser extension I use is not available there either. The app's [documentation on scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks) names two places where they run, the local machine and the cloud, and does not mention an SSH target. For the way I work, each missing panel is more manual work for me, every day.
 
 A full move would also have needed separate runs on the workstation for the key that signs my site's manifests, the key for the MCP registry and the mail credentials, with narrower tokens inside the virtual machine. With the hybrid, none of those keys and credentials goes into the virtual machine. If something inside it goes wrong, there are no credentials to my site, my repositories or my publishing there to steal.
 
 Corrected 2026-11-11. The sentence above said that no token and no secret goes into the virtual machine. Since 7 November a client's test credentials for active security testing can be made available in it during the test window, and since 11 November the API key for the model used in security work is in it only while that work runs. The sentence now names the keys that stay out, and my [legal page](/legal) describes both.
+
+Updated 2026-11-30. The [documentation of the Claude desktop app](https://code.claude.com/docs/en/desktop) now says that in an SSH session the Browser pane can preview an HTML file, and that Claude does not get the Browser pane's tools there. The sentence on the pilot now says what the pilot found at the time.
 
 So I chose a hybrid. It gives me the separation I was after. My lab keeps every tool it needs on the workstation, which matters because I learn in it every day. Client work gets a machine of its own, and so do code and packages I did not write and content I do not trust.
 
@@ -1830,19 +1833,21 @@ On 9 October 2026 Shopify announced that the Catalog API returns [the compare-at
 - The compare-at price is higher than the price for the buyer's context.
 - Your store shows compare-at prices in the buyer's region, so a store that hides them from EEA buyers does not return list_price to those buyers.
 
-On the same day, Shopify announced that the [Global Catalog REST API stops serving traffic on 2 November 2026](https://shopify.dev/changelog/posts/global-catalog-rest-api-stops-serving-traffic-on-november-2-2026). It was deprecated in April 2026 and replaced by Global Catalog MCP. This concerns apps that read the cross-merchant catalog, not your store itself. If you pay for an app or service that does, ask its vendor whether it has moved.
+On the same day, Shopify announced that the [Global Catalog REST API would stop serving traffic on 2 November 2026](https://shopify.dev/changelog/posts/global-catalog-rest-api-stops-serving-traffic-on-november-2-2026). It was deprecated in April 2026 and replaced by Global Catalog MCP. This concerns apps that read the cross-merchant catalog, not your store itself. If you pay for an app or service that does, ask its vendor whether it has moved.
 
 ## Which Agentic settings and regional limits apply to your store?
 
 In the admin, agent channels are managed under Sales channels > Agentic. The default setting, Allow Shopify to manage for me, keeps every channel active and enrolls the store in new channels automatically. When you turn it off, you get a Shopify Catalog access setting for third-party agentic storefronts, a setting for automatic enrollment, controls for each channel and one group setting for smaller platforms. According to [Shopify](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/agentic-home), after you turn off Catalog access it can take up to 7 days before your product data is no longer shared.
 
-Three channels set regional conditions for their direct checkout. Google AI Mode and Gemini need a store based in the United States that sells to customers there, and direct checkout is shown only to customers in the United States. Microsoft Copilot needs a store that sells to customers in the United States, and its direct checkout is shown only to them. Meta needs a store that sells to customers in the United States, Canada or Mexico. ChatGPT has a Catalog access setting and no direct checkout setting. For a store that sells only in Finland or elsewhere in the EU, the direct checkout of those three channels does not apply, and its absence is not a fault to fix. Google's page says that buyers outside the United States are sent to your online store to complete the purchase.
+Four channels set regional conditions. Shopify calls the checkout inside these channels agentic checkout, the name that replaced direct checkout on 23 November 2026. [Google AI Mode and Gemini](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/google) need a store that sells to customers in the United States, Canada or Australia, and the store can be based in any country. Agentic checkout there is rolling out to customers in those three countries, and a customer without it is sent to your online store to complete the purchase. [Microsoft Copilot](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/microsoft) needs a store that sells to customers in the United States, and its agentic checkout is shown only to customers there. [Meta](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/meta) needs a store that sells to customers in at least one of seven countries: Australia, Canada, Japan, Mexico, Singapore, the United Kingdom and the United States. Meta shows its agentic checkout only to customers in those countries. [ChatGPT](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/chatgpt) needs a store that sells to customers in the United States, and the store can be based elsewhere. Since 23 November 2026 ChatGPT also has an agentic checkout setting next to its Catalog access setting. It is on by default for eligible stores unless Catalog access for ChatGPT or Automatically enable new channels is off, or the store is on the Agentic plan. A store that sells only in Finland or elsewhere in the EU meets none of these four conditions, so the absence of agentic checkout there is not a fault to fix.
 
 Corrected 2026-10-31. The paragraph above says Google AI Mode and Gemini need a store based in the United States that sells there, and that Meta covers the United States, Canada and Mexico. Shopify's channel pages read differently on 31 October 2026. [Google AI Mode and Gemini](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/google) need a store that sells to customers in the United States, Canada or Australia, and the store can be based in any country. Direct checkout there is rolling out to customers in those three countries. [Meta](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/meta) now lists the United States, Canada, Mexico, Brazil, Japan and Singapore. I did not record whether Shopify changed these pages after this post was written. The other Shopify statements in this post now link to their pages.
 
 Corrected 2026-11-02. The sentence on list_price said the Catalog API began returning it on 9 October 2026. That is the date of Shopify's changelog post, and the post lists 5 October 2026 as the effective date. The sentence now says Shopify announced the change on 9 October.
 
 Corrected 2026-11-13. The 31 October correction said Meta now lists the United States, Canada, Mexico, Brazil, Japan and Singapore. On 13 November 2026 [Shopify's Meta page](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/meta) lists eleven countries: Australia, Brazil, Canada, India, Japan, Mexico, New Zealand, Singapore, South Korea, the United Kingdom and the United States. I did not record when the list changed.
+
+Updated 2026-11-30. On 23 November 2026 Shopify [renamed direct checkout to agentic checkout and made it available for ChatGPT](https://changelog.shopify.com/posts/manage-whether-ai-agents-can-buy-your-products-for-shoppers-through-chatgpt). I read Shopify's four channel pages again on 30 November 2026, and the paragraph on regional conditions now says what they say. It supersedes the country lists of the notes of 31 October and 13 November, which stay as a dated record. The Meta page now lists seven countries, and the ChatGPT page asks for a store that sells to customers in the United States. The sentence on the Global Catalog REST API now reports what Shopify announced, because 2 November has passed.
 
 Two limits hold whatever you choose. You cannot opt out of Shopify Catalog itself, and turning off Catalog access does not remove your products from it, because Shopify keeps using Catalog for other purposes, Shop among them. To hide a product from AI channels completely, [Shopify's instruction](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/products) is to set its status to Unlisted, which also removes it from sitemaps, from Google and from your online store search.
 
@@ -4076,7 +4081,7 @@ MDASH is over a hundred agents, multi-model debate across model families, and a 
 
 I am not going to tell you the orchestration layer beats the model. Those two figures come from two different parties. Microsoft names its side of the setup, the CyberGym default level 1 configuration across 1507 tasks from 188 OSS-Fuzz projects, but Anthropic's system card gives only part of its setup for Mythos, pass@1 over the same 1507 tasks with no extended thinking, and does not name the CyberGym difficulty level, so the two scores cannot be assumed to share a setup, and a gap of 5,35 percentage points does not show that either approach is better. What the pair does establish is an order of magnitude: an orchestration layer running an ensemble, distilled models included, lands in the same range as Anthropic's gated frontier model.
 
-That has a consequence worth sitting with. Anthropic gives access to Claude Mythos Preview through its [Project Glasswing](https://www.anthropic.com/glasswing) and writes that it does not plan to make that model generally available. Orchestration is controlled by nobody, and it is described in a public blog post. If the scaffolding carries that much of the capability, the interesting question is not how far open weights trail the frontier model. It is how far an open harness trails MDASH. Scaffolding is cheaper to copy than a frontier model.
+That has a consequence worth sitting with. Anthropic gives access to Claude Mythos Preview through its [Project Glasswing](https://www.anthropic.com/glasswing) and writes that it does not plan to make that model generally available. On 6 October 2026 the same page added that existing Project Glasswing members will move to the Specialized Access tier of Anthropic's expanded Cyber Verification Program. Orchestration is controlled by nobody, and it is described in a public blog post. If the scaffolding carries that much of the capability, the interesting question is not how far open weights trail the frontier model. It is how far an open harness trails MDASH. Scaffolding is cheaper to copy than a frontier model.
 
 ## The same technology closed a bug bounty
 
@@ -4123,6 +4128,8 @@ Corrected 2026-11-02. The table gave 33,4 % of the July 2025 CVEs as rated Moder
 Corrected 2026-11-04. A sentence said the supply of findable bugs tripled, with the words "Instead it tripled", and the heading above it said the well did not run dry. The post counts CVEs in monthly Microsoft documents, about 3,0 times the eight-month sample baseline and about 2,7 times the 21-month average. The sentence now says the count rose and marks what follows about supply as my reading, and the heading names the count. No count changed.
 
 Corrected 2026-11-29. Two sentences claimed more than the post's sources. One said the orchestration layer lands in the same range as "the most capable model anyone has built", and one said that access to Mythos "is controlled by Anthropic under Project Glasswing" without a source. The first now names Anthropic's gated frontier model, and the second cites Anthropic's Project Glasswing page, which says the initiative gives access to Claude Mythos Preview and that Anthropic does not plan to make it generally available.
+
+Updated 2026-11-30. The paragraph on access to Mythos now also reports the 6 October 2026 entry on Anthropic's Project Glasswing page. It says existing members will transition to the Specialized Access tier of the expanded Cyber Verification Program, and it gives no date for the transition. The entry also lists Claude Mythos 5.1 among the models the tiers include.
 
 ## Related
 
@@ -4481,6 +4488,8 @@ For an audit of the whole surface an agent sees, not just this one file, contact
 
 Corrected 2026-10-02. The build note stated the same-zone fetch limit for any Worker. Cloudflare documents it for Route targets, and turva.dev is served by a Route. It now says: "A Cloudflare Worker cannot fetch a same-zone URL that a Route serves, and turva.dev is served by a Route, so asking the validator about turva.dev started a request that could never return and timed out after eight seconds."
 
+Updated 2026-11-30. llms.txt v2.1, published in November 2026, allows relative links in file lists and H3 headings in the top section. Since site version 3.271.0 the validator follows v2.1, so a relative link passes. The list above describes the checks at launch, and the [validator page](/llms-txt-validator) describes them as they run now.
+
 ## Related
 
 - [llms.txt explained](/guides/llms-txt)
@@ -4512,8 +4521,8 @@ Eight checks examine the file. The [package README](https://github.com/turva-dev
 - It is plain text, not an HTML error page.
 - It starts with an H1 title.
 - It includes the recommended blockquote summary directly after the title. A blockquote that comes later but before the first H2 heading gets the same warning with its line number.
-- H2 headings group the content.
-- Markdown links parse and use absolute URLs. A list line under an H2 that starts like a link entry but is not a Markdown link, such as one with an unclosed destination, gets a warning. A list line under an H2 that opens with a dash or bullet that is not a Markdown list marker gets a warning too.
+- H2 headings group the content. A second H1 turns this check into a warning, and H3 or deeper headings before the first H2 do not, because llms.txt v2.1 allows them.
+- Markdown links parse. A relative link passes, as llms.txt v2.1 allows. It resolves against a Base URL line in the top section, before the first H2, or without one against the address the file was fetched from, and then the result says so. A Base URL line whose value is not an absolute http or https address gets a warning, and so does a link with a scheme whose address is not a valid http or https URL. A list line under an H2 that starts like a link entry but is not a Markdown link, such as one with an unclosed destination, gets a warning. A list line under an H2 that opens with a dash or bullet that is not a Markdown list marker gets a warning too.
 - The file is small enough to read cheaply. A file over 50 KiB gets a warning, and one over 256 KiB is read truncated. In the package, --strict makes a warning fail the run.
 - It contains no inline HTML. HTML tags in prose produce a warning, and angle brackets inside inline code, code fences or after a backslash do not.
 
@@ -4524,7 +4533,7 @@ Two more checks look at the home page:
 
 A link in the HTTP Link header is used when it has no anchor parameter, when the anchor is empty, or when the anchor names the home page. A value anchored to another resource describes that resource, so it is not used.
 
-These two v2 checks report pass or information. They cannot produce a warning or a failure and do not affect the structural result. The format reached v2 in August 2026, and the version history is in [llms.txt explained](/guides/llms-txt).
+These two v2 checks report pass or information. They cannot produce a warning or a failure and do not affect the structural result. The format reached v2 in August 2026 and v2.1 in November 2026, and the version history is in [llms.txt explained](/guides/llms-txt).
 
 There is no total and no percentage. Eight structural checks can honestly report pass, warn or fail, and a number stacked on top of them would look like a score without measuring one.
 
@@ -4846,7 +4855,7 @@ The reading this is meant to price is already routine. Over the past seven days 
 
 ## Payment rails are becoming configuration
 
-The Monetization Gateway waitlist points the same direction: charge for any page, dataset, API or MCP tool behind Cloudflare, settled over the x402 protocol, with no payment stack of your own. Charging an agent moves from an engineering project to a setting. The honesty bar moves with it. An x402 surface that quotes terms no agent can complete gets found out by the first agent that tries, which is why the x402 endpoint on this site, as of 2 July 2026, answers HTTP 402 with its real terms instead of a pretend checkout.
+The Monetization Gateway, a waitlist in July and in beta since 30 September 2026, points the same direction: charge for any page, dataset, API or MCP tool behind Cloudflare, settled over the x402 protocol, with no payment stack of your own. Charging an agent moves from an engineering project to a setting. The honesty bar moves with it. An x402 surface that quotes terms no agent can complete gets found out by the first agent that tries, which is why the x402 endpoint on this site, as of 2 July 2026, answers HTTP 402 with its real terms instead of a pretend checkout.
 
 ## What to check this week
 
@@ -4861,6 +4870,8 @@ Corrected 2026-10-02. A sentence said the Pay Per Use reporting is visibility da
 Corrected 2026-11-02. A sentence said any network-level block shows up as a dropped score. A block aimed at another kind of bot need not touch the scanner, so it now says a block that catches the scanner.
 
 Corrected 2026-11-11. The closing line offered an audit that reads the edge configuration. The audit reads what a site serves from the outside. The settings of a CDN or a firewall are the site team's own to read, as the post says, so the line now says what the edge serves to automated clients.
+
+Updated 2026-11-30. Cloudflare [opened the Monetization Gateway as a beta](https://blog.cloudflare.com/pay-per-use/) on 30 September 2026. The sentence on the gateway called it a waitlist, and it now gives both states with their dates.
 
 ## Related
 
@@ -5028,7 +5039,7 @@ A site that wants to let an AI agent act has a problem it rarely says out loud. 
 
 ## What Web Bot Auth actually is
 
-Web Bot Auth is the piece that removes the guess. It comes from active work at the IETF and is already in production at Cloudflare, and it lets an agent prove who it is on every request. The agent generates a signing key and publishes the public half at a fixed location, /.well-known/http-message-signatures-directory. It then signs each request it sends. The receiving site, or Cloudflare at its edge, checks that signature against the published key. A match is a verifiable claim about the sender. Copying the header does not let anyone sign a new request, because only the holder of the private key can sign. A captured signed request can still be replayed until its expiry passes, and Cloudflare documents that it does not check nonces and relies on a short expires.
+Web Bot Auth is the piece that removes the guess. It comes from active work at the IETF and is already in production at Cloudflare, and it lets an agent prove who it is on every request it signs. The agent generates a signing key and publishes the public half as a key set at an HTTPS address. Cloudflare requires that address to be /.well-known/http-message-signatures-directory, while the IETF draft of 29 October 2026 lets the Signature-Agent header name any such address directly. The agent then signs the requests it sends, either every request or only when a site asks for a signature with the Accept-Signature header. The receiving site, or Cloudflare at its edge, checks that signature against the published key. A match is a verifiable claim about the sender. Copying the header does not let anyone sign a new request, because only the holder of the private key can sign. A captured signed request can still be replayed until its expiry passes, and Cloudflare documents that it does not check nonces and relies on a short expires.
 
 Cloudflare calls the end-user-directed form of this a signed agent, and opened the program in August 2025 with a first cohort: ChatGPT agent, Goose, Browserbase, and Anchor Browser. The list lives in the public bots and agents directory on Cloudflare Radar, readable by anyone, customer or not. That public directory is the part that matters to me, because it makes the identity checkable by a third party instead of asserted by the agent itself.
 
@@ -5056,7 +5067,7 @@ For an agent-readiness audit that reads the access rules and files your site pub
 
 **How can a site tell which AI agent is at the door?**
 
-With Web Bot Auth. The agent publishes the public half of a signing key at a fixed location and signs every request it sends, and the site or its edge checks that signature against the published key. Copying the header does not let anyone sign a new request, though a captured one can be replayed until it expires.
+With Web Bot Auth. The agent publishes the public half of a signing key at an address the site can fetch. It signs its requests, either every request or only when a site asks for a signature, and the site or its edge checks that signature against the published key. Copying the header does not let anyone sign a new request, though a captured one can be replayed until it expires.
 
 **Why is a user-agent string not enough to identify an agent?**
 
@@ -5071,6 +5082,8 @@ Corrected 2026-10-02. The post said copying the header does not reproduce a sign
 Corrected 2026-11-11. The closing line offered an audit that covers how a site recognizes and admits AI agents. The audit reads the access rules and files a site publishes, so the line now says that.
 
 Corrected 2026-11-13. A heading asked what "the tag" actually is without saying which tag. It now names Web Bot Auth.
+
+Updated 2026-11-30. The [IETF draft of 29 October 2026](https://www.ietf.org/archive/id/draft-ietf-webbotauth-httpsig-protocol-01.txt) lets the Signature-Agent header name the agent's key set at any HTTPS address, and it says an agent may sign every request or only when a site asks for a signature. The post said the key sits at a fixed location and that every request is signed. It now says that the fixed location is what Cloudflare requires, and that the agent may sign every request or only on request.
 
 ## Related
 
@@ -7235,9 +7248,11 @@ The file opens with the site name as an H1, then a short summary as a blockquote
 
 The llms.txt of turva.dev departs from the file-list format on purpose. It lists its agent endpoints as plain addresses, for two reasons. First, two of them answer a plain GET with something other than 200 by design, the MCP endpoint with 405 and the x402 endpoint with 402. Second, the whole group keeps one plain format, with no mix of linked and unlinked lines within it. Its pricing, business details, engagement model and contact sections also carry plain values, so those lines were never links to begin with.
 
-The proposal reached v2 in August 2026 and the file syntax did not change. The main change is how an agent finds the machine-readable forms. A page now names them with two standard link relations, given either as HTML link elements or as an HTTP Link header. The relation rel="alternate" type="text/markdown" is for the markdown version of the page, and rel="describedby" is for the llms.txt that covers it.
+The proposal reached v2 in August 2026 without a change to the file syntax. The main change in v2 is how an agent finds the machine-readable forms. A page now names them with two standard link relations, given either as HTML link elements or as an HTTP Link header. The relation rel="alternate" type="text/markdown" is for the markdown version of the page, and rel="describedby" is for the llms.txt that covers it.
 
-v2 also accepts both address forms for a markdown version, page.html.md and page.md. It drops the context expansion tooling that v1 described, so the Optional section is a convention for secondary links and carries no mechanical meaning any more.
+v2 also accepts both address forms for a markdown version, page.html.md and page.md. It drops the context expansion tooling that v1 described, and with it the mechanical meaning of the Optional section.
+
+Version 2.1, in November 2026, changed the file syntax. A file list may use relative links, and an optional Base URL line in the top section names the address they resolve against. Without that line they resolve against the address the file was fetched from, so they break when the file is read from disk or from a mirror. Links to other sites stay absolute. The top section may also hold H3 and deeper subheadings, and each H2 section may open with a short summary paragraph before its file list. v2.1 dropped the Optional section convention from the specification and its examples.
 
 ## How clients find it
 
@@ -7263,7 +7278,7 @@ The strongest case in this evidence is documentation read by coding agents. As o
 
 ## Validate your file
 
-A validator reads the file the way a client would. It checks that the H1 is present, that each link is a well-formed absolute address and that the grouping under each heading is well formed. The free validator on this site does not fetch the pages the links point to, so request each one once before publishing to confirm that it still answers.
+A validator reads the file the way a client would. It checks that the H1 is present, that each link is a well-formed address and that the grouping under each heading is well formed. The free validator on this site follows v2.1, so a relative link passes, and a file with relative links and no Base URL line gets a note. It does not fetch the pages the links point to, so request each one once before publishing to confirm that it still answers.
 
 Check any site's llms.txt structure with the [free validator](/llms-txt-validator), which reads the file and the home page without signing up.
 
@@ -7289,9 +7304,14 @@ The site name and a short summary, then the key pages and resources as markdown 
 
 The file syntax did not change. v2 added two standard link relations so an agent finds a page's markdown version and its llms.txt without guessing. It also accepted page.md alongside page.html.md as the address of a markdown version and defined what an llms.txt in a subpath covers. It dropped the context expansion tooling along with the mechanical meaning of the Optional section.
 
+**What changed in v2.1 of llms.txt?**
+
+Version 2.1, published in November 2026, allows relative links in file lists, with an optional Base URL line in the top section that names the address they resolve against. It also allows H3 and deeper subheadings in the top section and a short summary paragraph at the start of each H2 section. It dropped the Optional section convention from the specification and its examples.
+
 ## Sources
 
 - [llms.txt proposal](https://llmstxt.org/)
+- [llms.txt changes, v2 and v2.1](https://llmstxt.org/changes.html)
 - [Google Search Central, guidance on AI features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
 - [Web linking, RFC 8288](https://www.rfc-editor.org/rfc/rfc8288.html)
 - [HTTP semantics, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
@@ -7748,9 +7768,9 @@ Agentic Resource Discovery, or ARD, is an open specification for telling AI agen
 
 ## What the manifest contains
 
-A site advertises its agentic resources by serving a static JSON manifest under /.well-known. ARD v0.91, published 26 August 2026, names the file /.well-known/ard.json and the link relation ard, and says a conformant client MUST read that path. The predecessor path /.well-known/ai-catalog.json and the relation ai-catalog are ones a client MAY also consult. A site that serves only the old path may therefore not be found by a client that follows the current revision.
+A site advertises its agentic resources by serving a static JSON manifest under /.well-known. ARD v0.91, published 26 August 2026, names the file /.well-known/ard.json and the link relation ard, and says a conformant client MUST read that path. The predecessor path /.well-known/ai-catalog.json and the relation ai-catalog are ones a client MAY also consult. ARD calls that path the predecessor, while the AI Catalog specification, now a release candidate for v1.0, still defines /.well-known/ai-catalog.json as its own discovery path. A site that serves only the old path may therefore not be found by a client that follows the current revision.
 
-The current specification defines the manifest itself as a JSON document holding an entries array. Other top-level members, such as the specVersion and host fields the predecessor AI Catalog convention still carries, are transport-defined and ignored by ARD. Each entry describes one resource with a stable identifier, a display name, a type and a url or inline data.
+The current specification defines the manifest itself as a JSON document holding an entries array. Other top-level members, such as the specVersion and host fields the AI Catalog specification still carries, are transport-defined and ignored by ARD. Each entry describes one resource with a stable identifier, a display name, a type and a url or inline data.
 
 An ARD entry SHOULD also carry representativeQueries, two to five sample questions the resource can answer. A registry builds its search index from them, so an entry without them cannot be found by search. The schema still accepts an entry without them and the conformance tester only warns, so a manifest can validate and still stay out of a registry's search results.
 
@@ -7776,7 +7796,7 @@ Adoption has started. A June 2026 check against public well-known paths found no
 
 The value is the same as every other discovery surface. A capability an agent cannot find is a capability that does not exist for that agent, and one predictable file turns a set of separate manifests into a single answer.
 
-turva.dev indexes the same four resources at both paths. The first is /.well-known/ard.json, with the MCP Server Card media type on its MCP entry and rel="ard" in every page head. The second is /.well-known/ai-catalog.json, for clients and scanners that still read the predecessor. Only ard.json carries representativeQueries for each entry. Both index its MCP server, its A2A agent, its API and its agent skills, each of which already resolves on its own.
+turva.dev indexes the same four resources at both paths. The first is /.well-known/ard.json, with the MCP Server Card media type on its MCP entry and rel="ard" in every page head. The second is /.well-known/ai-catalog.json, for clients and scanners that read the AI Catalog path. Only ard.json carries representativeQueries for each entry. Both index its MCP server, its A2A agent, its API and its agent skills, each of which already resolves on its own.
 
 The separate MCP Server Card discovery document, from the extension repository that is still labeled experimental, keeps its own convention, an AI Catalog at /.well-known/ai-catalog.json. The two profiles are therefore described apart and not merged. For an audit of a site's discovery surface, contact info@turva.dev.
 
@@ -7784,7 +7804,7 @@ The separate MCP Server Card discovery document, from the extension repository t
 
 **What is an ai-catalog.json?**
 
-An ai-catalog.json is a static JSON manifest at /.well-known/ai-catalog.json that lists the agentic resources a site offers, such as its MCP server, A2A agent and API. Each entry has an identifier, a display name and a type. It carries either a url to the artifact or the artifact itself inline as data, and a description is optional. That lets agents and registries discover them from one file. Since ARD v0.91 the same manifest shape is published as /.well-known/ard.json, and ai-catalog.json is the predecessor path that a client may still consult.
+An ai-catalog.json is a static JSON manifest at /.well-known/ai-catalog.json that lists the agentic resources a site offers, such as its MCP server, A2A agent and API. Each entry has an identifier and a type, and a display name that AI Catalog v0.9 makes optional and ARD v0.91 requires. It carries either a url to the artifact or the artifact itself inline as data, and a description is optional. That lets agents and registries discover them from one file. ARD v0.91 puts the same manifest shape at /.well-known/ard.json and treats ai-catalog.json as the predecessor path that a client may still consult.
 
 **Does Agentic Resource Discovery affect search ranking?**
 
@@ -7799,6 +7819,7 @@ Under ARD v0.91 at /.well-known/ard.json, announced with a link rel="ard" in the
 - [ARD specification repository](https://github.com/ards-project/ard-spec)
 - [Google announcement of Agentic Resource Discovery](https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/)
 - [Server Card discovery document, the AI Catalog side](https://github.com/modelcontextprotocol/ext-server-card/blob/main/docs/discovery.md)
+- [AI Catalog specification](https://ai-catalog.io/spec/)
 
 ## Related
 
@@ -9104,7 +9125,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.270.2",
+    "version": "3.271.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9426,7 +9447,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.270.2",
+  "version": "3.271.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10128,7 +10149,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-11-29";
+const SITEMAP_LASTMOD = "2026-11-30";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -10490,7 +10511,7 @@ const META_BY_PATH = {
     title: "Keeping my lab and my client work apart · turva.dev",
     description: "Client work now runs in a Windows virtual machine apart from my own lab. How I tested it with two test clients, and what it does not isolate.",
     date: "2026-10-26",
-    modified: "2026-11-11",
+    modified: "2026-11-30",
     kind: "Build notes",
     image: "/og-keeping-my-lab-and-client-work-apart.jpg",
     imageAlt: "Keeping my lab and my client work apart, a turva.dev build note on client work in its own virtual machine and what it does not isolate.",
@@ -10509,7 +10530,7 @@ const META_BY_PATH = {
     titleTag: "What Shopify changed for agent shopping · turva.dev",
     description: "Shopify moved store agent tools to /api/ucp/mcp and opened checkout to agents. What a merchant can check publicly and what stays hidden.",
     date: "2026-10-18",
-    modified: "2026-11-28",
+    modified: "2026-11-30",
     kind: "Protocol notes",
     image: "/og-what-shopify-changed-for-agent-shopping.jpg",
     imageAlt: "What Shopify changed for agent shopping since August, a turva.dev protocol note for merchants on the new agent tools, checkout and catalog data.",
@@ -10758,7 +10779,7 @@ const META_BY_PATH = {
     description: "A comparison of selected Microsoft security-update datasets examines changes in reported vulnerability counts and severity, with the comparison limits stated.",
     date: "2026-07-15",
     kind: "Research",
-    modified: "2026-11-29",
+    modified: "2026-11-30",
     image: "/og-measuring-the-ai-patch-surge.jpg",
     imageAlt: "turva.dev blog card: Microsoft said the patches would get bigger. I measured how much bigger. Twelve months of MSRC data: the July package is 3,0 times the sampled baseline, and the CVE mix moved the severity figures."
   },
@@ -10821,7 +10842,7 @@ const META_BY_PATH = {
     title: "A free llms.txt validator · turva.dev",
     description: "The launch note for turva.dev's llms.txt validator explains its original checks. The live tool page carries the current interface and supported checks.",
     date: "2026-07-02",
-    modified: "2026-10-02",
+    modified: "2026-11-30",
     kind: "Build notes",
     image: "/og-free-llms-txt-validator.jpg",
     imageAlt: "turva.dev blog card: turva.dev now has a free llms.txt validator: structure checks against the format and JSON output for agents."
@@ -10860,7 +10881,7 @@ const META_BY_PATH = {
     title: "Agent access is now a setting · turva.dev",
     description: "A July product update illustrates how crawler access, discovery and payment controls can sit at the network edge, before the site's content is reached.",
     date: "2026-07-02",
-    modified: "2026-11-11",
+    modified: "2026-11-30",
     kind: "Protocol notes",
     image: "/og-agent-access-is-now-a-setting.jpg",
     imageAlt: "turva.dev blog card: Cloudflare moves crawler access, citation payment and x402 rails into CDN configuration."
@@ -10903,7 +10924,7 @@ const META_BY_PATH = {
     title: "When an agent can prove it is Claude · turva.dev",
     description: "Signed requests can give evidence of a sender's identity. This dated article separates that evidence from trusting a user-agent string or granting an action.",
     date: "2026-06-25",
-    modified: "2026-11-13",
+    modified: "2026-11-30",
     kind: "Protocol notes",
     image: "/og-verifiable-agent-identity.jpg",
     imageAlt: "turva.dev blog card: Web Bot Auth gives an AI agent a verifiable, signed identity a site can check."
@@ -15848,9 +15869,9 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   const sx = laterSetextH1(lines, fenced);
   // A section counts when it carries a file list. An H2 followed by a paragraph satisfied
   // this check until 2026-08-29, and the format puts each section's links in a list.
-  // A heading between the title and the first H2, or a second H1 anywhere, is out of place,
-  // because the format has one H1 and allows only paragraphs and lists before the file lists.
-  // Both passed until 2026-09-27 (Tek-496). The first one is named in the detail.
+  // A second H1 anywhere is out of place, because the format has one H1. Since llms.txt v2.1
+  // (decision P1, 2026-11-30) an H3 or deeper heading in the top section, before the first H2, is allowed,
+  // so only an H1 is named. A second H1 passed until 2026-09-27 (Tek-496).
   let sectionsWithList = 0, misplaced = -1;
   {
     let inSection = false, counted = false, seenH2 = false, itemOpen = false, itemGap = false, itemEmpty = false, emptyOuter = false, afterFence = false;
@@ -15876,7 +15897,7 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
       // A line inside a raw HTML block is no heading for these checks either (h2Mask also holds the fenced lines,
       // which were skipped above, so here it only adds the HTML block lines).
       const h1 = !h2Mask[i] && (/^ {0,3}#(?:[ \t]|$)/.test(l) || sx.text[i]);
-      if (misplaced === -1 && i > firstIdx && (h1 || (!seenH2 && !h2Mask[i] && /^ {0,3}#{3,6}(?:[ \t]|$)/.test(l)))) misplaced = i;
+      if (misplaced === -1 && i > firstIdx && h1) misplaced = i;
       if (h1) { inSection = false; itemOpen = false; continue; }
       // A link on a line that continues an open list item counts as that item's link (Tek-560):
       // a marker alone on its line, a link on the next line, or a lazy continuation line. A blank
@@ -15931,7 +15952,7 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   if (misplaced !== -1) {
     const s = checks[checks.length - 1];
     s.status = "warn";
-    s.detail += ". The heading at line " + (misplaced + 1) + " is out of place, because the format has one H1 and no other heading before the first H2";
+    s.detail += ". The heading at line " + (misplaced + 1) + " is out of place, because the format has one H1";
   }
   // Links are collected from the prose only, for the same reason the headings are: a link
   // shown inside a code fence is an example of a link, not one an agent can follow. Computed
@@ -15949,6 +15970,20 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
     return r;
   };
   const absolute = named.filter((m) => isAbs(m.target)).length;
+  // llms.txt v2.1 (decision P1, 2026-11-30): file lists may hold relative links next to an optional standalone
+  // "Base URL:" line in the top section, before the first H2. The first such line outside fences and raw HTML
+  // blocks counts. A value that is not an absolute http or https URL is a warn; relative links are no longer one.
+  let baseValue: string | null = null, baseLine = -1;
+  {
+    const firstH2 = lines.findIndex((l, i) => isH2At(lines, i, h2Mask));
+    const stop = firstH2 === -1 ? lines.length : firstH2;
+    for (let i = 0; i < stop; i++) {
+      if (h2Mask[i]) continue;
+      const bm = /^ {0,3}Base URL:[ \t]*(.*?)[ \t]*$/.exec(lines[i]);
+      if (bm) { baseValue = bm[1]; baseLine = i + 1; break; }
+    }
+  }
+  const baseValid = baseValue !== null && isAbs(baseValue);
   if (links.length === 0) {
     add("links", "warn", "Markdown links an agent can follow", "no markdown links found");
   } else if (unnamed > 0) {
@@ -15966,7 +16001,18 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
     };
     const relativeCount = named.filter((m) => !hasScheme(m.target)).length;
     const hostless = named.length - absolute - relativeCount;
-    add("links", "warn", "Markdown links an agent can follow", named.length + " link" + (named.length === 1 ? "" : "s") + ", " + relativeCount + " relative" + (hostless > 0 ? " and " + hostless + " that are not valid http or https URLs" : "") + ". Absolute URLs travel better when the file is read out of context");
+    if (hostless > 0) {
+      add("links", "warn", "Markdown links an agent can follow", named.length + " link" + (named.length === 1 ? "" : "s") + ", " + relativeCount + " relative and " + hostless + " that are not valid http or https URLs. Absolute URLs travel better when the file is read out of context");
+    } else if (baseValid) {
+      add("links", "pass", "Markdown links an agent can follow", named.length + " link" + (named.length === 1 ? "" : "s") + ", " + relativeCount + " relative and " + absolute + " absolute. The relative links resolve against the Base URL line");
+    } else {
+      add("links", "pass", "Markdown links an agent can follow", named.length + " link" + (named.length === 1 ? "" : "s") + ", " + relativeCount + " relative and " + absolute + " absolute. The relative links resolve against the address the file was fetched from and break when the file is read from disk or a mirror. A Base URL line keeps them working");
+    }
+  }
+  if (baseValue !== null && !baseValid) {
+    const bl = checks[checks.length - 1];
+    bl.status = "warn";
+    bl.detail += ". The Base URL line at line " + baseLine + " is not an absolute http or https URL";
   }
   // A list line that looks like a link entry but is not one (Tek-730) turns the links check to a warn.
   const lookalikes = unparsedLinkEntries(lines, fenced, new Set(proseLinks.map((m) => m.at)), codeSpanMask(linkText, linkBlocks), defAt, htmlLine);
