@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.272.1 - shorter home page card (2026-11-30): the third card of "See what the work looks like", My own site, keeps the evidence link, the Level 5 reading, the Cloudflare disclosure and its three links, names the run date 2026-11-29, and drops the second-run, neutral-check and Commerce details that the scanner evidence section and the linked raw response already carry
 // turva.dev worker v3.272.0 - mobile menu and blog search (2026-11-30): the nav switches to the Menu button at 900px instead of 760px, with a 12px gap when the row wraps; /nav.js closes the open menu on Escape from anywhere on the page, on a press outside the menu and when the page comes back from the back-forward cache; the /blog filter matches every word of the query in any order instead of the whole query as one string.
 // turva.dev worker v3.271.1 - the hosted llms.txt validator reads a link text with balanced or backslash-escaped brackets as CommonMark does (Tek-937, 2026-11-30): a link such as [rewrite Optional[T] to T](url) counts as a link and no longer gets the lookalike warning, a link inside a link text keeps the outer text from being a link, and unbalanced brackets still warn; mirrored in turva-llms-txt-validator 0.9.1. No page text changed, so SITEMAP_LASTMOD stays.
 // turva.dev worker v3.271.0 - K8 standards changes (2026-11-30): the hosted llms.txt validator follows llms.txt v2.1, so a relative link passes with a note when no Base URL line names its base, an invalid Base URL line warns, and H3 or deeper headings before the first H2 no longer count as out of place (P1); /guides/llms-txt adds v2.1 and a FAQ answer; text fixes with dated Updated notes in six posts (Shopify agentic checkout rename, the ChatGPT checkout setting and the four channels' regional conditions read on 30 November, the Monetization Gateway beta, Web Bot Auth draft-01 key address and signing on request, Project Glasswing Specialized Access, the SSH pilot sentence, the validator launch post); /guides/agentic-resource-discovery says AI Catalog v0.9 makes displayName optional and still defines ai-catalog.json as its own path; SITEMAP_LASTMOD moves to 2026-11-30.
@@ -5862,7 +5863,7 @@ Sample report. See how I explain a finding, show the evidence and describe the f
 
 Research. Read what I measured across company websites and AI assistants. Each study includes its methods, dates and limits. These are research observations, not client results. [Website agent-readiness study](/blog/website-agent-readiness-567-sites), [What AI assistants call an agent-readiness audit](/blog/what-ai-assistants-call-an-agent-readiness-audit) and [Thirty days after the brief](/blog/thirty-days-after-the-brief).
 
-My own site. I use turva.dev to put this work into practice. You can inspect the source code and the published checks. The [public scanner](https://isitagentready.com/) link opens the scanner's start page, where you can run a new check of your own. That page does not show the recorded result below. I publish [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-11-29.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. A second run a few seconds later returned the same result. It shows Level 5 with every scored check passing. The two checks that page leaves out of its default run, A2A Agent Card and AP2, appear in the file as neutral and do not count. Commerce is optional on that page, so its checks are shown for information and do not count toward the score. Cloudflare runs the scanner and also hosts this site. You can also [read the source](https://github.com/turva-dev/turva-worker).
+My own site. I publish [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-11-29.json) for this site from a run on 2026-11-29, unedited, made with the check list the scanner's own page sends by default. It shows Level 5 with every scored check passing. Cloudflare runs the scanner and also hosts this site. You can run a new check of your own on the [public scanner](https://isitagentready.com/) or [read the source](https://github.com/turva-dev/turva-worker).
 
 Independent agent-readiness scan of turva.dev. Measured 2026-11-29.
 
@@ -9127,7 +9128,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.272.0",
+    "version": "3.272.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9449,7 +9450,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.272.0",
+  "version": "3.272.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
