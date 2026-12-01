@@ -35,7 +35,7 @@ The public routes this Worker serves, copied from the repository README so the R
 | `/api/agent/audit`, `/api/agent/advisory`, `/api/agent/implementation` | x402 payable service routes (HTTP 402, quote-on-request) |
 | `/api/acp` | Agentic Commerce Protocol base: lists the checkout session routes and points at the discovery manifest |
 | `/api/acp/checkout_sessions` | ACP checkout sessions (stateless, buyer review before payment) |
-| `/.well-known/agent-skills/<name>/skill.md` | Individual agent skill files |
+| `/.well-known/agent-skills/<name>/SKILL.md` | Individual agent skill files |
 | `/.well-known/signatures.json` | Ed25519 signatures for the signed manifests |
 | `/.well-known/jwks.json` | Public keys for verifying the signatures |
 | `/.well-known/security.txt` | Security contact (RFC 9116) |

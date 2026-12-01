@@ -226,13 +226,13 @@ test("the article frame sits outside <main>: back link, frame dates and next ste
   assert.ok(gm.includes("<h1>llms.txt explained</h1>"), "the guide's main holds the article");
   for (const frame of ['class="crumb"', "Sources checked", 'class="next"']) assert.ok(!gm.includes(frame), "not inside the guide's main: " + frame);
   // 2026-11-22 (3.260.6): the guide's page head names the author before the checked date, as the blog byline does.
-  assert.match(guide, /<header class="pagehead">\n<p class="crumb"><a href="\/guides">&#8249; all guides<\/a><\/p>\n<p class="date">Erik Rekola &middot; Sources checked \d{4}-\d{2}-\d{2}<\/p>\n<\/header>\n<main id="main" class="has-next">/, "back link and checked date in the page head");
+  assert.match(guide, /<header class="pagehead">\n<p class="crumb"><a href="\/guides">&#8249; all guides<\/a><\/p>\n<p class="date">Erik Rekola &middot; Sources checked \d{4}-\d{2}-\d{2}<\/p>\n<\/header>\n<main id="main" class="has-next" tabindex="-1">/, "back link and checked date in the page head");
   assert.match(guide, /<\/main>\n<div class="pagefoot"><aside class="next"><p>/, "the next step follows main");
   const post = await (await get("/blog/html-and-markdown-can-disagree")).text();
   const pm = mainOf(post);
   for (const frame of ['class="crumb"', "Erik Rekola"]) assert.ok(!pm.includes(frame), "not inside the post's main: " + frame);
   assert.match(pm, /<h1>HTML and Markdown can disagree<\/h1>\n<p class="date">2026-09-12<\/p>/, "the twin's bare date line stays under the H1 as the twin has it");
-  assert.match(post, /<header class="pagehead">\n<p class="crumb"><a href="\/blog">&#8249; all posts<\/a><\/p>\n<p class="date">Erik Rekola(?: &middot; updated \d{4}-\d{2}-\d{2})?<\/p>\n<\/header>\n<main id="main" class="has-next">/, "the author is in the page head");
+  assert.match(post, /<header class="pagehead">\n<p class="crumb"><a href="\/blog">&#8249; all posts<\/a><\/p>\n<p class="date">Erik Rekola(?: &middot; updated \d{4}-\d{2}-\d{2})?<\/p>\n<\/header>\n<main id="main" class="has-next" tabindex="-1">/, "the author is in the page head");
   // Tek-805 (2026-11-11): a post closes with one next step outside main, as a guide does.
   assert.ok(!pm.includes('class="next"'), "not inside the post's main: the next step");
   assert.match(post, /<\/main>\n<div class="pagefoot"><aside class="next"><p>Need this checked on your own site\? <a class="btn-ghost" href="\/agent-readiness-audit">/, "the next step follows the post's main");
@@ -1814,9 +1814,16 @@ test("K24 W2-2: /blog/feed.xml carries the blog posts in the served /blog order,
     assert.equal(items[i]!.title, k24Unescape(p.title), "item " + i + " title");
     assert.equal(items[i]!.pubDate, new Date(p.date + "T00:00:00Z").toUTCString(), "item " + i + " pubDate");
   });
-  const newest = posts.map((p) => p.date).sort().pop()!;
+  // The newest of the published days and the "updated" days each post page shows (K10, 2026-12-01).
+  const days = posts.map((p) => p.date);
+  for (const p of posts) {
+    const html = await (await get(p.link.replace("https://turva.dev", ""))).text();
+    const upd = html.match(/Erik Rekola &middot; updated (\d{4}-\d{2}-\d{2})/);
+    if (upd) days.push(upd[1]!);
+  }
+  const newest = days.sort().pop()!;
   const built = (feed.match(/<lastBuildDate>([^<]*)<\/lastBuildDate>/) || [])[1];
-  assert.equal(built, new Date(newest + "T00:00:00Z").toUTCString(), "lastBuildDate must be the newest post date");
+  assert.equal(built, new Date(newest + "T00:00:00Z").toUTCString(), "lastBuildDate must be the newest published or updated day of any post");
 });
 
 // W2-3: the "Endpoint responses" section of /auth.md is a set of statements about status codes; measure each one.
@@ -1971,9 +1978,9 @@ test("/blog lists exactly four kinds, every post carries one of them, and only a
   for (const kind of kinds) assert.ok(posts.some((post) => post.kind === kind), "no kind is empty: " + kind);
   for (const post of posts) {
     const html = await (await get(post.path)).text();
-    const hasNext = html.includes('<div class="pagefoot">') || html.includes('class="next"') || html.includes('<main id="main" class="has-next">');
+    const hasNext = html.includes('<div class="pagefoot">') || html.includes('class="next"') || html.includes('<main id="main" class="has-next" tabindex="-1">');
     if (post.kind === "Lab notes") assert.ok(!hasNext, "a Lab notes post has no next step: " + post.path);
-    else assert.match(html, /<main id="main" class="has-next">[\s\S]*<\/main>\n<div class="pagefoot"><aside class="next"><p>/, "the next step follows the post's main: " + post.path);
+    else assert.match(html, /<main id="main" class="has-next" tabindex="-1">[\s\S]*<\/main>\n<div class="pagefoot"><aside class="next"><p>/, "the next step follows the post's main: " + post.path);
   }
 });
 

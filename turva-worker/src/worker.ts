@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.273.0 - fixes from the outside read of the public pages of 2026-12-01 (Tek-940): /legal names Hardenize among the audit's providers and the LinkedIn transfer basis under International transfers, the outline buttons get a 0.38 border, a repeated click on a table-of-contents link opens its section, Skip to content moves focus into main, the validator marks a rejected address invalid and answers ?url= with noindex, named tables get role region, the home JSON engagement line names the reply channels, llms.txt lists contact.md once, the six-year retention names its start on /services and /auth.md, and the MCP server card moves to MCP 1.15.8.
 // turva.dev worker v3.272.2 - Commerce label (2026-11-30, Tek-938): the home page evidence board and the /evidence twin label the Commerce tile "Commerce (optional)", the way the scanner's own page labels it, without the words "not scored"; that Commerce does not count stays in facts.json countsInScore
 // turva.dev worker v3.272.1 - shorter home page card (2026-11-30): the third card of "See what the work looks like", My own site, keeps the evidence link, the Level 5 reading, the Cloudflare disclosure and its three links, names the run date 2026-11-29, and drops the second-run, neutral-check and Commerce details that the scanner evidence section and the linked raw response already carry
 // turva.dev worker v3.272.0 - mobile menu and blog search (2026-11-30): the nav switches to the Menu button at 900px instead of 760px, with a 12px gap when the row wraps; /nav.js closes the open menu on Escape from anywhere on the page, on a press outside the menu and when the page comes back from the back-forward cache; the /blog filter matches every word of the query in any order instead of the whole query as one string.
@@ -334,7 +335,7 @@ max_age: 604800
 // an injected tag or script has no open destination to send anything to. media-src is not narrowed with them.
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-RUaYx0GxkBRZ9opF4nl3h3juSLwLUN2EaRl+PBznnUE='",
+  "script-src 'self' 'sha256-iJjmi4puOJ2sUIpgepU1hjZ6tUWDZk3AnQ8XoaoolFU='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -453,7 +454,6 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 - Email: info@turva.dev
 - Signal: https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK
 - Written contact only, first reply by email or Signal within one business day. LinkedIn has no set reply time.
-- [Contact page](https://turva.dev/contact.md)
 
 ## Guides
 - [Practical guides to agent-readiness](https://turva.dev/guides.md)
@@ -658,7 +658,8 @@ metadata, use https://turva.dev/agent/auth/revoke
 or email <mailto:info@turva.dev?subject=agent%20revocation>.
 Records held to meet Finnish accounting obligations (invoices)
 cannot be deleted until the statutory retention period ends,
-six years for invoice records under Finnish accounting law.
+six years from the end of the year in which the financial year
+ended, for invoice records under Finnish accounting law.
 
 ## Endpoint responses
 
@@ -6358,7 +6359,7 @@ Client material is kept only on systems needed for the work and deleted within t
 
 **Which copies can outlast the thirty days?**
 
-Four kinds of copy follow their own rules: bookkeeping material, which is kept for six years, what the AI model providers keep under their own terms, a backup copy until its rotation replaces it, and earlier versions of files, which exist only inside those backups and leave with them. Deleted client material has left every backup within 16 weeks of its deletion at most. If two engagements overlap in the virtual machine, which is not the default, the earlier client's folder also stays in the restore point taken for the later one until that engagement closes. That can be more than thirty days after the earlier one closed. The legal page explains each.
+Four kinds of copy follow their own rules: bookkeeping material, which is kept for six years from the end of the year in which the financial year ended, what the AI model providers keep under their own terms, a backup copy until its rotation replaces it, and earlier versions of files, which exist only inside those backups and leave with them. Deleted client material has left every backup within 16 weeks of its deletion at most. If two engagements overlap in the virtual machine, which is not the default, the earlier client's folder also stays in the restore point taken for the later one until that engagement closes. That can be more than thirty days after the earlier one closed. The legal page explains each.
 
 **Do you use AI tools?**
 
@@ -6797,6 +6798,8 @@ Synology Inc. is in Taiwan, and the encrypted cloud backup is stored in its Fran
 
 Signal Messenger LLC in the United States carries a message only when the sender chooses Signal, and Signal's own terms say the data goes to the United States and other countries without naming a transfer mechanism. Email to info@turva.dev stays available for anyone who prefers to avoid that transfer.
 
+LinkedIn Ireland Unlimited Company is LinkedIn's controller for users in the EU, the EEA and Switzerland, and it carries a message only when the sender or turva.dev chooses LinkedIn. LinkedIn's [European regional privacy notice](https://www.linkedin.com/legal/privacy/eu) says that LinkedIn is certified under the EU-U.S. Data Privacy Framework and also relies on the EU standard contractual clauses for transfers of certain personal data from the EU, the EEA and Switzerland. Email to info@turva.dev stays available for anyone who prefers to write to turva.dev without that transfer.
+
 When a user of the llms.txt validator names a site outside the EEA, the validator builds its requests to send the fixed address in place of the visitor's IP address, and the measurement described in the Server logs section above found no visitor address in the two requests it covered.
 
 ### Email
@@ -6877,6 +6880,8 @@ Signal Messenger LLC in the United States carries messages sent over Signal. Lin
 
 The audit's scanner, isitagentready.com, receives only the public address under test from turva.dev, reads the public site at that address itself and sees the connection data of the request. For an audit, internet.nl receives the domain under test, and turva.dev uses it as an ordinary user and not as a processor. The footer of isitagentready.com links [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/), and internet.nl has its own [privacy statement](https://internet.nl/privacy/). internet.nl stores the tested domain, shows the result at a permanent link and can list the domain in its Hall of Fame, and turva.dev cannot remove the stored result itself. internet.nl's privacy statement treats domain names as public data and takes requests about personal data. Its email test checks secure connections to mail servers, which can be the email provider's servers. turva.dev runs the internet.nl tests on a client's domain only with the client's written permission.
 
+For an audit, turva.dev also looks up the public Hardenize report for the domain under test, so Hardenize receives that domain, and turva.dev uses it as an ordinary user and not as a processor. The Legal link on Hardenize's own site leads to Red Sift's [customer agreements](https://redsift.com/legal/customer-agreements).
+
 The Cloudflare 1.1.1.1 public DNS resolver receives the names that turva.dev queries, as its [privacy page](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/) describes. The same page says that APNIC, Cloudflare's research partner for the resolver, can access query names and other metadata through a Cloudflare API.
 
 YTJ is the Finnish business information system run by the Finnish Patent and Registration Office and the Tax Administration. Looking up a Business ID there, a foreign register ID in that country's open register or a VAT ID in the EU's VIES service sends that ID to the public register or service.
@@ -6904,7 +6909,7 @@ If Cloudflare's bot protection is triggered, it can set one of its own security 
 This page is updated when the terms or the privacy sections change. The terms apply to engagements started on or after the Terms date below, and the privacy sections apply from the Privacy date below.
 
 - **Terms last updated:** 2026-11-21
-- **Privacy last updated:** 2026-11-29
+- **Privacy last updated:** 2026-12-01
 `,
 
   "/guides/open-knowledge-format": `# Open Knowledge Format explained
@@ -7664,7 +7669,7 @@ Wrong data is worse than missing data, because missing data makes an agent guess
 
 Four separate questions get asked here, and each has its own answer. Syntax validity asks only whether the JSON-LD parses and the declared type is well-formed, because JSON-LD itself makes no property mandatory and schema.org leaves that to each consumer. Whether the declared type also carries the fields a named consumer requires, such as Google's rich result rules, is a separate, consumer-specific check. It can fail even when the syntax itself is perfectly valid, because that requirement comes from the consumer and not from JSON-LD or schema.org. A validator answers that from the markup alone, and a report should name which rules it checked. Semantic correctness asks whether the values in that valid structure match the page a person sees and the system that feeds it. A validator cannot answer that. A person has to compare the two. AI source selection asks whether an assistant picks this page as the source for an answer at all. That depends on the assistant, the query and the moment, and neither syntax nor semantic correctness settles it on its own.
 
-The fictional example in the [sample audit report, finding F1](/samples/audit-report#f1-every-product-publishes-a-price-of-0-and-an-availability-of-instock-on-all-three-surfaces) illustrates the gap. A price of 0 passes every syntax check, and an invented assistant answer then calls the whole catalog free. The example is made up for illustration and is not evidence of how any assistant behaves.
+The fictional example in the [sample audit report, finding F1](/samples/audit-report#f1) illustrates the gap. A price of 0 passes every syntax check, and an invented assistant answer then calls the whole catalog free. The example is made up for illustration and is not evidence of how any assistant behaves.
 
 ## Limits
 
@@ -9129,7 +9134,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.272.2",
+    "version": "3.273.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9272,7 +9277,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Q8OhexHZEujjwmu3A22rELRIKRuTiZLxYRMwqYtBLnyX3Mekl9d0ukFgSE-ZbIRbcsGYWabMrT6oR31uqwggDQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"gzQqaQaJDfs0Lnkqwf9FTwuJl7PxgPwj8Blu3Bi9D-8ZfMArLVDkIBe57Cm7VDgo3Q-CvbVrsQzNxbGOAUdDAA\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"thl_JAVweEhM4_eYEe67-0osN49JUx8-6RA9-fL8B2ggsIx1Gquj_ndUJSbaWBaGgl6EcqbOqFI60sjcw5XNDA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"UtfYkU49nAz2Lh4jx_Ccw6bPTVrz19UCGa2uk1dEasoKPLxu8SVNdFNnl9ti7vCjjxDNEBumDGbBhJbDmIfhDg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9286,7 +9291,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.7",
+  "version": "1.15.8",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9295,7 +9300,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.7",
+    "version": "1.15.8",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
@@ -9451,7 +9456,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.272.2",
+  "version": "3.273.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10148,12 +10153,21 @@ const WEBMCP_SCRIPT = `<script>
  };
  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', openTarget); } else { openTarget(); }
  window.addEventListener('hashchange', openTarget);
+ // A contents link whose hash is already the current one fires no hashchange, so a fold the reader closed stayed shut on the second click.
+ document.addEventListener('click', function (ev) {
+  var t = ev.target;
+  var link = t && t.closest ? t.closest('a[href^="#"]') : null;
+  var id = link ? link.getAttribute('href').slice(1) : '';
+  var el = id ? document.getElementById(id) : null;
+  var fold = el && el.closest ? el.closest('details.fold') : null;
+  if (fold) fold.open = true;
+ });
  window.addEventListener('beforeprint', openAll);
  } catch (e) {}
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-11-30";
+const SITEMAP_LASTMOD = "2026-12-01";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -10163,9 +10177,9 @@ const SITEMAP_ENTRIES = [
   ["/markdown-parity-check", "monthly", "0.6"],
   ["/company", "monthly", "0.7"],
   ["/contact", "monthly", "0.7"],
-  ["/legal", "yearly", "0.3"],
+  ["/legal", "monthly", "0.3"],
   ["/badge", "monthly", "0.5"],
-  ["/auth.md", "yearly", "0.4"],
+  ["/auth.md", "monthly", "0.4"],
   ["/samples/audit-report", "monthly", "0.6"],
   ["/guides", "monthly", "0.8"],
   ["/guides/agent-readiness-audit", "monthly", "0.7"],
@@ -10409,7 +10423,12 @@ function buildBlogFeedXml() {
       <description>${esc(meta.description || "")}</description>
     </item>`;
   }).join("\n");
-  const lastBuild = new Date((posts[0] ? posts[0].meta.date : SITEMAP_LASTMOD) + "T00:00:00Z").toUTCString();
+  // The newest of every post's published and modified day, so an edited older post moves the date too.
+  const newestDay = posts.reduce((best, p) => {
+    const d = p.meta.modified && p.meta.modified > p.meta.date! ? p.meta.modified : p.meta.date!;
+    return d > best ? d : best;
+  }, "");
+  const lastBuild = new Date((newestDay || SITEMAP_LASTMOD) + "T00:00:00Z").toUTCString();
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
@@ -11217,9 +11236,12 @@ const SCHEMA_SERVICE = `{"@type":"Service","@id":"https://turva.dev/#service","n
 {"@type":"Offer","name":"Implementation","description":"Hands-on work on the fixes the audit identified, or new agent-ready infrastructure. Edge workers, well-known manifests, JSON-LD generators, ai.txt and llms.txt authoring. A separately scoped day excludes DNS changes, tool declarations inside your application and agent payment flows. An MCP server is a separate engagement.","url":"https://turva.dev/services","price":"1500","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"UnitPriceSpecification","price":"1500","priceCurrency":"EUR","valueAddedTaxIncluded":false,"unitCode":"DAY","unitText":"day","description":"€1,500 per day. Scoped per task."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Implementation work"}}
 ]}}`;
 
+// The business's own sameAs list, one home for the home page graph and the guide and blog publisher node.
+const ORG_SAME_AS = ["https://tietopalvelu.ytj.fi/yritys/3600281-7", "https://www.linkedin.com/in/erikrekola/", "https://github.com/turva-dev", "https://www.wikidata.org/wiki/Q140276251"];
+
 const SCHEMA_HOME = `<script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://turva.dev/#business","name":"turva.dev","url":"https://turva.dev/","image":"https://turva.dev/og.jpg","logo":"https://turva.dev/logo.png","description":"Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.","taxID":"3600281-7","vatID":"FI36002817","email":"info@turva.dev","areaServed":{"@type":"Place","name":"Worldwide"},"address":{"@type":"PostalAddress","addressLocality":"Tampere","addressCountry":"FI"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"info@turva.dev","availableLanguage":["English","Finnish"]},"founder":{"@id":"https://turva.dev/#person"},"sameAs":["https://tietopalvelu.ytj.fi/yritys/3600281-7","https://www.linkedin.com/in/erikrekola/","https://github.com/turva-dev","https://www.wikidata.org/wiki/Q140276251"]},
+{"@type":"Organization","@id":"https://turva.dev/#business","name":"turva.dev","url":"https://turva.dev/","image":"https://turva.dev/og.jpg","logo":"https://turva.dev/logo.png","description":"Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.","taxID":"3600281-7","vatID":"FI36002817","email":"info@turva.dev","areaServed":{"@type":"Place","name":"Worldwide"},"address":{"@type":"PostalAddress","addressLocality":"Tampere","addressCountry":"FI"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"info@turva.dev","availableLanguage":["English","Finnish"]},"founder":{"@id":"https://turva.dev/#person"},"sameAs":${JSON.stringify(ORG_SAME_AS)}},
 {"@type":"Person","@id":"https://turva.dev/#person","name":"Erik Rekola","jobTitle":"Agent-readiness consultant","description":"Founder of turva.dev, an independent agent-readiness audit and advisory business in Tampere, Finland.","url":"https://turva.dev/company","worksFor":{"@id":"https://turva.dev/#business"},"sameAs":["https://www.linkedin.com/in/erikrekola/","https://github.com/erekola","https://www.wikidata.org/wiki/Q140276321","https://social.turva.dev/@erik","https://gravatar.com/erekola"]},
 {"@type":"WebSite","@id":"https://turva.dev/#website","url":"https://turva.dev/","name":"turva.dev","publisher":{"@id":"https://turva.dev/#business"},"inLanguage":"en"},
 ${SCHEMA_SERVICE},
@@ -11424,7 +11446,7 @@ ${navMenuHtml(`    <li><a href="/">home</a></li>
     <li><a href="/legal">legal</a></li>
     <li><a href="/contact">contact</a></li>`)}
 </nav>
-<main id="main">
+<main id="main" tabindex="-1">
 <h1>Page not found</h1>
 <p>The page at ${escapeHtml(pathname)} does not exist. It may have moved.</p>
 <p>Try the <a href="/">home page</a>, the <a href="/guides">guides</a>, or the <a href="/blog">blog</a>.</p>
@@ -11639,7 +11661,7 @@ function serveMtaStsPolicy() {
   return new Response(MTA_STS_POLICY, { status: 200, headers });
 }
 
-const HOME_JSON = JSON.stringify({ "name": "turva.dev", "url": "https://turva.dev/", "description": "Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.", "founder": "Erik Rekola", "location": { "city": "Tampere", "country": "FI" }, "businessId": "3600281-7", "email": "info@turva.dev", "signal": "https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK", "sameAs": ["https://www.wikidata.org/wiki/Q140276251", "https://www.linkedin.com/in/erikrekola/", "https://github.com/turva-dev", "https://tietopalvelu.ytj.fi/yritys/3600281-7"], "services": [{ "name": "Audit", "price": 4300, "currency": "EUR", "unit": "fixed", "duration": "2 weeks", "durationFrom": "agreed written kickoff", "vatIncluded": false }, { "name": "Advisory", "price": 3000, "currency": "EUR", "unit": "month", "minimumCommitment": "3 months", "firstMonthOptOut": "The retainer can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged.", "vatIncluded": false }, { "name": "Implementation", "price": 1500, "currency": "EUR", "unit": "day", "vatIncluded": false }, { "name": "MCP server security test", "pricing": "on request" }, { "name": "Agent operations", "pricing": "on request" }, { "name": "MCP server design", "pricing": "on request" }], "bundledImplementation": [{ "name": "Audit fix implementation", "price": 499, "currency": "EUR", "unit": "fixed", "vatIncluded": false, "requires": "Audit", "scope": "Exactly the fixes the audit report lists.", "soldSeparately": false }], "quotedAddOns": [{ "name": "Active security testing", "pricing": "on request", "requires": "Audit", "scope": "Tests the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so, with GLM 5.3 and Burp Suite Professional for web traffic, and starts only after you sign a written authorization.", "soldSeparately": false, "url": "https://turva.dev/services#active-security-testing" }], "engagement": "Async only. No calls, no calendar links. Reply within one business day. Fixed scope written before payment.", "useCases": ["Reading a product catalog and completing a checkout for a buyer", "Watching an API and acting when a threshold is crossed", "Guiding a field technician from the same data an expert would use", "Triaging incoming requests and resolving the routine ones", "Operating a remote system over an unreliable link", "Reconciling records across systems and flagging mismatches", "Making a time-critical decision locally when no human can respond in time"], "resources": { "guides": "https://turva.dev/guides", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "openapi": "https://turva.dev/openapi.json", "mcp": "https://mcp.turva.dev/mcp", "apiCatalog": "https://turva.dev/.well-known/api-catalog" }, "lastVerified": "2026-11-29" }, null, 2);
+const HOME_JSON = JSON.stringify({ "name": "turva.dev", "url": "https://turva.dev/", "description": "Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.", "founder": "Erik Rekola", "location": { "city": "Tampere", "country": "FI" }, "businessId": "3600281-7", "email": "info@turva.dev", "signal": "https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK", "sameAs": ["https://www.wikidata.org/wiki/Q140276251", "https://www.linkedin.com/in/erikrekola/", "https://github.com/turva-dev", "https://tietopalvelu.ytj.fi/yritys/3600281-7"], "services": [{ "name": "Audit", "price": 4300, "currency": "EUR", "unit": "fixed", "duration": "2 weeks", "durationFrom": "agreed written kickoff", "vatIncluded": false }, { "name": "Advisory", "price": 3000, "currency": "EUR", "unit": "month", "minimumCommitment": "3 months", "firstMonthOptOut": "The retainer can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged.", "vatIncluded": false }, { "name": "Implementation", "price": 1500, "currency": "EUR", "unit": "day", "vatIncluded": false }, { "name": "MCP server security test", "pricing": "on request" }, { "name": "Agent operations", "pricing": "on request" }, { "name": "MCP server design", "pricing": "on request" }], "bundledImplementation": [{ "name": "Audit fix implementation", "price": 499, "currency": "EUR", "unit": "fixed", "vatIncluded": false, "requires": "Audit", "scope": "Exactly the fixes the audit report lists.", "soldSeparately": false }], "quotedAddOns": [{ "name": "Active security testing", "pricing": "on request", "requires": "Audit", "scope": "Tests the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so, with GLM 5.3 and Burp Suite Professional for web traffic, and starts only after you sign a written authorization.", "soldSeparately": false, "url": "https://turva.dev/services#active-security-testing" }], "engagement": "Async only. No calls, no calendar links. First reply within one business day by email or Signal. LinkedIn has no set reply time. Fixed scope written before payment.", "useCases": ["Reading a product catalog and completing a checkout for a buyer", "Watching an API and acting when a threshold is crossed", "Guiding a field technician from the same data an expert would use", "Triaging incoming requests and resolving the routine ones", "Operating a remote system over an unreliable link", "Reconciling records across systems and flagging mismatches", "Making a time-critical decision locally when no human can respond in time"], "resources": { "guides": "https://turva.dev/guides", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "openapi": "https://turva.dev/openapi.json", "mcp": "https://mcp.turva.dev/mcp", "apiCatalog": "https://turva.dev/.well-known/api-catalog" }, "lastVerified": "2026-11-29" }, null, 2);
 const API_INDEX_JSON = JSON.stringify({ "service": "turva.dev", "version": "v1", "description": "Agent endpoint index for turva.dev. The machine-readable surfaces an AI agent can read and call.", "endpoints": { "a2aMessageSend": "https://turva.dev/v1/message:send", "agentCard": "https://turva.dev/.well-known/agent-card.json", "openapi": "https://turva.dev/openapi.json", "apiCatalog": "https://turva.dev/.well-known/api-catalog", "mcp": "https://mcp.turva.dev/mcp", "mcpServerCard": "https://turva.dev/.well-known/mcp/server-card.json", "aiPlugin": "https://turva.dev/.well-known/ai-plugin.json", "agentJson": "https://turva.dev/.well-known/agent.json", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "signatures": "https://turva.dev/.well-known/signatures.json", "jwks": "https://turva.dev/.well-known/jwks.json" }, "homepage": "https://turva.dev/", "contact": "info@turva.dev" }, null, 2);
 
 // RFC 9110 12.5.1: a q-value is a preference and q=0 is a refusal. Splitting on ";"
@@ -11994,6 +12016,8 @@ function markdownToHtml(md: string) {
   // the final id is unused and the final id is reserved too, so a heading whose own slug is
   // "same-2" cannot collide with the second "same" (WL-09).
   const usedIds = new Set<string>();
+  // The text of the last heading read, which names the next table region.
+  let lastHeadingText = "";
   const uniqueId = (id: string) => {
     if (!id) return id;
     let final = id;
@@ -12030,7 +12054,10 @@ function markdownToHtml(md: string) {
       // A table wider than four columns used to be offered a second time inside <details> as
       // a list of the same cells (v3.134.0, Tek-360), so <main> carried its text twice while
       // the Markdown carries it once. The stacked cards replace that copy: do not bring it back.
-      html.push(`<div class="tbl" tabindex="0">${tableHtml(" stack")}</div>`);
+      // The scroll box is named by the heading above it, else by its first column header, and only a
+      // named box is a region landmark. The pre elements keep their bare tabindex (Tek-719 P7).
+      const tblName = (lastHeadingText || stripTags(headCells[0] || "")).trim().replace(/"/g, "&quot;");
+      html.push(`<div class="tbl" tabindex="0"${tblName ? ` role="region" aria-label="${tblName}"` : ""}>${tableHtml(" stack")}</div>`);
     } else if (/^-{3,}$/.test(trimmed)) {
       // Horizontal rule. Added 2026-08-24 (Tek-269). It came in for the brief page, but a
       // brief no longer writes a horizontal rule into its markdown: the style pass's R6 read
@@ -12045,15 +12072,18 @@ function markdownToHtml(md: string) {
       // contents list. The slug is the heading text lowercased with runs of anything but
       // a to z and 0 to 9 collapsed to one hyphen, which is what a reader would type by hand.
       const h2 = trimmed.slice(3).trim();
+      lastHeadingText = stripTags(renderInline(h2)).trim();
       const h2Id = uniqueId(h2.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
       html.push(`<h2${h2Id ? ` id="${h2Id}"` : ""}>${renderInline(h2)}</h2>`);
     } else if (trimmed.startsWith("### ")) {
       // H3 since v3.133.0 (Tek-358): the same slug rule as H2, so a finding or a term can be
       // linked from a contents list without promoting it to a section.
       const h3 = trimmed.slice(4).trim();
+      lastHeadingText = stripTags(renderInline(h3)).trim();
       const h3Id = uniqueId(h3.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""));
       html.push(`<h3${h3Id ? ` id="${h3Id}"` : ""}>${renderInline(h3)}</h3>`);
     } else if (trimmed.startsWith("# ")) {
+      lastHeadingText = stripTags(renderInline(trimmed.slice(2).trim())).trim();
       html.push(`<h1>${renderInline(trimmed.slice(2).trim())}</h1>`);
     } else if (/^- /.test(trimmed)) {
       const items = trimmed.split("\n").filter((l: string) => /^- /.test(l.trim())).map((l: string) => `<li>${renderInline(l.trim().slice(2).trim())}</li>`).join("");
@@ -12510,7 +12540,7 @@ function buildGuideJsonLd(pathname: string, canonicalUrl: string) {
     "image": { "@type": "ImageObject", "url": "https://turva.dev" + (m.image || "/og.jpg"), "width": 1200, "height": 630 },
     "inLanguage": "en",
     "author": { "@type": "Person", "@id": "https://turva.dev/#person", "name": "Erik Rekola", "url": "https://turva.dev/company", "sameAs": ["https://www.wikidata.org/wiki/Q140276321", "https://www.linkedin.com/in/erikrekola/", "https://github.com/erekola", "https://social.turva.dev/@erik", "https://gravatar.com/erekola"] },
-    "publisher": { "@type": "Organization", "@id": "https://turva.dev/#business", "name": "turva.dev", "url": "https://turva.dev/", "sameAs": ["https://www.wikidata.org/wiki/Q140276251"] },
+    "publisher": { "@type": "Organization", "@id": "https://turva.dev/#business", "name": "turva.dev", "url": "https://turva.dev/", "sameAs": ORG_SAME_AS },
     "isPartOf": { "@type": "WebSite", "name": "turva.dev", "url": "https://turva.dev/" },
     ...(isBlogPost ? {} : { "about": "agent-readiness" }),
     // The company page is the page about the person behind the business: it is an AboutPage and
@@ -12734,6 +12764,7 @@ function buildValidatorAppJsonLd(canonicalUrl: string) {
     "operatingSystem": "Any",
     "inLanguage": "en",
     "isAccessibleForFree": true,
+    "isBasedOn": "https://www.npmjs.com/package/turva-llms-txt-validator",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
     "publisher": { "@id": "https://turva.dev/#business" }
   };
@@ -12746,7 +12777,7 @@ function buildValidatorAppJsonLd(canonicalUrl: string) {
 // none of them read right on Erik's displays in three browsers. The whole site reads the full
 // 68rem frame (Tek-360 stands). READ_CSS stays as an empty hook so the templates need no change.
 const READ_CSS = ``;
-const FOOTER_CSS = `${READ_CSS}pre:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}main p>img{max-width:100%;height:auto;}main p a:not([class]),main li a:not([class]),main td a:not([class]){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}main .offer-name a[href]:not(:hover),main .ocard .name a[href]:not(:hover),main .post .pt a[href]:not(:hover),main .gcard h3 a[href]:not(:hover),main .toc a[href]:not(:hover),main .svcnote a[href]:not(:hover){text-decoration:none}main table{border-collapse:collapse;width:100%;font-size:.93rem}main th,main td{border:0.5px solid rgba(255,255,255,0.14);padding:.5rem .65rem;text-align:left;vertical-align:top;color:#C9D1CE}main th{color:#F2F4F3;font-weight:600}pre{background:#07110D;border:1px solid #1E3328;border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:.8125rem;line-height:1.5;color:#CFE3D6;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;max-width:100%}pre code{font-family:inherit}.aview-cmd,.sec .aview-cmd{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8125rem;color:#5DF18F;margin:0 0 10px;overflow-wrap:anywhere}.verr,.sec .verr{color:#F17F5D}
+const FOOTER_CSS = `${READ_CSS}pre:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}main:focus{outline:none}main p>img{max-width:100%;height:auto;}main p a:not([class]),main li a:not([class]),main td a:not([class]){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}main .offer-name a[href]:not(:hover),main .ocard .name a[href]:not(:hover),main .post .pt a[href]:not(:hover),main .gcard h3 a[href]:not(:hover),main .toc a[href]:not(:hover),main .svcnote a[href]:not(:hover){text-decoration:none}main table{border-collapse:collapse;width:100%;font-size:.93rem}main th,main td{border:0.5px solid rgba(255,255,255,0.14);padding:.5rem .65rem;text-align:left;vertical-align:top;color:#C9D1CE}main th{color:#F2F4F3;font-weight:600}pre{background:#07110D;border:1px solid #1E3328;border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:.8125rem;line-height:1.5;color:#CFE3D6;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;max-width:100%}pre code{font-family:inherit}.aview-cmd,.sec .aview-cmd{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8125rem;color:#5DF18F;margin:0 0 10px;overflow-wrap:anywhere}.verr,.sec .verr{color:#F17F5D}
 .tv-foot{box-sizing:border-box;width:100%;background:#06100F;border-top:1px solid rgba(255,255,255,0.1);padding:3rem clamp(24px,5vw,72px);display:flex;flex-direction:column;gap:1.5rem;}
 .tv-foot .foot-brand{display:flex;align-items:center;gap:10px;}.tv-foot .nv-word{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-weight:700;font-size:1.3125rem;letter-spacing:.02em;color:#F2F4F3;}.tv-foot .nv-word b{color:#5DF18F;}
 .tv-foot .foot-brand svg{display:block;width:34px;height:34px;}
@@ -13046,13 +13077,13 @@ ${TOC_SUB_CSS}
 .next{margin:clamp(36px,5vw,56px) 0 0;padding:1.4rem 1.5rem;border:1px solid #2D3D3D;border-radius:10px;background:#111F21;}
 .next p{margin:0 0 .8rem;}
 .next p:last-child{margin:0;}
-.next .btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem 1.2rem;border-radius:7px;font-size:.9375rem;font-weight:600;color:#F2F4F3;border:1px solid rgba(255,255,255,0.24);}
+.next .btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem 1.2rem;border-radius:7px;font-size:.9375rem;font-weight:600;color:#F2F4F3;border:1px solid rgba(255,255,255,0.38);}
 .next .btn-ghost:hover{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin:.4rem 0 1.6rem;}
 .btn,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;padding:.75rem 1.35rem;border-radius:7px;font-size:.9375rem;font-weight:700;max-width:100%;overflow-wrap:break-word;text-align:center;}
 .btn{background:#5DF18F;color:#06100F;}
 .btn:hover{background:#7df7a6;text-decoration:none;}
-.btn-ghost{color:#F2F4F3;font-weight:600;border:1px solid rgba(255,255,255,0.24);}
+.btn-ghost{color:#F2F4F3;font-weight:600;border:1px solid rgba(255,255,255,0.38);}
 .btn-ghost:hover{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
 @media (max-width:560px){.cta{flex-direction:column;}.btn,.btn-ghost{width:100%;}}
 .crumb{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.78rem;letter-spacing:.04em;}
@@ -13090,7 +13121,7 @@ ${navMenuHtml(`    <li><a href="/">home</a></li>
     <li><a href="/legal">legal</a></li>
     <li><a href="/contact">contact</a></li>`)}
 </nav>
-${pageHead}<main id="main"${next ? ' class="has-next"' : ""}>
+${pageHead}<main id="main"${next ? ' class="has-next"' : ""} tabindex="-1">
 <article>
 ${withSample}
 </article>
@@ -13226,7 +13257,7 @@ main{max-width:none;margin:0;padding:0;}
 .btn,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:52px;padding:.8rem 1.35rem;border-radius:7px;font-size:.9375rem;font-weight:700;max-width:100%;overflow-wrap:break-word;text-align:center;}
 .btn{background:#5DF18F;color:#06100F;transition:background-color .15s ease;}
 .btn:hover{background:#7df7a6;text-decoration:none;}
-.btn-ghost{color:#F2F4F3;font-weight:600;border:1px solid rgba(255,255,255,0.24);transition:border-color .15s ease,color .15s ease;}
+.btn-ghost{color:#F2F4F3;font-weight:600;border:1px solid rgba(255,255,255,0.38);transition:border-color .15s ease,color .15s ease;}
 .btn-ghost:hover{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
 .btn:focus-visible,.btn-ghost:focus-visible,.hero a:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
 .svcnote{margin:18px 0 0;font-size:.8125rem;color:#9AA3A0;letter-spacing:.01em;}
@@ -13323,7 +13354,7 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
     <li><a href="/legal">legal</a></li>
     <li><a href="/contact">contact</a></li>`)}
 </nav>
-<main id="main">
+<main id="main" tabindex="-1">
   <section class="hero">
     <div class="hero-grid">
       <div class="hero-copy">
@@ -13436,7 +13467,7 @@ function serveServicesHtml(canonicalUrl: string) {
   const offerParas = mdParas("/services", "Choose a starting point", 1);
   const body = `${head}
 ${cardPageNav("/services")}
-<main id="main">
+<main id="main" tabindex="-1">
   ${mdPageStart("/services", "cta", ["btn", "btn-ghost"])}
   <section class="sec" id="choose-a-starting-point"><h2>Choose a starting point</h2>
     <ul class="cards">
@@ -13468,7 +13499,7 @@ ${footerHtml()}
 
 // Defined before CARDPAGE_CSS on purpose: that constant is built at module load and reads this one.
 const NAV_MOBILE_CSS = `.turva-nav .nv-mobile{display:none;}
-@media (max-width:900px){.turva-nav{flex-wrap:wrap;justify-content:space-between;position:relative;gap:12px;padding-block:10px;}.turva-nav > ul.nv-menu{display:none;}.turva-nav .nv-mobile{display:block;flex:0 0 auto;margin-left:auto;}.turva-nav .nv-mobile summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,0.24);border-radius:7px;color:#F2F4F3;font-weight:600;font-size:.875rem;user-select:none;}.turva-nav .nv-mobile summary::-webkit-details-marker{display:none;}.turva-nav .nv-mobile summary::after{content:"+";content:"+" / "";font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;line-height:1;}.turva-nav .nv-mobile[open] summary::after{content:"\\2212";content:"\\2212" / "";}.turva-nav .nv-mobile summary:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}.turva-nav .nv-mobile .nv-list{position:absolute;left:0;right:0;top:100%;z-index:10;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:0;background:#0A1316;border-bottom:0.5px solid rgba(255,255,255,0.14);padding:6px 0 10px;box-shadow:0 14px 30px rgba(0,0,0,0.35);}.turva-nav .nv-mobile .nv-list li{margin:0;}.turva-nav .nv-mobile .nv-list a{display:block;box-sizing:border-box;min-height:44px;padding:12px clamp(16px,4vw,24px);font-size:1rem;color:#F2F4F3;}.turva-nav .nv-mobile .nv-list a[aria-current]{color:#5DF18F;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:#5DF18F;}}`;
+@media (max-width:900px){.turva-nav{flex-wrap:wrap;justify-content:space-between;position:relative;gap:12px;padding-block:10px;}.turva-nav > ul.nv-menu{display:none;}.turva-nav .nv-mobile{display:block;flex:0 0 auto;margin-left:auto;}.turva-nav .nv-mobile summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,0.38);border-radius:7px;color:#F2F4F3;font-weight:600;font-size:.875rem;user-select:none;}.turva-nav .nv-mobile summary::-webkit-details-marker{display:none;}.turva-nav .nv-mobile summary::after{content:"+";content:"+" / "";font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;line-height:1;}.turva-nav .nv-mobile[open] summary::after{content:"\\2212";content:"\\2212" / "";}.turva-nav .nv-mobile summary:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}.turva-nav .nv-mobile .nv-list{position:absolute;left:0;right:0;top:100%;z-index:10;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:0;background:#0A1316;border-bottom:0.5px solid rgba(255,255,255,0.14);padding:6px 0 10px;box-shadow:0 14px 30px rgba(0,0,0,0.35);}.turva-nav .nv-mobile .nv-list li{margin:0;}.turva-nav .nv-mobile .nv-list a{display:block;box-sizing:border-box;min-height:44px;padding:12px clamp(16px,4vw,24px);font-size:1rem;color:#F2F4F3;}.turva-nav .nv-mobile .nv-list a[aria-current]{color:#5DF18F;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:#5DF18F;}}`;
 // Hoisted 2026-09-25 (Tek-475, K5-P1, approved round 19): the .turva-nav skeleton
 // below was written three times, byte-identical, in serveGuideHtml, serveHomeHtml and
 // CARDPAGE_CSS. Defined here, right after NAV_MOBILE_CSS and before CARDPAGE_CSS, for
@@ -13529,7 +13560,7 @@ ${NAV_CORE_CSS}
 .btn,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;padding:.75rem 1.35rem;border-radius:7px;font-size:.9375rem;font-weight:700;max-width:100%;overflow-wrap:break-word;text-align:center;}
 .btn{background:#5DF18F;color:#06100F;transition:background-color .15s ease;}
 .btn:hover{background:#7df7a6;text-decoration:none;}
-.btn-ghost{color:#F2F4F3;font-weight:600;border:1px solid rgba(255,255,255,0.24);transition:border-color .15s ease,color .15s ease;}
+.btn-ghost{color:#F2F4F3;font-weight:600;border:1px solid rgba(255,255,255,0.38);transition:border-color .15s ease,color .15s ease;}
 .btn-ghost:hover{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
 .btn:focus-visible,.btn-ghost:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
 .sec{margin:clamp(36px,5vw,56px) 0 0;padding-top:clamp(24px,3vw,32px);border-top:0.5px solid rgba(255,255,255,0.08);}
@@ -13635,12 +13666,12 @@ ${TOC_SUB_CSS}
 #bsearch{display:block;width:100%;max-width:34rem;box-sizing:border-box;min-height:48px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F4F3;font:inherit;font-size:1rem;margin:0 0 .8rem;}
 #bsearch::placeholder{color:#9AA3A0;opacity:1;}
 .bkinds{display:flex;flex-wrap:wrap;gap:8px;}
-.bkind{min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,0.24);border-radius:999px;background:transparent;color:#C9D1CE;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
+.bkind{min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,0.38);border-radius:999px;background:transparent;color:#C9D1CE;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
 .bkind:hover{border-color:#5DF18F;color:#F2F4F3;}
 .bkind[aria-pressed="true"]{background:#5DF18F;border-color:#5DF18F;color:#06100F;}
 .bcount,.sec .bcount{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;color:#9AA3A0;margin:0 0 .9rem;}
 .bempty,.sec .bempty{color:#F2F4F3;font-size:1.0625rem;margin:0 0 .9rem;}
-.bclear{min-height:44px;padding:0 16px;margin:0 0 1rem;border:1px solid rgba(255,255,255,0.24);border-radius:7px;background:transparent;color:#F2F4F3;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
+.bclear{min-height:44px;padding:0 16px;margin:0 0 1rem;border:1px solid rgba(255,255,255,0.38);border-radius:7px;background:transparent;color:#F2F4F3;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
 .bclear:hover{border-color:#5DF18F;color:#5DF18F;}
 .feed{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.78rem;letter-spacing:.04em;margin:-.6rem 0 1.4rem;}
 .feed a{color:#9AA3A0;}
@@ -13651,7 +13682,7 @@ ${TOC_SUB_CSS}
 .cta-row{margin:1.1rem 0 1.3rem;}
 .cta-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;}
 .cta-btn:hover{background:#7df7a6;text-decoration:none;}
-.copy-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin-left:10px;border:1px solid rgba(255,255,255,0.24);border-radius:7px;background:transparent;color:#F2F4F3;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
+.copy-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin-left:10px;border:1px solid rgba(255,255,255,0.38);border-radius:7px;background:transparent;color:#F2F4F3;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
 .copy-btn:hover{border-color:#5DF18F;color:#5DF18F;}
 .vform{display:flex;flex-wrap:wrap;gap:10px;margin:.6rem 0 .4rem;}
 .vform label{flex-basis:100%;font-size:.95rem;color:#F2F4F3;font-weight:600;}
@@ -13683,7 +13714,7 @@ ${TOC_SUB_CSS}
 #result pre{max-height:28rem;overflow:auto;}
 #result q{color:#F2F4F3;}
 #result .copy-btn{margin:0 10px 0 0;}
-.pform .copy-btn{margin:0;min-height:44px;background:transparent;color:#F2F4F3;border:1px solid rgba(255,255,255,0.24);font-weight:600;}
+.pform .copy-btn{margin:0;min-height:44px;background:transparent;color:#F2F4F3;border:1px solid rgba(255,255,255,0.38);font-weight:600;}
 .pform .copy-btn:hover{border-color:#5DF18F;color:#5DF18F;}
 .pform #mpc-example{margin-bottom:6px;}
 ${TBL_CSS}
@@ -13950,7 +13981,7 @@ ${BRIEF_CSS}
 <body>
 <a class="skip" href="#main">${language === "fi" ? "Siirry sisältöön" : "Skip to content"}</a>
 ${cardPageNav("")}
-<main id="main">
+<main id="main" tabindex="-1">
 ${briefReleaseEscapes(markdownToHtml(briefHoldEscapes(rec.md)))}
 <p class="date">${alternates}</p>
 <p class="date">${contactLine}</p>
@@ -14011,7 +14042,7 @@ function serveCompanyHtml(canonicalUrl: string) {
   const head = cardPageHead(buildMetaBlock("/company", canonicalUrl), buildGuideJsonLd("/company", canonicalUrl), canonicalUrl);
   const body = `${head}
 ${cardPageNav("/company")}
-<main id="main">
+<main id="main" tabindex="-1">
   ${mdPageStart("/company")}
   ${mdOpenSec("/company", "My background")}
   ${mdOpenSec("/company", "Why I do this work", "why-this-work-matters")}
@@ -14036,7 +14067,7 @@ function serveContactHtml(canonicalUrl: string) {
   // The five cards use the default cards grid: two equal columns from 768px and one column below.
   const body = `${head}
 ${cardPageNav("/contact")}
-<main id="main">
+<main id="main" tabindex="-1">
   ${mdPageStart("/contact")}
   <div class="cards">
       ${mdActionCards("/contact", ["Website or API audit", "Implementation", "Ongoing advisory", "MCP server security test", "Agent operations and MCP server design"])}
@@ -14081,7 +14112,7 @@ function serveLegalHtml(canonicalUrl: string) {
   // to it opens it, and printing opens them all.
   const body = `${head}
 ${cardPageNav("/legal")}
-<main id="main">
+<main id="main" tabindex="-1">
   ${mdPageStart("/legal")}
   ${toc}
   ${sections.join("\n  ")}
@@ -14116,7 +14147,7 @@ function serveAuditHtml(canonicalUrl: string) {
   const startHtml = pageStart.replace(priceRe, (m, price, terms) => `<p class="price-line"><span class="price">${price.replace(/€/g, "&#8364;")}</span> <span class="terms">plus VAT. ${terms}</span></p>`);
   const body = `${head}
 ${cardPageNav("/agent-readiness-audit")}
-<main id="main">
+<main id="main" tabindex="-1">
   ${startHtml}
   ${mdOpenSec("/agent-readiness-audit", "When this helps", "when-this-audit-is-useful")}
   ${mdOpenSec("/agent-readiness-audit", "One example: the price is wrong", "a-finding-that-changes-the-fix-order")}
@@ -14144,7 +14175,7 @@ function serveBadgeHtml(canonicalUrl: string) {
   const head = cardPageHead(buildMetaBlock("/badge", canonicalUrl), buildGuideJsonLd("/badge", canonicalUrl), canonicalUrl);
   const body = `${head}
 ${cardPageNav("/badge")}
-<main id="main">
+<main id="main" tabindex="-1">
   ${mdPageStart("/badge")}
   ${mdOpenSec("/badge", "Who can use it?", "eligibility")}
   ${mdOpenSec("/badge", "What the badge means", "not-a-certification")}
@@ -14163,7 +14194,7 @@ function serveToolsHtml(canonicalUrl: string) {
   const head = cardPageHead(buildMetaBlock("/tools", canonicalUrl), buildGuideJsonLd("/tools", canonicalUrl), canonicalUrl);
   const body = `${head}
 ${cardPageNav("/tools")}
-<main id="main">
+<main id="main" tabindex="-1">
   ${mdPageStart("/tools")}
   <div class="cards">
       ${mdToolCards("/tools", ["Check an llms.txt file", "Compare HTML and Markdown", "Read turva.dev through MCP", "Use the agent-ready badge"])}
@@ -17166,6 +17197,7 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
         ? { target: result.target, summary: summarizeChecks(result.checks), checks: result.checks }
         : { error: "add ?url=example.com", docs: canonicalUrl };
     const headers = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*", "vary": "Accept" });
+    if (raw) headers.set("x-robots-tag", "noindex");
     appendAgentLinks(headers);
     applySecurityHeaders(headers, "agent-api");
     if (limited && limited.status === 429) headers.set("retry-after", "60");
@@ -17177,9 +17209,12 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
   // says why. Error wording is the shared form from the 2026-09-06 page instruction, with
   // the measured reason appended so nothing is hidden.
   const word: Record<string, string> = { pass: "Pass", warn: "Warning", fail: "Fail", info: "Information" };
+  // Both errors that blame the typed address, the one that is not a public name and the one that names a port,
+  // mark the field invalid and take the address wording. A rate limit or a fetch failure does not.
+  const inputRejected = !!error && (error.startsWith("That does not look like") || error.startsWith("That address names a port"));
   let resultHtml = "";
   if (error) {
-    const invalid = error.startsWith("That does not look like");
+    const invalid = inputRejected;
     resultHtml = `<section class="sec" id="result"><h2>Result</h2><p class="verr" id="vurl-err">${invalid ? "Enter a domain or a website URL." : "The check could not be completed. Review the reported error and try again."} ${escapeHtml(error)}</p></section>`;
   } else if (result) {
     const counts = ["pass", "warn", "fail", "info"].map((k) => `<span><b>${word[k]}</b> ${result.checks.filter((c) => c.status === k).length}</span>`).join("");
@@ -17200,11 +17235,11 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
   }
   const body = `${head}
 ${cardPageNav("/llms-txt-validator")}
-<main id="main">
+<main id="main" tabindex="-1">
   ${mdPageStart("/llms-txt-validator")}
   <form class="vform" method="get" action="/llms-txt-validator#result">
     <label for="vurl">Domain or website address to check</label>
-    <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${error ? (error.startsWith("That does not look like") ? ' aria-invalid="true"' : "") + ' aria-describedby="vurl-err"' : ""} required>
+    <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${error ? (inputRejected ? ' aria-invalid="true"' : "") + ' aria-describedby="vurl-err"' : ""} required>
     <button type="submit">Check llms.txt</button>
   </form>
   <p class="fine"><a href="/llms-txt-validator?url=turva.dev">Try it with turva.dev</a></p>
@@ -17225,7 +17260,10 @@ ${footerHtml()}
 </body>
 </html>`;
   const headers = cardPageHeaders(canonicalUrl);
-  if (raw) headers.set("cache-control", "no-store");
+  if (raw) {
+    headers.set("cache-control", "no-store");
+    headers.set("x-robots-tag", "noindex");
+  }
   if (limited && limited.status === 429) headers.set("retry-after", "60");
   return new Response(body, { status: limited ? limited.status : 200, headers });
 }
@@ -17915,7 +17953,7 @@ function serveParityHtml(canonicalUrl: string, state: ParityState | null) {
   const head = cardPageHead(buildMetaBlock("/markdown-parity-check", canonicalUrl), buildGuideJsonLd("/markdown-parity-check", canonicalUrl) + "\n" + buildParityAppJsonLd(canonicalUrl), canonicalUrl, `<script src="${PARITY_SCRIPT_PATH}" defer></script>`);
   const body = `${head}
 ${cardPageNav("/markdown-parity-check")}
-<main id="main">
+<main id="main" tabindex="-1">
   ${mdPageStart("/markdown-parity-check")}
   ${parityFormHtml(state)}
   ${state && state.report ? parityResultHtml(state.report, state.status) : ""}
@@ -18050,7 +18088,7 @@ function serveGuidesHtml(canonicalUrl: string) {
   const head = cardPageHead(buildMetaBlock("/guides", canonicalUrl), buildGuideJsonLd("/guides", canonicalUrl) + "\n" + buildGuidesFaqJsonLd(), canonicalUrl);
   const body = `${head}
 ${cardPageNav("/guides")}
-<main id="main">
+<main id="main" tabindex="-1">
   ${mdPageStart("/guides")}
   ${mdGuideGroupSec("/guides", "Start here")}
   ${mdGuideGroupSec("/guides", "Audit, visibility and priorities")}
@@ -18208,7 +18246,7 @@ function serveBlogHtml(canonicalUrl: string) {
   const head = cardPageHead(buildMetaBlock("/blog", canonicalUrl), buildGuideJsonLd("/blog", canonicalUrl), canonicalUrl, '<script src="/blog-filter.js" defer></script>');
   const body = `${head}
 ${cardPageNav("/blog")}
-<main id="main">
+<main id="main" tabindex="-1">
   ${mdPageStart("/blog")}
   ${mdOpenSec("/blog", "Start with the research", "research")}
   <section class="sec" id="all-posts"><h2>Browse all articles</h2>
@@ -18286,7 +18324,7 @@ function buildAcpCheckoutSession(serviceId: string, sessionId: string) {
       "type": "info",
       "resolution": "requires_buyer_review",
       "content_type": "plain",
-      "content": "First written reply within one business day. Scope and a fixed quote are confirmed in writing before payment. Engagement is async only, with no calls and no calendar links. Agent-initiated instant payment is not available."
+      "content": "First written reply within one business day by email or Signal. Scope and a fixed quote are confirmed in writing before payment. Engagement is async only, with no calls and no calendar links. Agent-initiated instant payment is not available."
     }, {
       "type": "info",
       "content_type": "plain",
@@ -18454,7 +18492,7 @@ async function serveAcpCheckout(request: Request, pathLower: string) {
     if (method !== "POST") {
       return new Response(JSON.stringify({ "type": "invalid_request", "code": "method_not_allowed", "message": "Use POST to complete a checkout session." }, null, 2), { status: 405, headers: acpHeaders("POST, OPTIONS") });
     }
-    return new Response(JSON.stringify({ "type": "processing_error", "code": "intervention_required", "message": "First written reply within one business day. Scope and a fixed quote are confirmed in writing before payment, then turva invoices directly. Agent-initiated instant completion is not available. Contact info@turva.dev.", "param": "$.payment_data" }, null, 2), { status: 422, headers: acpHeaders() });
+    return new Response(JSON.stringify({ "type": "processing_error", "code": "intervention_required", "message": "First written reply within one business day by email or Signal. Scope and a fixed quote are confirmed in writing before payment, then turva invoices directly. Agent-initiated instant completion is not available. Contact info@turva.dev.", "param": "$.payment_data" }, null, 2), { status: 422, headers: acpHeaders() });
   }
   return new Response(JSON.stringify({ "type": "invalid_request", "code": "not_found", "message": "Unknown checkout session route." }, null, 2), { status: 404, headers: acpHeaders() });
 }
