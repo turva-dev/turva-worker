@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.277.0 - the hosted llms.txt validator ignores a rel="alternate" type="text/markdown" target that points nowhere (empty, invisible-only or a bare fragment such as #top), in the link element and in the Link header, the way it already ignored such a describedby target (K16 follow-up, Tek-941 P8; only the informational v2-markdown-alternate check can change); the /legal privacy sentence on rate limits now says they count requests per IP address (the /64 prefix for IPv6) inside Cloudflare (Privacy last updated stays 2026-12-01), and turva-mcp CONTACT.privacy carries the same sentence byte for byte; the MCP server card moves to MCP 1.15.11 with only its two version fields changed, so its stored signature must be renewed by the resign script; the hosted markdown-parity-check is pinned to 0.2.46.
 // turva.dev worker v3.276.0 - CodeQL code scanning fixes: the K31 skipped-link count of turva-mcp no longer uses a polynomial regular expression (alert 2, js/polynomial-redos) and two worker tests read inline script bodies with indexOf and hash the CSP with crypto.subtle.digest (alerts 28 and 27); the MCP server card moves to MCP 1.15.10 with only its two version fields changed, so its stored signature must be renewed by the resign script, and no page text changed.
 // turva.dev worker v3.275.0 - every HTML page that has a Markdown twin now links to it from the shared footer: footerHtml takes an optional markdownHref and shows "This page as Markdown" (Finnish: "Tama sivu Markdownina" with its umlaut on the brief pages), passed by each page with the same href its head gives to the rel=alternate text/markdown link, and not passed on the 404 page, which has no twin; the footer sits outside main, so the parity check reads no new text.
 // turva.dev worker v3.274.0 - fixes from the outside read of the public repositories of 2026-12-01 (Tek-941, wave 4): the site-wide limiter, the validator and the parity check count an IPv6 client by its /64 prefix through one rateLimitKey helper, and the texts that name those limits say so; POST /x402/ and POST /api/agent/audit/ answer 308 to the canonical path; /services.md/ redirects like /Services.md/ and the 405 of a Markdown twin carries ACAO; the search heading drops bidirectional, zero-width and C1 characters; the navigation sits in a header element on every page (the page head is a div, so a page has one banner), the blog filter is a search element with a debounced live count, the copy note of the parity page is emptied before it is written again, the pressed filter button shows in forced-colors mode, and the parity form's address fields are required, not auto-capitalised and carry an enter key hint; decorative ::before characters carry a / "" alternative; sixteen font-size clamp() values got a rem part with their sizes at 1440 px and 320 px unchanged; the CSP says base-uri 'none'; four unused helpers were removed; the MCP server card moved to 1.15.9.
@@ -6781,7 +6782,7 @@ When an engagement gives turva.dev access to personal data a client controls, tu
 
 Cloudflare, the hosting provider, records standard request logs, including IP address, user agent and requested path. The site's own Worker logs are kept for at most seven days, the longest retention Cloudflare offers for them.
 
-When turva.dev analyzes a traffic spike, it reads the addresses behind it from Cloudflare's analytics. On the Pro plan this site uses, Cloudflare's [security analytics documentation](https://developers.cloudflare.com/waf/analytics/security-analytics/) gives up to 31 days of both security analytics and security events. The site's rate limits count requests per IP address inside Cloudflare, and turva.dev does not store those counts. The analysis it saves keeps the network operator and the request counts without the addresses.
+When turva.dev analyzes a traffic spike, it reads the addresses behind it from Cloudflare's analytics. On the Pro plan this site uses, Cloudflare's [security analytics documentation](https://developers.cloudflare.com/waf/analytics/security-analytics/) gives up to 31 days of both security analytics and security events. The site's rate limits count requests per IP address (the /64 prefix for IPv6) inside Cloudflare, and turva.dev does not store those counts. The analysis it saves keeps the network operator and the request counts without the addresses.
 
 Analyses saved before 25 September 2026 also held addresses. Those addresses were removed on 25 September 2026. A private version-history copy of those earlier versions lasts as long as the backups: it is removed when the backup rotation described below replaces the corresponding backup, within 16 weeks at most.
 
@@ -9139,7 +9140,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.276.0",
+    "version": "3.277.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9282,7 +9283,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"5CLiPbcfBcaX5mEbR25eX5Hvu42zGM5vKTXnfF1EfAdMg1rBUoWEMPy2d9mANGrFPUZJKm7y79xVcRpyNRywAw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"UtfYkU49nAz2Lh4jx_Ccw6bPTVrz19UCGa2uk1dEasoKPLxu8SVNdFNnl9ti7vCjjxDNEBumDGbBhJbDmIfhDg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"N6viwLsg5WOL_Z9_U0aFpuEmZRCgNIed8WNt1xm9goj_SxHVfVBaTUhrUR5r6gIOYlAMFh6D1Vu-k_FAB9GeAA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"UtfYkU49nAz2Lh4jx_Ccw6bPTVrz19UCGa2uk1dEasoKPLxu8SVNdFNnl9ti7vCjjxDNEBumDGbBhJbDmIfhDg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9296,7 +9297,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.10",
+  "version": "1.15.11",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9305,7 +9306,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.10",
+    "version": "1.15.11",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
@@ -9461,7 +9462,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.276.0",
+  "version": "3.277.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -17114,7 +17115,8 @@ function describesOtherResource(anchor: string | undefined, homeUrls: readonly s
 }
 // A relation target that points nowhere names no file: it is empty, holds only white space or characters a reader does not
 // see (a no-break space from "&nbsp;"), or is a bare fragment, which stays on the page that carries it (K16 of the
-// Antigravity review, 2026-12-01). Such a target is no relation.
+// Antigravity review, 2026-12-01). Such a target is no relation. It applies to both relations read here, describedby
+// and the alternate markdown link, in the link element and in the Link header.
 function pointsNowhere(href: string): boolean {
   const t = trimEnds(href, isUrlEdge);
   return t === "" || t[0] === "#";
@@ -17151,7 +17153,7 @@ function findLinkRelations(html: unknown, linkHeader: unknown, readCut: boolean 
     // not a relation: both passed until 2026-08-29.
     const isMarkdown = trimChars(type.split(";")[0], HTTP_WHITESPACE) === "text/markdown";
     if (!found.describedby && href && !pointsNowhere(href) && rel.includes("describedby")) found.describedby = href;
-    if (!found.markdown && href && rel.includes("alternate") && isMarkdown) found.markdown = href;
+    if (!found.markdown && href && !pointsNowhere(href) && rel.includes("alternate") && isMarkdown) found.markdown = href;
   }
   for (const link of parseLinkHeader(linkHeader)) {
     if (describesOtherResource(link.params.anchor, homeUrls)) continue;
@@ -17160,7 +17162,7 @@ function findLinkRelations(html: unknown, linkHeader: unknown, readCut: boolean 
     const type = trimChars(asciiLower(link.params.type || ""), HTTP_WHITESPACE);
     const isMarkdownHeader = trimChars(type.split(";")[0], HTTP_WHITESPACE) === "text/markdown";
     if (!found.describedby && href && !pointsNowhere(href) && rel.includes("describedby")) found.describedby = href;
-    if (!found.markdown && href && rel.includes("alternate") && isMarkdownHeader) found.markdown = href;
+    if (!found.markdown && href && !pointsNowhere(href) && rel.includes("alternate") && isMarkdownHeader) found.markdown = href;
   }
   // A head longer than the cap was read in part, so a relation missing from that part is
   // reported as missing from the part read, not from the page (Tek-496).

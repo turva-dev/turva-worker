@@ -134,6 +134,34 @@ test("K16: a real describedby target still passes", async () => {
   assert.equal(check(r, "v2-describedby").status, "pass", check(r, "v2-describedby").detail);
 });
 
+// K16 follow-up: the markdown alternate relation ignores a target that points nowhere in the same way.
+const altHome = (href: string) => '<!doctype html><html><head><link rel="alternate" type="text/markdown" href="' + href + '"></head><body></body></html>';
+const altHeaderRun = (target: string) => run({
+  llms: (u) => {
+    if (u.pathname === "/llms.txt") return new Response(body("- [A](https://example.com/a.md)\n"), { status: 200, headers: { "content-type": "text/plain; charset=utf-8" } });
+    if (u.pathname === "/") return new Response("<!doctype html><html><head></head><body></body></html>", { status: 200, headers: { "content-type": "text/html", link: "<" + target + '>; rel="alternate"; type="text/markdown"' } });
+    return undefined;
+  },
+});
+test("K16: an empty or fragment-only markdown alternate link element is no relation", async () => {
+  for (const href of ["#top", "#", "", "&nbsp;"]) {
+    const r = await run({ llms: body("- [A](https://example.com/a.md)\n"), home: altHome(href) });
+    assert.equal(check(r, "v2-markdown-alternate").status, "info", JSON.stringify(href) + ": " + check(r, "v2-markdown-alternate").detail);
+  }
+});
+test("K16: an empty or fragment-only markdown alternate Link header is no relation", async () => {
+  for (const target of ["#top", "#", "", "\u00a0"]) {
+    const r = await altHeaderRun(target);
+    assert.equal(check(r, "v2-markdown-alternate").status, "info", JSON.stringify(target) + ": " + check(r, "v2-markdown-alternate").detail);
+  }
+});
+test("K16: a real markdown alternate target still passes in the link element and in the Link header", async () => {
+  const a = await run({ llms: body("- [A](https://example.com/a.md)\n"), home: altHome("/index.md") });
+  assert.equal(check(a, "v2-markdown-alternate").status, "pass", check(a, "v2-markdown-alternate").detail);
+  const b = await altHeaderRun("/index.md");
+  assert.equal(check(b, "v2-markdown-alternate").status, "pass", check(b, "v2-markdown-alternate").detail);
+});
+
 // K17: a fenced block at the start is not read as the summary.
 test("K17: a quote inside a leading code fence is no summary", async () => {
   const r = await run({ llms: "```\n> fenced quote\n```\n\n## Docs\n\n- [A](https://example.com/a.md)\n" });

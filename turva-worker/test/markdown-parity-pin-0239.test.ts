@@ -145,9 +145,11 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // 2026-12-01: the pin moved from 0.2.43 to 0.2.45 (a sign in front of a currency symbol is part of the
 // number, and internal-use names are refused by their last label). The tests below that name 0.2.43
 // describe behaviour that 0.2.45 keeps.
-test("pin 0.2.45: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.45");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.45");
+// 2026-12-01: the pin moved from 0.2.45 to 0.2.46 (the trailing-dot strip of the address policy runs in linear
+// time, CodeQL alert 8 of that repository); every verdict is the same as in 0.2.45.
+test("pin 0.2.46: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.46");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.46");
 });
 
 // markdown-parity-check 0.2.43 reads the text of a report like a link target, so an address with a backslash domain in a
