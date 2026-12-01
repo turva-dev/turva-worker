@@ -2118,3 +2118,25 @@ test("Astra R4/n4: an unreadable body answers 400 on the A2A and ACP routes", as
   assert.equal(acp.status, 400);
   assert.equal(((await acp.json()) as { code: string }).code, "request_unreadable");
 });
+
+// v3.275.0 (2026-12-01): the shared footer links each page to its Markdown twin with the same
+// href the head gives to rel=alternate text/markdown, outside main so the parity check reads no
+// new text; the 404 page has no twin and gets no link.
+test("v3.275.0: the footer links to the page's Markdown twin, outside main, and not on a 404", async () => {
+  for (const path of ["/", "/blog", "/services", "/guides/llms-txt"]) {
+    const res = await worker.fetch(new Request("https://turva.dev" + path), env);
+    assert.equal(res.status, 200, path);
+    const html = await res.text();
+    const alt = html.match(/<link rel="alternate" href="([^"]+)" type="text\/markdown" \/>/);
+    assert.ok(alt, path + ": head has a Markdown alternate");
+    const foot = html.slice(html.indexOf('<footer class="tv-foot">'));
+    assert.ok(foot.includes('<a href="' + alt[1] + '" type="text/markdown">This page as Markdown</a>'), path + ": footer link equals the alternate");
+    assert.ok(html.indexOf("</main>") < html.indexOf('<footer class="tv-foot">'), path + ": footer is outside main");
+    const md = await worker.fetch(new Request(alt[1]), env);
+    assert.equal(md.status, 200, path + ": twin resolves");
+    assert.match(md.headers.get("content-type") ?? "", /^text\/markdown/);
+  }
+  const missing = await worker.fetch(new Request("https://turva.dev/no-such-page"), env);
+  assert.equal(missing.status, 404);
+  assert.ok(!(await missing.text()).includes("This page as Markdown"));
+});

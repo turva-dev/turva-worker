@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.275.0 - every HTML page that has a Markdown twin now links to it from the shared footer: footerHtml takes an optional markdownHref and shows "This page as Markdown" (Finnish: "Tama sivu Markdownina" with its umlaut on the brief pages), passed by each page with the same href its head gives to the rel=alternate text/markdown link, and not passed on the 404 page, which has no twin; the footer sits outside main, so the parity check reads no new text.
 // turva.dev worker v3.274.0 - fixes from the outside read of the public repositories of 2026-12-01 (Tek-941, wave 4): the site-wide limiter, the validator and the parity check count an IPv6 client by its /64 prefix through one rateLimitKey helper, and the texts that name those limits say so; POST /x402/ and POST /api/agent/audit/ answer 308 to the canonical path; /services.md/ redirects like /Services.md/ and the 405 of a Markdown twin carries ACAO; the search heading drops bidirectional, zero-width and C1 characters; the navigation sits in a header element on every page (the page head is a div, so a page has one banner), the blog filter is a search element with a debounced live count, the copy note of the parity page is emptied before it is written again, the pressed filter button shows in forced-colors mode, and the parity form's address fields are required, not auto-capitalised and carry an enter key hint; decorative ::before characters carry a / "" alternative; sixteen font-size clamp() values got a rem part with their sizes at 1440 px and 320 px unchanged; the CSP says base-uri 'none'; four unused helpers were removed; the MCP server card moved to 1.15.9.
 // turva.dev worker v3.273.0 - fixes from the outside read of the public pages of 2026-12-01 (Tek-940): /legal names Hardenize among the audit's providers and the LinkedIn transfer basis under International transfers, the outline buttons get a 0.38 border, a repeated click on a table-of-contents link opens its section, Skip to content moves focus into main, the validator marks a rejected address invalid and answers ?url= with noindex, named tables get role region, the home JSON engagement line names the reply channels, llms.txt lists contact.md once, the six-year retention names its start on /services and /auth.md, and the MCP server card moves to MCP 1.15.8.
 // turva.dev worker v3.272.2 - Commerce label (2026-11-30, Tek-938): the home page evidence board and the /evidence twin label the Commerce tile "Commerce (optional)", the way the scanner's own page labels it, without the words "not scored"; that Commerce does not count stays in facts.json countsInScore
@@ -9137,7 +9138,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.274.0",
+    "version": "3.275.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9459,7 +9460,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.274.0",
+  "version": "3.275.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -12795,7 +12796,7 @@ const FAQ_CSS = `.faq .q{color:#F2F4F3;font-weight:700;font-size:1rem;margin:1.1
 // 2.0.8's bxl-mastodon.svg (three numeric differences). The README of the npm package
 // boxicons@2.0.8 states that the icons are licensed under "CC 4.0" and that attribution is not
 // required but appreciated.
-function footerHtml(language?: string) { const fi = language === "fi"; return `<footer class="tv-foot">
+function footerHtml(language?: string, markdownHref?: string) { const fi = language === "fi"; return `<footer class="tv-foot">
   <div class="foot-brand">
     <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke="#5DF18F" stroke-width="2.4"></circle><path d="M10.5 16.4l3.6 3.6 7.2-7.6" stroke="#5DF18F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
     <span class="nv-word">turva<b>·</b>dev</span>
@@ -12808,7 +12809,7 @@ function footerHtml(language?: string) { const fi = language === "fi"; return `<
     <a class="ft-row" rel="me" href="https://gravatar.com/erekola"><svg viewBox="0 0 24 24" fill="none" stroke="#5DF18F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1-2.4 3-3.8 5.5-3.8s4.5 1.4 5.5 3.8"/></svg><span>Gravatar</span></a>
     <a class="ft-row" href="https://github.com/turva-dev"><svg viewBox="0 0 24 24" fill="none" stroke="#5DF18F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg><span>GitHub</span></a>
   </div>
-  <div class="foot-meta">${fi ? "Tampere, Suomi" : "Tampere, Finland"} · <a href="https://tietopalvelu.ytj.fi/yritys/3600281-7">${fi ? "Y-tunnus" : "Business ID"} 3600281-7</a> · © ${new Date().getUTCFullYear()} turva.dev</div>
+  <div class="foot-meta">${fi ? "Tampere, Suomi" : "Tampere, Finland"} · <a href="https://tietopalvelu.ytj.fi/yritys/3600281-7">${fi ? "Y-tunnus" : "Business ID"} 3600281-7</a> · © ${new Date().getUTCFullYear()} turva.dev${markdownHref ? ` · <a href="${markdownHref}" type="text/markdown">${fi ? "Tämä sivu Markdownina" : "This page as Markdown"}</a>` : ""}</div>
 </footer>`; }
 
 const SAMPLE_HEAD: { [path: string]: { cta: string; date?: string } } = {
@@ -13085,7 +13086,7 @@ ${pageHead}<main id="main"${next ? ' class="has-next"' : ""} tabindex="-1">
 ${withSample}
 </article>
 </main>
-${next ? `<div class="pagefoot">${next}</div>\n` : ""}${footerHtml()}
+${next ? `<div class="pagefoot">${next}</div>\n` : ""}${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   const headers = new Headers({
@@ -13399,7 +13400,7 @@ ${mdFaqRows("/", "Frequently asked")}
   ${mdOpenSec("/", "Markdown views", "markdown-views")}
   </div>
 </main>
-${footerHtml()}
+${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   const headers = new Headers({
@@ -13452,7 +13453,7 @@ ${cardPageNav("/services")}
     <p class="fine">${start.paras[2]}</p>
   </div>
 </main>
-${footerHtml()}
+${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   return new Response(body, { status: 200, headers: cardPageHeaders(canonicalUrl) });
@@ -13951,7 +13952,7 @@ ${briefReleaseEscapes(markdownToHtml(briefHoldEscapes(rec.md)))}
 <p class="date">${alternates}</p>
 <p class="date">${contactLine}</p>
 </main>
-${footerHtml(language)}
+${footerHtml(language, `${canonicalUrl}.md`)}
 </body>
 </html>`;
 }
@@ -14016,7 +14017,7 @@ ${cardPageNav("/company")}
   ${mdOpenSec("/company", "Invoicing")}
   ${mdOpenCtaSec("/company", "Tell me about your project", "discuss", "cta", ["btn"])}
 </main>
-${footerHtml()}
+${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   return new Response(body, { status: 200, headers: cardPageHeaders(canonicalUrl) });
@@ -14044,7 +14045,7 @@ ${cardPageNav("/contact")}
   ${mdOpenSec("/contact", "Optional encrypted email", "encrypted-email")}
   ${mdKvsSec("/contact", "Business details")}
 </main>
-${footerHtml()}
+${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   return new Response(body, { status: 200, headers: cardPageHeaders(canonicalUrl) });
@@ -14082,7 +14083,7 @@ ${cardPageNav("/legal")}
   ${toc}
   ${sections.join("\n  ")}
 </main>
-${footerHtml()}
+${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   return new Response(body, { status: 200, headers: cardPageHeaders(canonicalUrl) });
@@ -14130,7 +14131,7 @@ ${mdOpenSec("/agent-readiness-audit", "Terms in brief")}
     <p class="fine">${start.paras[2]}</p>
   </div>
 </main>
-${footerHtml()}
+${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   return new Response(body, { status: 200, headers: cardPageHeaders(canonicalUrl) });
@@ -14149,7 +14150,7 @@ ${cardPageNav("/badge")}
   </section>
   ${mdOpenSec("/badge", "Want to know where your site stands?", "if-your-site-is-not-there-yet")}
 </main>
-${footerHtml()}
+${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   return new Response(body, { status: 200, headers: cardPageHeaders(canonicalUrl) });
@@ -14168,7 +14169,7 @@ ${cardPageNav("/tools")}
   ${mdOpenSec("/tools", "Need the whole picture?", "services")}
   ${mdOpenSec("/tools", "Related", "related")}
 </main>
-${footerHtml()}
+${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   return new Response(body, { status: 200, headers: cardPageHeaders(canonicalUrl) });
@@ -17342,7 +17343,7 @@ ${cardPageNav("/llms-txt-validator")}
   ${mdOpenSec("/llms-txt-validator", "Use it from an agent or CI", "use-in-an-agent-or-ci")}
   ${mdOpenSec("/llms-txt-validator", "Related", "related-guides")}
 </main>
-${footerHtml()}
+${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   const headers = cardPageHeaders(canonicalUrl);
@@ -18052,7 +18053,7 @@ ${cardPageNav("/markdown-parity-check")}
   ${mdOpenSec("/markdown-parity-check", "What is kept", "what-is-kept")}
   ${mdOpenSec("/markdown-parity-check", "Related", "related-guides")}
 </main>
-${footerHtml()}
+${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   const headers = cardPageHeaders(canonicalUrl);
@@ -18191,7 +18192,7 @@ ${cardPageNav("/guides")}
   ${mdGuideGroupSec("/guides", "Commerce and agent operations")}
   ${mdFaqSec("/guides", "Frequently asked", "questions")}
 </main>
-${footerHtml()}
+${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   return new Response(body, { status: 200, headers: cardPageHeaders(canonicalUrl) });
@@ -18353,7 +18354,7 @@ ${blogPostLinks()}
     </ul>
   </section>
 </main>
-${footerHtml()}
+${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   return new Response(body, { status: 200, headers: cardPageHeaders(canonicalUrl) });
