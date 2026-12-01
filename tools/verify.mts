@@ -1751,7 +1751,7 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
   // fence whose info string holds a backtick, which mdFenceOpen refuses; that over-reach is
   // deliberate. The card pages were skipped by name until Tek-489 (2026-09-26): their "- " lists reach
   // the same markdownToHtml through mdBodyHtml, so a wrapped item vanishes there too. A headed
-  // checklist ("Label:" or "### Label" over "- " items), which mdSecBodyHtml and mdPcard read and
+  // checklist ("Label:" or "### Label" over "- " items), which mdSecBodyHtml reads and
   // whose continuation line they join to its item, does not open with "- " and is not flagged.
   {
     const cards = new Set(Object.keys(twConverted));

@@ -226,13 +226,13 @@ test("the article frame sits outside <main>: back link, frame dates and next ste
   assert.ok(gm.includes("<h1>llms.txt explained</h1>"), "the guide's main holds the article");
   for (const frame of ['class="crumb"', "Sources checked", 'class="next"']) assert.ok(!gm.includes(frame), "not inside the guide's main: " + frame);
   // 2026-11-22 (3.260.6): the guide's page head names the author before the checked date, as the blog byline does.
-  assert.match(guide, /<header class="pagehead">\n<p class="crumb"><a href="\/guides">&#8249; all guides<\/a><\/p>\n<p class="date">Erik Rekola &middot; Sources checked \d{4}-\d{2}-\d{2}<\/p>\n<\/header>\n<main id="main" class="has-next" tabindex="-1">/, "back link and checked date in the page head");
+  assert.match(guide, /<div class="pagehead">\n<p class="crumb"><a href="\/guides">&#8249; all guides<\/a><\/p>\n<p class="date">Erik Rekola &middot; Sources checked \d{4}-\d{2}-\d{2}<\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "back link and checked date in the page head");
   assert.match(guide, /<\/main>\n<div class="pagefoot"><aside class="next"><p>/, "the next step follows main");
   const post = await (await get("/blog/html-and-markdown-can-disagree")).text();
   const pm = mainOf(post);
   for (const frame of ['class="crumb"', "Erik Rekola"]) assert.ok(!pm.includes(frame), "not inside the post's main: " + frame);
   assert.match(pm, /<h1>HTML and Markdown can disagree<\/h1>\n<p class="date">2026-09-12<\/p>/, "the twin's bare date line stays under the H1 as the twin has it");
-  assert.match(post, /<header class="pagehead">\n<p class="crumb"><a href="\/blog">&#8249; all posts<\/a><\/p>\n<p class="date">Erik Rekola(?: &middot; updated \d{4}-\d{2}-\d{2})?<\/p>\n<\/header>\n<main id="main" class="has-next" tabindex="-1">/, "the author is in the page head");
+  assert.match(post, /<div class="pagehead">\n<p class="crumb"><a href="\/blog">&#8249; all posts<\/a><\/p>\n<p class="date">Erik Rekola(?: &middot; updated \d{4}-\d{2}-\d{2})?<\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "the author is in the page head");
   // Tek-805 (2026-11-11): a post closes with one next step outside main, as a guide does.
   assert.ok(!pm.includes('class="next"'), "not inside the post's main: the next step");
   assert.match(post, /<\/main>\n<div class="pagefoot"><aside class="next"><p>Need this checked on your own site\? <a class="btn-ghost" href="\/agent-readiness-audit">/, "the next step follows the post's main");
@@ -1065,9 +1065,13 @@ async function unresolvedEndpointsDocRoutes(doc: string): Promise<{ checked: num
       if (method === "POST") { init.headers = { "content-type": "application/json" }; init.body = "{}"; }
       const r = await worker.fetch(new Request("https://" + host + path, init), env, {});
       checked++;
-      const isHtml404 = r.status === 404 && /text\/html/.test(r.headers.get("content-type") || "");
+      // A Markdown 404 is the Worker's own not-found answer for a .md route, so it counts like the HTML one (K41).
+      const isHtml404 = r.status === 404 && /text\/(html|markdown)/.test(r.headers.get("content-type") || "");
       const isStaticAsset = isHtml404 && existsSync(new URL("../public" + path.split("?")[0], import.meta.url));
-      if (r.status >= 500 || (isHtml404 && !isStaticAsset)) broken.push(method + " " + host + path + " -> " + r.status);
+      // The key directory answers 503 while the signing secret is not configured, which is its documented answer and
+      // the state of this offline environment (K43 added the row).
+      const keyNotConfigured = r.status === 503 && path === "/.well-known/http-message-signatures-directory";
+      if ((r.status >= 500 && !keyNotConfigured) || (isHtml404 && !isStaticAsset)) broken.push(method + " " + host + path + " -> " + r.status);
     }
   }
   return { checked, broken };
@@ -1086,6 +1090,16 @@ test("P8: the endpoints.md check fails on a copy of the file with an invented ro
   assert.notEqual(mutated, doc, "the mutation must change the copy");
   const { broken } = await unresolvedEndpointsDocRoutes(mutated);
   assert.deepEqual(broken, ["GET turva.dev/invented-route-for-the-mutation-check -> 404"]);
+});
+
+// K41 of the outside repo read of 2026-12-01: the check used to reject only an HTML 404, so a dead .md route in the
+// table, which the Worker answers with a Markdown 404, passed.
+test("K41: the endpoints.md check fails on a copy of the file with a dead .md route", async () => {
+  const doc = readFileSync(new URL("../../docs/endpoints.md", import.meta.url), "utf8");
+  const mutated = doc.replace("| `/robots.txt` |", "| `/invented-route-for-the-mutation-check.md` | Not served |\n| `/robots.txt` |");
+  assert.notEqual(mutated, doc, "the mutation must change the copy");
+  const { broken } = await unresolvedEndpointsDocRoutes(mutated);
+  assert.deepEqual(broken, ["GET turva.dev/invented-route-for-the-mutation-check.md -> 404"]);
 });
 
 test("R3b-1: the fediverse well-known paths redirect to social.turva.dev, not this Worker", async () => {

@@ -104,7 +104,7 @@ Three mechanisms let someone outside turva.dev check a claim against evidence in
 - It checks turva.dev's own published pages only. The Worker renders the page and its Markdown version through its own request handler, so a check sends no request over the network. The two tool pages are not accepted as targets.
 - An address on another host is refused with HTTP 403 and a pointer to `npx --yes markdown-parity-check`. Forwarding other hosts to a separate Worker is switched off in [wrangler.jsonc](turva-worker/wrangler.jsonc).
 - Its limits are lower than the command-line defaults: HTML up to 512 KiB, Markdown up to 128 KiB and at most 250 000 block pairs.
-- The `PARITY_LIMITER` binding allows about 10 checks per minute per client IP at each Cloudflare location. Without the binding the route answers 503 and runs nothing.
+- The `PARITY_LIMITER` binding allows about 10 checks per minute per client IP at each Cloudflare location, where an IPv6 client is counted by its /64 prefix. Without the binding the route answers 503 and runs nothing.
 - Every response to a check carries `Cache-Control: no-store`, and the route does not write the target address or the report to its logs.
 
 The page states the turva.dev limit in its introduction and again in the address field's own hint, so a reader sees it before typing an address. The Fill in an example button writes turva.dev's tools page into the Page URL field and resets the other options. The Check button is the separate step that runs the comparison.

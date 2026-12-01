@@ -37,3 +37,16 @@ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+## Boxicons
+
+- Package: [boxicons](https://www.npmjs.com/package/boxicons)
+- Version used: 2.0.8
+- Where: `turva-worker/src/worker.ts`, the Mastodon icon in `footerHtml` (the path matches the package's
+  `bxl-mastodon.svg` with three numeric differences)
+- License: Creative Commons Attribution 4.0 International (CC BY 4.0) for the icon files. The
+  package.json of version 2.0.8 declares `(CC-BY-4.0 OR OFL-1.1 OR MIT)`, and its README assigns the
+  icon (.svg) files to CC 4.0, the font files to SIL OFL 1.1 and the other files to MIT. The README
+  adds that attribution is not required but appreciated. Licence text:
+  https://creativecommons.org/licenses/by/4.0/legalcode. The icon is credited here to its authors,
+  the Boxicons project, and was adapted (three numeric differences in the path).

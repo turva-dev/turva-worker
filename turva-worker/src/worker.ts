@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.274.0 - fixes from the outside read of the public repositories of 2026-12-01 (Tek-941, wave 4): the site-wide limiter, the validator and the parity check count an IPv6 client by its /64 prefix through one rateLimitKey helper, and the texts that name those limits say so; POST /x402/ and POST /api/agent/audit/ answer 308 to the canonical path; /services.md/ redirects like /Services.md/ and the 405 of a Markdown twin carries ACAO; the search heading drops bidirectional, zero-width and C1 characters; the navigation sits in a header element on every page (the page head is a div, so a page has one banner), the blog filter is a search element with a debounced live count, the copy note of the parity page is emptied before it is written again, the pressed filter button shows in forced-colors mode, and the parity form's address fields are required, not auto-capitalised and carry an enter key hint; decorative ::before characters carry a / "" alternative; sixteen font-size clamp() values got a rem part with their sizes at 1440 px and 320 px unchanged; the CSP says base-uri 'none'; four unused helpers were removed; the MCP server card moved to 1.15.9.
 // turva.dev worker v3.273.0 - fixes from the outside read of the public pages of 2026-12-01 (Tek-940): /legal names Hardenize among the audit's providers and the LinkedIn transfer basis under International transfers, the outline buttons get a 0.38 border, a repeated click on a table-of-contents link opens its section, Skip to content moves focus into main, the validator marks a rejected address invalid and answers ?url= with noindex, named tables get role region, the home JSON engagement line names the reply channels, llms.txt lists contact.md once, the six-year retention names its start on /services and /auth.md, and the MCP server card moves to MCP 1.15.8.
 // turva.dev worker v3.272.2 - Commerce label (2026-11-30, Tek-938): the home page evidence board and the /evidence twin label the Commerce tile "Commerce (optional)", the way the scanner's own page labels it, without the words "not scored"; that Commerce does not count stays in facts.json countsInScore
 // turva.dev worker v3.272.1 - shorter home page card (2026-11-30): the third card of "See what the work looks like", My own site, keeps the evidence link, the Level 5 reading, the Cloudflare disclosure and its three links, names the run date 2026-11-29, and drops the second-run, neutral-check and Commerce details that the scanner evidence section and the linked raw response already carry
@@ -343,7 +344,7 @@ const CSP_HTML = [
   "media-src 'self' https: data:",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  "base-uri 'self'",
+  "base-uri 'none'",
   "form-action 'self' mailto:",
   "upgrade-insecure-requests"
 ].join("; ");
@@ -3935,7 +3936,7 @@ Cloudflare's Workers rate limiting binding does the work now. The configuration 
 
 It fails open, deliberately. If the binding is missing or limit() throws, the request is served normally, because a limiter that takes the site down when its own plumbing breaks is a worse trade than a burst that gets through. That choice has a cost this post comes back to: under a probe that stays below the refusal threshold, a guard that has failed open and a guard doing its job both return 200, so from the outside they look the same, and only the logs or the code can tell them apart.
 
-The key is the client IP, and Cloudflare advises against that. Their best practices say it plainly: "It is not recommended to use IP addresses or locations (regions or countries), since these can be shared by many users in many valid cases." They are right. The identifiers they recommend are stable properties of a caller, an API key in an Authorization header or a user or tenant ID, and none of those exist here. This site is public documentation with no accounts and no login, so the IP is what is left, and the cost is real. Several agents behind one corporate proxy or one mobile NAT share a single budget of 100, and the one that gets refused may be the one that asked politely.
+The key is the client IP, which for an IPv6 client is its /64 prefix since December 2026, and Cloudflare advises against that. Their best practices say it plainly: "It is not recommended to use IP addresses or locations (regions or countries), since these can be shared by many users in many valid cases." They are right. The identifiers they recommend are stable properties of a caller, an API key in an Authorization header or a user or tenant ID, and none of those exist here. This site is public documentation with no accounts and no login, so the IP is what is left, and the cost is real. Several agents behind one corporate proxy or one mobile NAT share a single budget of 100, and the one that gets refused may be the one that asked politely.
 
 ## The test that found nothing
 
@@ -3947,7 +3948,7 @@ A test that returns the same answer whether or not the thing is broken is not we
 
 ## Cloudflare documents the looseness
 
-The binding's documentation says, in a section titled Accuracy, that the API "is permissive, eventually consistent, and intentionally designed to not be used as an accurate accounting system." The Performance section above it explains why: the counters are cached on the machine the Worker runs on and updated asynchronously against a backing store in the same Cloudflare location, which is how limit() costs no meaningful latency. And the counters are local. For each key there is a separate limit per Cloudflare location, so 100 per 60 seconds is a budget per IP per location, never a global one.
+The binding's documentation says, in a section titled Accuracy, that the API "is permissive, eventually consistent, and intentionally designed to not be used as an accurate accounting system." The Performance section above it explains why: the counters are cached on the machine the Worker runs on and updated asynchronously against a backing store in the same Cloudflare location, which is how limit() costs no meaningful latency. And the counters are local. For each key there is a separate limit per Cloudflare location, so 100 per 60 seconds is a budget per IP per location (per /64 prefix for IPv6), never a global one.
 
 Corrected 2026-10-31. Cloudflare revised this documentation page on 21 October 2026. The quoted Accuracy wording was on the page when this post was written, and the section now says the API provides an approximate limit with eventually consistent counts.
 
@@ -3994,6 +3995,8 @@ Corrected 2026-11-02. A sentence said RateLimit-Policy alone is the correct form
 Corrected 2026-11-11. The closing line offered an audit that reads agent-facing claims the way a skeptic would. The audit reads what a site publishes and does not read its code. This post says reading the code is the check that catches the defect, so the line now says that.
 
 Corrected 2026-11-28. Revision 12 of the draft followed on 20 November 2026, so the section now dates revision 11 and says revision 12 keeps the remaining quota parameter required under the name a. A sentence said revision 11 mentions RateLimit-Limit, and it now says the name appears there only inside X-RateLimit-Limit. Another said the Retry-After value is the minimum wait RFC 9110 defines. That minimum applies to redirects, so the sentence now names RFC 6585, which lets a 429 say how long to wait. No number changed.
+
+Corrected 2026-12-01. The Worker now counts an IPv6 client by its /64 prefix instead of its full address, because one IPv6 connection can hold a whole /64. Two sentences about the key now say so. No number changed.
 
 ## Related
 
@@ -4556,7 +4559,7 @@ Fetched content is checked and discarded. The response uses a no-store header.
 
 The address you enter is part of the request URL, so it appears in the Worker logs, which are kept for at most seven days as the [legal page](/legal) describes. The validator's code sends the checked site new requests with its own user agent and accept headers and does not pass on the headers of your request.
 
-The hosted validator signs its requests with Web Bot Auth, which builds on HTTP Message Signatures. While its signing key is configured, each request carries a Signature-Agent header that names https://turva.dev, and turva.dev publishes the public key at https://turva.dev/.well-known/http-message-signatures-directory. Without a usable key the request goes out unsigned. Requests carry the User-Agent turva-llms-txt-validator (+https://turva.dev/llms-txt-validator). The limits are approximate and each Cloudflare location counts them separately: at each location one IP address can run about 10 validations per minute, and all visitors together can validate one site about 30 times per minute. The npm package does not sign its requests.
+The hosted validator signs its requests with Web Bot Auth, which builds on HTTP Message Signatures. While its signing key is configured, each request carries a Signature-Agent header that names https://turva.dev, and turva.dev publishes the public key at https://turva.dev/.well-known/http-message-signatures-directory. Without a usable key the request goes out unsigned. Requests carry the User-Agent turva-llms-txt-validator (+https://turva.dev/llms-txt-validator). The limits are approximate and each Cloudflare location counts them separately: at each location one IP address (an IPv6 client counts by its /64 prefix) can run about 10 validations per minute, and all visitors together can validate one site about 30 times per minute. The npm package does not sign its requests.
 
 Cloudflare's [HTTP headers documentation](https://developers.cloudflare.com/fundamentals/reference/http-headers/) says that when the checked site is not hosted on Cloudflare, the Worker controls the CF-Connecting-IP and X-Real-IP headers. The validator therefore sets both to the fixed address 2a06:98c0:3600::103, which that documentation names for a Worker's requests to another Cloudflare zone. The same documentation says Cloudflare adds a CF-Worker header carrying the name of the zone that runs the validator, turva.dev.
 
@@ -4646,7 +4649,7 @@ The [website and API audit](/agent-readiness-audit) measures agent readiness wit
 - HTML up to 512 KiB and Markdown up to 128 KiB.
 - Up to 250 000 block pairs. A larger page ends with an error, never with a partial result.
 - A link target over 8192 characters ends the check with a 422 and no comparison. The error names the length, not the target.
-- About 10 checks per minute from one IP address at each Cloudflare location.
+- About 10 checks per minute from one IP address at each Cloudflare location. An IPv6 client counts by its /64 prefix.
 
 The command-line tool accepts larger pages.
 
@@ -7553,7 +7556,7 @@ A Vary header that includes Accept tells caches that the site can return differe
 
 RateLimit-Policy states the quota a server enforces, and RateLimit adds the remaining allowance per client where the server tracks one, so a well-behaved client can throttle itself instead of guessing. Sending a RateLimit-Policy header does not by itself prove the server enforces the stated quota. Checking enforcement means sending requests past the stated limit and confirming the server responds accordingly, not reading the header alone.
 
-This site sends the RateLimit-Policy header on every response its Worker renders and applies it with Cloudflare's rate-limiting binding. On this site, a static asset served directly, such as an image, carries no RateLimit-Policy header. The binding keeps an approximate count per client IP in each Cloudflare location, so a burst can pass more requests than the policy states before the first 429. It answers only whether a request may pass and never how much of the quota remains, so the site sends no RateLimit header.
+This site sends the RateLimit-Policy header on every response its Worker renders and applies it with Cloudflare's rate-limiting binding. On this site, a static asset served directly, such as an image, carries no RateLimit-Policy header. The binding keeps an approximate count per client IP in each Cloudflare location, where an IPv6 client is counted by its /64 prefix, so a burst can pass more requests than the policy states before the first 429. It answers only whether a request may pass and never how much of the quota remains, so the site sends no RateLimit header.
 
 ## Verification
 
@@ -9134,7 +9137,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.273.0",
+    "version": "3.274.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9253,7 +9256,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/api/acp/checkout_sessions/{session_id}": { "get": { "summary": "Retrieve an ACP checkout session", "operationId": "acpGetCheckoutSession", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "session", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "GET only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/complete": { "post": { "summary": "Complete an ACP checkout session", "operationId": "acpCompleteCheckoutSession", "description": "Scope is agreed in writing before payment; no API completes it. The response is 422 intervention_required, never 200.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "422": { "description": "intervention_required: human confirmation in writing is required before this session can complete", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/cancel": { "post": { "summary": "Cancel an ACP checkout session", "operationId": "acpCancelCheckoutSession", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "canceled", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/llms-txt-validator": { "get": { "summary": "llms.txt validator, JSON form", "operationId": "validateLlmsTxt", "description": "Send Accept: application/json to get the report as JSON. Without that header the same address answers the HTML page. With Accept: text/markdown it answers the Markdown version of that page instead, which carries no report. The validator always reads /llms.txt at the root of the host, and a path in the address is reported and not used.", "parameters": [{ "name": "url", "in": "query", "required": true, "description": "A public domain such as example.com.", "schema": { "type": "string" } }], "responses": { "200": { "description": "The report: target, summary and checks", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "No address, an address that is not a public domain, or a file that could not be fetched. The body is { error }, or { error, docs } when url is missing", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Rate limited. The site-wide limiter answers in plain text. The validator also has its own limits, about 10 validations per minute per IP address and about 30 per minute per checked site, each counted separately at every Cloudflare location, and answers a JSON request with { error }. Retry-After is 60 seconds", "content": { "text/plain": { "schema": { "type": "string" } }, "application/json": { "schema": { "type": "object" } } } }, "503": { "description": "The validator's rate limiter is unavailable, so nothing was fetched; a JSON request gets { error }", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/llms-txt-validator": { "get": { "summary": "llms.txt validator, JSON form", "operationId": "validateLlmsTxt", "description": "Send Accept: application/json to get the report as JSON. Without that header the same address answers the HTML page. With Accept: text/markdown it answers the Markdown version of that page instead, which carries no report. The validator always reads /llms.txt at the root of the host, and a path in the address is reported and not used.", "parameters": [{ "name": "url", "in": "query", "required": true, "description": "A public domain such as example.com.", "schema": { "type": "string" } }], "responses": { "200": { "description": "The report: target, summary and checks", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "No address, an address that is not a public domain, or a file that could not be fetched. The body is { error }, or { error, docs } when url is missing", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Rate limited. The site-wide limiter answers in plain text. The validator also has its own limits, about 10 validations per minute per IP address (the /64 prefix for IPv6) and about 30 per minute per checked site, each counted separately at every Cloudflare location, and answers a JSON request with { error }. Retry-After is 60 seconds", "content": { "text/plain": { "schema": { "type": "string" } }, "application/json": { "schema": { "type": "object" } } } }, "503": { "description": "The validator's rate limiter is unavailable, so nothing was fetched; a JSON request gets { error }", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/markdown-parity-check": { "post": { "summary": "Compare the main content of a turva.dev page with its Markdown version", "operationId": "checkMarkdownParity", "description": "Checks the published pages of turva.dev only; any other address answers 403. The response is the report in the JSON format of the markdown-parity-check package, and summary.exitCode carries 0, 1 or 2.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string", "description": "Full https address of a published turva.dev page" }, "markdownUrl": { "type": "string", "description": "Optional separate Markdown address on the same site" }, "selector": { "type": "string", "description": "Optional CSS selector for the HTML content" }, "strict": { "type": "boolean", "description": "Count warnings as failures" }, "frontMatter": { "type": "string", "enum": ["keep", "strip"], "description": "Keep or strip front matter at the top of the Markdown" } } } } } }, "responses": { "200": { "description": "A pass or a fail report", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "Malformed request or invalid field", "content": { "application/json": { "schema": { "type": "object" } } } }, "403": { "description": "This version does not check that address", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "Request body larger than 8192 bytes", "content": { "application/json": { "schema": { "type": "object" } } } }, "415": { "description": "Send application/json. The answer is a JSON report when the request sends Accept: application/json, and the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "422": { "description": "The address was refused or the comparison could not finish", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Too many checks; Retry-After says when to retry. The check's own limiter answers with a JSON report when the request sends Accept: application/json or a JSON body, and with the HTML page otherwise; the site-wide limiter answers with plain text", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "500": { "description": "An unhandled error. The body is plain text", "content": { "text/plain": { "schema": { "type": "string" } } } }, "503": { "description": "Busy or unavailable; Retry-After says when to retry. A JSON report when the request sends Accept: application/json or a JSON body, the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } } } } },
     "/api/acp": { "get": { "summary": "ACP base: lists the checkout session routes and points at the discovery manifest", "operationId": "getAcpIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/v1/tasks/{id}": { "get": { "summary": "A2A task lookup", "operationId": "getA2aTask", "description": "message:send answers at once with a message and never creates a task, so every task id is unknown and this answers the A2A error -32001 task not found.", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "404": { "description": "task not found (-32001)", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -9277,7 +9280,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"thl_JAVweEhM4_eYEe67-0osN49JUx8-6RA9-fL8B2ggsIx1Gquj_ndUJSbaWBaGgl6EcqbOqFI60sjcw5XNDA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"UtfYkU49nAz2Lh4jx_Ccw6bPTVrz19UCGa2uk1dEasoKPLxu8SVNdFNnl9ti7vCjjxDNEBumDGbBhJbDmIfhDg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"qr5xsbjT3pu3EAKMzp2H06rkEiRDexGY5G9zIUisr9kuJuMeV9S3HbWhQNgIoNo-Tm-GYg_T_rzJoPOm2mG_AQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"UtfYkU49nAz2Lh4jx_Ccw6bPTVrz19UCGa2uk1dEasoKPLxu8SVNdFNnl9ti7vCjjxDNEBumDGbBhJbDmIfhDg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9291,7 +9294,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.8",
+  "version": "1.15.9",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9300,7 +9303,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.8",
+    "version": "1.15.9",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
@@ -9456,7 +9459,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.273.0",
+  "version": "3.274.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10374,7 +10377,9 @@ function searchResponse(body: string, status: number) {
 }
 function serveSiteSearch(url: URL) {
   const usage = "Usage: GET https://turva.dev/.well-known/search?q={query}, with the search words in q (at most " + SEARCH_MAX_QUERY + " characters) and an optional limit from 1 to " + SEARCH_MAX_LIMIT + ". The answer is Markdown. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
-  const q = (url.searchParams.get("q") || "").replace(/[\x00-\x1f\x7f]+/g, " ").replace(/\s+/g, " ").trim();
+  // Control characters, C1 controls and invisible format characters (bidi controls, zero-width characters) leave
+  // the query before it reaches the heading (K44).
+  const q = stripInvisible((url.searchParams.get("q") || "").replace(/[\x00-\x1f\x7f-\x9f]+/g, " ")).replace(/\s+/g, " ").trim();
   if (q === "") return searchResponse("# Search query missing\n\nThe q parameter is empty or absent.\n\n" + usage, 400);
   if (q.length > SEARCH_MAX_QUERY) return searchResponse("# Search query too long\n\nThe q parameter is longer than " + SEARCH_MAX_QUERY + " characters.\n\n" + usage, 400);
   const terms = searchTerms(q);
@@ -10791,7 +10796,7 @@ const META_BY_PATH = {
     titleTag: "Every response promised a rate limit · turva.dev",
     description: "A response header advertised a request limit that no code enforced. The investigation separates a published policy, the code and what a probe can show.",
     date: "2026-07-18",
-    modified: "2026-11-28",
+    modified: "2026-12-01",
     kind: "Build notes",
     image: "/og-enforcing-the-rate-limit-i-advertised.jpg",
     imageAlt: "turva.dev blog card: Every response promised a rate limit. Nothing enforced it."
@@ -11334,7 +11339,9 @@ function hostMethodGate(request: Request, pathLower: string): Response | null {
 // keeps its exact address, because its id is lower case by construction. Returns null when
 // no case redirect applies, or { lowerPath, twin } when it does.
 function caseNormalizedTarget(pathname: string, pathLower: string) {
-  if (pathname === pathLower || pathLower.startsWith("/brief/")) return null;
+  // A lower-case twin path with a trailing slash (/services.md/) also redirects: the mixed-case form did, and
+  // the slashed lower-case one answered 404 (outside repo read 2026-12-01, K38).
+  if ((pathname === pathLower && !/\.md\/$/.test(pathname)) || pathLower.startsWith("/brief/")) return null;
   const lowerPath = pathLower.length > 1 && pathLower.endsWith("/") ? pathLower.slice(0, -1) : pathLower;
   const twinBase = lowerPath.endsWith(".html.md") ? lowerPath.slice(0, -8) : lowerPath.endsWith(".md") ? lowerPath.slice(0, -3) : null;
   const twin = lowerPath === "/index.md" || lowerPath === "/index.html.md" || (twinBase !== null && !!PAGE_MARKDOWN[twinBase as keyof typeof PAGE_MARKDOWN]);
@@ -11371,7 +11378,8 @@ async function withValidator(request: Request, response: Response) {
 }
 
 function serve405(allow: string, pathLower: string) {
-  const agent = AGENT_API_PATH_RE.test(pathLower);
+  // A markdown twin is an agent resource that sends ACAO * on GET, so its 405 does too (K39).
+  const agent = AGENT_API_PATH_RE.test(pathLower) || isMarkdownTwinPath(pathLower);
   const headers = new Headers({ "content-type": "text/plain; charset=utf-8", "allow": allow, "cache-control": "no-store" });
   if (agent) headers.set("access-control-allow-origin", "*");
   applySecurityHeaders(headers, agent ? "agent-api" : "default");
@@ -11429,6 +11437,7 @@ ${FOOTER_CSS}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<header>
 <nav class="turva-nav" aria-label="Main">
   <a class="nv-brand" href="/">
     <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -11446,6 +11455,7 @@ ${navMenuHtml(`    <li><a href="/">home</a></li>
     <li><a href="/legal">legal</a></li>
     <li><a href="/contact">contact</a></li>`)}
 </nav>
+</header>
 <main id="main" tabindex="-1">
 <h1>Page not found</h1>
 <p>The page at ${escapeHtml(pathname)} does not exist. It may have moved.</p>
@@ -11785,14 +11795,10 @@ function cut(s: string | number, n: number) {
   return /[\uD800-\uDBFF]$/.test(s) ? s.slice(0, -1) : s;
 }
 
-// Unicode bidi controls (U+202A to U+202E, U+2066 to U+2069) have no place inside an href:
-// the right-to-left override is the classic way to make a link read as a different address
-// than the one it opens (round 16, verifier C, 2026-09-03). Stripped from every href this
-// renderer writes; the visible text keeps them because escapeHtml already neutralises markup.
-const BIDI_CONTROLS = /[\u202A-\u202E\u2066-\u2069]/g;
-
-// The set of BIDI_CONTROLS as a function. A function declaration exists from the module's first
-// line, while that var is still undefined when a module-level constant renders markdown
+// Unicode bidi controls (U+202A to U+202E, U+2066 to U+2069), as a function, are stripped from every href this
+// renderer writes: the right-to-left override makes a link read as a different address than the one it opens
+// (round 16, verifier C, 2026-09-03). A function declaration exists from the module's first
+// line, while a const declared further down is still undefined when a module-level constant renders markdown
 // (a trap recorded on 2026-09-06), so the new call sites use this one.
 function stripBidi(s: string | undefined) {
   return String(s).replace(/[\u202A-\u202E\u2066-\u2069]/g, "");
@@ -12148,11 +12154,6 @@ function mdPageStart(path: string, ctaCls?: string, ctaLinks?: string[]) {
   return `${lead.eyebrow ? `<p class="eyebrow">${renderInline(lead.eyebrow)}</p>\n  ` : ""}<h1>${renderInline(lead.title)}</h1>
   ${intro}${lead.cta ? "\n  " + lead.cta : ""}`;
 }
-function mdCard(path: string, heading: string) {
-  return `<div class="scard"><h2>${renderInline(heading)}</h2>
-    ${mdBodyHtml(path, heading)}
-  </div>`;
-}
 function mdKvsCard(path: string, heading: string, extra?: string) {
   const rows = mdSection(path, heading).split("\n").filter((l: string) => l.startsWith("- ")).map((l: string) => {
     const m = l.slice(2).match(/^(?:\*\*(.+?):\*\*|([^:]+):)\s*(.+)$/);
@@ -12224,8 +12225,8 @@ function mdFaqBlocks(path: string, heading: string) {
     else tail.push(flat);
   }
   // An answerless question reached the FAQPage JSON-LD as an empty acceptedAnswer.text and
-  // nothing could see it. Failing here is the same shape as mdPcard below: the module-level
-  // callers make it a build failure, and the static gate names the page before any deploy.
+  // nothing could see it. Failing here is a build failure for the module-level
+  // callers, and the static gate names the page before any deploy.
   for (const p of pairs) {
     if (!p.a) throw new Error("mdFaqBlocks: " + path + " " + heading + ": no answer follows the question " + JSON.stringify(p.q));
   }
@@ -12248,54 +12249,10 @@ ${mdFaqRows(path, heading)}
 function mdFaqTailHtml(path: string, heading: string) {
   return mdFaqBlocks(path, heading).tail.map((t) => `<p>${renderInline(t)}</p>`).join("\n  ");
 }
-function mdLinksCard(path: string, heading: string) {
-  const html = mdBodyHtml(path, heading).replace(/<p>/g, '<p class="sub">');
-  return `<div class="scard"><h2>${renderInline(heading)}</h2>${html}
-  </div>`;
-}
 function mdParas(path: string, heading: string, count?: number) {
   const paras = mdSection(path, heading).split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).filter((b) => !/^[-|>]|^ {4}/.test(b)).map((b) => renderInline(b.replace(/\s*\n\s*/g, " ")));
   if (count && paras.length !== count) throw new Error("mdParas: " + path + " " + heading + " has " + paras.length + " blocks, expected " + count);
   return paras;
-}
-function mdPcard(path: string, heading: string) {
-  // Price cards on /services. The twin section shape is fixed: a **price.
-  // meta. meta.** lead, a description, labelled checklists ("What you
-  // get:" / "What you do not get:" / "Typical work:" followed by - items,
-  // continuation lines indented), optional plain paragraphs, and the LAST
-  // block renders as the muted .suited line.
-  const blocks = mdSection(path, heading).split(/\n{2,}/).map((b) => b.replace(/\s+$/, "")).filter(Boolean);
-  const head = blocks[0].trim().match(/^\*\*(.+)\*\*$/);
-  if (!head) throw new Error("mdPcard: " + heading + " does not open with a **price** block");
-  const segs = head[1].replace(/\.$/, "").split(". ");
-  let price = segs[0];
-  let meta = segs.slice(1);
-  const pm = price.match(/^(€[\d,]+)\s+(.+)$/);
-  if (pm) { price = pm[1]; meta = [pm[2], ...meta]; }
-  const parts = [`<div class="pcard-head"><h2 class="pcard-t">${renderInline(heading)}</h2><span class="pcard-price">${escapeHtml(price).replace(/€/g, "&#8364;")}</span> <span class="pcard-meta">${meta.map((m) => escapeHtml(m)).join(" &middot; ")}</span></div>`];
-  const bodyBlocks = blocks.slice(1);
-  bodyBlocks.forEach((b: string, i: number) => {
-    const lines = b.split("\n");
-    if (/:$/.test(lines[0].trim()) && lines.slice(1).some((l) => l.startsWith("- "))) {
-      const label = lines[0].trim().replace(/:$/, "");
-      const items = [];
-      for (const l of lines.slice(1)) {
-        if (l.startsWith("- ")) items.push(l.slice(2).trim());
-        else if (items.length) items[items.length - 1] += " " + l.trim();
-      }
-      const cls = /\bnot\b/.test(label) ? "nope" : "get";
-      parts.push(`<h3 class="lbl">${renderInline(label)}</h3>`);
-      parts.push(`<ul class="${cls}">
-      ${items.map((it) => `<li>${renderInline(it)}</li>`).join("\n      ")}
-    </ul>`);
-    } else {
-      const flat = renderInline(b.replace(/\s*\n\s*/g, " "));
-      parts.push(i === bodyBlocks.length - 1 ? `<p class="suited">${flat}</p>` : `<p>${flat}</p>`);
-    }
-  });
-  return `<div class="pcard">
-    ${parts.join("\n    ")}
-  </div>`;
 }
 function mdLists(path: string, heading: string) {
   // Every "- item" list block in the section, in order; continuation lines
@@ -12325,7 +12282,7 @@ function mdSlug(text: string) {
 // The drawn size of every image a twin section renders through mdSecBodyHtml (Tek-486).
 const MD_IMG_SIZE: Record<string, number[]> = { "/badge.svg": [216, 36] };
 function mdSecBodyHtml(path: string, heading: string, listOnly?: boolean, dropRow?: boolean) {
-  // Like mdPcard's body: an opening **price. meta.** block becomes the price line, a
+  // An opening **price. meta.** block becomes the price line, a
   // "Label:" block followed by "- items" becomes a labelled checklist, and everything
   // else is markdown. Continuation lines of a list item (indented) join the item.
   // listOnly: the paragraphs are rendered elsewhere in the same section (the /contact
@@ -12821,7 +12778,7 @@ const SCARD_CSS = `.scard{border:0.5px solid rgba(255,255,255,0.12);border-radiu
 .scard p:last-child{margin-bottom:0;}
 .scard ul{list-style:none;margin:0;padding:0;}
 .scard li{position:relative;padding:0 0 0 1.5rem;margin:0 0 .5rem;color:#C9D1CE;font-size:.95rem;line-height:1.5;}
-.scard li::before{content:"›";position:absolute;left:.3rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
+.scard li::before{content:"›";content:"›" / "";position:absolute;left:.3rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
 .scard li a{color:#5DF18F;text-decoration:none;}
 .scard li a:hover,.scard li a:focus-visible{color:#F2F4F3;text-decoration:underline;}
 .scard li:last-child{margin-bottom:0;}
@@ -13002,7 +12959,7 @@ function serveGuideHtml(pathname: string, canonicalUrl: string) {
   const checkedLine = navSection === "/guides" && meta.checked
     ? `<p class="date">Erik Rekola &middot; Sources checked ${meta.checked}</p>\n`
     : "";
-  const pageHead = crumb || byline || checkedLine ? `<header class="pagehead">\n${crumb}${byline}${checkedLine}</header>\n` : "";
+  const pageHead = crumb || byline || checkedLine ? `<div class="pagehead">\n${crumb}${byline}${checkedLine}</div>\n` : "";
   const withChecked = aliased;
   const h2s = [...withChecked.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map((m) => ({ id: m[1], text: stripTags(m[2]) }));
   const hasOwnContents = /<h2 id="contents">/.test(withChecked) || /<h2 id="[^"]*">Contents<\/h2>/.test(withChecked);
@@ -13057,16 +13014,16 @@ ${WEBMCP_SCRIPT}
 html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background-color:#0A1316;overflow-wrap:break-word;color:#F2F4F3;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;color-scheme:dark;}
 main{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:clamp(28px,4vw,44px) clamp(24px,5vw,72px) 3.5rem;}
 main *,main *::before,main *::after{box-sizing:border-box;}
-article h1{color:#F2F4F3;overflow-wrap:break-word;hyphens:manual;font-size:clamp(1.875rem,3.4vw,2.875rem);line-height:1.1;letter-spacing:-0.02em;margin:0 0 .9rem;font-weight:700;max-width:26ch;}
-article h1 + p,article h1 + p.date + p{font-size:clamp(1.0625rem,1.3vw,1.1875rem);color:#F2F4F3;}
-article h2{color:#F2F4F3;font-size:clamp(1.5rem,2.2vw,1.75rem);line-height:1.2;font-weight:700;letter-spacing:-0.015em;margin:clamp(36px,5vw,52px) 0 .9rem;padding-top:clamp(20px,3vw,28px);border-top:0.5px solid rgba(255,255,255,0.08);scroll-margin-top:1rem;}
-article h3{color:#F2F4F3;font-size:clamp(1.125rem,1.6vw,1.25rem);font-weight:700;margin:1.6rem 0 .55rem;scroll-margin-top:1rem;}
+article h1{color:#F2F4F3;overflow-wrap:break-word;hyphens:manual;font-size:clamp(1.875rem,calc(0.625rem + 2.51vw),2.875rem);line-height:1.1;letter-spacing:-0.02em;margin:0 0 .9rem;font-weight:700;max-width:26ch;}
+article h1 + p,article h1 + p.date + p{font-size:clamp(1.0625rem,calc(1rem + 0.16vw),1.1875rem);color:#F2F4F3;}
+article h2{color:#F2F4F3;font-size:clamp(1.5rem,calc(1.375rem + 0.39vw),1.75rem);line-height:1.2;font-weight:700;letter-spacing:-0.015em;margin:clamp(36px,5vw,52px) 0 .9rem;padding-top:clamp(20px,3vw,28px);border-top:0.5px solid rgba(255,255,255,0.08);scroll-margin-top:1rem;}
+article h3{color:#F2F4F3;font-size:clamp(1.125rem,calc(1.125rem + 0.11vw),1.25rem);font-weight:700;margin:1.6rem 0 .55rem;scroll-margin-top:1rem;}
 article p{margin:0 0 1.05rem;color:#C9D1CE;font-size:1.0625rem;line-height:1.6;}
 article a{color:#5DF18F;text-decoration:none;overflow-wrap:anywhere;}
 article a:hover{text-decoration:underline;}
 article ul{list-style:none;margin:0 0 1.1rem;padding:0;}
 article li{position:relative;padding:0 0 0 1.45rem;margin:0 0 0.5rem;color:#C9D1CE;font-size:1.0625rem;line-height:1.6;}
-article li::before{content:"\\203A";position:absolute;left:0.45rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
+article li::before{content:"\\203A";content:"\\203A" / "";position:absolute;left:0.45rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
 article strong{color:#F2F4F3;}
 article pre{max-width:100%;}
 article p.date{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;color:#9AA3A0;margin:1.2rem 0 1.4rem;}
@@ -13104,6 +13061,7 @@ ${faqAt === -1 ? "" : SCARD_CSS + "\n" + FAQ_CSS + "\n"}${FOOTER_CSS}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<header>
 <nav class="turva-nav" aria-label="Main">
   <a class="nv-brand" href="/">
     <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -13121,6 +13079,7 @@ ${navMenuHtml(`    <li><a href="/">home</a></li>
     <li><a href="/legal">legal</a></li>
     <li><a href="/contact">contact</a></li>`)}
 </nav>
+</header>
 ${pageHead}<main id="main"${next ? ' class="has-next"' : ""} tabindex="-1">
 <article>
 ${withSample}
@@ -13250,9 +13209,9 @@ main{max-width:none;margin:0;padding:0;}
 .hero{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:clamp(48px,6vw,72px) clamp(24px,5vw,72px) clamp(40px,5vw,56px);border-bottom:0.5px solid rgba(255,255,255,0.07);}
 .hero-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(40px,4vw,48px);align-items:center;}
 .eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.875rem;letter-spacing:0;color:#5DF18F;margin:0 0 1.1rem;}
-.hero h1{color:#F2F4F3;font-size:clamp(2.125rem,4.2vw,3.5rem);line-height:1.08;letter-spacing:-0.02em;margin:0 0 24px;font-weight:700;hyphens:manual;}
+.hero h1{color:#F2F4F3;font-size:clamp(2.125rem,calc(0.625rem + 3.27vw),3.5rem);line-height:1.08;letter-spacing:-0.02em;margin:0 0 24px;font-weight:700;hyphens:manual;}
 .hero h1 .hl{color:#5DF18F;}
-.lede{font-size:clamp(1.0625rem,1.35vw,1.25rem);line-height:1.6;color:#C9D1CE;margin:0 0 30px;max-width:36rem;}
+.lede{font-size:clamp(1.0625rem,calc(1rem + 0.21vw),1.25rem);line-height:1.6;color:#C9D1CE;margin:0 0 30px;max-width:36rem;}
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin:0;}
 .btn,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:52px;padding:.8rem 1.35rem;border-radius:7px;font-size:.9375rem;font-weight:700;max-width:100%;overflow-wrap:break-word;text-align:center;}
 .btn{background:#5DF18F;color:#06100F;transition:background-color .15s ease;}
@@ -13329,7 +13288,7 @@ ${FAQ_CSS}
 .cta-row{margin:1.25rem 0 0;}
 .cta-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;transition:background-color .15s ease;}
 .cta-btn:hover{background:#7df7a6;text-decoration:none;}
-@media (max-width:700px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:32px;}.hero{padding-top:44px;}.hero h1{font-size:clamp(2.125rem,9vw,2.375rem);line-height:1.1;}.lede{font-size:clamp(1rem,4.4vw,1.125rem);}}
+@media (max-width:700px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:32px;}.hero{padding-top:44px;}.hero h1{font-size:clamp(2.125rem,calc(1.875rem + 1.4vw),2.375rem);line-height:1.1;}.lede{font-size:clamp(1rem,calc(1rem + 0.15vw),1.125rem);}}
 @media (max-width:640px){.board-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media (max-width:430px){.cta{flex-direction:column;}.btn,.btn-ghost{width:100%;}.rcard{padding:20px;}}
 ${FOOTER_CSS}
@@ -13337,6 +13296,7 @@ ${FOOTER_CSS}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<header>
 <nav class="turva-nav" aria-label="Main">
   <a class="nv-brand" href="/">
     <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -13354,6 +13314,7 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
     <li><a href="/legal">legal</a></li>
     <li><a href="/contact">contact</a></li>`)}
 </nav>
+</header>
 <main id="main" tabindex="-1">
   <section class="hero">
     <div class="hero-grid">
@@ -13548,8 +13509,8 @@ const TBL_CSS = `.tbl{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:
 const CARDPAGE_CSS = `html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background-color:#0A1316;overflow-wrap:break-word;color:#F2F4F3;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;color-scheme:dark;}
 main{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:clamp(36px,5vw,56px) clamp(24px,5vw,72px) 3.5rem;}
 main *,main *::before,main *::after{box-sizing:border-box;}
-h1{color:#F2F4F3;overflow-wrap:break-word;font-size:clamp(1.875rem,3.4vw,2.875rem);line-height:1.1;letter-spacing:-0.02em;margin:0 0 .9rem;font-weight:700;max-width:24ch;}
-.intro{font-size:clamp(1.0625rem,1.3vw,1.1875rem);line-height:1.6;color:#C9D1CE;margin:0 0 1.1rem;}
+h1{color:#F2F4F3;overflow-wrap:break-word;font-size:clamp(1.875rem,calc(0.625rem + 2.51vw),2.875rem);line-height:1.1;letter-spacing:-0.02em;margin:0 0 .9rem;font-weight:700;max-width:24ch;}
+.intro{font-size:clamp(1.0625rem,calc(1rem + 0.16vw),1.1875rem);line-height:1.6;color:#C9D1CE;margin:0 0 1.1rem;}
 main>p{color:#C9D1CE;font-size:1.0625rem;line-height:1.6;margin:0 0 1.1rem;}
 a{color:#5DF18F;text-decoration:none;}
 a:hover{text-decoration:underline;}
@@ -13565,18 +13526,18 @@ ${NAV_CORE_CSS}
 .btn:focus-visible,.btn-ghost:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
 .sec{margin:clamp(36px,5vw,56px) 0 0;padding-top:clamp(24px,3vw,32px);border-top:0.5px solid rgba(255,255,255,0.08);}
 .sec>h2,.sec>h3{scroll-margin-top:1rem;}
-.sec h2{color:#F2F4F3;font-size:clamp(1.5rem,2.2vw,1.75rem);line-height:1.2;margin:0 0 1rem;font-weight:700;letter-spacing:-0.015em;}
-.sec h3{color:#F2F4F3;font-size:clamp(1.125rem,1.6vw,1.25rem);margin:1.5rem 0 .55rem;font-weight:700;}
+.sec h2{color:#F2F4F3;font-size:clamp(1.5rem,calc(1.375rem + 0.39vw),1.75rem);line-height:1.2;margin:0 0 1rem;font-weight:700;letter-spacing:-0.015em;}
+.sec h3{color:#F2F4F3;font-size:clamp(1.125rem,calc(1.125rem + 0.11vw),1.25rem);margin:1.5rem 0 .55rem;font-weight:700;}
 .sec p{color:#C9D1CE;font-size:1.0625rem;line-height:1.6;margin:0 0 1rem;}
 .sec ul{list-style:none;margin:0 0 1.1rem;padding:0;}
 .sec li{position:relative;padding:0 0 0 1.45rem;margin:0 0 .5rem;color:#C9D1CE;font-size:1.0625rem;line-height:1.6;}
-.sec li::before{content:"\\203A";position:absolute;left:.45rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
+.sec li::before{content:"\\203A";content:"\\203A" / "";position:absolute;left:.45rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
 .sec strong{color:#F2F4F3;}
 .sec pre{max-width:100%;}
 .sec .lbl{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.74rem;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:#9AA3A0;margin:1.3rem 0 .5rem;}
-.sec ul.get li::before{content:"\\2713";left:0;}
+.sec ul.get li::before{content:"\\2713";content:"\\2713" / "";left:0;}
 .sec ul.nope li{color:#9AA3A0;}
-.sec ul.nope li::before{content:"\\00B7";left:.4rem;top:-.05rem;color:#6F7A77;}
+.sec ul.nope li::before{content:"\\00B7";content:"\\00B7" / "";left:.4rem;top:-.05rem;color:#6F7A77;}
 .sec .fine,.fine{font-size:.9rem;color:#9AA3A0;margin:0 0 .6rem;}
 .sec details.fold{border-top:0.5px solid rgba(255,255,255,0.08);}
 .sec details.fold>summary{cursor:pointer;list-style:none;position:relative;padding:.85rem 2.2rem .85rem 0;}
@@ -13620,7 +13581,7 @@ ul.cards{list-style:none;padding:0;}
 .card .go{margin-top:auto;padding-top:6px;font-size:.92rem;font-weight:600;color:#5DF18F;}
 .card ul{list-style:none;margin:0;padding:0;}
 .card li{position:relative;padding:0 0 0 1.4rem;margin:0 0 .4rem;font-size:.95rem;line-height:1.5;color:#C9D1CE;}
-.card li::before{content:"\\203A";position:absolute;left:.4rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
+.card li::before{content:"\\203A";content:"\\203A" / "";position:absolute;left:.4rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
 .card .btn{margin-top:auto;align-self:flex-start;min-height:48px;}
 @media (max-width:640px){.card{padding:20px;}.card .btn{align-self:stretch;}}
 ${SCARD_CSS}
@@ -13662,6 +13623,7 @@ ${TOC_SUB_CSS}
 .post .pk{color:#5DF18F;}
 .post .ps{display:block;margin-top:6px;color:#C9D1CE;font-size:.95rem;line-height:1.5;}
 .bfilter{margin:0 0 .9rem;}
+search.bfilter:not([hidden]){display:block;}
 .blabel{display:block;font-size:.95rem;font-weight:600;color:#F2F4F3;margin:0 0 .45rem;}
 #bsearch{display:block;width:100%;max-width:34rem;box-sizing:border-box;min-height:48px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F4F3;font:inherit;font-size:1rem;margin:0 0 .8rem;}
 #bsearch::placeholder{color:#9AA3A0;opacity:1;}
@@ -13669,6 +13631,7 @@ ${TOC_SUB_CSS}
 .bkind{min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,0.38);border-radius:999px;background:transparent;color:#C9D1CE;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
 .bkind:hover{border-color:#5DF18F;color:#F2F4F3;}
 .bkind[aria-pressed="true"]{background:#5DF18F;border-color:#5DF18F;color:#06100F;}
+@media (forced-colors:active){.bkind[aria-pressed="true"]{border:3px solid Highlight;text-decoration:underline;}}
 .bcount,.sec .bcount{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;color:#9AA3A0;margin:0 0 .9rem;}
 .bempty,.sec .bempty{color:#F2F4F3;font-size:1.0625rem;margin:0 0 .9rem;}
 .bclear{min-height:44px;padding:0 16px;margin:0 0 1rem;border:1px solid rgba(255,255,255,0.38);border-radius:7px;background:transparent;color:#F2F4F3;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
@@ -13677,7 +13640,7 @@ ${TOC_SUB_CSS}
 .feed a{color:#9AA3A0;}
 .feed a:hover{color:#5DF18F;text-decoration:none;}
 .start{border-top:0.5px solid rgba(255,255,255,0.1);margin-top:clamp(36px,5vw,56px);padding-top:clamp(24px,3vw,32px);}
-.start h2{color:#F2F4F3;font-size:clamp(1.5rem,2.2vw,1.75rem);font-weight:700;letter-spacing:-0.015em;margin:0 0 .9rem;}
+.start h2{color:#F2F4F3;font-size:clamp(1.5rem,calc(1.375rem + 0.39vw),1.75rem);font-weight:700;letter-spacing:-0.015em;margin:0 0 .9rem;}
 .start p{color:#C9D1CE;font-size:1.0625rem;line-height:1.6;margin:0 0 1rem;}
 .cta-row{margin:1.1rem 0 1.3rem;}
 .cta-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;}
@@ -13765,7 +13728,8 @@ ${lis}
 function cardPageNav(current: string) {
   const items = [["/","home"],["/services","services"],["/guides","guides"],["/blog","blog"],["/tools","tools"],["/company","company"],["/legal","legal"],["/contact","contact"]];
   const lis = items.map(([href,label]) => `    <li><a href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a></li>`).join("\n");
-  return `<nav class="turva-nav" aria-label="Main">
+  return `<header>
+<nav class="turva-nav" aria-label="Main">
   <a class="nv-brand" href="/">
     <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="16" cy="16" r="13" stroke="#5DF18F" stroke-width="2.4"></circle>
@@ -13774,7 +13738,8 @@ function cardPageNav(current: string) {
     <span class="nv-word">turva<b>·</b>dev</span>
   </a>
 ${navMenuHtml(lis)}
-</nav>`;
+</nav>
+</header>`;
 }
 
 function cardPageHeaders(canonicalUrl: string) {
@@ -13908,14 +13873,14 @@ function briefHeaders(kind: string, language: string | undefined) {
 // Every brief, old or new, is rendered from KV through this shell at request time, so a
 // change here reaches every published brief at once (Erik 2026-09-06).
 const BRIEF_CSS = `main h1{margin-bottom:1.2rem;max-width:none;}
-main h1+p{font-size:clamp(17px,1.3vw,19px);color:#F2F4F3;}
-main h2{color:#F2F4F3;font-size:clamp(24px,2.2vw,28px);line-height:1.2;font-weight:700;letter-spacing:-0.015em;margin:clamp(36px,5vw,52px) 0 .9rem;padding-top:clamp(20px,3vw,28px);border-top:0.5px solid rgba(255,255,255,0.08);scroll-margin-top:1rem;}
-main h3{color:#F2F4F3;font-size:clamp(18px,1.6vw,20px);font-weight:700;margin:1.6rem 0 .55rem;}
+main h1+p{font-size:clamp(17px,calc(1rem + 0.16vw),19px);color:#F2F4F3;}
+main h2{color:#F2F4F3;font-size:clamp(24px,calc(1.375rem + 0.39vw),28px);line-height:1.2;font-weight:700;letter-spacing:-0.015em;margin:clamp(36px,5vw,52px) 0 .9rem;padding-top:clamp(20px,3vw,28px);border-top:0.5px solid rgba(255,255,255,0.08);scroll-margin-top:1rem;}
+main h3{color:#F2F4F3;font-size:clamp(18px,calc(1.125rem + 0.11vw),20px);font-weight:700;margin:1.6rem 0 .55rem;}
 main p{color:#C9D1CE;font-size:17px;line-height:1.6;margin:0 0 1.05rem;}
 main p.date{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;letter-spacing:.03em;color:#9AA3A0;margin:1.6rem 0 0;}
 main ul{list-style:none;margin:0 0 1.1rem;padding:0;}
 main li{position:relative;padding:0 0 0 1.45rem;margin:0 0 .5rem;color:#C9D1CE;font-size:17px;line-height:1.6;}
-main li::before{content:"\\203A";position:absolute;left:.45rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+main li::before{content:"\\203A";content:"\\203A" / "";position:absolute;left:.45rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
 main strong{color:#F2F4F3;}
 main pre{max-width:100%;}
 main a{overflow-wrap:anywhere;}`;
@@ -14560,7 +14525,34 @@ function validatorEcho(typed: string, shown: string): string {
   // rerun 2026-11-22). Mirrors the package's typedHostEcho().
   const host = normalizeHostInput(typed) || "";
   const at = typed.lastIndexOf("@");
-  return host && (at < 0 || typed.slice(at + 1).toLowerCase().startsWith(host)) ? host : "";
+  // The text after the last @ has to be the parsed host in full: the host is followed by the end of the text, a port, a path,
+  // a query, a fragment or a backslash, once with one trailing dot in between. A bare prefix match named the user name of
+  // "//admin?@admin.example.com" as "admin" (K12 of the Antigravity review, 2026-12-01). Mirrors the package's typedHostEcho().
+  return host && (at < 0 || echoHostEnds(typed.slice(at + 1).toLowerCase(), host)) ? host : "";
+}
+function echoHostEnds(rest: string, host: string): boolean {
+  if (!rest.startsWith(host)) return false;
+  let next = rest.slice(host.length);
+  if (next.startsWith(".")) next = next.slice(1);
+  return next === "" || /^[:\/?#\\]/.test(next);
+}
+// A Location value reaches this code as one code unit per byte. When those bytes are valid UTF-8 text with at least one
+// non-ASCII byte, the address is read from the text, as a browser does and as markdown-parity-check has done since 0.2.43:
+// "/caf" + the bytes C3 A9 resolves to /caf%C3%A9 and not to the double-encoded /caf%C3%83%C2%A9 (K13 of the Antigravity
+// review, 2026-12-01). Any other value is returned as it arrived. Mirrors the package's locationAsUtf8().
+function locationAsUtf8(raw: string): string {
+  let high = false;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    if (c > 0xff) return raw;
+    if (c > 0x7f) high = true;
+  }
+  if (!high) return raw;
+  try {
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(Uint8Array.from(raw, (ch) => ch.charCodeAt(0)));
+  } catch {
+    return raw;
+  }
 }
 // Tek-680: the visitor's address must not reach the checked site. Cloudflare's HTTP headers
 // documentation (updated 2026-10-09) says a Worker controls CF-Connecting-IP and x-real-ip on a
@@ -14661,6 +14653,56 @@ async function serveWbaDirectory(request: Request, env?: Env): Promise<Response>
   applySecurityHeaders(headers, "agent-api");
   return new Response(body, { status: 200, headers });
 }
+// The limiter key for a visitor address, shared by the site-wide limiter, the validator ("val:") and the
+// parity check ("parity:"), and modelled on turva-mcp's rateLimitKey. An IPv6 client usually holds a whole
+// /64, so keying on the full address would hand one client 2^64 separate buckets: the key for IPv6 is the
+// /64 prefix. IPv4 stays the full address and an IPv4-mapped IPv6 address (::ffff:a.b.c.d) counts as that
+// IPv4 address. Anything that does not parse falls back to the header value itself, so a strange value can
+// only share or split a bucket and never throws. The key is never logged.
+const RL_IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+const RL_IPV6_GROUP = /^[0-9a-f]{1,4}$/;
+function expandIpv6(address: string): number[] | undefined {
+  const halves = address.split("::");
+  if (halves.length > 2) return undefined;
+  const toGroups = (part: string): number[] | undefined => {
+    if (part === "") return [];
+    const groups: number[] = [];
+    const pieces = part.split(":");
+    for (let i = 0; i < pieces.length; i++) {
+      const piece = pieces[i]!;
+      const dotted = i === pieces.length - 1 ? RL_IPV4.exec(piece) : null;
+      if (dotted) {
+        const octets = dotted.slice(1).map(Number);
+        if (octets.some((o) => o > 255)) return undefined;
+        groups.push(octets[0]! * 256 + octets[1]!, octets[2]! * 256 + octets[3]!);
+      } else if (RL_IPV6_GROUP.test(piece)) {
+        groups.push(parseInt(piece, 16));
+      } else {
+        return undefined;
+      }
+    }
+    return groups;
+  };
+  const head = toGroups(halves[0]!);
+  const tail = halves.length === 2 ? toGroups(halves[1]!) : [];
+  if (!head || !tail) return undefined;
+  if (halves.length === 1) return head.length === 8 ? head : undefined;
+  const missing = 8 - head.length - tail.length;
+  if (missing < 1) return undefined;
+  return [...head, ...new Array<number>(missing).fill(0), ...tail];
+}
+function rateLimitKey(header: string | null): string {
+  const raw = (header ?? "").trim();
+  if (raw === "") return "no-ip";
+  if (RL_IPV4.test(raw)) return raw;
+  if (!raw.includes(":")) return raw;
+  const withoutZone = raw.split("%")[0]!.toLowerCase();
+  const groups = expandIpv6(withoutZone);
+  if (!groups) return raw;
+  const mapped = groups.slice(0, 5).every((g) => g === 0) && groups[5] === 0xffff;
+  if (mapped) return [groups[6]! >> 8, groups[6]! & 255, groups[7]! >> 8, groups[7]! & 255].join(".");
+  return groups.slice(0, 4).map((g) => g.toString(16)).join(":") + "::/64";
+}
 // Tek-910: the validator's own outbound fetch is the thing guarded. Two limits, 10 validations a minute for
 // one visitor address and 30 a minute for one checked host, each in its own namespace. Like the parity check
 // and unlike the site-wide limiter this fails closed: a missing binding or a limiter that throws answers 503,
@@ -14670,7 +14712,7 @@ async function validatorLimit(request: Request, env: Env | undefined, host: stri
     return { status: 503, message: "The validator is unavailable because its rate limiter is not configured. Try again later." };
   }
   try {
-    const ip = request.headers.get("CF-Connecting-IP") || "no-ip";
+    const ip = rateLimitKey(request.headers.get("CF-Connecting-IP"));
     if ((await env.VALIDATOR_LIMITER.limit({ key: "val:" + ip })).success !== true) {
       return { status: 429, message: "Too many validations from your IP address. Wait a minute and try again." };
     }
@@ -14725,10 +14767,11 @@ async function fetchLlmsTxt(host: string, path?: string, accept?: string, sign?:
       try { await res.body?.cancel(); } catch { /* the verdict below is the answer */ }
       const loc = res.headers.get("location") || "";
       const shown = headerText(loc);
+      const locUrl = locationAsUtf8(loc);
       if (!loc) return { redirect: true, reason: "no-location", status: res.status, location: "" };
       if (hop >= 4) return { redirect: true, reason: "too-many", status: res.status, location: cut(maskLocation(shown, hidden ? undefined : url), 120) };
       let next;
-      try { next = new URL(loc, url); } catch { return { redirect: true, reason: "bad-location", status: res.status, location: cut(maskLocation(shown, hidden ? undefined : url), 120) }; }
+      try { next = new URL(locUrl, url); } catch { return { redirect: true, reason: "bad-location", status: res.status, location: cut(maskLocation(shown, hidden ? undefined : url), 120) }; }
       const parsedHref = next.href;
       // LV-22 (round S3, Tek-546): one trailing dot names the same host, as it does in the typed
       // address (normalizeHostInput), so a redirect to https://example.com./ is a same-site redirect.
@@ -14750,7 +14793,7 @@ async function fetchLlmsTxt(host: string, path?: string, accept?: string, sign?:
       // and the query replaced, at the same depth, and when both give the same address the path and the query of the
       // marked address did not reach it. Bases one segment deep let ".." and "../x" clear the mark while the hidden
       // segments stayed (F1 of the seventh check, 2026-11-22).
-      const inheritsBase = (() => { const u0 = new URL(url); let n = 0; const alt = u0.origin + u0.pathname.replace(/[^\/]+/g, () => "zz9q" + n++) + (u0.search ? "?zz9q" : ""); try { return new URL(loc, url).href !== new URL(loc, alt).href; } catch { return true; } })();
+      const inheritsBase = (() => { const u0 = new URL(url); let n = 0; const alt = u0.origin + u0.pathname.replace(/[^\/]+/g, () => "zz9q" + n++) + (u0.search ? "?zz9q" : ""); try { return new URL(locUrl, url).href !== new URL(locUrl, alt).href; } catch { return true; } })();
       hidden = maskLocation(shown, url) !== maskLocation(parsedHref) || maskLocation(next.href, undefined, shown) !== maskLocation(next.href) || (hidden && inheritsBase);
       if (!redirectedFrom) redirectedFrom = url;
       url = next.href;
@@ -14768,7 +14811,8 @@ async function fetchLlmsTxt(host: string, path?: string, accept?: string, sign?:
           truncated = true;
           chunks.push(value.slice(0, value.length - (bytes - cap)));
           bytes = cap;
-          await reader.cancel();
+          // A cancel that throws must not turn a read that already hit the cap into a network error (K45 of the Antigravity review).
+          try { await reader.cancel(); } catch { /* the cap is the answer */ }
           break;
         }
         chunks.push(value);
@@ -15062,7 +15106,7 @@ function collectLinkDefinitions(text: string, lineBlocks?: number[], defAt?: Set
   const code = codeSpanMask(text, lineBlocks);
   const starts: number[] = [];
   { let offset = 0; for (const l of lines) { starts.push(offset); offset += l.length + 1; } }
-  let prevDef = false, prevQuote = 0, prevInner = "";
+  let prevDef = false, prevQuote = 0, prevInner = "", titleLine = -1;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const qm = quoteMarkers(line);
@@ -15075,6 +15119,9 @@ function collectLinkDefinitions(text: string, lineBlocks?: number[], defAt?: Set
     prevDef = false;
     prevQuote = qm.quote;
     prevInner = inner;
+    // The title of the definition above, written alone on this line, belongs to that definition, so the line after it still
+    // opens a definition (K18a of the Antigravity review, 2026-12-01).
+    if (i === titleLine) { prevDef = true; continue; }
     let opens: boolean;
     if (i === 0 || wasDef || qm.quote > before) opens = true;
     else if (qm.quote === 0 && before === 0) opens = blocks[i] !== blocks[i - 1];
@@ -15090,6 +15137,10 @@ function collectLinkDefinitions(text: string, lineBlocks?: number[], defAt?: Set
     const label = normalizeLinkLabel(m[1]);
     if (!label) continue;
     prevDef = true;
+    if (!m[3] && i + 1 < lines.length) {
+      const nextLine = lines[i + 1];
+      if (/^[ \t]*(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\))[ \t]*$/.test(nextLine.slice(quoteMarkers(nextLine).at)) && quoteMarkers(nextLine).quote === qm.quote) titleLine = i + 1;
+    }
     if (defAt) defAt.add(bracketAt);
     if (defs.has(label)) continue;
     defs.set(label, dest);
@@ -15246,7 +15297,19 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
       const c = text[k];
       if (c === "\\" && text[k + 1] !== "\n") k++;
       else if (c === "[") stack.push(k);
-      else if (c === "]") { const o = stack.pop(); if (o !== undefined) pairs[o] = k; }
+      else if (c === "]") {
+        const o = stack.pop();
+        if (o !== undefined) {
+          pairs[o] = k;
+          // The destination and the title of an inline link or image are no bracket text: a "]" in "![i](x.png "fig ]1")" or a
+          // "[" in "(x.png?x=[1)" would otherwise close or open a pair of the outer link text (K14 of the Antigravity review,
+          // 2026-12-01). A target that does not parse is left as it is.
+          if (text[k + 1] === "(") {
+            const t = readTarget(k + 2);
+            if (t) k = t.end;
+          }
+        }
+      }
       else if (c === "\n" && blankAt(k)) stack.length = 0;
     }
     closers = pairs;
@@ -15667,6 +15730,15 @@ function blankCodeForHtml(prose: string, lineBlocks?: number[]): string {
     const c = prose[i];
     out.push(c !== "\n" && (mask[i] === 1 || ((c === "<" || c === ">") && isEscaped(prose, i))) ? " " : c);
   }
+  // A link destination in angle brackets, "[Guide](<guide (1).md>)" or "[Guide](<api>)", is no HTML tag, and the README
+  // recommends the form (K15 of the Antigravity review, 2026-12-01). Only a destination that is followed by the end of
+  // the link, ")" or a title, is blanked, so "](<b>bold</b>" stays a tag.
+  const angleDestination = /\]\([ \t]*(<[^<>\n]*>)(?=[ \t]*(?:\)|["'(]))/g;
+  for (let m = angleDestination.exec(prose); m; m = angleDestination.exec(prose)) {
+    if (mask[m.index] === 1 || isEscaped(prose, m.index)) continue;
+    const s = m.index + m[0].length - m[1].length;
+    for (let k = s; k < s + m[1].length; k++) out[k] = " ";
+  }
   return out.join("");
 }
 
@@ -15822,7 +15894,14 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   } else {
     add("h1-title", "fail", "Starts with an H1 title", "the first non-empty line should be a markdown H1 (# Site name, or one line of text underlined with =)");
   }
-  const afterIdx = lines.findIndex((l, i) => i > h1End && !isMdBlank(l));
+  let afterIdx = lines.findIndex((l, i) => i > h1End && !isMdBlank(l));
+  // A file whose first line opens a code fence or a raw HTML block has no title, and what stands inside that block is no
+  // summary: the lines of the block are skipped (K17 of the Antigravity review, 2026-12-01).
+  if (firstIdx !== -1 && title === null && !setext) {
+    const startBlocks = readBlocks(lines);
+    const startHtml = htmlBlockLines(lines, startBlocks);
+    if (startBlocks[h1End] < 0 || startHtml[h1End]) afterIdx = lines.findIndex((l, i) => i > h1End && !isMdBlank(l) && startBlocks[i] >= 0 && !startHtml[i]);
+  }
   const afterH1 = afterIdx === -1 ? "" : lines[afterIdx];
   // A blockquote marker is 0-3 leading spaces plus ">", optionally followed by one space that
   // is then part of the marker and not the content; CommonMark reads ">Summary" and a tab the
@@ -17031,6 +17110,13 @@ function describesOtherResource(anchor: string | undefined, homeUrls: readonly s
   try { resolved = new URL(anchor, homeUrls[0]).href; } catch { return true; }
   return !homeUrls.some((h) => { try { return new URL(h).href === resolved; } catch { return false; } });
 }
+// A relation target that points nowhere names no file: it is empty, holds only white space or characters a reader does not
+// see (a no-break space from "&nbsp;"), or is a bare fragment, which stays on the page that carries it (K16 of the
+// Antigravity review, 2026-12-01). Such a target is no relation.
+function pointsNowhere(href: string): boolean {
+  const t = trimEnds(href, isUrlEdge);
+  return t === "" || t[0] === "#";
+}
 function findLinkRelations(html: unknown, linkHeader: unknown, readCut: boolean = false, homeUrls: readonly string[] = []): LinkRelations {
   const found: LinkRelations = { describedby: null, markdown: null };
   // Only the head, and only what a parser would put there: a commented-out link element
@@ -17062,7 +17148,7 @@ function findLinkRelations(html: unknown, linkHeader: unknown, readCut: boolean 
     // text/markdown, not anything that starts with it, and a relation without a target is
     // not a relation: both passed until 2026-08-29.
     const isMarkdown = trimChars(type.split(";")[0], HTTP_WHITESPACE) === "text/markdown";
-    if (!found.describedby && href && rel.includes("describedby")) found.describedby = href;
+    if (!found.describedby && href && !pointsNowhere(href) && rel.includes("describedby")) found.describedby = href;
     if (!found.markdown && href && rel.includes("alternate") && isMarkdown) found.markdown = href;
   }
   for (const link of parseLinkHeader(linkHeader)) {
@@ -17071,7 +17157,7 @@ function findLinkRelations(html: unknown, linkHeader: unknown, readCut: boolean 
     const rel = trimChars(asciiLower(link.params.rel || ""), HTTP_WHITESPACE).split(/[\t\n\r ]+/);
     const type = trimChars(asciiLower(link.params.type || ""), HTTP_WHITESPACE);
     const isMarkdownHeader = trimChars(type.split(";")[0], HTTP_WHITESPACE) === "text/markdown";
-    if (!found.describedby && href && rel.includes("describedby")) found.describedby = href;
+    if (!found.describedby && href && !pointsNowhere(href) && rel.includes("describedby")) found.describedby = href;
     if (!found.markdown && href && rel.includes("alternate") && isMarkdownHeader) found.markdown = href;
   }
   // A head longer than the cap was read in part, so a relation missing from that part is
@@ -17827,7 +17913,7 @@ async function handleParityPost(request: Request, env: Env): Promise<Response> {
   if (!env || !env.PARITY_LIMITER) return refuse(503, "The check is unavailable because its rate limiter is not configured. Try again later.", 60);
   let allowed = false;
   try {
-    allowed = (await env.PARITY_LIMITER.limit({ key: "parity:" + (request.headers.get("CF-Connecting-IP") || "no-ip") })).success === true;
+    allowed = (await env.PARITY_LIMITER.limit({ key: "parity:" + rateLimitKey(request.headers.get("CF-Connecting-IP")) })).success === true;
   } catch {
     return refuse(503, "The check is unavailable because its rate limiter did not answer. Try again later.", 60);
   }
@@ -17865,18 +17951,18 @@ function parityFormHtml(state: ParityState | null) {
   const shown = (s: string | undefined) => (s ? stripBidi(mpcMaskUrl(s)) : "");
   return `<form class="vform pform" id="mpc-form" method="post" action="/markdown-parity-check#result" novalidate>
     <label for="mpc-url">Page URL</label>
-    <input type="url" id="mpc-url" name="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://turva.dev/tools" value="${escapeHtml(shown(v.url))}"${desc("url")}>
+    <input type="url" id="mpc-url" name="url" inputmode="url" enterkeyhint="go" autocapitalize="none" autocomplete="off" spellcheck="false" required placeholder="https://turva.dev/tools" value="${escapeHtml(shown(v.url))}"${desc("url")}>
     <button type="submit" id="mpc-submit">Check</button>
     <p class="fine" id="mpc-url-hint">A published turva.dev page, as a full address that starts with https://. The Markdown is requested from the same address.</p>
     ${errFor("url")}
     <details class="popts"${open ? " open" : ""}>
       <summary>More options</summary>
       <label for="mpc-markdownUrl">Markdown URL, optional</label>
-      <input type="url" id="mpc-markdownUrl" name="markdown_url" inputmode="url" autocomplete="off" spellcheck="false" value="${escapeHtml(shown(v.markdownUrl))}"${desc("markdownUrl")}>
+      <input type="url" id="mpc-markdownUrl" name="markdown_url" inputmode="url" enterkeyhint="go" autocapitalize="none" autocomplete="off" spellcheck="false" value="${escapeHtml(shown(v.markdownUrl))}"${desc("markdownUrl")}>
       <p class="fine" id="mpc-markdownUrl-hint">For a Markdown version at its own address on the same site.</p>
       ${errFor("markdownUrl")}
       <label for="mpc-selector">CSS selector for the HTML content, optional</label>
-      <input type="text" id="mpc-selector" name="selector" autocomplete="off" spellcheck="false" value="${escapeHtml(stripBidi(v.selector || ""))}"${desc("selector")}>
+      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocomplete="off" spellcheck="false" value="${escapeHtml(stripBidi(v.selector || ""))}"${desc("selector")}>
       <p class="fine" id="mpc-selector-hint">Without one: main, article or role="main", then body.</p>
       ${errFor("selector")}
       <p class="pcheck"><input type="checkbox" id="mpc-strict" name="strict" value="on"${v.strict ? " checked" : ""}><label for="mpc-strict">Strict: count warnings as failures</label></p>
@@ -18029,7 +18115,15 @@ const PARITY_JS = `(function () {
   var note = document.getElementById("mpc-json-status");
   var copy = document.getElementById("mpc-copy");
   var save = document.getElementById("mpc-save");
-  function tell(text) { if (note) note.textContent = text; }
+  // The note is emptied first and the message written a moment later, so the same message said twice in a
+  // row is announced twice by the live region instead of being a text node that did not change.
+  var tellTimer = 0;
+  function tell(text) {
+    if (!note) return;
+    clearTimeout(tellTimer);
+    note.textContent = "";
+    if (text) tellTimer = setTimeout(function () { note.textContent = text; }, 60);
+  }
   if (pre && copy) {
     copy.hidden = false;
     copy.addEventListener("click", function () {
@@ -18138,13 +18232,13 @@ function blogFilterHtml() {
     `<button type="button" class="bkind" data-kind="${escapeHtml(k)}" aria-pressed="${k === "" ? "true" : "false"}">${escapeHtml(label)}</button>`).join("\n        ");
   // The controls are hidden until the script runs: without it the page lists every article
   // and shows the count, and offers no control that would do nothing.
-  return `<div class="bfilter" id="bfilter" hidden>
+  return `<search class="bfilter" id="bfilter" hidden>
       <label class="blabel" for="bsearch">Search articles</label>
       <input id="bsearch" type="search" placeholder="Search titles and summaries" autocomplete="off" spellcheck="false" />
       <div class="bkinds" role="group" aria-label="Filter by kind">
         ${buttons}
       </div>
-    </div>
+    </search>
     <p class="bcount" id="bcount" role="status" aria-live="polite">${n === 1 ? "1 article." : n + " articles."}</p>
     <p class="bempty" id="bempty" hidden>No articles match your search.</p>
     <button type="button" class="bclear" id="bclear" hidden>Clear search and filters</button>`;
@@ -18162,6 +18256,7 @@ const BLOG_FILTER_JS = `(function () {
   var kinds = Array.prototype.slice.call(box.querySelectorAll(".bkind"));
   var posts = Array.prototype.slice.call(document.querySelectorAll("#all-posts .post"));
   var kind = "";
+  var timer = 0;
   function apply() {
     var q = input.value.trim().toLowerCase();
     // Every word must be in the title or summary, in any order, so "etag cloudflare" finds the
@@ -18185,8 +18280,10 @@ const BLOG_FILTER_JS = `(function () {
   kinds.forEach(function (b) {
     b.addEventListener("click", function () { kind = b.getAttribute("data-kind") || ""; press(b); apply(); });
   });
-  input.addEventListener("input", apply);
+  // The live count is announced once the visitor pauses, not after every keystroke.
+  input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(apply, 300); });
   clear.addEventListener("click", function () {
+    clearTimeout(timer);
     input.value = "";
     kind = "";
     press(kinds[0]);
@@ -18570,7 +18667,8 @@ const worker_default: SatisfiesExportedHandler<{ fetch(request: Request, env: En
     }
     try {
       // Apply the declared RateLimit policy: about 100 requests per 60 seconds
-      // per client IP. applySecurityHeaders sends this policy on every response,
+      // per client IP (an IPv6 client is counted by its /64 prefix, see rateLimitKey).
+      // applySecurityHeaders sends this policy on every response,
       // and an advertised limit that no code applies would be exactly the kind
       // of declared-but-unresolved surface this site audits for. The policy
       // states the configured quota and not an exact ceiling. Cloudflare's
@@ -18584,7 +18682,7 @@ const worker_default: SatisfiesExportedHandler<{ fetch(request: Request, env: En
       // normally.
       if (env && env.RATE_LIMITER) {
         try {
-          const rlKey = request.headers.get("CF-Connecting-IP") || "no-ip";
+          const rlKey = rateLimitKey(request.headers.get("CF-Connecting-IP"));
           const { success } = await env.RATE_LIMITER.limit({ key: rlKey });
           if (!success) {
             const rlHeaders = new Headers({ "content-type": "text/plain; charset=utf-8" });
@@ -18608,7 +18706,7 @@ const worker_default: SatisfiesExportedHandler<{ fetch(request: Request, env: En
             rlHeaders.set("Retry-After", "60");
             // Never cached (round 19, F2): the parity page says every response to a check is no-store.
             rlHeaders.set("cache-control", "no-store");
-            const rlResponse = new Response("429 Too Many Requests. This site allows about 100 requests per 60 seconds per client IP. Each Cloudflare location keeps its own approximate count, so a burst can pass more requests before this answer. Retry after 60 seconds.\n", { status: 429, headers: rlHeaders });
+            const rlResponse = new Response("429 Too Many Requests. This site allows about 100 requests per 60 seconds per client IP, where an IPv6 client is counted by its /64 prefix. Each Cloudflare location keeps its own approximate count, so a burst can pass more requests before this answer. Retry after 60 seconds.\n", { status: 429, headers: rlHeaders });
             return isHead ? stripBody(rlResponse) : rlResponse;
           }
         } catch (rlErr: any) {
@@ -18858,7 +18956,9 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     }
     const strippedLower = strippedPath.toLowerCase();
     if (X402_ROUTES[strippedLower as keyof typeof X402_ROUTES] || strippedLower === "/x402") {
-      return redirectTo("https://turva.dev" + strippedLower + url.search, 301, pathLower);
+      // 308, not 301, like /v1/message:send/ above: the payable paths take a POST, and under 301 a
+      // client that follows the redirect switches to GET and loses the body (outside repo read 2026-12-01, P4).
+      return redirectTo("https://turva.dev" + strippedLower + url.search, 308, pathLower);
     }
   }
 
@@ -19161,5 +19261,6 @@ export {
   escapeHtml,
   renderInline,
   markdownToHtml,
-  findLinkRelations
+  findLinkRelations,
+  rateLimitKey
 };

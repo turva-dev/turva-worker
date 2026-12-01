@@ -15,7 +15,9 @@ import worker from "../src/worker.ts";
 // What stays out of the document on purpose: it lists what an agent can pay, so POST on /x402 and on /api (the payment
 // surfaces) is deliberately undeclared and is not looked for here, because (b) requests GET only.
 
-const env = {};
+// The parity route fails closed without its rate-limit binding, which would read as a 503 from the Worker, so the
+// check hands it a limiter that allows (K40: a 5xx now counts as not served).
+const env = { PARITY_LIMITER: { limit: async () => ({ success: true }) } };
 const call = (path: string, init: RequestInit = {}): Promise<Response> =>
   worker.fetch(new Request("https://turva.dev" + path, init), env, {});
 
@@ -32,6 +34,8 @@ async function loadSpec(): Promise<Spec> {
   return JSON.parse(await (await call("/openapi.json")).text()) as Spec;
 }
 
+const NOT_FOUND_ANSWER_PREFIXES = ["/v1/tasks/", "/api/acp/checkout_sessions/"];
+
 async function declaredButNotServed(spec: Spec): Promise<string[]> {
   const broken: string[] = [];
   for (const [path, item] of Object.entries(spec.paths)) {
@@ -45,7 +49,11 @@ async function declaredButNotServed(spec: Spec): Promise<string[]> {
       }
       const r = await call(sample, init);
       const type = r.headers.get("content-type") || "";
-      const notServed = r.status === 404 && (!templated || !/json/.test(type));
+      // A 404, a 405 and a 5xx all mean the declared method is not served. The one accepted 404 is the JSON answer of a
+      // templated path whose task or session does not exist, and only on the A2A task routes and the ACP checkout
+      // session routes, where the documents promise exactly that answer.
+      const documentedNotFound = templated && /json/.test(type) && NOT_FOUND_ANSWER_PREFIXES.some((p) => path.startsWith(p));
+      const notServed = (r.status === 404 && !documentedNotFound) || r.status === 405 || r.status >= 500;
       if (notServed) broken.push(method.toUpperCase() + " " + path + " -> " + r.status + " " + type);
     }
   }
@@ -100,4 +108,22 @@ test("openapi paths: both checks fail on an in-memory copy of the spec that was 
   const withInvented = await loadSpec();
   withInvented.paths["/invented-route-for-the-mutation-check"] = { get: {} };
   assert.deepEqual(await declaredButNotServed(withInvented), ["GET /invented-route-for-the-mutation-check -> 404 text/html; charset=utf-8"]);
+});
+
+// K40 of the outside repo read of 2026-12-01: check (a) used to reject only a 404, so a declared method the Worker
+// answers with 405 or a 5xx passed, and a templated path passed on any JSON 404. Now a 405 and a 5xx are rejected, and a
+// JSON 404 for a templated path is accepted only for the A2A task routes and the ACP checkout session routes, where a
+// task or session that does not exist is the documented answer.
+test("openapi paths (K40): check (a) also rejects a 405, a 5xx and a JSON 404 outside the documented templated routes", async () => {
+  const invented: Spec = { paths: {
+    "/v1/zzz-invented": { get: {}, post: {} },
+    "/v1/zzz-invented/{id}": { get: {} }
+  } };
+  assert.deepEqual(await declaredButNotServed(invented), [
+    "GET /v1/zzz-invented -> 404 application/json; charset=utf-8",
+    "POST /v1/zzz-invented -> 405 text/plain; charset=utf-8",
+    "GET /v1/zzz-invented/{id} -> 404 application/json; charset=utf-8"
+  ]);
+  const known: Spec = { paths: { "/v1/tasks/{id}": { get: {} }, "/api/acp/checkout_sessions/{session_id}": { get: {} } } };
+  assert.deepEqual(await declaredButNotServed(known), [], "the documented task and session not-found answers stay accepted");
 });

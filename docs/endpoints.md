@@ -38,6 +38,7 @@ The public routes this Worker serves, copied from the repository README so the R
 | `/.well-known/agent-skills/<name>/SKILL.md` | Individual agent skill files |
 | `/.well-known/signatures.json` | Ed25519 signatures for the signed manifests |
 | `/.well-known/jwks.json` | Public keys for verifying the signatures |
+| `/.well-known/http-message-signatures-directory` | Signed key directory for the Web Bot Auth requests of the hosted llms.txt validator (draft-meunier-http-message-signatures-directory); answers 503 while the signing key is not configured |
 | `/.well-known/security.txt` | Security contact (RFC 9116) |
 | `/pgp-key.asc`, `/.well-known/pgp-key.asc` | OpenPGP version 4 Ed25519 public key, the key Web Key Directory serves |
 | `/pgp-key-v6.asc` | OpenPGP version 6 post-quantum public key: ML-DSA-65+Ed25519 signing key with an ML-KEM-768+X25519 encryption subkey |

@@ -227,7 +227,8 @@ test("the blog filter matches every word of the query in any order", async () =>
   const el = (): any => ({ hidden: true, textContent: "", value: "", addEventListener(this: any, t: string, fn: () => void) { this[t] = fn; }, querySelectorAll: () => [], focus() {} });
   const els: Record<string, any> = { bfilter: el(), bsearch: el(), bcount: el(), bempty: el(), bclear: el() };
   const doc = { getElementById: (id: string) => els[id], querySelectorAll: () => posts };
-  new Function("document", js)(doc);
+  // The filter waits for a pause in typing (K51); the stub timer runs its callback at once.
+  new Function("document", "setTimeout", "clearTimeout", js)(doc, (fn: () => void) => { fn(); return 0; }, () => {});
   const search = (q: string) => { els.bsearch.value = q; els.bsearch.input(); return posts.map((p) => !p.hidden); };
   assert.deepEqual(search("etag cloudflare"), [true, false, false], "both words, apart and in the other order");
   assert.deepEqual(search("cloudflare"), [true, true, false]);

@@ -142,9 +142,12 @@ async function viaRoute(htmlBody: string, markdownBody: string, input: Record<st
 const shapeHtml = `<main><h1>Tools</h1><p>Read the guide.</p></main>`;
 const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\nRead the guide.\n\n[user:${SECRET}@host.tld/p?k=v](https://turva.dev/x)\n`;
 
-test("pin 0.2.43: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.43");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.43");
+// 2026-12-01: the pin moved from 0.2.43 to 0.2.45 (a sign in front of a currency symbol is part of the
+// number, and internal-use names are refused by their last label). The tests below that name 0.2.43
+// describe behaviour that 0.2.45 keeps.
+test("pin 0.2.45: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.45");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.45");
 });
 
 // markdown-parity-check 0.2.43 reads the text of a report like a link target, so an address with a backslash domain in a
