@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+
 import worker, { markdownToHtml } from "../src/worker.ts";
 import { validatorEnv } from "../test-support/validator-env.ts";
 
@@ -12,6 +12,20 @@ const get = (path: string, headers: Record<string, string> = {}) =>
   worker.fetch(new Request("https://turva.dev" + path, { headers }), env);
 const text = async (path: string, headers: Record<string, string> = {}) => (await get(path, headers)).text();
 const squash = (s: string) => s.replace(/\s+/g, " ");
+// The bodies of the bare <script> elements of a page, read with index scans. A regular expression over the tags is
+// what CodeQL js/bad-tag-filter reads as an HTML filter (code scanning alert 28), and the Worker writes these elements
+// itself as exactly <script> and </script>, so the scan reads that form and nothing looser.
+const inlineScripts = (html: string): string[] => {
+  const out: string[] = [];
+  for (let at = html.indexOf("<script>"); at >= 0; ) {
+    const start = at + "<script>".length;
+    const end = html.indexOf("</script>", start);
+    if (end < 0) break;
+    out.push(html.slice(start, end));
+    at = html.indexOf("<script>", end + "</script>".length);
+  }
+  return out;
+};
 
 // K1: the reply-time promise in the machine-readable answers names the two channels it holds for and
 // says that LinkedIn has no set reply time, like llms.txt and the HTML contact sections do.
@@ -54,12 +68,14 @@ test("K4: the inline script handles a click on a same-page link, and the CSP has
   for (const path of ["/", "/legal", "/services"]) {
     const res = await get(path);
     const html = await res.text();
-    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
+    const scripts = inlineScripts(html);
     const script = scripts.find((s) => s.includes("openTarget"));
     assert.ok(script, path + " carries the fold script");
     assert.match(script!, /addEventListener\('click'/, path + ": a click handler, not only hashchange");
     assert.ok(script!.includes("a[href^=\"#\"]") && script!.includes("details.fold"), path + ": the handler follows in-page links to a fold");
-    const hash = createHash("sha256").update(script!, "utf8").digest("base64");
+    // WebCrypto, not createHash: CodeQL's crypto model reads createHash over served bytes as a password hash (code
+    // scanning alert 27; mds/gotchas.md 2026-10-03 (jatko 1)).
+    const hash = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(script!))).toString("base64");
     const csp = res.headers.get("content-security-policy") || "";
     assert.ok(csp.includes("'sha256-" + hash + "'"), path + ": the CSP script-src carries the served script's hash " + hash);
   }

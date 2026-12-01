@@ -158,10 +158,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-11-30 (site 3.270.2): the card moved to MCP 1.15.7 after the agent-readiness note of turva-mcp names the scanner page's optional rows and says every check of its default run passes (Tek-935), which the card does not carry; only the two version fields changed, the length stays 5279 and the sha256 is new; the stored signature must be renewed by the resign script before the ship.
 // 2026-12-01 (site 3.273.0, Tek-940): the card moved to MCP 1.15.8 after turva-mcp says the audit uses public surfaces and needs no access, states that the correction add-on covers the whole fix list, and mirrors the /legal Hardenize and LinkedIn transfer paragraphs, none of which the card carries; only the two version fields changed, so the length stays 5279.
 // 2026-12-01 (site 3.274.0, Tek-941): the card moved to MCP 1.15.9 after the corrections of the outside repo read of 2026-12-01 to turva-mcp, which the card does not carry (its serverInfo description still equals the one in turva-mcp); only the two version fields changed, the length stays 5279 and the sha256 is new; the stored signature must be renewed by the resign script before the ship.
+// 2026-12-01 (site 3.276.0): the card moved to MCP 1.15.10 after turva-mcp replaced a polynomial regular expression in its K31 skipped-link count (CodeQL alert 2), which the card does not carry; only the two version fields changed, each one character longer, so the length is 5281 and the sha256 is new; the stored signature must be renewed by the resign script before the ship.
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
-  assert.equal(b.length, 5279);
-  assert.equal(await sha256Hex(b), "f2d26b399fabc764ac27769181a771ab3b4702aaa4583b4ed506bc5e9e7bdde6");
+  assert.equal(b.length, 5281);
+  assert.equal(await sha256Hex(b), "2f45c222b102482b3ed9fbbf73c304e25dd598648b72abdd1acd1b679658fd18");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
