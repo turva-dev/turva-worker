@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.280.0 - guide fixes from the 2026-12-02 source check of all 24 guides: the Open Knowledge Format guide describes version 0.3 (spec section 13: three optional capabilities and two breaking changes) and cites the v0.3 specification; FAQ answers and introductions no more absolute than the body (/.well-known reads the metadata defined for a path, citation is more likely and not guaranteed, an MCP server card is advisory); commerce guides on ACP discovery, ChatGPT Wallet approvals, AP2 human-present and human-not-present modes and UCP requires_escalation; own-method sentences name the site's own rateLimitKey for the IP and /64 key, a turva readiness review and the validator's eight structure and two discovery checks; softer token, cost, parity and Accept wording; new sources where verified; every guide's checked date moves to 2026-12-02.
 // turva.dev worker v3.279.0 - on-site SEO and AEO fixes after the 2026-12-02 outside read (Tek-945): the favicon data URIs are percent-encoded so every page validates, /site.webmanifest is served and linked, /llms-full.txt carries X-Robots-Tag noindex, the JSON-LD is tightened (about as a Thing, isPartOf with an @id, integer offerCount, add-on offer fields, ContactPage, a home WebPage node, a guides FAQPage @id, one Person definition on /company, publisher logo, post authors in the blog stubs), the byline links to /company with time elements, four long titles get a titleTag, the llms.txt page links carry their META descriptions and a Discovery files section (re-sign), FacebookBot and Meta-ExternalAgent are no longer blocked in robots.txt and ai.txt, the audit and services twins state who runs turva.dev, and the two newest Lab notes posts gain a Frequently asked section. SITEMAP_LASTMOD moves to 2026-12-02.
 // turva.dev worker v3.278.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.46 to 0.2.47 (2026-12-02, Tek-944), the release that carries that package's share of the same audit fixes; the 2026-12-02 validator tests compare growth ratios instead of fixed millisecond limits, which failed on the slower CI runners. No page text changed.
 // turva.dev worker v3.278.0 - Antigravity security audit fixes of 2026-12-02 (Tek-944): the hosted llms.txt validator parses the Base URL and scans for HTML markup in linear time (baseUrlValue, hasHtmlMarkup; a differential run of 5.7 million cases found 0 differences against the old code), decodes the Link header value with headerText() before masking and the points-nowhere check so an invisible-only or bare-fragment Link target counts as pointing nowhere (only the informational v2 discoverability rows can change), cuts the Content-Type detail to 120 characters, strips bidi and control characters from the A2A taskId and skillId echoes and cuts them by code points, and the Worker's own www redirect for /brief/ carries Cache-Control private, no-store and X-Robots-Tag noindex, nofollow; the MCP server card moves to MCP 1.15.12 (response-body depth guard, no runtime exception text in error data) with only its two version fields changed, so its stored signature must be renewed by the resign script; the hosted markdown-parity-check stays pinned to 0.2.46.
@@ -5797,7 +5798,7 @@ The audit is described on the [services page](/services). To start one, email [i
 
 Commerce discovery describes the interfaces and payment-related capabilities a service supports. This guide separates the named protocols and the versions used in each example.
 
-Before an AI agent can transact with a site, it has to discover what the site supports and how to reach it. Four machine-readable surfaces carry that information: an A2A Agent Card, an AP2 declaration, an ACP discovery document, and a UCP profile. Each answers a different question. An agent reads the declaration for the protocol it uses, which may be one of the four rather than all of them. Some integrations reach the same information through a registry or direct configuration instead.
+Before an AI agent can transact with a site, it has to discover what the site supports and how to reach it. Four mechanisms can carry that information: an A2A Agent Card, its AP2 v0.1 extension, an ACP discovery document, and a UCP profile. Each answers a different question. An agent reads the declaration for the protocol it uses, which may be one of the four rather than all of them. Some integrations reach the same information through a registry or direct configuration instead.
 
 | Protocol | Where it lives | What it declares | Question it answers |
 | --- | --- | --- | --- |
@@ -5808,25 +5809,25 @@ Before an AI agent can transact with a site, it has to discover what the site su
 
 ## The A2A Agent Card
 
-An A2A Agent Card is a JSON file, usually at /.well-known/agent-card.json, that describes an agent interface. It states the agent's name, version and description and the interfaces it exposes. Each interface has a service URL and a transport, which version 1.0 of the specification calls a protocol binding. The card also lists the capabilities the agent declares and the skills it offers, each skill carrying an id, a name and a description. The Agent2Agent protocol uses the card so one agent can discover another and know how to reach it.
+An A2A Agent Card is a JSON file that can be published at /.well-known/agent-card.json and that describes an agent interface. It states the agent's name, version and description and the interfaces it exposes. Each interface has a service URL and a transport, which version 1.0 of the specification calls a protocol binding. The card also lists the capabilities the agent declares and the skills it offers, each skill carrying an id, a name and a description. The Agent2Agent protocol uses the card so one agent can discover another and know how to reach it.
 
 The card is most useful when its skills mirror surfaces an agent can already reach, such as a service catalog or contact information. A skill that points nowhere is worse than no skill at all.
 
 ## AP2 and the version that matters
 
-AP2 is the Agent Payments Protocol. Under the v0.1 specification, a merchant declares support as an extension entry inside the A2A Agent Card rather than in a separate file. Deployed sites and scanners still validate against that specification. The entry carries the extension URI, a role such as merchant, and a flag saying whether an agent has to understand the extension.
+AP2 is the Agent Payments Protocol. Under the v0.1 specification, a merchant declares support as an extension entry inside the A2A Agent Card rather than in a separate file. Deployed sites still use the v0.1 declaration, and the isitagentready scanner still validates it in a check outside its default run. The entry carries the extension URI, a role such as merchant, and a flag saying whether an agent has to understand the extension.
 
-The detail that trips people up is the URI. Some helper guides write it as "github.com/google-agentic-commerce/AP2/tree/v0.1.0", with an uppercase name and a three-part version. The v0.1 specification uses "github.com/google-agentic-commerce/ap2/tree/v0.1", lowercase, version v0.1. A scanner that validates against that specification rejects the uppercase form even when everything else is correct. Copy the URI from the spec, not from a fix message.
+The detail that trips people up is the URI. Some helper guides write it with an uppercase AP2 in the path and a three-part version tag. The v0.1 A2A extension document requires "github.com/google-agentic-commerce/ap2/tree/v0.1", lowercase, version v0.1. A scanner that validates against that specification rejects the uppercase form even when everything else is correct. Copy the URI from the spec, not from a fix message.
 
-The URI is an identifier, not an address: the repository is named AP2 and its tag is v0.1.0, so the lowercase form answers 404 in a browser. A validator compares the string instead of fetching it. Do not correct the identifier to a working URL to silence the 404. That answer is expected.
+The URI is an identifier, not an address: the repository is named AP2 and its tag carries a three-part version, so the lowercase form answers 404 in a browser. A check may compare the string instead of fetching it. Do not correct the identifier to a working URL to silence the 404. That answer is expected.
 
-The current AP2 specification, v0.2 from April 2026, restructures the protocol around checkout and payment mandates and drops the Agent Card extension entirely. The deployed discovery convention and the scanners still follow v0.1, so publish the v0.1 declaration for discoverability today and expect this surface to change as v0.2 adoption arrives. In April 2026 Google [contributed AP2 to the FIDO Alliance](https://fidoalliance.org/fido-alliance-to-develop-standards-for-trusted-ai-agent-interactions/), where the standards work is carried out by the Agentic Authentication Technical Working Group and the Payments Technical Working Group.
+The current AP2 specification, v0.2 from April 2026, restructures the protocol around checkout and payment mandates and drops the Agent Card extension entirely. The deployed discovery convention still follows v0.1, and the isitagentready scanner still validates the v0.1 form in its ap2 check, which its page leaves out of the default run, so publish the v0.1 declaration for discoverability today and expect this surface to change as v0.2 adoption arrives. In April 2026 Google [contributed AP2 to the FIDO Alliance](https://fidoalliance.org/fido-alliance-to-develop-standards-for-trusted-ai-agent-interactions/), where the standards work is carried out by the Agentic Authentication Technical Working Group and the Payments Technical Working Group.
 
 ## ACP discovery and checkout
 
 ACP is the Agentic Commerce Protocol, and it has two parts that are easy to confuse. The first is a discovery document at /.well-known/acp.json, which started as a proposal-stage RFC and entered the released specification with the 2026-04-17 snapshot. The second is the checkout API the document points to.
 
-The discovery document is small and strict. It states the protocol name acp and a version, the api_base_url, a transports array, and a capabilities.services array. The services value is a closed set of strings such as checkout, not a list of product objects. Sending the wrong type is the most common reason an otherwise complete document fails validation.
+The discovery document is small and strict. It states the protocol name acp and a version, the api_base_url, a transports array, and a capabilities.services array. The services value is a closed set of strings such as checkout, not a list of product objects. A frequent reason an otherwise complete document fails validation is sending the wrong type.
 
 A discovery check usually reads only the document, not the checkout endpoint behind it. That makes it tempting to declare a service the site does not implement, because the check passes either way. An agent that trusts the document and calls the checkout URL would then reach nothing.
 
@@ -5836,11 +5837,11 @@ A checkout endpoint does not have to support instant payment to be real. The ACP
 
 ## UCP, the fourth surface
 
-The Universal Commerce Protocol adds a profile at /.well-known/ucp. The profile is a JSON object whose ucp member lists the services the business offers under namespaced keys. Each service binding states a version, a specification URL and a transport, and usually an endpoint, which the specification marks optional. It also carries two more blocks, capabilities and payment_handlers, that state what an agent may do through the profile and how it may pay. The same rule holds as for the three surfaces above: a capability the profile declares has to answer at the endpoint behind it. An empty block is more honest than a declared one nothing serves.
+The Universal Commerce Protocol adds a profile at /.well-known/ucp. The profile is a JSON object whose ucp member lists the services the business offers under namespaced keys. Each service binding states a version, a specification URL and a transport, and an endpoint, which the specification marks optional. It also carries a payment_handlers block, which states how an agent may pay, and may carry a capabilities block, which states what an agent may do through the profile. The same rule holds as for the three surfaces above: a business should implement each advertised capability through an applicable service binding. An empty block is accurate, and a declared block that nothing serves is not.
 
-A storefront that runs UCP over MCP carries a checkout state called requires_escalation. It means the agent has reached the edge of what it may finish alone, because the business needs buyer input its API cannot collect or buyer review that policy, regulatory or entitlement rules require. The UCP checkout specification then requires the business to return a continue_url and at least one message naming which of the two it needs. The specification also requires the platform to use that continue_url, so a person completes the step in the business's own interface before the session continues. It is a handoff inside a checkout and not a substitute for one.
+A storefront that offers UCP Shopping Checkout carries a checkout state called requires_escalation, whichever transport it uses. It means the agent has reached the edge of what it may finish alone, because the business needs buyer input its API cannot collect or buyer review that policy, regulatory or entitlement rules require. The UCP checkout specification then requires the business to return a continue_url and at least one message naming which of the two it needs. The specification also requires the platform to use that continue_url, so a person completes the step in the business's own interface before the session continues. It is a handoff inside a checkout and not a substitute for one.
 
-Even without escalation, the same specification has the user finalize a UCP checkout manually in a trusted UI unless the AP2 Mandates extension is supported. A business that sells on a written quote can state that through the ACP session state above. UCP checkout also lets the payment object be omitted for uses such as quote generation.
+Even without escalation, the same specification has the user finalize a UCP checkout manually in a trusted UI unless the AP2 Mandates extension is supported. A business that sells on a written quote can state that through the ACP session state above. UCP checkout also lets the payment object be omitted on checkout creation for uses such as quote generation.
 
 turva.dev publishes a UCP profile with empty capabilities and payment_handlers blocks on purpose, because the code behind it settles nothing automatically.
 
@@ -5854,15 +5855,15 @@ turva.dev publishes an A2A Agent Card, an AP2 merchant declaration, an ACP disco
 
 **What is the correct AP2 extension URI?**
 
-For the AP2 v0.1 Agent Card extension, the URI is \`https://github.com/google-agentic-commerce/ap2/tree/v0.1\` (lowercase, version v0.1), exactly as that version specifies. This is a compatibility declaration for clients and scanners that implement v0.1, not a requirement of the current AP2 v0.2, which has no Agent Card extension. The isitagentready scanner reads the v0.1 form as of 2026-09-05. Some fix texts show an uppercase AP2 in the path and a three-part version, which validators reject.
+For the AP2 v0.1 Agent Card extension, the URI is \`https://github.com/google-agentic-commerce/ap2/tree/v0.1\`, lowercase and version v0.1, exactly as the v0.1 A2A extension document specifies. This is a compatibility declaration for clients and scanners that implement v0.1, not a requirement of the current AP2 v0.2, which has no Agent Card extension. The isitagentready scanner validated the v0.1 form on 2026-12-02 when its ap2 check was run, and that check is not part of its page's default run. Some fix texts show an uppercase AP2 in the path and a three-part version, which validators reject.
 
 **Why does an AP2 declaration fail validation?**
 
-Usually the case of the extension URI is the cause. Some fix texts show an uppercase AP2 in the path and a three-part version, which validators reject. The accepted form for the v0.1 extension is lowercase and v0.1. A validator built for AP2 v0.2 looks for checkout and payment mandates instead and does not read the Agent Card extension at all. Name the version the validator implements before reading its result.
+One known cause is the case of the extension URI. Some fix texts show an uppercase AP2 in the path and a three-part version, which validators reject. The accepted form for the v0.1 extension is lowercase and v0.1. A validator built for AP2 v0.2 looks for checkout and payment mandates instead and does not read the Agent Card extension at all. Name the version the validator implements before reading its result.
 
 **What does a UCP profile declare?**
 
-A UCP profile at /.well-known/ucp lists the services the business offers, each with a transport and usually an endpoint, which the specification marks optional. It also holds two blocks, one for capabilities and one for payment handlers. The specification requires the services and payment_handlers blocks to be present even when empty and lets the capabilities block be omitted. An empty block therefore declares nothing of its kind through UCP, which is the truthful state for a business that sells on a written quote. An empty block is not a standard statement about how the business takes payment. The business therefore says that in its own words, for example on its pages or in its ACP session messages.
+A UCP profile at /.well-known/ucp lists the services the business offers, each with a transport and an endpoint, which the specification marks optional. It also holds a payment_handlers block and may hold a capabilities block. The specification requires the services and payment_handlers blocks to be present even when empty and lets the capabilities block be omitted. An empty block therefore declares nothing of its kind through UCP, which is the truthful state for a business that sells on a written quote. An empty block is not a standard statement about how the business takes payment. The business therefore says that in its own words, for example on its pages or in its ACP session messages.
 
 ## Sources
 
@@ -6985,19 +6986,21 @@ The Open Knowledge Format is an open specification from Google Cloud that repres
 
 A bundle is a folder of markdown files, and the unit inside it is a concept. A concept is anything worth capturing for an agent, such as a table, a dataset, a metric, a runbook or an API. Every concept is one UTF-8 markdown document with two parts. The first is a YAML frontmatter block at the top, fenced by a line of three dashes above and below. The second is a markdown body underneath.
 
-The format asks for exactly one field, type. Everything else is optional, including title, description, resource, tags and a generated block that records who last changed the concept and when. What types exist and what fields most of them carry is left to whoever produces the bundle. One OKF-defined type, Attested Computation, does add its own required field, runtime, on top of the one universal one. Concepts reference each other with ordinary markdown links, so the folder becomes a graph of related knowledge rather than a flat list of files.
+The format asks for exactly one field, type. Everything else is optional, including title, description, resource, tags and a generated block that identifies the producing actor and, when provided, the time of the last meaningful change. What types exist and what fields most of them carry is left to whoever produces the bundle. One OKF-defined type, Attested Computation, does add its own required field, runtime, on top of the one universal one. Concepts reference each other with ordinary markdown links, so the folder becomes a graph of related knowledge rather than a flat list of files.
 
 ## Structure versus meaning
 
-Version 0.2 fixes a small set of things and leaves the rest open. It fixes the shape of a bundle as a folder of markdown files, the YAML frontmatter, two reserved filenames and the single required field. All of these carried forward from version 0.1 unchanged. That is structural interoperability. Any tool can open a bundle and know where the pieces are.
+Version 0.3 fixes a small set of things and leaves the rest open. It fixes the shape of a bundle as a folder of markdown files, the YAML frontmatter, two reserved filenames and the single required field. All of these carried forward from version 0.1 unchanged. That is structural interoperability. Any tool that reads markdown and YAML frontmatter can open a bundle and find the pieces, without a special SDK.
 
-Version 0.2 also added optional provenance and trust keys, among them sources, generated, verified, status and stale_after. It retired two version 0.1 surfaces, since the concept timestamp became generated.at and the body citations list became sources in the frontmatter.
+Version 0.2 had added optional provenance and trust keys, among them sources, generated, verified, status and stale_after. It retired two version 0.1 surfaces, since the concept timestamp became generated.at and the body citations list became sources in the frontmatter.
 
-What version 0.2 does not fix is meaning. The format does not say what a metric concept must contain, or how two producers should agree on the same field names. That is semantic interoperability, and version 0.2 leaves it to producers and to conventions that have not been written yet. This is the line to keep in mind when reading announcements about OKF. It standardizes the shape of the files, not yet what the files mean.
+Version 0.3 followed in November 2026. It makes the version 0.2 text more precise and adds three optional capabilities: a superseded_by key for deprecated concepts, title, description and license metadata in the root index.md, and rules for extension keys. It also has two breaking changes. A path field without a leading slash now resolves from the directory of its own file, and only current verification events count toward a concept's trust tier. The specification's section on changes from version 0.2 lists both, with fallbacks.
+
+What version 0.3 does not fix is meaning. The format does not say what a metric concept must contain, or how two producers should agree on domain-specific field names. That is semantic interoperability, and version 0.3 leaves most of it to producers and to conventions outside the core specification. The version 0.3 announcement links use-case guides for pairing OKF with other standards, but these are not domain-specific field conventions. This is the line to keep in mind when reading announcements about OKF. It standardizes the file structure and a small set of shared fields, and leaves most domain semantics to producers.
 
 ## Version and status
 
-Google Cloud published version 0.1 in June 2026 and version 0.2 in July 2026. This guide describes version 0.2 as published. A team evaluating OKF should check which version a given bundle or tool targets before comparing it against the description here. The reason is that the frontmatter keys have already changed once between 0.1 and 0.2, when the concept timestamp became generated.at and the body citations list became sources. The required field and the two reserved filenames carried forward unchanged.
+Google Cloud published version 0.1 in June 2026, version 0.2 in July 2026 and version 0.3 in November 2026. This guide describes version 0.3 as published. A team evaluating OKF should check which version a given bundle or tool targets before comparing it against the description here. The reason is that the format has already changed between versions. Between 0.1 and 0.2 the concept timestamp became generated.at and the body citations list became sources, and version 0.3 changed how paths resolve and how trust tiers are computed. The required field and the two reserved filenames carried forward unchanged.
 
 ## Where OKF fits with agent-readiness
 
@@ -7007,7 +7010,7 @@ So OKF is not a replacement for an llms.txt or a markdown surface on a site. It 
 
 ## What to do with it today
 
-OKF is new and small, version 0.2 since July 2026, and the semantic half is still open. That makes it worth understanding now and worth watching, but early to build an entire knowledge catalog on. A site that already serves markdown to agents and keeps an llms.txt has the instinct OKF formalizes, and adopting it later will be a short step rather than a rebuild. For an agent-readiness audit of whether AI agents can find and read what your site and API publish, contact info@turva.dev.
+OKF is new and small, and most domain semantics are still open. Google Cloud published version 0.2 in July 2026 and version 0.3 in November 2026, so check which version a bundle or tool targets. That makes it worth understanding now and worth watching, but early to build an entire knowledge catalog on. A site that already serves markdown to agents and keeps an llms.txt has the instinct OKF formalizes, and adopting it later will be a short step rather than a rebuild. For an agent-readiness audit of whether AI agents can find and read what your site and API publish, contact info@turva.dev.
 
 Corrected 2026-11-29. The closing line offered an audit of the data behind a site. The audit reads what the site and its API publish and not the data behind them, so the line now says that.
 
@@ -7015,21 +7018,23 @@ Corrected 2026-11-29. The closing line offered an audit of the data behind a sit
 
 **What is the Open Knowledge Format?**
 
-An open specification from Google Cloud that represents a body of knowledge as a directory of plain markdown files. Each concept is one UTF-8 document with a YAML frontmatter block and a body. Google Cloud published version 0.1 in June 2026 and version 0.2 in July 2026.
+An open specification from Google Cloud that represents a body of knowledge as a directory of plain markdown files. Each concept is one UTF-8 document with a YAML frontmatter block and a body. Google Cloud published version 0.1 in June 2026, version 0.2 in July 2026 and version 0.3 in November 2026.
 
 **What does OKF actually standardize?**
 
-The shape of the files, not yet their meaning. Version 0.2 fixes the folder of markdown files, the frontmatter, two reserved filenames and one required field. What a concept must contain beyond that field is left to producers at the general conformance level. In version 0.2 one OKF-defined concept type, Attested Computation, adds a required field of its own, runtime, on top of that floor.
+The file structure and common fields, with most domain semantics left to producers. Version 0.3 fixes the folder of markdown files, the frontmatter, two reserved filenames and one required field. What a concept must contain beyond that field is left to producers at the general conformance level. In version 0.3 one OKF-defined concept type, Attested Computation, adds a required field of its own, runtime, on top of that floor.
 
 **Does OKF replace llms.txt?**
 
-No. An llms.txt and a markdown surface make the pages in front of the site readable. OKF packages the knowledge behind it, the catalog, the metrics and the rules a decision depends on. It is the same instinct one layer in.
+No. An llms.txt and a markdown surface give clients a text form of the pages in front of the site. OKF packages the knowledge behind it, the catalog, the metrics and the rules a decision depends on. It is the same instinct one layer in.
 
 ## Sources
 
 - [Introducing the Open Knowledge Format, Google Cloud Blog](https://cloud.google.com/blog/products/data-analytics/how-the-open-knowledge-format-can-improve-data-sharing)
 - [OKF v0.2 adds trust signals, Google Cloud Blog](https://cloud.google.com/blog/products/data-analytics/okf-v0-2-adds-trust-signals)
-- [Open Knowledge Format specification (SPEC.md), GoogleCloudPlatform/knowledge-catalog](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
+- [Open Knowledge Format specification, version 0.3 (SPEC.md), open-knowledge-format/open-knowledge-format](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)
+- [What's new in OKF v0.3, Google Cloud Blog](https://cloud.google.com/blog/products/data-analytics/introducing-okf-v0-3)
+- [Open Knowledge Format specification (SPEC.md), version 0.2, GoogleCloudPlatform/knowledge-catalog](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
 
 ## Related
 
@@ -7209,17 +7214,17 @@ A technical scan, manual review and observed AI answers reveal different problem
 
 An agent-readiness audit reads what a website and its APIs make available and records what selected AI assistants answer about the product. The audit does not assess an organization's readiness to adopt agents.
 
-Most sites are built for human readers and search crawlers. Some AI agents read differently, using machine-readable entry points such as llms.txt, a sitemap, response headers, structured data and well-known manifests. Which of them a client reads varies. When those are missing, an agent that cannot parse the page's rendered layout either guesses at the fact or gives up on the page. An agent built with a fallback, such as a search result or a cached summary, may still complete the task another way.
+Most sites are built for human readers and search crawlers. Some AI agents read differently, using machine-readable entry points such as llms.txt, a sitemap, response headers, structured data and well-known manifests. Which of them a client reads varies. When those are missing, an agent that cannot parse the page's rendered layout may miss the fact or fall back to another source. An agent built with a fallback, such as a search result or a cached summary, may still complete the task another way.
 
 ## Technical checks
 
 The audit checks the parts an agent reaches first.
 
-Discoverability covers robots.txt, the sitemap, the response headers and the DNS records that let an agent find resources without parsing a full HTML page. Content accessibility covers llms.txt, markdown content negotiation and whether the site can return a clean text version of a page, which costs an agent fewer tokens than the HTML. [This site's homepage](/blog/cheaper-pages-revisited) measured 1 723 tokens as markdown and 10 320 as HTML on 4 July 2026, and the saving on another page depends on that page.
+Discoverability covers robots.txt, the sitemap, the response headers and the DNS records that let an agent find resources without parsing a full HTML page. Content accessibility covers markdown content negotiation and Search for Agents, and whether the site can return a clean text version of a page, which can cost an agent fewer tokens than the HTML. The audit tests llms.txt directly. [This site's homepage](/blog/cheaper-pages-revisited) measured 1 723 tokens as markdown and 10 320 as HTML on 4 July 2026, and the saving on another page depends on that page.
 
-Bot access control covers the AI-bot rules, the content signals and the bot-authentication directory. The first two state the site's preferences, which a crawler follows or ignores. The directory identifies a bot without granting it anything.
+Bot access control covers the AI-bot rules, the content signals and the bot-authentication directory. The first two state the site's preferences, which a crawler follows or ignores. The directory publishes the public keys a site uses to verify a bot's signed requests. Verification grants the bot no access.
 
-API, auth, MCP and skill discovery covers an API catalog, OAuth discovery and protected resource metadata, an auth.md file, an MCP server card, agent skills, WebMCP and an ARD manifest. With these an agent can find what the site offers and how it asks agents to authenticate. Commerce covers payment surfaces such as x402 and structured pricing, which matter only when the site sells through agents. The scanner's own page shows commerce for information and does not count it toward the score.
+API, auth, MCP and skill discovery covers an API catalog, OAuth discovery and protected resource metadata, an auth.md file, an MCP server card, agent skills, WebMCP, an ARD manifest and the discovery file of the Personal Agent Protocol, also called Poppy. With these an agent can find what the site offers and how it asks agents to authenticate. Commerce covers payment surfaces such as x402 and structured pricing, which matter only when the site sells through agents. The scanner's own page shows commerce for information and does not count it toward the score.
 
 A surface in any of these groups helps an agent find and read the site but does not show that an agent can authenticate or complete a purchase.
 
@@ -7232,7 +7237,7 @@ The table below records each surface's current status, drawn from the [repositor
 | llms.txt | Convention |
 | robots.txt | Standard |
 | Sitemap | Convention |
-| The well-known directory | Standard |
+| The /.well-known/ URI path prefix | Standard |
 | Prerendering | Not a specification |
 | Markdown for agents | Standard for the mechanism |
 | JSON-LD and structured data | Standard |
@@ -7260,7 +7265,7 @@ Observed AI answers are a third kind of evidence, separate from the scan and the
 
 ## Findings and verification
 
-Each scored check passes or fails. The scanner also reports some checks as information only, marked OK or INFO, and those carry no score. A check a run leaves out is marked neutral in the scanner's raw response and does not count either. Each failure comes with a concrete fix instruction or the reason the gap is left open, plus a link to this site's guide for that surface where one exists. Your own team can do the work from the report, so implementation is optional.
+Each scored check passes or fails. Rows the scanner's page marks optional, and commerce, are shown but not counted. A check a run leaves out is marked neutral in the scanner's raw response and does not count either. Each failure comes with a concrete fix instruction or the reason the gap is left open, plus a link to this site's guide for that surface where one exists. Your own team can do the work from the report, so implementation is optional.
 
 turva.dev applies the same standard to its own site. Measured by an independent scanner, turva.dev reaches 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-11-29. The scanner's public link opens its start page, where anyone can run a new check. That page does not keep the result recorded here.
 
@@ -7288,11 +7293,11 @@ An agent-readiness audit measures how well an AI agent can find and read a websi
 
 **What does an agent-readiness audit check?**
 
-It checks the surfaces an agent reaches first, covering discoverability, content accessibility, bot access control, API/auth/MCP and skill discovery, and commerce. Each check passes or fails, except a few the scanner reports as information only, and each failure comes with a concrete fix or the reason the gap is left open. On the scanner's own page, commerce is shown for information and does not count toward the score.
+It checks the surfaces an agent reaches first, covering discoverability, content accessibility, bot access control, API/auth/MCP and skill discovery, and commerce. Each check passes or fails. Only the scored checks count toward the result, and each failure comes with a concrete fix or the reason the gap is left open. On the scanner's own page, commerce is shown for information and does not count toward the score.
 
 **What does an agent-readiness audit produce?**
 
-A pass or fail on each scored check, and for each failure a concrete fix or the reason the gap is left open. Checks the scanner reports as information only are listed without a score. A failure links to this site's guide for that surface where one exists. Scored checks are verified by the scanner before and after, and manual-review fixes by a direct test. The score comes from the scanner's published checks.
+A pass or fail on each scored check, and for each failure a concrete fix or the reason the gap is left open. Rows the scanner's page marks optional, and commerce, are listed without a score. A failure links to this site's guide for that surface where one exists. Scored checks are verified by the scanner before and after, and manual-review fixes by a direct test. The score comes from the scanner's published checks.
 
 ## Sources
 
@@ -7312,11 +7317,11 @@ A pass or fail on each scored check, and for each failure a concrete fix or the 
 
 An llms.txt file offers a curated map of a site for clients that choose to read it. Learn its structure, discovery links and limits.
 
-llms.txt is a plain text file that tells AI agents and language models what a site contains and where the important content lives. It sits at /llms.txt at the root of a site, or at any path inside it. A file at such a path covers the pages under that path, and the most specific file applies. It works like a guide written for machines. A human reads the rendered page, an agent reads llms.txt and follows the links it lists.
+llms.txt is a plain text file that tells AI agents and language models what a site contains and where the important content lives. It sits at /llms.txt at the root of a site, or at any path inside it. A file at such a path covers the pages under that path, and the most specific file applies. It works like a guide written for machines. A human can read the rendered page, and an agent can read llms.txt and follow relevant links.
 
 ## File structure
 
-The file opens with the site name as an H1, then a short summary as a blockquote, then the key pages and resources as markdown links grouped under H2 headings. Only the H1 is required. Everything after it, the summary, the headings, and the grouped links, is optional but recommended. The format does expect each item in a file list to be a markdown hyperlink, and a minimal file with just the name is still a valid one. Some sites also publish llms-full.txt, a single file that bundles the full text of the site so an agent can read everything in one request.
+The file opens with the site name as an H1, then a short summary as a blockquote, then the key pages and resources as markdown links grouped under H2 headings. Only the H1 is required. Everything after it, the summary, the headings and the grouped links, is optional, though a short summary and grouped links make the file easier to use. The format does expect each item in a file list to be a markdown hyperlink, and a minimal file with just the name is still a valid one. Some sites also publish llms-full.txt, a single file that bundles the content of the site, or a defined section of it, as text, so an agent can read it in one request.
 
 The llms.txt of turva.dev departs from the file-list format on purpose. It lists its agent endpoints as plain addresses, for two reasons. First, two of them answer a plain GET with something other than 200 by design, the MCP endpoint with 405 and the x402 endpoint with 402. Second, the whole group keeps one plain format, with no mix of linked and unlinked lines within it. Its pricing, business details, engagement model and contact sections also carry plain values, so those lines were never links to begin with.
 
@@ -7330,15 +7335,15 @@ Version 2.1, in November 2026, changed the file syntax. A file list may use rela
 
 A client finds llms.txt at the root of the site, /llms.txt, or through the rel="describedby" link a page names. It finds the markdown version of a page through rel="alternate" or by asking for text/markdown.
 
-The llms.txt proposal recommends the markdown address and the two link relations and does not require that negotiation. HTTP lets a server that has no markdown version disregard the Accept header and send HTML. A client that asks for text/markdown therefore reads the Content-Type of the answer and falls back to the declared markdown address.
+The llms.txt proposal recommends the markdown address and the two link relations and does not require that negotiation. HTTP lets a server that has no markdown version disregard the Accept header and send HTML. A client that asks for text/markdown can therefore check the Content-Type of the answer and fall back to the declared markdown address.
 
-For a client that does fetch it, the file saves cost and adds clarity. A normal HTML page wraps the content in navigation markup and scripts that an agent has to read past, and that spends tokens and invites mistakes. An llms.txt file, paired with markdown content negotiation, lets an agent fetch a clean text version and skip the noise.
+For a client that uses it to select relevant pages, the index can reduce unnecessary reading. A typical HTML page contains navigation markup and scripts that a client may need to filter or read past. An llms.txt file, paired with markdown content negotiation, lets an agent fetch a clean text version and skip the noise.
 
 On turva.dev the markdown version of a page costs a fraction of the HTML. That lowers the chance that a long page runs past a reading tool's content limit and arrives cut short. turva.dev publishes llms.txt and llms-full.txt, serves markdown on request, and publishes the markdown version of every page at its own .md address with both v2 link relations. Whether a client fetches any of it depends on the client.
 
 ## What it does not replace
 
-llms.txt is not a ranking trick and it does not replace a sitemap or robots.txt. A sitemap lists the URLs a site wants crawlers to find. Where the same content sits at more than one address, it lists the canonical one the site prefers, and not necessarily every URL that exists. robots.txt sets crawl rules. llms.txt is a curated, human-written map of what matters, aimed at models. The three work together. Google states that Search, including its generative features, ignores the file, so publish it for the clients that fetch it rather than as a route into Google or into search rankings.
+llms.txt is not a ranking trick and it does not replace a sitemap or robots.txt. A sitemap lists the URLs a site wants crawlers to find. Where the same content sits at more than one address, it lists the canonical one the site prefers, and not necessarily every URL that exists. robots.txt sets crawl rules. llms.txt is a curated map of what matters, aimed at models and readable by people. The three work together. Google states that Search, including its generative features, ignores the file, so publish it for the clients that fetch it rather than as a route into Google or into search rankings.
 
 ## Does llms.txt really work?
 
@@ -7350,7 +7355,7 @@ The strongest case in this evidence is documentation read by coding agents. As o
 
 ## Validate your file
 
-A validator reads the file the way a client would. It checks that the H1 is present, that each link is a well-formed address and that the grouping under each heading is well formed. The free validator on this site follows v2.1, so a relative link passes, and a file with relative links and no Base URL line gets a note. It does not fetch the pages the links point to, so request each one once before publishing to confirm that it still answers.
+A validator checks the structure of the file and the discovery links on the home page. The free validator on this site runs eight structure checks on the file and two informational discovery checks on the home page, and it requests the file with a fixed Accept value, so it does not reproduce any one client. It follows v2.1, so a relative link passes, and a file with relative links and no Base URL line gets a note. It does not fetch the pages the links point to, so request each one once before publishing to confirm that it still answers.
 
 Check any site's llms.txt structure with the [free validator](/llms-txt-validator), which reads the file and the home page without signing up.
 
@@ -7370,7 +7375,7 @@ It works as a map for a client that fetches it, but in one large log study 97% o
 
 **What does an llms.txt file contain?**
 
-The site name and a short summary, then the key pages and resources as markdown links, often grouped under headings. Some sites also publish llms-full.txt, which bundles the full text so an agent can read everything in one request.
+The site name and a short summary, then the key pages and resources as markdown links, often grouped under headings. Some sites also publish llms-full.txt, which bundles the content, or a defined section, so an agent can read it in one request.
 
 **What changed in v2 of llms.txt?**
 
@@ -7390,6 +7395,7 @@ Version 2.1, published in November 2026, allows relative links in file lists, wi
 - [Ahrefs, study of llms.txt requests across 137 210 domains](https://ahrefs.com/blog/llmstxt-study/)
 - [SE Ranking, study of llms.txt and AI citations](https://seranking.com/blog/llms-txt/)
 - [Google, Gemini API docs for coding agents](https://aistudio.google.com/docs/coding-agents)
+- [Mintlify, agent-ready documentation](https://www.mintlify.com/library/mintlify-agent-ready-docs)
 
 ## Related
 
@@ -7400,13 +7406,13 @@ Version 2.1, published in November 2026, allows relative links in file lists, wi
 
   "/guides/mcp-server-card": `# MCP server cards and discovery
 
-A server card describes an MCP endpoint for clients that support the relevant discovery convention. The card, the live endpoint and the client's protocol support must agree.
+A server card describes an MCP endpoint for clients that support the relevant discovery convention. A server card should match the live endpoint and the client's protocol support, but a client can connect to a supported endpoint even when the card is stale.
 
-The server card lives in two places that have not converged. The isitagentready.com scanner asks for the card at /.well-known/mcp/server-card.json, and turva.dev serves its card there. [SEP-2127](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127), the proposal behind the card, was merged on 2026-10-06 and reads Status: Final on the Extensions Track, so the protocol's proposal process has accepted it. It recommends the MCP endpoint URL followed by /server-card and lets a card be hosted at any unreserved URI. It does not recommend a /.well-known path for the card itself.
+The server card lives in two places that have not converged. The isitagentready.com scanner asks for the card at /.well-known/mcp/server-card.json (it also accepts server-cards.json and /.well-known/mcp.json), and turva.dev serves its card there. [SEP-2127](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127), the proposal behind the card, was merged on 2026-10-06 and reads Status: Final on the Extensions Track, so the protocol's proposal process has accepted it. It recommends the MCP endpoint URL followed by /server-card and lets a card be hosted at any unreserved URI. It does not recommend a /.well-known path for the card itself.
 
 Site-level discovery sits in a catalog instead. An AI Catalog at /.well-known/ai-catalog.json can link to or embed cards, and ARD v0.91 names /.well-known/ard.json. The SEP-2127 card leaves tools, resources and prompts out. The README of the [extension repository](https://github.com/modelcontextprotocol/ext-server-card) still describes the SEP as under review and labels itself Experimental and not an accepted or official MCP extension. Until the two locations converge, a client that checks only one of them may miss a card that exists at the other.
 
-An MCP server card is a small JSON file that describes a site's Model Context Protocol server so a client can find it and learn what it offers. The Model Context Protocol itself is a standard way for agents to use external tools and data. A server implements the protocol and may expose tools, resources or prompts, and the card is how that server announces itself before any connection is made.
+An MCP server card is a small JSON file that describes a site's Model Context Protocol server so a client can find it and learn how to connect. The Model Context Protocol itself is a standard way for agents to use external tools and data. A server implements the protocol and may expose tools, resources or prompts, and a card is one way a remote server can announce itself before any connection is made.
 
 ## What an MCP server is
 
@@ -7426,13 +7432,13 @@ A useful card states the server name, the endpoint and the transport, in a shape
 
 ## Where discovery can fail
 
-Finding a card is not the same as confirming the server works. A card can exist at a stale path, point to an endpoint that has moved, or name a transport the client does not support. A client that stops at the card being found has not checked any of that. The card, the live endpoint and the client's own protocol support all have to agree before a connection succeeds, and only the connection attempt itself confirms that they do.
+Finding a card is not the same as confirming the server works. A card can exist at a stale path, point to an endpoint that has moved, or name a transport the client does not support. A client that stops at the card being found has not checked any of that. The card, the live endpoint and the client's own protocol support should agree, but the card is advisory: a client connects to the live endpoint and prefers the runtime values where they differ. A successful connection confirms that the client can use that endpoint. It does not confirm every field in the card.
 
 The draft extension specification says that a client MUST NOT treat a card's contents as authoritative for security or access-control decisions for which the live connection is the source of truth. It also says that a client SHOULD verify the card's claims against the live connection, preferring the runtime values where the two disagree. Information that has no runtime equivalent, such as extension information, falls under a separate rule: a client may rely on it for a security decision only when the card was retrieved over HTTPS from the same origin as the remote's url without a redirect to another origin, not from another origin or inline in a catalog entry.
 
 ## How it fits with other discovery files
 
-A server card sits in the same family as other well-known manifests a client looks for, such as an API catalog, an OpenAPI description and OAuth discovery. Each one removes a guess. The card answers which MCP server a site runs and how to reach it. The API catalog answers what endpoints exist, and OAuth discovery answers how to authenticate.
+A server card is discovery metadata that a well-known catalog, for example an AI Catalog, can point to. Other discovery files include an API catalog, an OpenAPI description and OAuth authorization-server metadata. Each one removes a guess. The card answers which MCP server a site runs and how to reach it. The API catalog answers what endpoints exist, and OAuth authorization-server metadata answers where the authorization endpoints are and which client authentication methods they support.
 
 turva.dev publishes a server card that points to a read-only MCP server. The server exposes the same agent-readiness data that the site shows to people, so a client can query the data directly rather than scraping a page.
 
@@ -7444,7 +7450,7 @@ The extension's discovery document requires HTTPS with TLS 1.2 or later in produ
 
 Where a client supports the location the proposal recommends, publish there too rather than choosing one over the other, since the two conventions have not converged. turva.dev itself does not yet serve its card at the MCP endpoint URL followed by /server-card.
 
-The card is a low-cost step for a site that wants to expose a capability to agents. It only becomes useful once a client can reach and use the endpoint it names. For an audit of whether a site's MCP server card and its live endpoint agree, contact info@turva.dev.
+The card is a low-cost step for a site that wants to expose a capability to agents. It helps a client only when the endpoint it names is reachable and usable. A card that points to a moved or dead endpoint helps nobody. For an audit of whether a site's MCP server card and its live endpoint agree, contact info@turva.dev.
 
 ## Frequently asked
 
@@ -7458,11 +7464,11 @@ An MCP server card is a small JSON file that describes a site's Model Context Pr
 
 **Why publish an MCP server card?**
 
-Without a card or a registry listing, a client that knows only the domain has no standard way to find the server or learn what it offers before it connects. The card is optional, so a client that is already configured with the endpoint still connects and learns the capabilities at runtime. Publishing the card is a low-cost way to make the server discoverable from the domain, though discovery alone does not confirm the endpoint works.
+Without a card or a registry listing, a client that knows only the domain has no standard way to find the server before it connects. A separate individual Internet-Draft proposes DNS TXT records for finding an MCP server. The card is optional, so a client that is already configured with the endpoint still connects and learns the capabilities at runtime. Publishing the card, and listing it in the site's AI Catalog, is a low-cost way to make the server discoverable from the domain, though discovery alone does not confirm the endpoint works.
 
 **Where does an MCP server card live?**
 
-The isitagentready.com scanner asks for a card at /.well-known/mcp/server-card.json, and turva.dev serves one there. The accepted proposal recommends a different default, the MCP endpoint URL followed by /server-card, so a client may need to check both locations until the convention settles.
+The isitagentready.com scanner asks for a card at /.well-known/mcp/server-card.json, and turva.dev serves one there. The accepted proposal recommends a different default, the MCP endpoint URL followed by /server-card. A scanner may check a fixed path, while a catalog-aware client follows the url in the catalog entry, so a publisher can serve the card at both locations until the convention settles.
 
 ## Sources
 
@@ -7471,6 +7477,7 @@ The isitagentready.com scanner asks for a card at /.well-known/mcp/server-card.j
 - [SEP-2127, the proposal, merged on 2026-10-06](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127)
 - [SEP-2127 as accepted, with Final status](https://modelcontextprotocol.io/seps/2127-mcp-server-cards)
 - [MCP architecture overview](https://modelcontextprotocol.io/docs/learn/architecture)
+- [MCP DNS discovery, individual Internet-Draft](https://datatracker.ietf.org/doc/html/draft-morrison-mcp-dns-discovery-10)
 
 ## Related
 
@@ -7483,11 +7490,11 @@ The isitagentready.com scanner asks for a card at /.well-known/mcp/server-card.j
 
 agents.json is one pattern for describing actions and endpoints for automated clients. Treat it as a specific declaration format, not as a universal requirement for an agent-usable site.
 
-The specification has stayed at version 0.1.0 since early 2025, and my reading is that attention has since shifted toward MCP and newer discovery surfaces. A site can adopt agents.json, but it should not be treated as the settled or required way to declare an action surface. Where llms.txt tells an agent what a site contains, agents.json describes the actions and endpoints a site offers to agents, so an automated client can move from reading to doing without a human wiring it up first.
+The specification has stayed at version 0.1.0 since early 2025, and my reading is that attention has since shifted toward MCP and newer discovery surfaces. A site can adopt agents.json, but it should not be treated as the settled or required way to declare an action surface. Where llms.txt tells an agent what a site contains, agents.json describes the actions and endpoints a site offers to agents, so a compatible client can discover and call actions from a machine-readable declaration instead of from site-specific code.
 
 ## Purpose
 
-The file lists the operations a site exposes to agents. In the 0.1.0 schema each source points to an OpenAPI description and each action names an operation in it, and the authentication a client needs comes from that description. A client reads the file, learns which actions exist, and calls them within the rules the site sets. Most sites expose actions only through a human interface, a form or a checkout flow that a person clicks through, and a client cannot reliably reverse-engineer that interface. A declared action surface removes that guesswork.
+The file lists the operations a site exposes to agents. In the 0.1.0 schema each source points to an OpenAPI description and each action names an operation in it, and the authentication a client needs comes from that description. A compatible client reads the file, learns which actions exist, and calls them, subject to the checks the service runs. Most sites expose actions only through a human interface, a form or a checkout flow that a person clicks through, and a client has to infer that interface, which is error-prone. A declared action surface reduces guesswork about the operations it describes.
 
 ## Example
 
@@ -7495,7 +7502,7 @@ A minimal agents.json entry names an action, such as checking an order status, a
 
 ## Alternatives
 
-agents.json sits beside other declarations a client looks for. An MCP server card describes a site's MCP server, an API catalog lists endpoints directly, and OAuth discovery describes how to authenticate. A site that has already published an MCP server exposing the same actions may not need a separate agents.json file, since the live tools list serves the same purpose from the running server rather than from a separate static file.
+agents.json sits beside other declarations a client can look for. An MCP server card describes a site's MCP server, an API catalog lists endpoints directly, and OAuth discovery describes where to request authorization. A site that has already published an MCP server exposing the same actions may not need a separate agents.json file, since the live tools list serves the same purpose from the running server rather than from a separate static file.
 
 ## Limits
 
@@ -7515,7 +7522,7 @@ llms.txt tells an agent what the site contains. agents.json describes the action
 
 **Does agents.json replace llms.txt?**
 
-No. llms.txt tells an agent what the site contains and agents.json describes the actions an agent can take. Together they describe both what a site holds and what a client may do with it, though neither one performs the server-side checks a call still needs.
+No. llms.txt tells an agent what the site contains and agents.json describes the actions an agent can take. Together they describe what a site holds and what actions it offers, though neither one performs the server-side checks a call still needs.
 
 ## Sources
 
@@ -7537,25 +7544,25 @@ x402 is a way for a site to ask an agent to pay before it returns a resource, us
 
 ## Micropayments for AI services
 
-A micropayment is a very small charge, for example one per request to a paid API. The [x402 documentation](https://docs.x402.org/introduction) lists built-in micropayment support for usage-based services among the reasons to use the protocol, and it names batch settlement on EVM for high-volume use. That is the protocol's own claim. It does not show that a given site can collect such a charge, so the three states later in this guide, declaration, acceptance and settlement, still apply.
+A micropayment is a very small charge, for example one per request to a paid API. The [x402 documentation](https://docs.x402.org/introduction) lists built-in micropayment support for usage-based services among the reasons to use the protocol, and it names batch settlement on EVM and Solana for high-volume use. That is the protocol's own claim. It does not show that a given site can collect such a charge, so the three states later in this guide, declaration, acceptance and settlement, still apply.
 
 ## How the flow works
 
-When an agent requests a paid resource, the server responds with 402 and a PaymentRequired object, which x402 v2 carries in the PAYMENT-REQUIRED response header. The object states what is being sold and how to pay. The agent reads the terms, signs a payment payload for a supported method, and retries the request with the payload attached. The server or its facilitator then settles the payment. The transaction happens in the protocol, not in a checkout page built for human eyes.
+When a paid request needs a payment challenge, the server responds with 402 and a PaymentRequired object, which x402 v2 carries in the PAYMENT-REQUIRED response header. In some EVM flows the server answers 412 when a Permit2 approval is needed. The object states what is being sold and how to pay. The agent reads the terms, prepares a payment payload for a supported scheme and network, and retries the request with the payload attached. The server or its facilitator then settles the payment. The transaction happens in the protocol, not in a checkout page built for human eyes.
 
 ## x402, AP2 and a2a-x402 are separate specifications
 
-x402 belongs to a small family of agent payment standards, and its relationship to AP2 is worth stating precisely. They are separate specifications. AP2 defines the mandates that authorize a payment and the receipts that record whether it was accepted. x402 defines an HTTP 402 payment flow that a separate extension, a2a-x402, carries into agent-to-agent work. As of September 2026 the AP2 project ships x402 scenarios among its own [samples](https://github.com/google-agentic-commerce/AP2/tree/main/code/samples/python/scenarios/a2a/human-present/x402), and the [a2a-x402 extension](https://github.com/google-agentic-commerce/a2a-x402) carries its own specification, so a site treats them as protocols it may support side by side rather than as one finished stack.
+x402 belongs to a small family of agent payment standards, and its relationship to AP2 is worth stating precisely. They are separate specifications. AP2 defines the mandates that authorize a payment and the receipts that record whether it was accepted. x402 defines an HTTP 402 payment flow, and a separate extension, a2a-x402, defines a corresponding payment flow in A2A messages. As of September 2026 the AP2 project ships x402 scenarios among its own [samples](https://github.com/google-agentic-commerce/AP2/tree/main/code/samples/python/scenarios/a2a/human-present/x402), and the [a2a-x402 extension](https://github.com/google-agentic-commerce/a2a-x402) carries its own specification, so a site treats them as protocols it may support side by side rather than as one finished stack.
 
 ## Declaration, acceptance and settlement are different states
 
 A 402 response with a PaymentRequired object is a declaration that a resource can be bought this way, and nothing more. An agent that signs a payload and retries has submitted a payment attempt, which is not yet an accepted payment.
 
-In the default authorization flow of x402 v2, a read-only verification decides acceptance before the resource runs. In that flow, settlement, where the server or its facilitator durably commits the payment, comes after the resource has completed. As of November 2026 the specification also defines an upfront flow, which settles before the resource runs, and an escrow flow, which settles a deposit before the resource runs and records the final charge in a second settlement after it. Both leave the facilitator's /verify step out, so acceptance and the first settlement happen together there. Treating a declaration as a completed sale hides the point where a purchase can still fail after the agent believes it has paid. For that reason, a site's own record keeps these states apart.
+In x402 v2's authorization flow, a read-only verification decides acceptance before the resource runs. In that flow, settlement, where the server or its facilitator durably commits the payment, comes after the resource has completed. Some mechanisms default to another flow. As of November 2026 the specification also defines an upfront flow, which settles before the resource runs, and an escrow flow, which commits a deposit or ceiling before the resource runs and records the final charge in a second settlement after it. Both leave the facilitator's /verify step out, so acceptance and the first settlement happen together there. Treating a declaration as a completed sale hides the point where a purchase can still fail after the agent believes it has paid. For that reason, a site's own record keeps these states apart.
 
 ## Why a declared payment surface matters
 
-An agent can find a product and compare options, then stall at a checkout flow designed for a person with a browser. A payment surface such as x402, paired with structured pricing in the page data, lets the agent complete the purchase the same way it completed the search once the site verifies and settles the payment. Checkout is one obstacle among several, and not the whole of what agent commerce still needs. A site that publishes these signals tells agents it is open for automated business. Where an agent compares sellers, a site with machine-readable prices can be one of the options it weighs when it decides where to spend.
+An agent can find a product and compare options, then stall at a checkout flow designed for a person with a browser. A payment surface such as x402, paired with structured pricing in the page data, lets the agent complete the purchase the same way it completed the search once the site verifies and settles the payment. Checkout is one obstacle among several, and not the whole of what agent commerce still needs. A site that publishes these signals advertises a possible automated purchase path. A completed purchase depends on the site implementing the payment flow. Where an agent compares sellers, a site with machine-readable prices can be one of the options it weighs when it decides where to spend.
 
 turva.dev's own x402 surface is a declaration only. Its manifest states that no facilitator is configured, that the payment header is not verified and that the resource answers 402 regardless of payment, so sending funds achieves nothing, and settlement happens out of band against a written scope after a quote. That is the boundary this guide recommends stating on any site whose x402 surface is not wired to a facilitator: say which of the three states the site actually implements.
 
@@ -7571,7 +7578,7 @@ An agent can find a product and compare options, then stall at a checkout flow b
 
 **Does x402 support micropayments for AI services?**
 
-The x402 documentation lists built-in micropayment support for usage-based services, along with batch settlement on EVM for high-volume use. A site still has to verify and settle those payments itself or through a facilitator. turva.dev's own x402 surface is a declaration only and takes no payment.
+The x402 documentation lists built-in micropayment support for usage-based services, along with batch settlement on EVM and Solana for high-volume use. A site still has to verify and settle those payments itself or through a facilitator. turva.dev's own x402 surface is a declaration only and takes no payment.
 
 **What can stop an agent from completing a purchase?**
 
@@ -7604,31 +7611,31 @@ The reason headers matter is order. A client fetches the response, reads the sta
 
 Content-Language and a clean content type tell the client what it is reading. The content type names the media type, so the client knows how to parse the body. Content-Language names the language of the intended audience, which RFC 9110 keeps separate from every language the text may contain, so it is a hint rather than a guarantee. Neither header identifies which version of a page arrived.
 
-An ETag or a Last-Modified date supports comparison and revalidation. A strong validator can confirm exact representation identity. A weak validator, marked with a W/ prefix, only supports semantic equivalence and does not by itself guarantee the client has the byte-for-byte same representation.
+An ETag or a Last-Modified date supports comparison and revalidation. A strong validator can confirm exact representation identity. A weak validator, such as an ETag marked with W/ or a Last-Modified date, only supports semantic equivalence and does not by itself guarantee the client has the byte-for-byte same representation.
 
 ## Link and Vary
 
 A Link header can point a client straight at a site's machine-readable resources, such as an API catalog or a markdown version of the page. The client then finds them without crawling.
 
-A Vary header that includes Accept tells caches that the site can return different formats for the same URL. With that header, a cached markdown response does not reach a client that asked for HTML, or the other way round. The server can still negotiate without it. Where a shared cache stores the response, a missing Vary: Accept can let that cache serve the wrong format to the next client that asks, so check the cache settings and Cache-Control alongside it. A Cache-Control immutable directive set on the wrong response can also stop a client from seeing an update.
+A Vary header that includes Accept tells caches that the site can return different formats for the same URL. With that header, a cache that honors Vary: Accept does not reuse a markdown response for a client that asked for HTML, or the other way round. The server can still negotiate without it. Where a shared cache stores the response, a missing Vary: Accept can let that cache serve the wrong format to the next client that asks, so check the cache settings and Cache-Control alongside it. A Cache-Control immutable directive set on the wrong response can also keep a client from seeing an update until the stored response goes stale.
 
 ## Rate limits
 
-RateLimit-Policy states the quota a server enforces, and RateLimit adds the remaining allowance per client where the server tracks one, so a well-behaved client can throttle itself instead of guessing. Sending a RateLimit-Policy header does not by itself prove the server enforces the stated quota. Checking enforcement means sending requests past the stated limit and confirming the server responds accordingly, not reading the header alone.
+RateLimit-Policy states the quota policy a server advertises, and RateLimit adds the quota currently available under a policy, so a well-behaved client can throttle itself instead of guessing. Sending a RateLimit-Policy header does not by itself prove the server enforces the stated quota. Checking enforcement means sending requests past the stated limit and confirming the server responds accordingly, not reading the header alone.
 
-This site sends the RateLimit-Policy header on every response its Worker renders and applies it with Cloudflare's rate-limiting binding. On this site, a static asset served directly, such as an image, carries no RateLimit-Policy header. The binding keeps an approximate count per client IP in each Cloudflare location, where an IPv6 client is counted by its /64 prefix, so a burst can pass more requests than the policy states before the first 429. It answers only whether a request may pass and never how much of the quota remains, so the site sends no RateLimit header.
+This site sends the RateLimit-Policy header on every response its Worker renders and applies it with Cloudflare's rate-limiting binding. On this site, a static asset served directly, such as an image, carries no RateLimit-Policy header. This site keys the binding by client IP through its own key function, which counts an IPv6 client by its /64 prefix. The binding keeps an approximate count per key in each Cloudflare location, so a burst can pass more requests than the policy states before the first 429. It answers only whether a request may pass and never how much of the quota remains, so the site sends no RateLimit header.
 
 ## Verification
 
 As of 23 November 2026 the [IETF draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/) is at revision 12, dated 20 November 2026. Datatracker lists it as an active Internet-Draft that expires on 24 May 2027, and it has not become a standard.
 
-Checking a site's headers means requesting a page and reading the response headers directly. It then means confirming the behavior they describe, such as a different response for a different Accept value or a request that is actually throttled once a stated limit is passed. The fix for a missing or wrong header is usually small and lives at the edge. On turva.dev the edge is a Cloudflare Worker that sets these headers on every response it generates. For an audit of a site's response headers and the behavior behind them, contact info@turva.dev.
+Checking a site's headers means requesting a page and reading the response headers directly. It then means confirming the behavior they describe, such as a different response for a different Accept value or a request that is throttled once a stated limit is passed, though an approximate limiter can let a short burst through first. The fix for a missing or wrong header is often small and can live at the edge. On turva.dev the edge is a Cloudflare Worker that sets these headers on every response it generates. For an audit of a site's response headers and the behavior behind them, contact info@turva.dev.
 
 ## Frequently asked
 
 **Which response headers help AI agents?**
 
-A Link header points an agent at machine-readable resources such as an API catalog or a markdown version of the page. A Vary header that includes Accept keeps a cache from serving the wrong format when the same URL answers in both markdown and HTML. A RateLimit-Policy header, and a RateLimit header where the server tracks a per-client allowance, let a well-behaved agent throttle itself. Content-Language with a clean content type tells the client the intended audience language and the media type it received.
+A Link header points an agent at machine-readable resources such as an API catalog or a markdown version of the page. A Vary header that includes Accept tells a cache that honors it to match stored responses by Accept value when the same URL answers in both markdown and HTML. A RateLimit-Policy header, and a RateLimit header reporting the quota currently available under a policy, let a well-behaved agent throttle itself. Content-Language with a clean content type tells the client the intended audience language and the media type it received.
 
 **Why do response headers matter to agents?**
 
@@ -7636,7 +7643,7 @@ An agent reads the status and headers before the body and decides what to do fro
 
 **Which header keeps a cache from mixing up markdown and HTML?**
 
-A Vary header that includes Accept. It tells a cache that the same URL can return more than one representation of the page. The cache therefore does not hand a markdown response to a client that asked for HTML, or the other way round.
+A Vary header that includes Accept. It tells a cache that the same URL can return more than one representation of the page. A cache that honors Vary therefore does not hand a markdown response to a client that asked for HTML, or the other way round.
 
 ## Sources
 
@@ -7644,6 +7651,7 @@ A Vary header that includes Accept. It tells a cache that the same URL can retur
 - [API catalog, RFC 9727](https://www.rfc-editor.org/rfc/rfc9727.html)
 - [RateLimit header fields, IETF draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/)
 - [HTTP semantics, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
+- [Cloudflare Workers, Rate Limiting binding](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
 
 ## Related
 
@@ -7658,7 +7666,7 @@ SEO, AI-answer visibility and technical agent access overlap, but they answer di
 
 ## Two disciplines, two readers
 
-SEO is a wider discipline than keywords and backlinks. It covers indexing, crawlability, site structure and relevance to the query a person types, and ranking on a results page is the outcome that gets measured. Agent-readiness is built around a different set of surfaces: llms.txt, structured data, response headers and well-known manifests, where an agent is the reader and the page may never be seen by a person at all. A site can rank well on Google and still be opaque to an agent, and a site can be highly legible to agents while ranking modestly in classic search.
+SEO is a wider discipline than keywords and backlinks. It covers indexing, crawlability, site structure and relevance to the query a person types, and ranking on a results page is one outcome that gets measured. Agent-readiness covers a different set of surfaces: llms.txt, structured data, response headers and well-known manifests, where an agent is the reader and the page may never be seen by a person at all. A site can rank well on Google and still be opaque to an agent, and a site can be highly legible to agents while ranking modestly in classic search.
 
 ## Four outcomes, four measurements
 
@@ -7666,18 +7674,18 @@ The terms above blur together because people use one word, visibility, for four 
 
 | Outcome | What it means | What gets measured |
 | --- | --- | --- |
-| Indexing | A crawler has fetched the page, or found it through a link from another indexed page, and the search engine has stored it in its index | Crawl access, sitemap and robots.txt, then the engine's own index coverage report |
+| Indexing | A crawler has fetched the page, and the search engine has stored it in its index | Crawl access, sitemap and robots.txt, then the Page indexing report in Google Search Console |
 | Search match | The page ranks for a query a person typed | Position on a results page |
 | Source citation | An AI answer names the page as its source | Whether an assistant's answer links back to it |
 | API action | An agent calls an endpoint to do something | Whether the call resolves and returns a usable result |
 
 ## Where Google's AI features fit
 
-Indexing and search match are the classic SEO pair, and they are the input Google's own AI search features build on. Google states that its generative features in Search are rooted in the same core ranking and quality systems, so indexing and ranking well is the starting point for AI Overviews and similar results inside Google Search. Google adds two conditions, a page that is eligible to show in Search with a snippet and a site that is included in Search generative AI features in Search Console, and it does not guarantee that a page is shown. That connection does not extend to source citation from an assistant that retrieves outside a search index, which, on my working assumption, depends on whether the model can read the content cleanly and confirm it elsewhere. Nor does it extend to API action at all, which depends on machine-readable surfaces classic SEO never touched.
+Indexing and search match are the classic SEO pair, and they are the input Google's own AI search features build on. Google states that its generative features in Search are rooted in the same core ranking and quality systems, so being indexed, and being relevant to the original or related searches, is the starting point for AI Overviews and similar results inside Google Search. Google adds two conditions, a page that is eligible to show in Search with a snippet and a site that is included in Search generative AI features in Search Console, and it does not guarantee that a page is shown. That connection does not extend to source citation from an assistant that retrieves outside a search index, which, on my working assumption, depends on whether the model can read the content cleanly and confirm it elsewhere. Nor does it extend to API action at all, which depends on callable interfaces that classic SEO does not cover.
 
 ## Where agent-readiness fits
 
-As people ask assistants instead of typing queries, ranking is not the only question. Whether the model can read the site cleanly and is willing to cite it matters too, and that depends on the discovery and content surface rather than on keyword density. A site that wants all four outcomes has to work on both sides, and the agent-readiness side, source citation and API action, is the side keyword work does not reach.
+As more people ask assistants as well as typing queries, ranking is not the only question. Whether the model can read the site cleanly and is willing to cite it matters too, and that depends on the discovery and content surface as well as on search relevance. A site that wants all four outcomes has to work on both sides, and the agent-readiness side, source citation and API action, is the side that keyword work reaches less, because it also depends on access and callable interfaces.
 
 turva.dev measures the agent-readiness side and reports exactly which checks pass or fail. For an audit, contact info@turva.dev.
 
@@ -7693,11 +7701,12 @@ It depends on the product. Google states that its generative features in Search 
 
 **Can a site rank well and still be invisible to agents?**
 
-Yes. Search match is scored on relevance to a query and on ranking signals, while an agent needs to read the content cleanly and find the discovery surfaces. A page can win the search result and still be opaque to the client that reads it.
+Yes. A search engine ranks a page on relevance to a query and on ranking signals, while an agent needs to read the content cleanly and, unless it is given the URL, find it through discovery surfaces. A page can win the search result and still be opaque to the client that reads it.
 
 ## Sources
 
 - [Google Search Central, optimizing your website for generative AI features on Google Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
+- [Google Search Central, control how your content is used for generative AI](https://developers.google.com/search/docs/fundamentals/gen-ai-controls)
 - [isitagentready.com](https://isitagentready.com/)
 
 ## Related
@@ -7712,31 +7721,31 @@ Yes. Search match is scored on relevance to a query and on ranking signals, whil
 
 Structured data makes page facts explicit, but those facts must agree with the visible page and underlying source. Valid syntax can still carry a wrong price or availability.
 
-JSON-LD is a block of structured data in a page that states facts in a form a machine can read without interpreting prose. It tells an agent what the page is about, who runs it, what it sells, and at what price. It does so as data rather than as sentences an agent has to parse and might misread.
+JSON-LD is a block of structured data in a page that states facts in a form a machine can read without interpreting prose. It can tell an agent what the page is about, who runs it, what it sells, and at what price. It does so as data rather than as sentences an agent has to parse and might misread.
 
-A human reads a price from a layout and a currency symbol. An agent reading raw HTML has to guess which number is the price and which is a shipping estimate, unless the page also carries that fact as Microdata or RDFa. Those are two other structured-data formats embedded directly in HTML tags. A JSON-LD Offer with a price and a currency removes the same guess without relying on either one.
+A human reads a price from a layout and a currency symbol. An agent reading raw HTML may have to infer which number is the price and which is a shipping estimate, unless the page labels it clearly or also carries the fact as Microdata or RDFa. Those are two other structured-data formats embedded directly in HTML tags. A JSON-LD Offer with a price and a currency reduces the same guess without relying on either one.
 
 ## Facts as data
 
-Structured data connects a page to the wider graph an agent builds. Declared types such as Organization, Service, FAQPage and Article let an agent place a page in context. They do not make a claim true and they oblige nobody to cite it. What they remove is parsing ambiguity, and trust and citation stay decisions of the system that reads the page.
+Structured data describes a graph that an agent can use. Declared types such as Organization, Service, FAQPage and Article let an agent place a page in context. They do not make a claim true and they oblige nobody to cite it. What they reduce is parsing ambiguity, and trust and citation stay decisions of the system that reads the page.
 
 ## Agreement across surfaces
 
-The cost of getting it wrong is silent. An agent does not report that it failed to parse a price, it just acts on a worse guess. Clean JSON-LD is one of the cheapest ways to make a page legible. It sits in the same family as the response headers and well-known manifests an agent reads first.
+The cost of getting it wrong is silent. An agent may not report that it failed to parse a price, and it can act on a worse guess. Clean JSON-LD is a low-cost way to make a page legible. Like response headers and well-known manifests, it is a machine-readable surface an agent can read.
 
-The opposite failure is data that parses and is wrong. A product page that publishes a price of 0 and an availability of InStock on every item is structurally valid. An agent that trusts it will offer a customer a free product that is in stock. An Organization node whose email field holds a first name validates just as well.
+The opposite failure is data that parses and is wrong. A product page that publishes a price of 0 and an availability of InStock on every item is structurally valid. An agent that trusted it could offer a customer a free product that is in stock. An Organization node whose email field holds a first name still passes a syntax check.
 
-Wrong data is worse than missing data, because missing data makes an agent guess and wrong data makes it confident. The check is the one a buyer would make: read the JSON-LD next to the page and ask whether the two say the same thing. Where a source system feeds the page, ask whether the JSON-LD also agrees with that source.
+Wrong data is worse than missing data, because missing data can make an agent guess and wrong data can make it confident. The check is the one a buyer would make: read the JSON-LD next to the page and ask whether the two say the same thing. Where a source system feeds the page, ask whether the JSON-LD also agrees with that source.
 
 ## Validation
 
-Four separate questions get asked here, and each has its own answer. Syntax validity asks only whether the JSON-LD parses and the declared type is well-formed, because JSON-LD itself makes no property mandatory and schema.org leaves that to each consumer. Whether the declared type also carries the fields a named consumer requires, such as Google's rich result rules, is a separate, consumer-specific check. It can fail even when the syntax itself is perfectly valid, because that requirement comes from the consumer and not from JSON-LD or schema.org. A validator answers that from the markup alone, and a report should name which rules it checked. Semantic correctness asks whether the values in that valid structure match the page a person sees and the system that feeds it. A validator cannot answer that. A person has to compare the two. AI source selection asks whether an assistant picks this page as the source for an answer at all. That depends on the assistant, the query and the moment, and neither syntax nor semantic correctness settles it on its own.
+Four separate questions get asked here, and each has its own answer. Syntax validity asks only whether the document follows the JSON-LD grammar and the declared type is well-formed, because JSON-LD itself makes no property mandatory and schema.org leaves that to each consumer. Whether the declared type also carries the fields a named consumer requires, such as Google's rich result rules, is a separate, consumer-specific check. It can fail even when the syntax itself is perfectly valid, because that requirement comes from the consumer and not from JSON-LD or schema.org. A validator answers that from the markup alone, and a report should name which rules it checked. Semantic correctness asks whether the values in that valid structure match the page a person sees and the system that feeds it. A syntax validator cannot answer that. Someone has to compare the values with the page and its source. AI source selection asks whether an assistant picks this page as the source for an answer at all. That depends on the assistant, the query and the moment, and neither syntax nor semantic correctness settles it on its own.
 
-The fictional example in the [sample audit report, finding F1](/samples/audit-report#f1) illustrates the gap. A price of 0 passes every syntax check, and an invented assistant answer then calls the whole catalog free. The example is made up for illustration and is not evidence of how any assistant behaves.
+The fictional example in the [sample audit report, finding F1](/samples/audit-report#f1) illustrates the gap. A price of 0 passes every JSON and schema.org syntax check, although Google requires a price above zero for merchant listings. An invented assistant answer then calls the whole catalog free. The example is made up for illustration and is not evidence of how any assistant behaves.
 
 ## Limits
 
-Clean, correct JSON-LD makes a page legible. It does not guarantee that an assistant reads it, cites it, or answers a question the way the site would want. Legibility removes the guess an agent would otherwise make about the page's own facts. What an assistant does with a legible page is a separate, observed question. It is checked by putting real questions to real assistants rather than by reading the markup again.
+Clean, correct JSON-LD makes a page legible. It does not guarantee that an assistant reads it, cites it, or answers a question the way the site would want. Legibility reduces the guess an agent would otherwise make about the page's own facts. What an assistant does with a legible page is a separate, observed question. It is checked by putting real questions to real assistants rather than by reading the markup again.
 
 turva.dev declares JSON-LD for its organization, the person behind it, its services and its guides. For an audit of a site's structured data, contact info@turva.dev.
 
@@ -7744,19 +7753,19 @@ turva.dev declares JSON-LD for its organization, the person behind it, its servi
 
 **What is JSON-LD?**
 
-JSON-LD is a block of structured data in a page that states facts in a form a machine can read without interpreting prose. It tells an agent what the page is about, who runs it, what it sells, and at what price, as data rather than sentences.
+JSON-LD is a block of structured data in a page that states facts in a form a machine can read without interpreting prose. It can tell an agent what the page is about, who runs it, what it sells, and at what price, as data rather than sentences.
 
 **Why does structured data matter for agents?**
 
-An agent that parses raw HTML without a layout model has to guess which number is a price and which is a shipping estimate, unless the page carries that fact as Microdata or RDFa instead. A JSON-LD Offer with a price and a currency removes the same guess for an agent that reads structured data first. Declared types let an agent place a page in context. Trust and citation stay decisions of the system that reads the page.
+An agent that parses raw HTML without a layout model may have to infer which number is a price, unless the page labels it clearly or carries that fact as Microdata or RDFa. A JSON-LD Offer with a price and a currency reduces the same guess for an agent that reads structured data first. Declared types let an agent place a page in context. Trust and citation stay decisions of the system that reads the page.
 
 **What should JSON-LD state on a page?**
 
-What the page is about, who runs it, what it sells and at what price, as data rather than sentences. An Offer with a price and a currency removes the guess an agent would otherwise make.
+What the page is about, who runs it, what it sells and at what price, as data rather than sentences. An Offer with a price and a currency reduces the guess an agent would otherwise make.
 
 **Can structured data be valid and still wrong?**
 
-Yes. A price of 0 with an availability of InStock on every product passes every syntax check and tells an agent the whole catalog is free. A contact field holding the wrong kind of value validates the same way. A syntax validator reads the shape, so a person has to compare the data with the page it describes.
+Yes. A price of 0 with an availability of InStock on every product passes every JSON and schema.org syntax check, although Google requires a price above zero for merchant listings, and tells an agent the whole catalog is free. A contact field holding the wrong kind of value can pass a syntax check in the same way. Because a syntax validator reads only the shape, someone has to compare the data with the page it describes.
 
 ## Sources
 
@@ -7775,19 +7784,19 @@ Yes. A price of 0 with an availability of InStock on every product passes every 
 
 Well-known URLs give clients predictable places to look for specific metadata. Publish the documents your service actually supports and identify the convention behind each one.
 
-The /.well-known directory is a standard place at the root of a site where clients look for machine-readable descriptions of what the site offers. Instead of crawling pages and guessing, a client fetches a predictable path and reads a manifest that points it to everything else. The idea comes from a long-standing web convention, and it now carries several files that matter to agents, each backed by a different level of standardization.
+The /.well-known directory is a standard place at the root of a site where clients look for machine-readable descriptions of what the site offers. Instead of crawling pages and guessing, a client fetches a predictable path and reads the metadata defined for that path. The idea comes from a long-standing web convention, and it now carries several files that matter to agents, each backed by a different level of standardization.
 
 | Path | Purpose | Standard or convention |
 | --- | --- | --- |
 | /.well-known/api-catalog | Lists a site's public APIs from one URL | RFC 9727 |
-| /.well-known/oauth-authorization-server | Describes how a client authenticates | OAuth discovery, RFC 8414 |
+| /.well-known/oauth-authorization-server | Lists authorization-server endpoints and supported client authentication methods | OAuth discovery, RFC 8414 |
 | /.well-known/security.txt | States where to report a security problem | RFC 9116 |
 | /.well-known/mcp/server-card.json | Describes an MCP server and how to reach it | Convention the isitagentready.com scanner checks, not yet standardized |
-| /.well-known/x402, /.well-known/mpp, /.well-known/ap2 | Payment and agent-payment manifests: how an agent is quoted and how it pays | As of November 2026, /.well-known/x402 is described in an individual IETF Internet-Draft. MPP's discovery documentation names /openapi.json with x-payment-info, not a well-known path. AP2 v0.1 declares itself in the A2A Agent Card and v0.2 no longer defines that extension. turva.dev also serves /.well-known/mpp and /.well-known/ap2. |
+| /.well-known/x402, /.well-known/mpp, /.well-known/ap2 | Payment and agent-payment manifests: how a service advertises its payment offers, while the runtime payment challenge remains the authoritative source of terms | As of November 2026, /.well-known/x402 is described in an individual IETF Internet-Draft. MPP's discovery documentation names /openapi.json with x-payment-info, not a well-known path. AP2 v0.1 declares itself in the A2A Agent Card and v0.2 no longer defines that extension. turva.dev also serves /.well-known/mpp and /.well-known/ap2. |
 
 ## What each file establishes
 
-An API catalog at a well-known path, defined by RFC 9727, lets a client enumerate a site's public APIs from a single URL. OAuth metadata describes how to authenticate, under its own long-established RFC. security.txt says where to report a problem, also under its own RFC. Each of these three has a fixed specification behind it, so a client that supports the standard can rely on the path staying put.
+An API catalog at a well-known path, defined by RFC 9727, lets a client enumerate a site's public APIs from a single URL. OAuth metadata lists the authorization server's endpoints and supported client authentication methods, under its own long-established RFC. security.txt says where to report a problem, also under its own RFC. Each of these three has a fixed specification behind it, so a client that supports the standard can build the discovery URL from the rule.
 
 ## Where MCP discovery still moves
 
@@ -7797,25 +7806,25 @@ Treat the MCP card path as a convention, not as a ratified standard on the same 
 
 ## Why lookup beats crawling
 
-The value of a well-known path is that discovery becomes a lookup rather than a search. A client that knows the convention can ask one predictable question and get a map, which is faster and more reliable than inferring structure from rendered HTML. A site that publishes a well-known surface is announcing its capabilities in a form clients already know how to parse.
+The value of a well-known path is that discovery becomes a lookup rather than a search. A client that knows the convention can ask one predictable question and get the metadata defined for that path, which avoids inferring structure from rendered HTML. A site that publishes a well-known surface announces its capabilities in a documented format that clients supporting that format can parse.
 
 ## What a missing directory means
 
-A missing or thin well-known directory does not break a site for people, and it does not mean every client will abandon the site outright. It does mean a client that relies on lookup rather than crawling has to fall back to guessing or skip the site, so the practical effect depends on which clients the site cares about and how those clients behave when a lookup fails. turva.dev publishes an API catalog, a server card, OAuth metadata, payment manifests and a security contact under /.well-known. For an audit of what a site publishes under /.well-known, contact info@turva.dev.
+A missing or thin well-known directory does not break a site for people, and it does not mean every client will abandon the site outright. It does mean a client that relies on lookup rather than crawling needs another discovery route, such as a configured URL or a Link header, or it skips the site, so the practical effect depends on which clients the site cares about and how those clients behave when a lookup fails. turva.dev publishes an API catalog, a server card, OAuth metadata, payment manifests and a security contact under /.well-known. For an audit of what a site publishes under /.well-known, contact info@turva.dev.
 
 ## Frequently asked
 
 **What is the /.well-known directory?**
 
-The /.well-known directory is a standard place at the root of a site where clients look for machine-readable descriptions of what the site offers. A client fetches a predictable path and reads a manifest that points it to everything else.
+The /.well-known directory is a standard place at the root of a site where clients look for machine-readable descriptions of what the site offers. A client fetches a predictable path and reads the metadata defined for that path.
 
 **What files do agents look for under /.well-known?**
 
-An API catalog defined by RFC 9727, an MCP server card, OAuth metadata, payment and agent-payment manifests, and a security contact. The MCP card is the one whose home is still moving: the isitagentready.com scanner asks for /.well-known/mcp/server-card.json, while the Server Card extension specification recommends the MCP endpoint URL plus /server-card and does not recommend a well-known path for the card itself.
+An API catalog defined by RFC 9727, an MCP server card, OAuth metadata, payment and agent-payment manifests where a service supports them, and a security contact. Payment discovery is mixed: /.well-known/x402 appears in an individual IETF Internet-Draft, MPP uses /openapi.json and AP2 v0.2 defines no well-known path. The MCP card is the one whose home is still moving: the isitagentready.com scanner asks for /.well-known/mcp/server-card.json, while the Server Card extension specification recommends the MCP endpoint URL plus /server-card and does not recommend a well-known path for the card itself.
 
 **Why do clients use the well-known directory instead of crawling pages?**
 
-Because it turns discovery into a lookup rather than a search. A client fetches a predictable path and reads a manifest that points it to everything else, instead of inferring capabilities from navigation.
+Because it turns discovery into a lookup rather than a search. A client fetches a predictable path and reads the metadata defined for that path, instead of inferring capabilities from navigation.
 
 ## Sources
 
@@ -7836,7 +7845,7 @@ Because it turns discovery into a lookup rather than a search. A client fetches 
 
 Resource catalogs describe the agent-facing interfaces a site exposes. This guide distinguishes ARD revisions, earlier AI Catalog conventions and the resources those manifests point to.
 
-Agentic Resource Discovery, or ARD, is an open specification for telling AI agents what a site offers, in one machine-readable file. Instead of inferring from pages whether a site has an MCP server, an agent interface or an API, the site publishes a single index that names each resource and where to reach it. The specification appeared in 2026, is licensed under Apache 2.0, and builds on the AI Catalog data model, whose working group sits under the Linux Foundation, as its [June 2026 announcement](https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/) states.
+Agentic Resource Discovery, or ARD, is an open specification for telling AI agents what a site offers, in one machine-readable file. Instead of inferring from pages whether a site has an MCP server, an agent interface or an API, the site publishes a single index that names each resource and links to or embeds its artifact document. The specification appeared in 2026, is licensed under Apache 2.0, and builds on the AI Catalog data model, whose working group sits under the Linux Foundation, as its [June 2026 announcement](https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/) states.
 
 ## What the manifest contains
 
@@ -7850,11 +7859,11 @@ A resource can be an MCP server, an A2A agent, an API or a skill set. A registry
 
 ## Where it sits, and how it differs from llms.txt
 
-ARD is a discovery layer, not a transport. It helps an agent find the right resource, which the agent then calls through that resource's own protocol, whether MCP, A2A or a plain API. Discovery comes first and invocation second. The catalog does not replace the manifests it points to. It indexes them, so a site keeps its server card, its agent card and its OpenAPI description, and adds one file that ties them together.
+ARD is a discovery layer, not a transport. It helps an agent find the right resource, which the agent then calls through that resource's own protocol, whether MCP, A2A or a plain API. Discovery comes first and invocation second. The catalog does not replace the manifests it points to. It can link to or embed them, so a site keeps its server card, its agent card and its OpenAPI description, and adds one file that ties them together.
 
-llms.txt tells an agent where a site's content lives. An ai-catalog or ard manifest tells an agent which agentic resources the site exposes and how to reach them. The two are complementary, and neither is a ranking file. Google [has said publicly](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) that llms.txt does not affect its search results, and the same holds for a resource catalog: neither changes ranking in Google Search. That is a statement about Google Search specifically.
+llms.txt tells an agent where a site's content lives. An ai-catalog or ard manifest tells an agent which agentic resources the site exposes and how to reach them. The two are complementary, and neither is a web search ranking file. Google [has said publicly](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) that llms.txt and other new machine-readable AI files do not affect its search results. A resource catalog is such a file, so the same should hold, though Google does not name ARD or AI Catalog. That is a statement about Google Search specifically.
 
-An ARD registry is a different kind of index. It crawls published catalogs and answers a capability query over them through its own required search API. These files are therefore read by agents that act and by the registries that index them for that purpose. A general web search engine may still crawl and index such a file, and Google says that does not mean it treats the file in a special way.
+An ARD registry is a different kind of index. It crawls published catalogs and answers a capability query over them through its own required search API. These files are meant to be read by agents that act and by the registries that index them for that purpose. A general web search engine may still crawl and index such a file, and Google says that does not mean it treats the file in a special way.
 
 ## Draft status and how to validate a manifest
 
@@ -7862,7 +7871,7 @@ The specification is early. As of October 2026 the repository carries a versione
 
 ## What a scan checks, and why it matters now
 
-A technical scan can check whether a manifest resolves at the declared path, parses as valid JSON and names entries with a url that answers. A manual review reads whether those entries point at resources that actually work, and whether the descriptions match what the resource does. Neither checks whether an agent has found the catalog through observed use, which is a separate question from whether the file exists and parses.
+A technical scan can check whether a manifest resolves at the declared path, parses as valid JSON and holds valid entries, each with exactly one of url or inline data. A manual review reads whether those entries point at resources that actually work, and whether the descriptions match what the resource does. Neither checks whether an agent has found the catalog through observed use, which is a separate question from whether the file exists and parses.
 
 Adoption has started. A June 2026 check against public well-known paths found no discoverable ai-catalog.json at any of the launch partners the [announcement](https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/) shows. On 31 October 2026 two large hosts, github.com and huggingface.co, both served one at /.well-known/ai-catalog.json with the application/ai-catalog+json media type.
 
@@ -7876,15 +7885,15 @@ The separate MCP Server Card discovery document, from the extension repository t
 
 **What is an ai-catalog.json?**
 
-An ai-catalog.json is a static JSON manifest at /.well-known/ai-catalog.json that lists the agentic resources a site offers, such as its MCP server, A2A agent and API. Each entry has an identifier and a type, and a display name that AI Catalog v0.9 makes optional and ARD v0.91 requires. It carries either a url to the artifact or the artifact itself inline as data, and a description is optional. That lets agents and registries discover them from one file. ARD v0.91 puts the same manifest shape at /.well-known/ard.json and treats ai-catalog.json as the predecessor path that a client may still consult.
+An ai-catalog.json is a JSON manifest at /.well-known/ai-catalog.json (or wherever a host chooses to serve it) that lists the agentic resources a site offers, such as its MCP server, A2A agent and API. Each entry has an identifier and a type, and a display name that AI Catalog v0.9 makes optional and ARD v0.91 requires. It carries either a url to the artifact or the artifact itself inline as data, and a description is optional. That lets agents and registries discover them from one file. ARD v0.91 defines its own entries-based manifest at /.well-known/ard.json, with an entry model close to AI Catalog's, and treats ai-catalog.json as the predecessor path that a client may still consult.
 
 **Does Agentic Resource Discovery affect search ranking?**
 
-No. ARD is a discovery layer for AI agents, not a web search ranking file, though an ARD registry does crawl and index published catalogs so an agent can query them. Google has said publicly that llms.txt does not affect its Google Search results, and the same applies to a resource catalog's effect on Google Search ranking.
+No. ARD is a discovery layer for AI agents, not a web search ranking file, though an ARD registry does crawl and index published catalogs so an agent can query them. Google has said publicly that llms.txt does not affect its Google Search results, and the same should hold for a resource catalog, which is another machine-readable AI file.
 
 **Where does an ai-catalog.json live?**
 
-Under ARD v0.91 at /.well-known/ard.json, announced with a link rel="ard" in the page head. The draft says a conformant client MUST read that path and MAY also consult the predecessor /.well-known/ai-catalog.json. Serve ard.json, and keep ai-catalog.json while clients and scanners still read it. Agents and registries read the resources a site offers from that path instead of inferring them from its pages.
+Under ARD v0.91 at /.well-known/ard.json, announced with a link rel="ard" in the page head. The draft says a conformant client MUST read that path and MAY also consult the predecessor /.well-known/ai-catalog.json. Serve ard.json, and keep ai-catalog.json while clients and scanners still read it. Agents and registries discover the resources a site offers from the manifest at that path instead of inferring them from its pages.
 
 ## Sources
 
@@ -7914,7 +7923,7 @@ Discovery answers two questions: where to request access, and what scopes exist.
 
 Where the list exists, an agent can request a token limited to one named permission instead of a blanket login. A protected resource description lists the scopes the resource supports, and that list can be incomplete, so it is not the same as what one operation needs. The scope a request requires comes from the service's own challenge, such as the scope value in a WWW-Authenticate response, or from its documentation. The agent asks for that scope and nothing wider, except in a step-up or reauthorization flow. There the MCP authorization specification recommends keeping the scopes already granted for other operations rather than dropping them.
 
-When the challenge names no scope, the MCP authorization specification has the client request the scopes in the scopes_supported list of the protected resource metadata. It describes that list as the minimal set for basic functionality. It also has the client leave the scope parameter out when that list is undefined. The service still decides at request time whether to grant the scope, and discovery only describes the route and does not grant anything by itself.
+During the initial authorization handshake, when the challenge names no scope, the MCP authorization specification says clients SHOULD use all scopes in the scopes_supported list of the protected resource metadata. It says that list is intended to represent the minimal set for basic functionality, and that clients SHOULD omit the scope parameter if the list is undefined. The service still decides at request time whether to grant the scope, and discovery only describes the route and does not grant anything by itself.
 
 ## The written entry point, and its two dialects
 
@@ -7924,7 +7933,7 @@ The OAuth metadata documents define the machine-readable discovery. They can poi
 
 ## Why scoped, discoverable auth matters
 
-Scoped, discoverable auth keeps trust and blast radius small. A site that lets an agent act for a user or read private data without it either stays closed to agents or invites unsafe workarounds. Public read-only data is the exception and needs no auth at all, which is how the turva.dev MCP server answers. Proper discovery lets an agent request the least access it needs, and lets the site grant capability without handing over a password the agent should never see. Together with OAuth discovery it answers the agent's first question about any action, which is how to get permission to do it safely.
+Scoped, discoverable auth keeps trust and blast radius small. A site that lets an agent act for a user or read private data without it tends either to stay closed to agents or to push them toward workarounds such as shared passwords or driving a signed-in browser session. Public read-only data can be offered without auth, which is how the turva.dev MCP server answers. Proper discovery lets an agent request the least access it needs, and lets the site grant capability without handing over a password the agent should never see. Together with OAuth discovery it answers the agent's first question about any action, which is how to get permission to do it safely.
 
 turva.dev publishes OAuth discovery, a protected resource description and an agent registration entry point. The audit never requests production credentials, and access for purchased implementation is agreed separately and limited to the work. For an audit of a site's authentication surface, contact info@turva.dev.
 
@@ -7932,11 +7941,11 @@ turva.dev publishes OAuth discovery, a protected resource description and an age
 
 **How do AI agents authenticate?**
 
-An agent authenticates to the service. Discoverable standards such as OAuth discovery at a well-known path tell an agent where to request access and, when the metadata lists them, what scopes exist. It can then request a token limited to a specific permission rather than a blanket login. A bearer token shows what access was granted, not which program sends the request: OAuth 2.0 forbids using a client identifier alone for client authentication, and any party that holds a bearer token can use it.
+An agent may authenticate as a client and present an access token to the service. Discoverable standards such as OAuth discovery at a well-known path tell an agent where to request access and, when the metadata lists them, what scopes exist. It can then request a token limited to a specific permission rather than a blanket login. A bearer token shows what access was granted, not which program sends the request: OAuth 2.0 forbids using a client identifier alone for client authentication, and any party that holds a bearer token can use it.
 
 **Why does scoped, discoverable auth matter?**
 
-A site that lets an agent act for a user or read private data without scoped auth either stays closed to agents or invites unsafe workarounds. Public read-only data needs no auth at all. Proper discovery lets an agent request the least access it needs without handling a password it should never see.
+A site that lets an agent act for a user or read private data without scoped auth tends either to stay closed to agents or to push them toward workarounds such as shared passwords or driving a signed-in browser session. Public read-only data can be offered without auth. Proper discovery lets an agent request the least access it needs without handling a password it should never see.
 
 **What does an agent need to discover before it can authenticate?**
 
@@ -7969,7 +7978,7 @@ The difference between a scan and a self-assessment shows up the moment somethin
 
 ## What a technical scan checks
 
-A scan runs a fixed set of checks against the live site. These checks include whether a sitemap exists and parses, and whether a response carries the content type it declares. A scan checks that the sitemap file is present and well-formed. Whether the file lists every page the site should publish is a completeness question a manual review answers, not the automated check. Each scored check either passes or fails on the day it ran, against the site version live that day. Checks the scanner reports as information only carry no score.
+A scan runs the selected set of checks against the live site. These checks include whether a sitemap exists and parses, and whether the API catalog and markdown responses carry the content type their standard requires. A scan checks that the sitemap file is present and well-formed. Whether the file lists every page the site should publish is a completeness question a manual review answers, not the automated check. Each scored check either passes or fails on the day it ran, against the site version live that day. Rows the scanner's page marks optional, and commerce, are shown but carry no score.
 
 ## What a manual review adds
 
@@ -7995,7 +8004,7 @@ A checklist filled in by hand records intentions. A technical scan records what 
 
 **What is the difference between a technical scan and a manual review?**
 
-A scan runs a fixed set of checks and reports pass or fail against the live site on the day it ran. A manual review covers what the scan does not score, such as whether an example still matches the current API or whether a markdown twin has drifted from its page.
+A scan runs the selected set of checks and reports pass or fail against the live site on the day it ran. A manual review covers what the scan does not score, such as whether an example still matches the current API or whether a markdown twin has drifted from its page.
 
 **Why can a site pass a checklist and still fail a scan?**
 
@@ -8019,45 +8028,46 @@ Some clients read the initial HTTP response without running a browser. Compare t
 
 Many sites render their content with JavaScript in the browser. A person's browser waits a moment and the page fills in. A client that reads only the raw HTTP response sees the page before that script runs, so it reads a loading shell instead of the content.
 
-Client behavior varies. A client that runs a full browser executes JavaScript before reading a page, so it sees the same content a person sees. Google's JavaScript SEO guide notes that not all bots can run JavaScript, and a client that cannot run it reads only the response body. A site cannot assume which behavior applies without checking. The practical fix is the same either way: make sure the finished content is present in the first response for clients that need it.
+Client behavior varies. A client that runs a full browser executes JavaScript before reading a page, so it can read the rendered content, though timing and supported features can differ from a person's browser. Google's JavaScript SEO guide notes that not all bots can run JavaScript, and a client that cannot run it reads only the content already in the response. A site cannot assume which behavior applies without checking. The practical fix is the same either way: make sure the finished content is present in the first response for clients that need it.
 
 ## What the first response contains
 
-For a JavaScript-rendered page, the first HTTP response usually contains an HTML shell: a document structure, script tags, and little visible text. The content a person eventually sees is built in the browser after those scripts run. A client that stops at the raw response reads the shell, not the content, and has no way to know that more is coming.
+For a JavaScript-rendered page, the first HTTP response usually contains an HTML shell: a document structure, script tags, and little visible text. The content a person eventually sees is built in the browser after those scripts run. A client that stops at the raw response reads the shell, not the finished content.
 
 ## Options
 
-Prerendering renders the page on the server or at the edge and returns finished HTML in the first response, so any client reads the content immediately, without running scripts. A separate option is to serve a Markdown representation of the page on request, which skips the rendering question for clients that ask for it and costs a fraction of the tokens a full HTML page would, as the measurement in [Cheaper pages for agents](/blog/cheaper-pages-for-agents) shows. These options are not mutually exclusive.
+Prerendering produces finished HTML before delivery, at build time or on a server or edge worker, and returns it in the first response, so a client can read the content without running scripts. A separate option is to serve a Markdown representation of the page on request, which skips the rendering question for clients that ask for it and usually costs a fraction of the tokens a full HTML page would, as the measurement in [Cheaper pages for agents](/blog/cheaper-pages-for-agents) shows. These options are not mutually exclusive.
 
 A site can keep its interactive build for people and serve prerendered or Markdown content by request, deciding on the incoming request rather than rebuilding the whole site. On turva.dev that decision lives in a Cloudflare Worker that reads the request's Accept header and returns the matching form.
 
 ## Content parity
 
-Whichever form a client is served, the content in that response must match what a person sees on the rendered page. A scan checks that the response is served, and a person compares its content with the rendered page in the manual review. A prerendered response that leaves out sections, or a Markdown twin that drifts from the live page, fails that comparison even if the response itself loads instantly. Content parity is a maintenance commitment, not a one-time build step.
+Whichever form a client is served, the content in that response must match what a person sees on the rendered page. In a turva audit, a scan checks that the response is served, and a person compares its content with the rendered page in the manual review. A prerendered response that leaves out sections, or a Markdown twin that drifts from the live page, fails that comparison even if the response itself loads instantly. Content parity is a maintenance commitment, not a one-time build step.
 
 ## How to verify
 
-Fetch the URL with a plain HTTP request and read the response body directly, then load the same URL in a browser and compare what each one contains. A gap between the two is the failure this guide describes. Checking both forms, rather than only the rendered page, is the only way to know what a non-browser client actually receives.
+Fetch the URL with a plain HTTP request and read the response body directly, then load the same URL in a browser and compare what each one contains. A gap in substantive content between the two is the failure this guide describes. Checking the raw response as well as the rendered page shows what a client that does not run scripts receives.
 
 ## Frequently asked
 
 **Why do AI agents see empty pages?**
 
-Some AI clients read the initial HTTP response without running a browser, so if a page relies on JavaScript to fill in its content, that client reads the loading shell rather than the finished content. A client that runs a full browser renders the page the way a person's browser does, so the outcome depends on the client.
+Some AI clients read the initial HTTP response without running a browser, so if a page relies on JavaScript to fill in its content, that client reads the loading shell rather than the finished content. A client that runs a full browser can read the rendered content, though timing and supported features can differ from a person's browser, so the outcome depends on the client.
 
 **How do you fix empty pages for AI clients?**
 
-Serve the real content in the first response for clients that need it, either through prerendering at the server or edge, or by serving a Markdown representation of the page on request. A Markdown response skips the rendering question and costs a fraction of the tokens.
+Serve the real content in the first response for clients that need it, either through prerendering at the server or edge, or by serving a Markdown representation of the page on request. A Markdown response skips the rendering question and usually costs a fraction of the tokens a full HTML page would.
 
 **Is prerendering the only fix for empty pages?**
 
-No. Serving a Markdown version of the page on request also works, and it skips rendering and costs a fraction of the tokens. Either approach only helps once the finished content is actually present in the response the client receives.
+No. Serving a Markdown version of the page on request also works, and it skips rendering and usually costs a fraction of the tokens a full HTML page would. Either approach only helps once the finished content is actually present in the response the client receives.
 
 ## Sources
 
 - [Google Search Central, JavaScript SEO basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics)
 - [OpenAI crawler and user-agent documentation](https://developers.openai.com/api/docs/bots)
 - [The text/markdown media type, RFC 7763](https://www.rfc-editor.org/rfc/rfc7763.html)
+- [Cloudflare, Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/)
 
 ## Related
 
@@ -8070,17 +8080,17 @@ No. Serving a Markdown version of the page on request also works, and it skips r
 
 Sitemaps describe published URLs, while robots.txt communicates crawler rules. Neither file guarantees retrieval or replaces access control.
 
-robots.txt and the sitemap are the oldest machine-readable files on the web, and they still shape whether an agent is welcomed in and what it can find. A well-behaved agent reads robots.txt to learn the rules, and many read the sitemap to learn the map before they read any page, though RFC 9309 lists the sitemap directive as one a crawler may read rather than one it must. Not every client does either, so these files set the terms for the agents that follow them rather than for all traffic.
+robots.txt (1994) and sitemaps (2005) are long-established machine-readable files for crawlers, and they still shape whether an agent is welcomed in and what it can find. A well-behaved agent reads robots.txt to learn the rules, and some read the sitemap to find URLs, though RFC 9309 lists the sitemap directive as one a crawler may read rather than one it must. Not every client does either, so these files set the terms for the agents that follow them rather than for all traffic.
 
 ## Crawl preferences
 
 robots.txt sets crawl rules, and it can name AI crawlers explicitly, so a site states whether it welcomes GPTBot and similar clients rather than leaving them to guess. A Content-Signal directive can go further and declare how content may be used, separating ordinary search from AI input and training, which states a granular preference instead of an all-or-nothing block.
 
-GPTBot and OAI-SearchBot serve different purposes for the same provider. OpenAI uses OAI-SearchBot for search and GPTBot for training, so blocking one does not block the other. A page can still be named in an assistant's answer through a source other than the blocked crawler.
+GPTBot and OAI-SearchBot serve different purposes for the same provider. OpenAI uses OAI-SearchBot for search and GPTBot for training, so blocking one does not block the other. Blocking OAI-SearchBot keeps a site out of ChatGPT search answers, though it can still appear as a navigational link.
 
 ## URL discovery
 
-The sitemap answers the other question, which is what exists. A complete sitemap lists every canonical URL, so an agent can find the real pages without inferring them from navigation. A last-modified date is optional in the sitemaps protocol and still worth publishing, because it tells a returning client what changed. The sitemap is a hint to the client rather than a guarantee that anything gets fetched. A page that is not in it is still a page an agent may never reach.
+The sitemap answers the other question, which is which pages the owner wants found. A complete sitemap lists the canonical URLs the owner chooses to include, so an agent can find the real pages without inferring them from navigation. A last-modified date is optional in the sitemaps protocol and still worth publishing, because it tells a returning client when the page last changed. The sitemap is a hint to the client rather than a guarantee that anything gets fetched. A page that is not in it is still a page an agent may never reach.
 
 ## Content Signals
 
@@ -8088,9 +8098,9 @@ A Content-Signal directive is a stated preference and not an enforcement mechani
 
 ## Checks to run
 
-Getting these files wrong is quietly expensive. A robots.txt that blocks an AI crawler by accident stops that crawler from fetching the pages and can keep the content out of what it feeds. Such a block does not by itself remove the site from an assistant's answers, since an answer can still name a page through another source. A stale sitemap hides new pages from an agent that relies on it alone. A page can still be found through an ordinary link even when the sitemap has not caught up.
+Mistakes in these files rarely raise an error, so their cost is easy to miss. A robots.txt that blocks an AI crawler by accident stops a compliant crawler from fetching those pages and can keep them out of what it feeds. An accidental block on OAI-SearchBot does the same to ChatGPT search answers. A stale sitemap hides new pages from an agent that relies on it alone. A page can still be found through an ordinary link even when the sitemap has not caught up.
 
-robots.txt and the sitemap are small files and the fix is fast, which is why they are the first thing a readiness review checks. In [a scan of 567 company sites](/blog/website-agent-readiness-567-sites) finished in September 2026, robots.txt and the sitemap were the two most frequent first-fix subjects among the 74 sites that read Level 0, 45 and 38 of 68 notes, and 29 named both, usually what looked like a robots.txt the CMS shipped by default and a sitemap that was missing or never announced in it.
+robots.txt is usually a small file, a sitemap is a plain list that is quick to review, and the fix is usually quick, which is why they are the first thing a turva readiness review checks. In [a scan of 567 company sites](/blog/website-agent-readiness-567-sites) finished in September 2026, robots.txt and the sitemap were the two most frequent first-fix subjects among the 74 sites that read Level 0, 45 and 38 of 68 notes, and 29 named both, usually what looked like a robots.txt the CMS shipped by default and a sitemap that was missing or never announced in it.
 
 turva.dev declares AI bot rules and Content Signals in robots.txt and keeps a complete sitemap. For an audit of a site's robots.txt, Content Signals and sitemap, contact info@turva.dev.
 
@@ -8098,7 +8108,7 @@ turva.dev declares AI bot rules and Content Signals in robots.txt and keeps a co
 
 **How do robots.txt and the sitemap affect AI agents?**
 
-A well-behaved agent reads robots.txt to learn the rules, and many read the sitemap to learn the map before they read any page, though RFC 9309 lists the sitemap directive as one a crawler may read rather than one it must, and not every client reads either file. robots.txt can name AI crawlers explicitly, and the sitemap lists every canonical URL so an agent finds the real pages without inferring them from navigation.
+A well-behaved agent reads robots.txt to learn the rules, and some read the sitemap to find URLs, though RFC 9309 lists the sitemap directive as one a crawler may read rather than one it must, and not every client reads either file. robots.txt can name AI crawlers explicitly, and a complete sitemap lists the canonical URLs the owner chooses to include so an agent finds the real pages without inferring them from navigation.
 
 **What is a Content-Signal directive in robots.txt?**
 
@@ -8114,6 +8124,7 @@ Yes. robots.txt can name AI crawlers explicitly rather than treating every clien
 - [Sitemaps protocol](https://www.sitemaps.org/protocol.html)
 - [Content Signals](https://contentsignals.org/)
 - [OpenAI crawler and user-agent documentation](https://developers.openai.com/api/docs/bots)
+- [Google Search Central, Build and submit a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
 
 ## Related
 
@@ -8126,25 +8137,25 @@ Yes. robots.txt can name AI crawlers explicitly rather than treating every clien
 
 A markdown representation can make published content easier for text-based clients to consume. Keep its facts and links aligned with the HTML page.
 
-An HTML page carries markup, scripts and layout that a browser needs and a text-based client does not. A client that reads the raw HTML pays for all of that structure before it reaches the words. Serving a markdown form of the same page at the same address removes that overhead without changing what the page says. The words stay the same.
+An HTML page carries markup, scripts and layout that a browser needs and a text-based reader can often omit. A client that reads the raw HTML pays for all of that structure before it reaches the words. Serving a markdown form of the same page at the same address removes that overhead. Keep the wording, facts and links aligned across both forms.
 
 ## Negotiation
 
-Content negotiation lets a client ask for the markdown form directly. A client sends an Accept header naming text/markdown, and the server returns the markdown form of the page in response to that same URL. A client that never sends an Accept header receives the HTML by default, so the markdown form is an addition to the page rather than a replacement for it.
+Content negotiation lets a client ask for the markdown form directly. A client sends an Accept header naming text/markdown, and if the server offers markdown and honors the preference, it returns the markdown form of the page in response to that same URL. A request without an Accept header states no preference (RFC 9110, section 12.4.1). The markdown form is an addition to the page rather than a replacement for it.
 
 ## Direct markdown URLs
 
 The llms.txt proposal gives the markdown form its own address. Its first version appended .md to the full page URL, so page.html became page.html.md and a directory-style URL took an index form. Version 2, from August 2026, also allows replacing the .html suffix, as in page.md. That version names a link relation of type alternate for text/markdown that the page can carry, so a client that never sends an Accept header can still find the address by reading the page's own links.
 
-A site can also publish llms-full.txt, a single file that bundles the whole site as text, so a client can read everything in one request instead of fetching many pages.
+A site can also publish llms-full.txt, a single file that bundles its content, or a defined section of it, as text, so a client can read it in one request instead of fetching many pages. On Mintlify, a recognized agent can also get markdown at the regular URL without an Accept header.
 
 ## Content parity
 
-Markdown delivery is not a separate site. It is the same content offered in a second form, and the two forms should never drift apart. The page stays as it is for people, and a client that asks for text gets text, with the same facts and the same links. Paired with a clear llms.txt that lists where the content lives, this makes a site fast and reliable to read at machine speed.
+Markdown delivery is not a separate site. It is the same content offered in a second form, and the two forms should never drift apart. The page stays as it is for people, and a client that asks for text can receive it when the server offers that form, with the same facts and the same links. Check the rendered markdown when it is produced by HTML conversion. Paired with a clear llms.txt that lists where the content lives, this can help clients find and read the pages they need.
 
 ## Verification
 
-The token saving can be large. On turva.dev the markdown form of a page has measured at a fraction of the tokens the HTML form costs for the same content. That difference is what decides whether a client reads a page in full or runs out of budget partway through. That figure is tied to the page it was measured on and to how the receiving client counts tokens, so it is a measured example rather than a cost guarantee that holds for every client and every page.
+The token saving can be large. On turva.dev the markdown form of a page has measured at a fraction of the tokens the HTML form costs for the same content. That difference can help a page fit within the client's remaining token budget. The saving depends on the page measured and on how the receiving client counts tokens, so it is a measured example rather than a cost guarantee that holds for every client and every page.
 
 Checking a given page means counting the tokens of its own HTML and markdown forms with the tokenizer of the client that reads it, not assuming a figure measured elsewhere carries over. A byte count is a quick first check, not a token count.
 
@@ -8154,21 +8165,23 @@ turva.dev serves markdown on request and publishes llms.txt and llms-full.txt. E
 
 **Why serve markdown to AI agents?**
 
-An HTML page is built for a browser, and an agent that reads it pays for all the markup, scripts, and layout it does not need. A markdown version gives the content without the wrapper, which is cheaper and less error-prone.
+An HTML page is built for a browser, and an agent that passes the raw HTML to its model pays for the markup, scripts and layout as well. A markdown version gives the content without the wrapper, which can use fewer tokens and avoids extracting the text from markup.
 
 **How does an agent request the markdown version?**
 
-Through content negotiation. An agent sends an Accept header asking for text/markdown and the server returns the markdown form at the same URL. The llms.txt proposal also gives the markdown form its own address, which a client can fetch without sending any header. Version 1 appended .md to the full page URL, as in page.html.md, and version 2, from August 2026, also allows replacing the extension, as in page.md. A site can also publish llms-full.txt to bundle the whole site as text in one request.
+Through content negotiation. An agent sends an Accept header asking for text/markdown and the server can return the markdown form at the same URL if it offers that form and honors the preference. The llms.txt proposal also gives the markdown form its own address, which a client can fetch without an Accept header. Version 1 appended .md to the full page URL, as in page.html.md, and version 2, from August 2026, also allows replacing the extension, as in page.md. A site can also publish llms-full.txt to bundle its content, or a defined section of it, as text in one request.
 
 **What does an agent pay for when it reads an HTML page?**
 
-The markup, scripts and layout it does not need. That cost is counted in tokens, so a page built for a browser is expensive for a client that only wants the text.
+If an agent passes raw HTML to its model, the markup, scripts and layout can add to the token count, so a page built for a browser can cost more input tokens than extracted text for a client that only wants the text.
 
 ## Sources
 
 - [The text/markdown media type, RFC 7763](https://www.rfc-editor.org/rfc/rfc7763.html)
 - [HTTP semantics, content negotiation, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
 - [llms.txt proposal](https://llmstxt.org/)
+- [Cloudflare, Markdown for Agents reference](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/)
+- [Mintlify, agent-ready documentation](https://www.mintlify.com/library/mintlify-agent-ready-docs)
 
 ## Related
 
@@ -8181,33 +8194,33 @@ The markup, scripts and layout it does not need. That cost is counted in tokens,
 
 A prospecting sample of 567 company sites revealed recurring technical gaps. This guide explains the patterns while keeping the sample and scanner limitations visible.
 
-Marketing sites are often strong for people and weak for agents, and the gaps are predictable.
+In the sample, company sites were often weak for agents, and the gaps recurred.
 
 The evidence here is [a scan of 567 company sites](/blog/website-agent-readiness-567-sites) with one independent scanner between 28 June and 3 September 2026. The scan grew out of [an earlier write-up of sixteen Finnish sites](/blog/agent-readiness-finnish-b2b). The sample is a prospecting list and not a random draw, so read it as what recurred in the sites reviewed, not as a count of the whole web. Of the 567 sites, 485 read Level 1 of 5 and 74 read Level 0. Eight read above Level 1. The write-up reads Level 1 as the floor a default CMS ships, but the study did not record which CMS each site runs.
 
 ## Rendering
 
-A site that builds its content with client-side JavaScript, without server rendering or prerendering, returns an empty shell to any agent that does not run a browser. For those clients, the content of such a site never arrives in the first response. It is the gap to check first, because a site with no content in the first response has nothing else to fall back on.
+A site that builds its content with client-side JavaScript, without server rendering or prerendering, returns an empty shell to any agent that does not run a browser. For those clients, the content of such a site never arrives in the first response. It is a gap worth checking early, because a client that does not run JavaScript needs another representation if the first response lacks the content.
 
 ## Discovery
 
-No llms.txt and a thin or missing sitemap leave an agent to follow page links, unless the site points to a Markdown version another way, such as an [alternate link or an HTTP Link header](https://llmstxt.org/).
+No llms.txt and a thin or missing sitemap leave an agent to follow page links, unless the site points to a Markdown version or a search endpoint another way, such as an [alternate link or an HTTP Link header](https://llmstxt.org/) or a search endpoint advertised in the page head.
 
 Among the 74 Level 0 sites, 68 have a first-fix note. Among those notes, robots.txt appears in 45 and the sitemap in 38, with 29 naming both: what looked like a robots.txt the CMS shipped by default and a sitemap that is missing or never announced in it. Among the 439 Level 1 sites with a note, the sitemap appears in 102 and llms.txt in 99.
 
 ## Content
 
-The site offers only HTML, with no markdown form. As a result, an agent spends part of its budget on markup, and a long page can exceed the reading tool's content limit and arrive cut short. Whether that happens depends on the tool's text extraction, the page's size and the limit it applies. This is a cost problem rather than a discovery problem: the agent found the page, but reading it can take more of its budget than the content is worth.
+The site offers only HTML, with no markdown form. As a result, an agent may spend part of its input budget on markup, and a long page can exceed the reading tool's content limit and arrive cut short. Whether that happens depends on the tool's text extraction, the page's size and the limit it applies. This is a cost problem rather than a discovery problem: the agent found the page, but reading it can take more of its budget than the content is worth.
 
 ## Data correctness
 
-In my reading of the sample, capability is usually undeclared. The site may have an API or a useful action. With no server card, OAuth discovery or a published API catalog such as the well-known endpoint RFC 9727 defines, an agent has nothing to find it from on its own. An integration configured by hand with the endpoint and its credentials can still work, so what the site loses is automatic discovery rather than the API itself.
+In my reading of the sample, capability is usually undeclared. The site may have an API or a useful action. With no server card or published API catalog such as the well-known endpoint RFC 9727 defines, an agent has no standard signal to find it from, although other routes exist, such as a service-desc link (RFC 8631). A server card or API catalog can describe capabilities, while OAuth metadata only helps a client reach a protected resource it already knows. An integration configured by hand with the endpoint and its credentials can still work, so what the site loses is automatic discovery rather than the API itself.
 
-Among the 439 Level 1 sites with a note, robots.txt appears in 72, structured data in 49 and an MCP server in 35. Structured data is often missing too, so prices and facts are left for the agent to infer from layout instead of reading them from a declared source.
+Among the 439 Level 1 sites with a note, robots.txt appears in 72, structured data in 49 and an MCP server in 35. Structured data is often missing too, so prices and facts are left for the agent to infer from the page text instead of reading them from a declared source.
 
 ## Verification
 
-The discovery and content gaps rarely need a rebuild. That work is mostly at the edge and in a few small files. The result shows up in a scanner on the next run against the version of the site that is live then. Rendering and data correctness can reach into the application or the system the data comes from, so their effort is estimated site by site. For discovery, a site does not have to change its structure. It has to publish what agents already look for and verify with a fresh scan that the fix landed.
+The discovery and content gaps often do not need a rebuild. Much of that work can be done at the edge or in a few small files. The result shows up in a scanner on the next run against the version of the site that is live then. Rendering and data correctness can reach into the application or the system the data comes from, so their effort is estimated site by site. For discovery, a site does not have to change its structure. It has to publish what agents already look for and verify with a fresh scan that the fix landed.
 
 turva.dev runs this exact review and reports each gap with a concrete fix or the reason the gap is left open. For an audit, contact info@turva.dev.
 
@@ -8215,15 +8228,15 @@ turva.dev runs this exact review and reports each gap with a concrete fix or the
 
 **What are the most common agent-readiness gaps on marketing sites?**
 
-In the first-fix notes of the measured sample, robots.txt and the sitemap lead among the Level 0 sites, and the sitemap and llms.txt among the Level 1 sites. HTML-only delivery with no markdown form is another gap to check, and so is client-side rendering that returns an empty shell to non-browser agents, which the sample did not record. In my reading of the sample, capability is usually undeclared and structured data is often missing, so prices and facts are left for the agent to infer.
+In the first-fix notes of the measured sample, robots.txt and the sitemap lead among the Level 0 sites, and the sitemap and llms.txt among the Level 1 sites. HTML-only delivery with no markdown form is another gap to check, and so is client-side rendering that returns an empty shell to non-browser agents, which the sample did not record. In my reading of the sample, capability is usually undeclared and structured data is often missing, so prices and facts are left for the agent to infer from the page text.
 
 **Are agent-readiness gaps hard to fix?**
 
-It depends on the gap. Discovery and content fixes are mostly at the edge and in a few small files, and the result shows up in a scanner on the next run. Rendering and data correctness can reach into the application or the system the data comes from, so their effort is estimated site by site.
+It depends on the gap. Much of the discovery and content work can be done at the edge or in a few small files, and the result shows up in a scanner on the next run. Rendering and data correctness can reach into the application or the system the data comes from, so their effort is estimated site by site.
 
 **Which gap costs a marketing site the most?**
 
-In my reading, the costliest is client-side rendering that returns an empty shell to non-browser agents. The measured sample did not record rendering. Even so, nothing else on the page can be read if the first response carries no content, and prices and facts are then left for the agent to infer.
+In my reading, the costliest is client-side rendering that returns an empty shell to non-browser agents. The measured sample did not record rendering. Even so, nothing else on the page can be read if the first response carries no content, and if the initial response contains no prices or facts, the agent needs another source for them.
 
 ## Sources
 
@@ -8323,19 +8336,19 @@ Agent-readiness is wider than AEO and GEO, because it also covers whether an age
 
 AEO engineers the page itself. Structure, schema, source density, and passages an engine can lift cleanly. The practical test has two parts. One is whether the first sentence under a heading stands alone as a quotable answer. The other is whether the facts on the page are stated as data rather than buried in prose.
 
-Most of what makes a page AEO-ready also makes it agent-readable, because both depend on a machine reading the content without guessing. Google says that for its own generative AI search this is still SEO, and that neither splitting content into small pieces nor special schema.org markup is needed there. The advice in this section is for other answer engines and for agents that read the page.
+Much of what makes a page AEO-ready also makes it agent-readable, because both depend on a machine reading the content without guessing. Google says that for its own generative AI search this is still SEO, and that neither splitting content into small pieces nor special schema.org markup is needed there. The advice in this section is for other answer engines and for agents that read the page.
 
 ## Generative engine optimization
 
-GEO engineers the trust signal. Directories, citations across independent sources, a consistent description of who you are, and a knowledge-graph entity an engine can resolve. AEO gives the engine something to quote. GEO gives it a reason to trust the quote. Neither is a guarantee. How much weight an engine gives to trust signals over page content varies by product and is not published in detail by any provider.
+GEO engineers the trust signal. Directories, citations across independent sources, a consistent description of who you are, and a knowledge-graph entity an engine can resolve. AEO gives the engine something to quote. GEO gives it a reason to trust the quote. Neither is a guarantee. How much weight an engine gives to trust signals over page content is not quantified in public documentation I found.
 
 ## Where agent-readiness goes further
 
-AEO and GEO stop at being read and cited. Agent-readiness adds the surfaces an agent needs to do something. An MCP server it can call, an API catalog it can enumerate, authentication it can pass, and commerce endpoints it can transact against. A site can be perfectly quotable and still give an agent nothing to act on. The reverse is also common, an API an agent could use that no engine can find.
+AEO and GEO stop at being read and cited. Agent-readiness adds the surfaces an agent needs to do something. An MCP server it can call, an API catalog it can enumerate, authentication it can pass, and commerce endpoints it can transact against. A site can be perfectly quotable and still give an agent nothing to act on. The reverse also happens: an API an agent could use that no engine can find.
 
 ## How to sequence the work
 
-Measure first, because the three overlap and you do not want to pay for the same fix twice. A scan shows which AEO and agent surfaces are present and which are missing. The page-level gaps are usually AEO and agent-readiness work, fixable on the site itself. The trust gaps are GEO work, earned offsite over time. The point of measuring is to spend effort where an engine or an agent actually changes its behavior, not where a checklist says you should.
+Measure first, because the three overlap and you do not want to pay for the same fix twice. A scan with isitagentready.com checks five categories: discoverability, content accessibility, bot access control, protocol discovery and commerce. It shows which of those agent surfaces are present and which are missing, and it does not check page-level AEO work such as quotable passages. The page-level gaps are usually AEO and agent-readiness work, fixable on the site itself. Trust gaps are GEO work, earned offsite over time. The point of measuring is to spend effort where an engine or an agent actually changes its behavior, not where a checklist says you should.
 
 For a measured audit across agent-readiness, AEO and the agent surfaces an engine cannot see, contact info@turva.dev.
 
@@ -8357,6 +8370,7 @@ Measure first, because the three overlap and the same fix should not be paid for
 
 - [Google Search Central, optimizing your website for generative AI features on Google Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
 - [llms.txt proposal](https://llmstxt.org/)
+- [isitagentready.com](https://isitagentready.com/)
 
 ## Related
 
@@ -8369,31 +8383,31 @@ Measure first, because the three overlap and the same fix should not be paid for
 
 Agent commerce involves product information, permitted actions and a supported checkout path. A readiness review records which steps work and where the test stops.
 
-Automatic purchasing is one authorized path among several, not the default behavior of every agent. A buyer grants it explicitly, often with a spending limit or a category restriction, and the agent then completes a checkout for that purchase without a person filling in the form. Agentic commerce readiness is the work of making a site one of those agents can actually transact with, rather than one it skips because the path is unclear or blocked.
+Automatic purchasing is one authorized path among several, not the default behavior of every agent. A buyer grants it explicitly. Where a protocol supports it, the grant can carry limits such as a spending cap, and the agent then completes a checkout for that purchase without a person filling in the form. For ChatGPT Wallet's initial rollout, the user reviews and approves each purchase, and OpenAI describes spending and category limits as future controls. Agentic commerce readiness is the work of making a site one of those agents can actually transact with, rather than one it skips because the path is unclear or blocked.
 
 ## What an agent needs to buy
 
-An agent needs three things in machine-readable form.
+An agent needs three things. Which of them must be machine-readable depends on whether it works through an API or a browser.
 
-- It needs to find the offer, with a price and currency it can parse rather than infer from a layout.
+- It needs to find the offer. For feed- or API-driven discovery, that means a price and currency it can parse rather than infer from a layout.
 - It needs a checkout it can drive through a protocol if it works through an API, since a page built for a mouse gives it nothing to call. A browser agent can fill in the same form a person uses, at the cost of reading a layout that can change under it.
-- It needs the purchase to behave predictably from the same starting state. That means a repeated call with the same idempotency key returns the same result instead of creating a second order. It also means a price or balance that changes between the quote and the confirmation comes back as a fresh quote rather than a silent substitution.
+- It needs the purchase to behave predictably from the same starting state. On a checkout API that supports idempotent replay, retrying a completed request with the same key and payload returns the prior result without placing a second order. If purchase terms such as a price or balance change between the quote and the confirmation, the checkout is updated before completion, and any required approval is obtained for the revised purchase.
 
 A catalog that looks perfect to a person can still be opaque to an agent on all three counts.
 
 ## The protocols in play
 
-Checkout is becoming a protocol rather than a page. OpenAI documents the Agentic Commerce Protocol as the connective layer between merchants and shoppers in ChatGPT. Google and Shopify introduced the Universal Commerce Protocol in early 2026, and it now carries its own discovery manifest at /.well-known/ucp.
+Checkout can use a commerce protocol alongside existing web checkout. OpenAI documents the Agentic Commerce Protocol as a connective layer for product discovery in ChatGPT, and originally introduced it to power Instant Checkout. Google and Shopify introduced the Universal Commerce Protocol in early 2026, and it now carries its own discovery manifest at /.well-known/ucp. Shopify offers agentic checkout for eligible merchants on ChatGPT.
 
-The discovery layer is settling on a small set of standards. An A2A Agent Card describes the interface, AP2 authorizes agent payments, ACP carries the checkout, and x402 lets an agent meet a price with HTTP 402 and continue. A site does not need all of them. It needs the ones its buyers' agents speak, declared where an agent looks.
+The discovery layer has a few standards, each with its own document. An A2A Agent Card describes the interface, AP2 authorizes agent payments, ACP carries the checkout, and x402 lets an agent meet a price with HTTP 402 and continue. A site does not need all of them. It needs the ones its buyers' agents speak, declared where an agent looks.
 
 ## Where the protocol draws the line
 
-UCP writes down the boundary between what an agent may finish alone and what a person has to approve. Its checkout capability is a state machine. One of its states, requires_escalation, means the business needs buyer input its API cannot collect or buyer review that policy, regulatory or entitlement rules require, so programmatic execution stops there. Escalation is not failure.
+UCP specifies the boundary between what an agent may finish alone and what a person has to approve. Its checkout capability is a state machine. One of its states, requires_escalation, means the business needs buyer input its API cannot collect or buyer review that policy, regulatory or entitlement rules require, so programmatic execution stops there. The platform resolves recoverable issues first, then hands off the required buyer step before checkout can complete. Escalation is not failure.
 
-The UCP specification defines an Embedded Checkout Protocol, which is checkout's own use of the shared Embedded Protocol transport rather than a mechanism built for escalation alone. It can carry an embedded checkout through a whole session, including the steps where the buyer has to enter something or approve something. When the checkout state says requires_escalation, the specification requires the platform to hand the buyer to the continue_url the business provides, so the session is not thrown away.
+The UCP specification defines an Embedded Checkout Protocol, which is checkout's own use of the shared Embedded Protocol transport rather than a mechanism built for escalation alone. It can carry an embedded checkout through a whole session, including the steps where the buyer has to enter something or approve something. When the checkout state says requires_escalation, the specification requires the platform to hand the buyer to the continue_url the business provides, which should preserve the checkout state rather than throw the session away.
 
-The UCP cart carries a signals object for abuse prevention, and the specification is explicit that its values must not be buyer-asserted claims. A site that treats escalation as a dead end loses the sale at the exact point where a human was willing to finish it.
+The UCP cart can carry a signals object for abuse prevention, and the specification is explicit that its values must not be buyer-asserted claims. Without the escalation handoff, a checkout can stop at the exact point where the buyer was willing to finish it.
 
 ## Where sites fail the agent
 
@@ -8401,10 +8415,10 @@ A catalog can lose the agent before checkout.
 
 - A price that appears only after JavaScript runs in the browser stops an agent that does not run JavaScript.
 - A CAPTCHA wall stops an agent with no way to solve it.
-- A maintenance interstitial stops any agent mid-flow.
+- A maintenance interstitial can interrupt the purchase flow.
 - A discovery file that claims a capability the endpoint does not answer stops an agent that trusted the file.
 
-Each one ends the purchase silently for the agent it stops. The agent does not complain: it stops, or it moves on to a seller whose path resolves. The failure looks like no traffic rather than a broken page, which is why it can go unmeasured.
+Each one can interrupt an automated purchase without telling the site. The agent does not complain: it may stop, ask the user to take over, or move on to a seller whose path resolves. A failed agent purchase may show up as missing traffic rather than a broken page, which is why it can go unmeasured.
 
 ## Readiness is testable
 
@@ -8418,15 +8432,15 @@ For a website or API, the [audit](/agent-readiness-audit) covers the commerce su
 
 **What does an AI shopping agent need in order to buy?**
 
-An offer with a price and currency it can parse rather than infer from a layout. A checkout it can drive, through a protocol for an API agent or through the page's own form for a browser agent. A purchase that behaves predictably from the same starting state. That means a repeated call with the same idempotency key does not create a second order, and a changed price or balance comes back as a fresh quote.
+For feed- or API-driven discovery, an offer with a price and currency it can parse rather than infer from a layout. A checkout it can drive, through a protocol for an API agent or through the page's own form for a browser agent. A purchase that behaves predictably from the same starting state. On a checkout API that supports idempotency, retrying the same request with the same key does not create a second order. If purchase terms change, the checkout is updated before completion, and any required approval is obtained for the revised purchase.
 
 **What does requires_escalation mean in UCP?**
 
-That the business needs buyer input its API cannot collect or buyer review that policy, regulatory or entitlement rules require, so programmatic execution stops there. It is not failure. The Embedded Checkout Protocol lets a person complete the blocking step without the session being thrown away.
+That the business needs buyer input its API cannot collect or buyer review that policy, regulatory or entitlement rules require, so programmatic execution stops there. The platform resolves recoverable issues first, then hands off the required buyer step before checkout can complete. It is not failure. When the checkout enables the Embedded Checkout Protocol, the buyer can complete the blocking step in the embedded session. Otherwise the platform sends the buyer to the continue_url.
 
 **Why does a failed agent purchase look like no traffic?**
 
-A price that appears only after JavaScript runs in the browser stops an agent that does not run JavaScript. A CAPTCHA wall stops an agent with no way to solve it. A maintenance interstitial stops any agent mid-flow. A discovery file that claims a capability the endpoint does not answer stops an agent that trusted the file. The agent does not complain about any of them: it stops, or it moves on to a seller whose path resolves.
+A price that appears only after JavaScript runs in the browser stops an agent that does not run JavaScript. An agent with no way to solve a CAPTCHA wall stops there. A maintenance interstitial can interrupt the purchase flow, and a discovery file that claims a capability the endpoint does not answer stops an agent that trusted the file. The agent does not complain about any of them: it may stop, ask the user to take over, or move on to a seller whose path resolves.
 
 ## Sources
 
@@ -8434,9 +8448,11 @@ A price that appears only after JavaScript runs in the browser stops an agent th
 - [Agentic Commerce Protocol (ACP)](https://www.agenticcommerce.dev/)
 - [Agent Payments Protocol (AP2) repository](https://github.com/google-agentic-commerce/AP2)
 - [x402 protocol site](https://x402.org/)
-- [OpenAI Developers, Agentic Commerce Protocol](https://developers.openai.com/commerce)
+- [OpenAI, Powering product discovery in ChatGPT](https://openai.com/index/powering-product-discovery-in-chatgpt/)
+- [OpenAI, Introducing ChatGPT Wallet](https://openai.com/index/introducing-chatgpt-wallet/)
 - [Google, New tech and tools for retailers to succeed in an agentic shopping era](https://blog.google/products/ads-commerce/agentic-commerce-ai-tools-protocol-retailers-platforms/)
 - [Shopify, The agentic commerce platform](https://www.shopify.com/news/ai-commerce-at-scale)
+- [Shopify changelog, Manage agentic checkout for ChatGPT](https://changelog.shopify.com/posts/manage-whether-ai-agents-can-buy-your-products-for-shoppers-through-chatgpt)
 
 ## Related
 
@@ -8459,7 +8475,7 @@ An agent's decision is bounded by the data that reaches it. In a clean environme
 
 A correct decision is not an agent doing whatever it infers. It starts with an envelope defined for the agent, the permissions, the thresholds and the explicit list of what it may touch and what it may not. The judgment is front-loaded into that boundary by a person who knew the stakes. Staying inside it makes an action allowed. An allowed action can still be wrong for the task, which is why the data the agent acts on matters as much as the boundary. Draw the boundary loosely and a capable agent still does something, just not what you wanted.
 
-Commerce protocols are one place where the boundary is written down in a specification. The Universal Commerce Protocol carries a checkout state called requires_escalation. The state means the agent has reached the edge of what it may finish alone and a person has to complete the step. AP2 does the same on the payment side, where a mandate records the limits the user agreed to before the agent acted. Both encode a decision somebody made in advance. Decision envelope is the name this guide gives that pattern, and neither specification uses the term, so do not go looking for it in either document. Neither decides for you where the line sits, and that is a judgment about which actions are reversible and who carries the cost when one is not.
+Commerce protocols are one place where the boundary is written down in a specification. The Universal Commerce Protocol carries a checkout state called requires_escalation. The state means the agent has reached the edge of what it may finish alone and a person has to complete the step. On the payment side, AP2 records authorization in a mandate, and in its autonomous mode an open mandate records the limits the user approved in advance. Both mark a boundary set in advance: UCP's by the business's API limits and review policy, AP2's by the constraints the user approved. Decision envelope is the name this guide gives that pattern, and neither specification uses the term, so do not go looking for it in either document. Neither decides for you where the line sits, and that is a judgment about which actions are reversible and who carries the cost when one is not.
 
 ## Human handoff
 
@@ -8481,7 +8497,7 @@ The permissions, the thresholds and the explicit list of what an agent may touch
 
 **Where is the decision envelope written down in a protocol?**
 
-Commerce protocols give concrete examples. UCP carries a checkout state called requires_escalation, where the agent has reached the edge of what it may finish alone. AP2 does the same on the payment side, where a mandate records the limits the user agreed to beforehand.
+Commerce protocols give concrete examples. UCP carries a checkout state called requires_escalation, where the agent has reached the edge of what it may finish alone. On the payment side, AP2 records authorization in a mandate, and in its autonomous mode an open mandate records the limits the user approved in advance.
 
 **What makes an acting agent auditable?**
 
@@ -8512,24 +8528,24 @@ An AI agent is useful wherever data moves and a decision follows. It reads a mac
 
 - Input: a product catalog and a buyer's stated constraints, such as budget, size or delivery date.
 - Action: the agent weighs the options and completes a checkout through a protocol rather than a form.
-- Limit: the checkout stops and hands back to a person when the protocol marks the step as one the agent may not finish alone. One such step is a payment above a mandate's limit.
+- Limit: the checkout stops and hands back to a person when the protocol marks the step as one the agent may not finish alone. A payment above a mandate's limit cannot proceed under that mandate and may need fresh approval from the person.
 
 ## Monitoring and response
 
 - Input: an API, a feed or a system state read on a schedule or as events arrive.
-- Action: the agent acts the moment a defined threshold is crossed, with no one having to be watching.
+- Action: the agent acts when monitoring detects a defined threshold crossing, with no one having to be watching.
 - Limit: the agent takes only the actions listed in its envelope, and anything outside that list goes to a person regardless of how confident the agent is.
 
 ## Field and frontline support
 
-- Input: the same data an expert would use, made available to the agent in the moment.
+- Input: the work-order and asset data an expert would use, made available to the agent in the moment.
 - Action: the agent guides a person doing physical work and answers questions from that data.
 - Limit: the agent extends the expert's reach rather than replacing the person at the far end, and a case outside its data returns to a human.
 
 ### Operations under bad connectivity
 
 - Input: telemetry from a remote system over a link that drops intermittently.
-- Action: the agent holds the last safe state and resumes operation when data returns.
+- Action: the agent holds a defined safe state and resumes after validating fresh data.
 - Limit: how long the agent may act on stale state before it must pause depends on the transport and on how the application treats data that has gone stale. That limit has to be set by whoever builds the system, not inferred by the agent.
 
 ### Autonomy at the edge
@@ -8546,7 +8562,7 @@ An AI agent is useful wherever data moves and a decision follows. It reads a mac
 
 ## The common thread
 
-These are examples, not a claim that every decision in a category repeats identically or that handing back control happens automatically without the surrounding application implementing it. The discipline that carries from one case to the next is the same: a defined input, a defined action and a defined limit. The question is rarely whether an agent could do the work. What decides the outcome is whether the data reaching it is clean and the limit around it is set and enforced by the application.
+These are examples, not a claim that every decision in a category repeats identically or that handing back control happens automatically without the surrounding application implementing it. The discipline that carries from one case to the next is the same: a defined input, a defined action and a defined limit. The question is rarely whether an agent could do the work. In my reading, what decides the outcome is whether the data reaching it is clean and the limit around it is set and enforced by the application.
 
 If you want an agent to do one of these reliably, or to measure how ready your site or API is for agents in the first place, contact info@turva.dev.
 
@@ -8558,11 +8574,11 @@ Wherever data moves and a decision follows. It reads a machine-readable surface,
 
 **What decides whether an agent use case works?**
 
-Rarely whether the agent could do the work. What decides the outcome is whether the data reaching it is clean and whether the limit around it is set and actually enforced by the application, not assumed.
+Rarely whether the agent could do the work. In my reading, what decides the outcome is whether the data reaching it is clean and whether the limit around it is set and actually enforced by the application, not assumed.
 
 **Which use case depends most on the data path?**
 
-Operations over a link that drops. The agent has to hold its last safe state and resume when data returns. How long the agent may act on stale data before pausing depends on the transport and on the application, not on the agent itself.
+Operations over a link that drops. The agent has to hold a defined safe state and resume after validating fresh data. How long the agent may act on stale data before pausing depends on the transport and on the application, not on the agent itself.
 
 ## Related
 
@@ -8575,41 +8591,41 @@ Operations over a link that drops. The agent has to hold its last safe state and
 
 Clear, accessible content and consistent facts help retrieval systems understand a site. This guide separates that work from the uncertain outcome of being selected as a source.
 
-When a person asks ChatGPT, Perplexity, Claude, or Gemini a question, the assistant answers from sources it can read and trust. Being cited means being one of those sources, and no site controls that outcome directly. What a site controls is whether the assistant can reach its content, read it cheaply, confirm the facts, and find corroboration elsewhere. This guide covers that part.
+When a person asks ChatGPT, Perplexity, Claude, or Gemini a question and the assistant searches the web, it answers from sources it can read and trust. Being cited means being one of those sources, and no site controls that outcome directly. What a site controls is whether the assistant can reach its content, read it cheaply and verify its facts. Corroboration elsewhere it can only encourage. This guide covers that work.
 
 ## Be readable, not just rendered
 
-An assistant that does not run JavaScript sees an empty shell where a client-rendered page should be. The first requirement is that the content arrives in the response, which means a prerendered or static page. A markdown form served through content negotiation and an llms.txt that maps the site help the clients that read them, and no assistant is obliged to. Google states that Search, including its generative features, ignores llms.txt, so publish the file for the clients that use it rather than as a route into Google. A page an assistant cannot read is a page it cannot cite.
+An assistant that does not run JavaScript may see an empty or thin shell where a client-rendered page should be. The first requirement is that the content arrives in the response, for example through server-side rendering, prerendering or a static page. A markdown form served through content negotiation and an llms.txt that maps the site help the clients that read them, and no assistant is obliged to. Google states that Search, including its generative features, ignores llms.txt, so publish the file for the clients that use it rather than as a route into Google. A page an assistant can neither read nor retrieve a copy of is a page it cannot ground an answer in.
 
 ## State your facts as data
 
-Prose can be summarized wrongly. JSON-LD states the facts of a page, such as the organization, the service, and the price, as data an assistant can read directly instead of inferring them from prose. Structured data also ties a page to an entity an assistant may already know, for example through a Wikidata item and consistent sameAs links across profiles. Neither one settles attribution by itself. What they remove is ambiguity about which entity a claim belongs to, which matters when the same name could point to more than one organization.
+Prose can be summarized wrongly. JSON-LD states the facts of a page, such as the organization, the service, and the price, as data that an assistant supporting the markup can read directly instead of inferring them from prose. Structured data also ties a page to an entity an assistant may already know, for example through a Wikidata item and consistent sameAs links across profiles. Neither one settles attribution by itself. What they reduce is ambiguity about which entity a claim belongs to, which matters when the same name could point to more than one organization.
 
 ## Be corroborated
 
-My working assumption, which this guide does not measure, is that an assistant is more likely to cite a claim it can confirm in more than one place. A site that only references itself is weaker than one that independent sources also describe. Open-source code, a public company record, listings in directories an assistant trusts and genuine third-party mentions all raise confidence. The signal is consistency across sources, not the count of them.
+My working assumption, which this guide does not measure, is that an assistant is more likely to cite a claim it can confirm in more than one place. A site that only references itself may be weaker than one that independent sources also describe. Open-source code, a public company record, listings in directories an assistant trusts and genuine third-party mentions may raise confidence. The signal may be consistency across sources, not the count of them.
 
 ## Be indexed where the assistant searches
 
-Several assistants retrieve through a search index before they answer. If a page is not in the index an assistant searches, that search cannot return it, whatever its quality. With web search on, Claude can also [fetch a page directly](https://support.claude.com/en/articles/10684626-enable-and-use-web-search) when a user gives its URL. Submitting URLs through the index protocols a site supports, and keeping the sitemap current, is how new content reaches that layer.
+Several assistants retrieve through a search index before they answer. If a page is not in the index an assistant searches, that search cannot return it, whatever its quality. With web search on, Claude can also [fetch a page directly](https://support.claude.com/en/articles/10684626-enable-and-use-web-search) when a user gives its URL. Submitting URLs through the index protocols a site supports, and keeping the sitemap current, helps new content reach that layer.
 
 ## Measure it
 
-Whether a site is cited is observable, and it is the one part of this list that has to be measured rather than reasoned about. Ask the assistants the questions a buyer would ask and record which sources they name. Repeat on a schedule. The sources that appear, and the ones that do not, tell you where the work is. turva.dev runs this check against its own queries. For an audit that measures whether AI assistants can find and cite a site, contact info@turva.dev.
+Whether a site is cited is observable, and it is the part of this list that can only be settled by asking the assistants rather than by reasoning. Ask the assistants the questions a buyer would ask and record which sources they name. Repeat on a schedule. The sources that appear, and the ones that do not, tell you where the work is. turva.dev runs this check against its own queries. For an audit that measures whether AI assistants can find and cite a site, contact info@turva.dev.
 
 ## Frequently asked
 
 **How do you get a site cited by AI assistants?**
 
-A site is cited when the assistant can reach its content, read it cheaply, confirm the facts, and find corroboration elsewhere. That means readable content in the first response, facts stated as data, independent corroboration, and being indexed where the assistant searches. None of it decides the outcome on its own, because the assistant still chooses.
+A site is more likely to be cited when the assistant can reach its content, read it cheaply, confirm the facts, and find corroboration elsewhere. That means readable content in the first response and, depending on the assistant, facts stated as data, independent corroboration and being indexed where it searches. None of it decides the outcome on its own, because the assistant still chooses.
 
 **Why does corroboration matter for citation?**
 
-My working assumption, which this guide does not measure, is that an assistant is more likely to cite a claim it can confirm in more than one place. Open-source code, a public company record, trusted directory listings and genuine third-party mentions raise confidence. The signal is consistency across sources, not volume.
+My working assumption, which this guide does not measure, is that an assistant is more likely to cite a claim it can confirm in more than one place. Open-source code, a public company record, trusted directory listings and genuine third-party mentions may raise confidence. The signal may be consistency across sources, not volume.
 
 **What makes a claim easy for an assistant to confirm?**
 
-Facts stated as data rather than prose, and the same fact visible in more than one place. My working assumption, which this guide does not measure, is that open-source code, a public company record and genuine third-party mentions raise confidence, and that consistency matters more than volume.
+Facts stated as data rather than prose, and the same fact visible in more than one place, may make a claim easier to confirm. My working assumption, which this guide does not measure, is that open-source code, a public company record and genuine third-party mentions may raise confidence, and that consistency may matter more than volume.
 
 ## Sources
 
@@ -8617,6 +8633,7 @@ Facts stated as data rather than prose, and the same fact visible in more than o
 - [OpenAI crawler and user-agent documentation](https://developers.openai.com/api/docs/bots)
 - [Content Signals](https://contentsignals.org/)
 - [llms.txt proposal](https://llmstxt.org/)
+- [Google Search Central, build and submit a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
 
 ## Related
 
@@ -9193,7 +9210,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.279.0",
+    "version": "3.280.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9515,7 +9532,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.279.0",
+  "version": "3.280.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11003,7 +11020,7 @@ const META_BY_PATH = {
   },
   "/guides/agent-commerce-discovery": {
     title: "Agent commerce discovery: A2A, AP2, ACP and UCP · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Commerce discovery describes the interfaces and payment-related capabilities a service supports.",
     image: "/og-guide-agent-commerce-discovery.jpg",
     imageAlt: "turva.dev guide card: A2A, AP2, ACP and UCP explained, with what each agent commerce discovery surface is and where it lives."
@@ -11019,14 +11036,14 @@ const META_BY_PATH = {
   },
   "/guides/agentic-resource-discovery": {
     title: "Agentic Resource Discovery and resource catalogs · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Resource catalogs describe the agent-facing interfaces a site exposes.",
     image: "/og-guide-agentic-resource-discovery.jpg",
     imageAlt: "turva.dev guide card: Agentic Resource Discovery explained: what an ai-catalog.json is, how it differs from llms.txt, and where it sits before MCP, A2A and API invocation."
   },
   "/guides/open-knowledge-format": {
     title: "Open Knowledge Format explained · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Open Knowledge Format describes knowledge as linked Markdown documents.",
     image: "/og-guide-open-knowledge-format.jpg",
     imageAlt: "turva.dev guide card: What the Open Knowledge Format is: Google Cloud's open markdown spec for giving AI agents context, and where it fits agent-readiness."
@@ -11098,126 +11115,126 @@ const META_BY_PATH = {
   },
   "/guides/agent-readiness-audit": {
     title: "What a website and API agent-readiness audit covers · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "A technical scan, manual review and observed AI answers reveal different problems.",
     image: "/og-guide-agent-readiness-audit.jpg",
     imageAlt: "turva.dev guide card: What an agent-readiness audit is. How well AI agents can find and read a website or API, and what it declares they can do."
   },
   "/guides/llms-txt": {
     title: "llms.txt explained · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "An llms.txt file offers a curated map of a site for clients that choose to read it. Learn its structure, discovery links and limits.",
     image: "/og-guide-llms-txt.jpg",
     imageAlt: "turva.dev guide card: llms.txt is a plain text guide that tells AI agents what a site contains and where its key content lives, and how it differs from robots.txt and sitemaps."
   },
   "/guides/mcp-server-card": {
     title: "MCP server cards and discovery · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "A server card describes an MCP endpoint for clients that support the relevant discovery convention.",
     image: "/og-guide-mcp-server-card.jpg",
     imageAlt: "turva.dev guide card: An MCP server card is a JSON file that lets agents discover a site's Model Context Protocol server and connect to it."
   },
   "/guides/agents-json": {
     title: "What agents.json describes · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "agents.json is one pattern for describing actions and endpoints for automated clients.",
     image: "/og-guide-agents-json.jpg",
     imageAlt: "turva.dev guide card: agents.json declares the actions and endpoints an AI agent can use on a site, turning a readable site into an operable one."
   },
   "/guides/x402-agent-payments": {
     title: "x402 and HTTP payment flows · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "x402 describes an HTTP-based payment flow. A payment declaration, an accepted payment and settlement are different states and should be documented separately.",
     image: "/og-guide-x402-agent-payments.jpg",
     imageAlt: "turva.dev guide card: x402 uses HTTP 402 Payment Required so AI agents can discover a price, pay, and continue without a human checkout."
   },
   "/guides/response-headers-for-agents": {
     title: "Response headers for AI clients · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Response headers describe formats, discovery links and request policy. Check both what a header declares and whether the server behaves accordingly.",
     image: "/og-guide-response-headers-for-agents.jpg",
     imageAlt: "turva.dev guide card: The right HTTP response headers let AI agents work without parsing full HTML."
   },
   "/guides/seo-vs-agent-readiness": {
     title: "SEO and agent-readiness: overlap and differences · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "SEO, AI-answer visibility and technical agent access overlap, but they answer different questions.",
     image: "/og-guide-seo-vs-agent-readiness.jpg",
     imageAlt: "turva.dev guide card: SEO makes a site rank for people to click. Agent-readiness makes it legible and usable by AI agents."
   },
   "/guides/json-ld-structured-data": {
     title: "JSON-LD and structured data for AI clients · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Structured data makes page facts explicit, but those facts must agree with the visible page and underlying source.",
     image: "/og-guide-json-ld-structured-data.jpg",
     imageAlt: "turva.dev guide card: JSON-LD states a page's facts as data an AI agent can read without parsing prose."
   },
   "/guides/well-known-for-agents": {
     title: "The /.well-known directory for agent discovery · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Well-known URLs give clients predictable places to look for specific metadata.",
     image: "/og-guide-well-known-for-agents.jpg",
     imageAlt: "turva.dev guide card: The /.well-known directory is where agents look for a site's machine-readable manifests, from the API catalog (RFC 9727) to server cards and OAuth metadata."
   },
   "/guides/agent-authentication": {
     title: "Authentication and authorization for AI agents · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Authentication identifies a client. Authorization determines what it may access or do.",
     image: "/og-guide-agent-authentication.jpg",
     imageAlt: "turva.dev guide card: Agent authentication lets an automated client gain scoped access without a human login."
   },
   "/guides/measurement-led-agent-readiness": {
     title: "Measure agent-readiness with evidence · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "A scan is one source of evidence. Combine it with direct technical checks and observed AI answers, and record the method and date behind every conclusion.",
     image: "/og-guide-measurement-led-agent-readiness.jpg",
     imageAlt: "turva.dev guide card: A hand-filled checklist records intentions. An independent scanner records what an agent actually finds."
   },
   "/guides/prerendering-for-agents": {
     title: "When AI clients cannot read rendered pages · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Some clients read the initial HTTP response without running a browser.",
     image: "/og-guide-prerendering-for-agents.jpg",
     imageAlt: "turva.dev guide card: prerendering, and why some agents see empty pages. A client that does not run JavaScript can get only the loading shell of a rendered page."
   },
   "/guides/sitemaps-and-robots-for-agents": {
     title: "Sitemaps, robots.txt and AI crawler access · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Sitemaps describe published URLs, while robots.txt communicates crawler rules. Neither file guarantees retrieval or replaces access control.",
     image: "/og-guide-sitemaps-and-robots-for-agents.jpg",
     imageAlt: "turva.dev guide card: Sitemaps, robots.txt and agent access. Whether an agent is allowed in and what it can find."
   },
   "/guides/markdown-for-agents": {
     title: "Serving Markdown to AI clients · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "A Markdown representation can make published content easier for text-based clients to consume. Keep its facts and links aligned with the HTML page.",
     image: "/og-guide-markdown-for-agents.jpg",
     imageAlt: "turva.dev guide card: Serving a markdown version of a page gives agents the content without the markup, at a fraction of the tokens."
   },
   "/guides/agent-readiness-aeo-geo": {
     title: "Agent-readiness, AEO and GEO · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "These labels describe overlapping work around discovery, answers and automated use.",
     image: "/og-guide-agent-readiness-aeo-geo.jpg",
     imageAlt: "turva.dev guide card: How AEO, GEO and agent-readiness relate, what each one fixes, and how to sequence the work so you do not pay for the same fix twice."
   },
   "/guides/agentic-commerce-readiness": {
     title: "Agentic commerce readiness · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Agent commerce involves product information, permitted actions and a supported checkout path.",
     image: "/og-guide-agentic-commerce-readiness.jpg",
     imageAlt: "turva.dev guide card: What an AI shopping agent needs to discover an offer, drive a checkout protocol and complete a purchase."
   },
   "/guides/letting-agents-act-on-data": {
     title: "Define what an agent may do with your data · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Reliable agent operations depend on usable inputs, explicit permissions and observable outcomes.",
     image: "/og-guide-letting-agents-act-on-data.jpg",
     imageAlt: "turva.dev guide card: Letting an agent act safely depends on data that arrives intact and a decision envelope of permissions and thresholds."
   },
   "/guides/ai-agent-use-cases": {
     title: "AI agent use cases and their operating limits · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Explore examples of agents reading data and taking permitted actions.",
     image: "/og-guide-ai-agent-use-cases.jpg",
     imageAlt: "turva.dev guide card: AI agent use cases across commerce, monitoring, field support, remote operations and back-office data work, and what makes each one reliable."
@@ -11225,21 +11242,21 @@ const META_BY_PATH = {
   "/guides/get-cited-by-ai-assistants": {
     title: "Make your website easier for AI assistants to find and cite · turva.dev",
     titleTag: "Help AI assistants find and cite your website · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Clear, accessible content and consistent facts help retrieval systems understand a site.",
     image: "/og-guide-get-cited-by-ai-assistants.jpg",
     imageAlt: "turva.dev guide card: What it takes to be a source AI assistants cite: readable content, structured data, corroboration, indexing where assistants search, and measurement."
   },
   "/guides/choosing-an-agent-readiness-audit": {
     title: "How to choose an agent-readiness audit · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "Compare an audit by its scope, evidence, deliverables and follow-up checks.",
     image: "/og-guide-choosing-an-agent-readiness-audit.jpg",
     imageAlt: "turva.dev guide card: Who provides agent-readiness audits, what they cost, how long they take, and what you get."
   },
   "/guides/agent-readiness-gaps": {
     title: "Common agent-readiness gaps in a measured sample · turva.dev",
-    checked: "2026-11-03",
+    checked: "2026-12-02",
     description: "A prospecting sample of 567 company sites revealed recurring technical gaps.",
     image: "/og-guide-agent-readiness-gaps.jpg",
     imageAlt: "turva.dev guide card: Marketing sites are often strong for people and weak for agents. The predictable gaps in rendering, discovery, cost and structured data, and the fixes."
