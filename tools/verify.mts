@@ -1904,6 +1904,33 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     });
     check(meta.length > 20 && titleOff.length === 0,
       `every blog post's META_BY_PATH title is its H1, ${meta.length} posts (Tek-364)${titleOff.length ? ' :: ' + titleOff.join(', ') : ''}`);
+    // Tek-947: a blog post dated BLOG_FAQ_FROM or later carries a Frequently asked section with at least three
+    // question and answer pairs in its markdown twin. Two posts of late November shipped without one because the
+    // publishing procedure called the section optional (Tek-945, REC-21b). Older posts are left out by decision
+    // (2026-12-02), so the date is the boundary and not a grandfather list. A pair is counted the way the
+    // answerless-question check above reads the section: a bold paragraph followed by a paragraph that is not bold.
+    // The register in GUIDE_PAGE_FAQ is checked by the one-home block, which fails a twin whose section has no entry.
+    const BLOG_FAQ_FROM = '2026-12-03';
+    const faqPairCount = (md: string): number => {
+      const sec = md.replace(/\r\n/g, '\n').split('\n## ').find((s: string) => s.startsWith('Frequently asked\n'));
+      if (!sec) return 0;
+      const blocks = sec.split('\n\n').slice(1).map((b: string) => b.trim()).filter(Boolean);
+      let n = 0;
+      for (let i = 0; i + 1 < blocks.length; i++) {
+        if (/^\*\*(.+?)\*\*$/s.test(blocks[i]) && !/^\*\*(.+?)\*\*$/s.test(blocks[i + 1])) { n++; i++; }
+      }
+      return n;
+    };
+    const faqFixture = (pairs: number) => '# T\n\nBody.\n\n## Frequently asked\n\n'
+      + Array.from({ length: pairs }, (_, i) => `**Question ${i}?**\n\nAnswer ${i}.`).join('\n\n') + '\n\n## Related\n\n- [x](/x)\n';
+    check(faqPairCount(faqFixture(3)) === 3 && faqPairCount(faqFixture(2)) === 2 && faqPairCount('# T\n\nBody.\n\n## Related\n') === 0
+      && faqPairCount('# T\n\n## Frequently asked\n\n**Q1?**\n\n**Q2?**\n\nA2.\n\n**Q3?**\n\nA3.\n') === 2,
+      'blog FAQ pair count self-test: three pairs count 3, two count 2, no section 0, an answerless question is no pair (Tek-947)');
+    const faqDue = meta.filter((p) => ((region(`  "${p}": {`, '\n  },').match(/\n    date: "(\d{4}-\d{2}-\d{2})"/) || [])[1] || '') >= BLOG_FAQ_FROM);
+    const faqShort = faqDue.filter((p) => faqPairCount(twMdTwin(p) || '') < 3).map((p) => `${p} (${faqPairCount(twMdTwin(p) || '')} pairs)`);
+    check(faqShort.length === 0,
+      `every blog post dated ${BLOG_FAQ_FROM} or later carries a Frequently asked section with at least three question and answer pairs, ${faqDue.length} such posts (Tek-947)`
+      + (faqShort.length ? ` :: ${faqShort.join(', ')}; add the section before ## Related and register the path in GUIDE_PAGE_FAQ (skill julkaisu, step 8)` : ''));
     // Every hidden attribute on the card pages hides for real. A class that sets its own display
     // beats the browser's rule for [hidden] (.post until v3.148.0, .copy-btn until v3.176.0), so the
     // card-page CSS carries one global rule with !important instead of an override per class (Tek-487).
