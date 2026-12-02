@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.278.0 - Antigravity security audit fixes of 2026-12-02 (Tek-944): the hosted llms.txt validator parses the Base URL and scans for HTML markup in linear time (baseUrlValue, hasHtmlMarkup; a differential run of 5.7 million cases found 0 differences against the old code), decodes the Link header value with headerText() before masking and the points-nowhere check so an invisible-only or bare-fragment Link target counts as pointing nowhere (only the informational v2 discoverability rows can change), cuts the Content-Type detail to 120 characters, strips bidi and control characters from the A2A taskId and skillId echoes and cuts them by code points, and the Worker's own www redirect for /brief/ carries Cache-Control private, no-store and X-Robots-Tag noindex, nofollow; the MCP server card moves to MCP 1.15.12 (response-body depth guard, no runtime exception text in error data) with only its two version fields changed, so its stored signature must be renewed by the resign script; the hosted markdown-parity-check stays pinned to 0.2.46.
 // turva.dev worker v3.277.0 - the hosted llms.txt validator ignores a rel="alternate" type="text/markdown" target that points nowhere (empty, invisible-only or a bare fragment such as #top), in the link element and in the Link header, the way it already ignored such a describedby target (K16 follow-up, Tek-941 P8; only the informational v2-markdown-alternate check can change); the /legal privacy sentence on rate limits now says they count requests per IP address (the /64 prefix for IPv6) inside Cloudflare (Privacy last updated stays 2026-12-01), and turva-mcp CONTACT.privacy carries the same sentence byte for byte; the MCP server card moves to MCP 1.15.11 with only its two version fields changed, so its stored signature must be renewed by the resign script; the hosted markdown-parity-check is pinned to 0.2.46.
 // turva.dev worker v3.276.0 - CodeQL code scanning fixes: the K31 skipped-link count of turva-mcp no longer uses a polynomial regular expression (alert 2, js/polynomial-redos) and two worker tests read inline script bodies with indexOf and hash the CSP with crypto.subtle.digest (alerts 28 and 27); the MCP server card moves to MCP 1.15.10 with only its two version fields changed, so its stored signature must be renewed by the resign script, and no page text changed.
 // turva.dev worker v3.275.0 - every HTML page that has a Markdown twin now links to it from the shared footer: footerHtml takes an optional markdownHref and shows "This page as Markdown" (Finnish: "Tama sivu Markdownina" with its umlaut on the brief pages), passed by each page with the same href its head gives to the rel=alternate text/markdown link, and not passed on the 404 page, which has no twin; the footer sits outside main, so the parity check reads no new text.
@@ -9140,7 +9141,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.277.0",
+    "version": "3.278.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9283,7 +9284,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"N6viwLsg5WOL_Z9_U0aFpuEmZRCgNIed8WNt1xm9goj_SxHVfVBaTUhrUR5r6gIOYlAMFh6D1Vu-k_FAB9GeAA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"UtfYkU49nAz2Lh4jx_Ccw6bPTVrz19UCGa2uk1dEasoKPLxu8SVNdFNnl9ti7vCjjxDNEBumDGbBhJbDmIfhDg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"EDygi7ruZKZtPne7lFFdjqZxaElyb0iDjUWpDh_1aj4zXMGApOu3Hx0Qgd-t5otV_-Vh4UMk9LUNQ0E_4IEcAA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"UtfYkU49nAz2Lh4jx_Ccw6bPTVrz19UCGa2uk1dEasoKPLxu8SVNdFNnl9ti7vCjjxDNEBumDGbBhJbDmIfhDg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9297,7 +9298,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.11",
+  "version": "1.15.12",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9306,7 +9307,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.11",
+    "version": "1.15.12",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
@@ -9462,7 +9463,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.277.0",
+  "version": "3.278.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11552,6 +11553,14 @@ function a2aJson(body: unknown, status?: number, allow?: string) {
 // message and never creates a task, so every task id is unknown. The routes exist so a client that
 // follows the A2A transport reads the protocol error for an unknown task (-32001) instead of the
 // generic method-not-found. The id is echoed, cut to 128 characters.
+// An identifier that an A2A error echoes: bidi and control characters are removed and the rest is cut to 128 code points,
+// not UTF-16 units, so the cut never splits a surrogate pair (E3 of the Antigravity run, 2026-12-02). The text is bounded
+// first, so a long identifier costs a fixed amount.
+function a2aEchoId(s: string) {
+  const clean = stripControls(stripBidi(s)).slice(0, 512);
+  const points = Array.from(clean);
+  return points.length > 128 ? points.slice(0, 128).join("") : points.join("");
+}
 function parseA2aTaskPath(pathname: string) {
   const prefix = "/v1/tasks/";
   if (!pathname.toLowerCase().startsWith(prefix)) return null;
@@ -11561,7 +11570,7 @@ function parseA2aTaskPath(pathname: string) {
   if (rest === "" || rest.includes("/")) return null;
   let id = rest;
   try { id = decodeURIComponent(rest); } catch { id = rest; }
-  return { id: id.slice(0, 128), cancel };
+  return { id: a2aEchoId(id), cancel };
 }
 
 function a2aError(code: number, message: string, data: unknown, status: number, allow?: string) {
@@ -11625,7 +11634,7 @@ async function serveA2AMessageSend(request: Request) {
     ? msg.metadata.skillId.trim()
     : "";
   if (named && !A2A_SKILL_IDS.includes(named)) {
-    return a2aError(-32602, "invalid params: unknown skillId", { skillId: named, skills: A2A_SKILL_IDS }, 400);
+    return a2aError(-32602, "invalid params: unknown skillId", { skillId: a2aEchoId(named), skills: A2A_SKILL_IDS }, 400);
   }
   const text = msg.parts
     .map((pt: { text?: unknown } | null) => (pt && typeof pt.text === "string" ? pt.text : ""))
@@ -15831,6 +15840,60 @@ function redirectFailDetail(f: LlmsTxtInput): string {
   return "got a " + f.status + " redirect without a usable Location header";
 }
 interface LlmsCheck { id: string; status: CheckStatus; label: string; detail: string; value?: string }
+// The value of a "Base URL:" line, or null when the line is none (K1 of the Antigravity run, 2026-12-02). It replaces the
+// regex /^ {0,3}Base URL:[ \t]*(.*?)[ \t]*$/, whose lazy group and trailing run were tried again from every position
+// inside a long run of spaces and tabs, so its time grew with the square of the run. This reads the same text with index
+// loops: up to three spaces, the literal, then the rest without the spaces and tabs at both ends. As the dot of the regex
+// did, it matches no line that holds a line terminator after the prefix. Mirrored in the npm package.
+function baseUrlValue(line: string): string | null {
+  let i = 0;
+  while (i < 4 && line.charCodeAt(i) === 0x20) i++;
+  if (i > 3 || !line.startsWith("Base URL:", i)) return null;
+  let a = i + 9, b = line.length;
+  for (let j = a; j < b; j++) {
+    const c = line.charCodeAt(j);
+    if (c === 0x0a || c === 0x0d || c === 0x2028 || c === 0x2029) return null;
+  }
+  while (a < b && (line.charCodeAt(a) === 0x20 || line.charCodeAt(a) === 0x09)) a++;
+  while (b > a && (line.charCodeAt(b - 1) === 0x20 || line.charCodeAt(b - 1) === 0x09)) b--;
+  return line.slice(a, b);
+}
+// The no-html tag test in linear time (K2 of the Antigravity run, 2026-12-02). It replaces one regex that started again at
+// every "<a" and read each quoted attribute value to its end, so a text of many "<a" starts with quoted values took time
+// with the square of its length. The tag grammar is the same: after the tag name the reader stands at a boundary, where it
+// either meets the end of the tag or takes one attribute (white space, a name that holds a letter, a digit or an underscore,
+// then an optional value). Every step is decided by the text at the boundary alone, so a boundary that led to no tag is
+// remembered and no later start reads it again. A closing tag and a comment start have a regex of their own. The
+// differential test against the old regex is in the tests of both repositories. Mirrored in the npm package.
+const HTML_TAG_OPEN = /<[a-zA-Z][a-zA-Z0-9-]*/gu;
+const HTML_TAG_END = /\s*\/?>/uy;
+const HTML_TAG_ATTR = /\s+[^\s"'<>\/=\p{L}\p{N}_]*[\p{L}\p{N}_][^\s"'<>\/=]*/uy;
+const HTML_TAG_VALUE = /\s*=\s*(?:"[^"]*"|'[^']*'|(?!["'])[^\s<>]+)/uy;
+const HTML_CLOSE_OR_COMMENT = /<\/[a-zA-Z][a-zA-Z0-9-]*\s*>|<!--/u;
+function hasHtmlMarkup(text: string): boolean {
+  if (HTML_CLOSE_OR_COMMENT.test(text)) return true;
+  let failed: Uint8Array | null = null;
+  HTML_TAG_OPEN.lastIndex = 0;
+  for (let m = HTML_TAG_OPEN.exec(text); m !== null; m = HTML_TAG_OPEN.exec(text)) {
+    if (failed === null) failed = new Uint8Array(text.length + 1);
+    const path: number[] = [];
+    let p = m.index + m[0].length;
+    while (!failed[p]) {
+      HTML_TAG_END.lastIndex = p;
+      if (HTML_TAG_END.test(text)) return true;
+      path.push(p);
+      HTML_TAG_ATTR.lastIndex = p;
+      const attr = HTML_TAG_ATTR.exec(text);
+      if (attr === null) break;
+      p += attr[0].length;
+      HTML_TAG_VALUE.lastIndex = p;
+      const value = HTML_TAG_VALUE.exec(text);
+      if (value !== null) p += value[0].length;
+    }
+    for (const x of path) failed[x] = 1;
+  }
+  return false;
+}
 function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   const checks: LlmsCheck[] = [];
   const add = (id: string, status: CheckStatus, label: string, detail: string) => checks.push({ id, status, label, detail });
@@ -15869,7 +15932,7 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   if (mediaType === "text/plain" || mediaType === "text/markdown") {
     add("content-type", "pass", "Response is plain text", mediaType);
   } else {
-    add("content-type", "warn", "Response is plain text", "content-type is " + (ct.split(";")[0] || "missing") + ", text/plain or text/markdown is the convention");
+    add("content-type", "warn", "Response is plain text", "content-type is " + cut(ct.split(";")[0] || "missing", 120) + ", text/plain or text/markdown is the convention");
   }
   const lines = text.split("\n");
   const firstIdx = lines.findIndex((l) => !isMdBlank(l));
@@ -16098,8 +16161,8 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
     const stop = firstH2 === -1 ? lines.length : firstH2;
     for (let i = 0; i < stop; i++) {
       if (h2Mask[i]) continue;
-      const bm = /^ {0,3}Base URL:[ \t]*(.*?)[ \t]*$/.exec(lines[i]);
-      if (bm) { baseValue = bm[1]; baseLine = i + 1; break; }
+      const bv = baseUrlValue(lines[i]);
+      if (bv !== null) { baseValue = bv; baseLine = i + 1; break; }
     }
   }
   const baseValid = baseValue !== null && isAbs(baseValue);
@@ -16164,7 +16227,7 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   // '<div class="x"', has no closing ">" and does not warn. Code is blanked first (Tek-730): a tag-like
   // string inside an inline code span, a fenced block or after a backslash is not markup.
   const htmlScan = blankCodeForHtml(proseText, lineBlocks);
-  if (/<[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^\s"'<>\/=\p{L}\p{N}_]*[\p{L}\p{N}_][^\s"'<>\/=]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|(?!["'])[^\s<>]+))?)*\s*\/?>|<\/[a-zA-Z][a-zA-Z0-9-]*\s*>|<!--/u.test(htmlScan)) {
+  if (hasHtmlMarkup(htmlScan)) {
     add("no-html", "warn", "No HTML markup in the file", "HTML tags found. llms.txt should be plain markdown");
   } else {
     add("no-html", "pass", "No HTML markup in the file", "plain markdown");
@@ -17157,7 +17220,10 @@ function findLinkRelations(html: unknown, linkHeader: unknown, readCut: boolean 
   }
   for (const link of parseLinkHeader(linkHeader)) {
     if (describesOtherResource(link.params.anchor, homeUrls)) continue;
-    const href = link.href;
+    // The header value is a ByteString, one code unit per byte, so a target that begins with an invisible character written
+    // as UTF-8 bytes would pass the invisible-character trim of maskLocation and pointsNowhere undecoded (K3a of the
+    // Antigravity run, 2026-12-02). It is read as UTF-8 text first, as a Location value is.
+    const href = headerText(link.href);
     const rel = trimChars(asciiLower(link.params.rel || ""), HTTP_WHITESPACE).split(/[\t\n\r ]+/);
     const type = trimChars(asciiLower(link.params.type || ""), HTTP_WHITESPACE);
     const isMarkdownHeader = trimChars(type.split(";")[0], HTTP_WHITESPACE) === "text/markdown";
@@ -18813,6 +18879,13 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     const wwwTwin = isMarkdownTwinPath(pathLower);
     const wwwMoved = redirectTo("https://turva.dev" + pathname + url.search, 301, pathLower, wwwTwin ? "agent-api" : null);
     if (wwwTwin) wwwMoved.headers.set("access-control-allow-origin", "*");
+    // V6 (Antigravity security audit 2026-12-02, Tek-944): a brief address can carry its access
+    // token, so the Worker's own www hop for /brief/ is never cached or indexed, matching the
+    // apex brief page and its cleanup redirect. Live, the zone rule answers first.
+    if (pathLower.startsWith("/brief/")) {
+      wwwMoved.headers.set("Cache-Control", "private, no-store");
+      wwwMoved.headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
     return wwwMoved;
   }
 

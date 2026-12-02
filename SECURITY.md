@@ -32,7 +32,12 @@ reaches the parsers. It does not make such an advisory irrelevant.
 build and test toolchain. They are still
 cleared as they appear, because this repository is a reference implementation
 people fork. `npm audit` finds no advisories in the runtime tree and none in
-the full tree, which adds those development packages. On 2026-10-06 the full
+the full tree, which adds those development packages. Checked 2026-12-02: both
+reported 0 vulnerabilities. The full tree had held one advisory, GHSA-37g9-w4hg-h9qr
+in `ws` 8.21.0, which `miniflare` pulls in
+through wrangler. The advisory covers 8.0.0 to 8.22.2 and was in the development tree only. `package.json` now
+carries an `overrides` entry forcing `ws` to `^8.23.0`, and the lockfile
+resolves 8.23.1. On 2026-10-06 the full
 tree reported three vulnerable packages: `wrangler`, `miniflare` and `sharp`.
 All three traced to `sharp` 0.35.4 and GHSA-wq5f-xc86-pv6w, a high advisory
 in the librsvg that `sharp` bundles. `miniflare` 5.20261006.0-alpha, which
