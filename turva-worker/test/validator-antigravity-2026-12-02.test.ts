@@ -45,14 +45,41 @@ const internals = loadInternals();
 const OLD_BASE = /^ {0,3}Base URL:[ \t]*(.*?)[ \t]*$/;
 const OLD_HTML = /<[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^\s"'<>\/=\p{L}\p{N}_]*[\p{L}\p{N}_][^\s"'<>\/=]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|(?!["'])[^\s<>]+))?)*\s*\/?>|<\/[a-zA-Z][a-zA-Z0-9-]*\s*>|<!--/u;
 
-function best(work: () => unknown, rounds = 5): number {
-  let min = Infinity;
-  for (let i = 0; i < rounds; i++) {
-    const started = performance.now();
-    work();
-    min = Math.min(min, performance.now() - started);
+// Growth check, inline as in test/llms-validator-round3.test.ts, because this repo's runner treats
+// every file under test/ as a test file. A ratio and not a limit in milliseconds: a fixed limit
+// failed on the slower CI runners (2026-12-02, Tek-944), and the ratio of the fastest runs of two
+// inputs, the second eight times the first, tells a linear scan (about 8x) from a quadratic one
+// (about 64x) on any machine. The limit is sizes ** 1.5, about 22.6 for 8x.
+async function timeIt(work: (input: string) => unknown, input: string, reps: number): Promise<number> {
+  const started = performance.now();
+  for (let i = 0; i < reps; i++) {
+    const out = work(input);
+    if (out instanceof Promise) await out;
   }
-  return min;
+  return performance.now() - started;
+}
+
+async function assertLinear(label: string, work: (input: string) => unknown, small: string, large: string): Promise<void> {
+  const sizes = large.length / small.length;
+  const limit = sizes ** 1.5;
+  await timeIt(work, large, 1);
+  await timeIt(work, small, 1);
+  let reps = 1;
+  while (reps < 4096 && (await timeIt(work, small, reps)) < 1) reps *= 2;
+  const begun = performance.now();
+  let minSmall = Infinity;
+  let minLarge = Infinity;
+  let rounds = 0;
+  let ratio = Infinity;
+  for (;;) {
+    minSmall = Math.min(minSmall, await timeIt(work, small, reps));
+    minLarge = Math.min(minLarge, await timeIt(work, large, reps));
+    rounds++;
+    ratio = minLarge / minSmall;
+    if (rounds >= 9 && ratio < limit) break;
+    if (rounds >= 60 || (rounds >= 9 && performance.now() - begun > 4000)) break;
+  }
+  assert.ok(ratio < limit, label + ": " + sizes.toFixed(1) + "x the input took " + ratio.toFixed(1) + "x as long after " + rounds + " rounds, limit " + limit.toFixed(1));
 }
 const file = (text: string) => ({ status: 200, contentType: "text/plain", text, bytes: Buffer.byteLength(text), truncated: false, finalUrl: "https://example.com/llms.txt", linkHeader: "" });
 const one = (checks: Check[], id: string): Check => checks.find((c) => c.id === id)!;
@@ -106,15 +133,13 @@ test("K1: the Base URL value reaches the links check as before", async () => {
   assert.match(one(none.checks, "links").detail, /A Base URL line keeps them working/, "four spaces make an indented code line, not a Base URL line");
 });
 
-test("K1: a long run of spaces and tabs in a Base URL line takes linear time", () => {
-  const run = " \t".repeat(128 * 1024);
-  for (const line of ["Base URL: a" + run + "x", "Base URL:" + run, "   Base URL:" + run + "x" + run]) {
-    const ms = best(() => internals.baseUrlValue(line));
-    assert.ok(ms < 50, "the line took " + ms.toFixed(2) + " ms, limit 50");
+test("K1: a long run of spaces and tabs in a Base URL line takes linear time", async () => {
+  const shapes: Array<(run: string) => string> = [(r) => "Base URL: a" + r + "x", (r) => "Base URL:" + r, (r) => "   Base URL:" + r + "x" + r];
+  for (const shape of shapes) {
+    await assertLinear("Base URL line", (line) => internals.baseUrlValue(line), shape(" \t".repeat(16 * 1024)), shape(" \t".repeat(128 * 1024)));
   }
-  const whole = "# T\n> s\nBase URL: a" + run + "x\n## Docs\n- [G](/g)\n";
-  const ms = best(() => internals.validateLlmsTxt(file(whole)), 3);
-  assert.ok(ms < 50, "the whole validation took " + ms.toFixed(2) + " ms, limit 50");
+  const whole = (n: number) => "# T\n> s\nBase URL: a" + " \t".repeat(n) + "x\n## Docs\n- [G](/g)\n";
+  await assertLinear("whole validation", (text) => internals.validateLlmsTxt(file(text)), whole(16 * 1024), whole(128 * 1024));
 });
 
 // ---------------------------------------------------------------- K2
@@ -142,15 +167,15 @@ test("K2: the no-html check keeps its verdicts through the route", async () => {
   for (const s of ["a <b + c > d", "<div class=\"x\"", "<a b=\"<a c='\" d=e'"]) assert.equal(one((await validate(head + "\n" + s + "\n")).checks, "no-html").status, "pass", s);
 });
 
-test("K2: a text of many tag starts with quoted values takes linear time", () => {
+test("K2: a text of many tag starts with quoted values takes linear time", async () => {
   const chunk = " a=\"<a b='\" c=x'";
   const text = "# T\n\n<a" + chunk.repeat(Math.floor((256 * 1024 - 7) / chunk.length));
   assert.ok(text.length > 255 * 1024);
   assert.equal(internals.hasHtmlMarkup(text), false);
-  const ms = best(() => internals.hasHtmlMarkup(text));
-  assert.ok(ms < 50, "the scan took " + ms.toFixed(2) + " ms, limit 50");
-  const whole = best(() => internals.validateLlmsTxt(file(text)), 3);
-  assert.ok(whole < 250, "the whole validation took " + whole.toFixed(2) + " ms");
+  const doc = (n: number) => "# T\n\n<a" + chunk.repeat(n);
+  const n = Math.floor((256 * 1024 - 7) / chunk.length);
+  await assertLinear("no-html scan", (t) => internals.hasHtmlMarkup(t), doc(Math.floor(n / 8)), doc(n));
+  await assertLinear("whole validation", (t) => internals.validateLlmsTxt(file(t)), doc(Math.floor(n / 8)), doc(n));
 });
 
 // ---------------------------------------------------------------- K3a and D1

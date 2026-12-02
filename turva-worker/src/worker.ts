@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.278.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.46 to 0.2.47 (2026-12-02, Tek-944), the release that carries that package's share of the same audit fixes; the 2026-12-02 validator tests compare growth ratios instead of fixed millisecond limits, which failed on the slower CI runners. No page text changed.
 // turva.dev worker v3.278.0 - Antigravity security audit fixes of 2026-12-02 (Tek-944): the hosted llms.txt validator parses the Base URL and scans for HTML markup in linear time (baseUrlValue, hasHtmlMarkup; a differential run of 5.7 million cases found 0 differences against the old code), decodes the Link header value with headerText() before masking and the points-nowhere check so an invisible-only or bare-fragment Link target counts as pointing nowhere (only the informational v2 discoverability rows can change), cuts the Content-Type detail to 120 characters, strips bidi and control characters from the A2A taskId and skillId echoes and cuts them by code points, and the Worker's own www redirect for /brief/ carries Cache-Control private, no-store and X-Robots-Tag noindex, nofollow; the MCP server card moves to MCP 1.15.12 (response-body depth guard, no runtime exception text in error data) with only its two version fields changed, so its stored signature must be renewed by the resign script; the hosted markdown-parity-check stays pinned to 0.2.46.
 // turva.dev worker v3.277.0 - the hosted llms.txt validator ignores a rel="alternate" type="text/markdown" target that points nowhere (empty, invisible-only or a bare fragment such as #top), in the link element and in the Link header, the way it already ignored such a describedby target (K16 follow-up, Tek-941 P8; only the informational v2-markdown-alternate check can change); the /legal privacy sentence on rate limits now says they count requests per IP address (the /64 prefix for IPv6) inside Cloudflare (Privacy last updated stays 2026-12-01), and turva-mcp CONTACT.privacy carries the same sentence byte for byte; the MCP server card moves to MCP 1.15.11 with only its two version fields changed, so its stored signature must be renewed by the resign script; the hosted markdown-parity-check is pinned to 0.2.46.
 // turva.dev worker v3.276.0 - CodeQL code scanning fixes: the K31 skipped-link count of turva-mcp no longer uses a polynomial regular expression (alert 2, js/polynomial-redos) and two worker tests read inline script bodies with indexOf and hash the CSP with crypto.subtle.digest (alerts 28 and 27); the MCP server card moves to MCP 1.15.10 with only its two version fields changed, so its stored signature must be renewed by the resign script, and no page text changed.
@@ -9141,7 +9142,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.278.0",
+    "version": "3.278.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9463,7 +9464,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.278.0",
+  "version": "3.278.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
