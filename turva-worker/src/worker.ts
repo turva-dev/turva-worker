@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.279.0 - on-site SEO and AEO fixes after the 2026-12-02 outside read (Tek-945): the favicon data URIs are percent-encoded so every page validates, /site.webmanifest is served and linked, /llms-full.txt carries X-Robots-Tag noindex, the JSON-LD is tightened (about as a Thing, isPartOf with an @id, integer offerCount, add-on offer fields, ContactPage, a home WebPage node, a guides FAQPage @id, one Person definition on /company, publisher logo, post authors in the blog stubs), the byline links to /company with time elements, four long titles get a titleTag, the llms.txt page links carry their META descriptions and a Discovery files section (re-sign), FacebookBot and Meta-ExternalAgent are no longer blocked in robots.txt and ai.txt, the audit and services twins state who runs turva.dev, and the two newest Lab notes posts gain a Frequently asked section. SITEMAP_LASTMOD moves to 2026-12-02.
 // turva.dev worker v3.278.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.46 to 0.2.47 (2026-12-02, Tek-944), the release that carries that package's share of the same audit fixes; the 2026-12-02 validator tests compare growth ratios instead of fixed millisecond limits, which failed on the slower CI runners. No page text changed.
 // turva.dev worker v3.278.0 - Antigravity security audit fixes of 2026-12-02 (Tek-944): the hosted llms.txt validator parses the Base URL and scans for HTML markup in linear time (baseUrlValue, hasHtmlMarkup; a differential run of 5.7 million cases found 0 differences against the old code), decodes the Link header value with headerText() before masking and the points-nowhere check so an invisible-only or bare-fragment Link target counts as pointing nowhere (only the informational v2 discoverability rows can change), cuts the Content-Type detail to 120 characters, strips bidi and control characters from the A2A taskId and skillId echoes and cuts them by code points, and the Worker's own www redirect for /brief/ carries Cache-Control private, no-store and X-Robots-Tag noindex, nofollow; the MCP server card moves to MCP 1.15.12 (response-body depth guard, no runtime exception text in error data) with only its two version fields changed, so its stored signature must be renewed by the resign script; the hosted markdown-parity-check stays pinned to 0.2.46.
 // turva.dev worker v3.277.0 - the hosted llms.txt validator ignores a rel="alternate" type="text/markdown" target that points nowhere (empty, invisible-only or a bare fragment such as #top), in the link element and in the Link header, the way it already ignored such a describedby target (K16 follow-up, Tek-941 P8; only the informational v2-markdown-alternate check can change); the /legal privacy sentence on rate limits now says they count requests per IP address (the /64 prefix for IPv6) inside Cloudflare (Privacy last updated stays 2026-12-01), and turva-mcp CONTACT.privacy carries the same sentence byte for byte; the MCP server card moves to MCP 1.15.11 with only its two version fields changed, so its stored signature must be renewed by the resign script; the hosted markdown-parity-check is pinned to 0.2.46.
@@ -367,7 +368,7 @@ const PERMISSIONS_POLICY = [
 // The agent-API paths, as one regex, so the 429 answer in worker_default and the 405 answer
 // in serve405 describe the same surface the same way. /llms-txt-validator is the one path with
 // two policies and is decided by the accepted request (see the 429 branch).
-const AGENT_API_PATH_RE = /^\/(api|v1|x402|openapi\.json|llms(-full)?\.txt|\.well-known|agent\/auth|auth\.md|robots\.txt|sitemap\.xml|security\.txt|ai\.txt|api-catalog|blog\/feed\.xml|oauth\/(authorize|token)|favicon\.(ico|svg)|[0-9a-f]{32}\.txt)(\/|$)/;
+const AGENT_API_PATH_RE = /^\/(api|v1|x402|openapi\.json|llms(-full)?\.txt|\.well-known|agent\/auth|auth\.md|robots\.txt|sitemap\.xml|security\.txt|ai\.txt|api-catalog|blog\/feed\.xml|oauth\/(authorize|token)|favicon\.(ico|svg)|site\.webmanifest|[0-9a-f]{32}\.txt)(\/|$)/;
 
 function applySecurityHeaders(headers: Headers, kind: string) {
   headers.delete("nel");
@@ -395,7 +396,11 @@ function applySecurityHeaders(headers: Headers, kind: string) {
 // One list, one signal line. The ten Allow blocks used to be ten hand-typed copies of
 // the same Content-Signal line (round 13 R1a-2); now a copy cannot drift from its siblings.
 const ROBOTS_ALLOW_AGENTS = ["*", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended"];
-const ROBOTS_DISALLOW_AGENTS = ["FacebookBot", "Meta-ExternalAgent"];
+// Tek-945 (Erik 2026-12-02): FacebookBot and Meta-ExternalAgent are no longer blocked. The list stays, empty, so a
+// future Disallow entry still goes through the generated block and verify.mts still requires it to carry no Content-Signal line.
+// Written as new Array() because an empty array literal has no type under noImplicitAny and verify.mts runs this block as plain JavaScript;
+// a future entry is added as an ordinary array literal of strings.
+const ROBOTS_DISALLOW_AGENTS = new Array();
 const ROBOTS_CONTENT_SIGNAL = "Content-Signal: search=yes, ai-input=yes, ai-train=yes";
 const ROBOTS_TXT = "# robots.txt\n# Content Signals per contentsignals.org\n\n"
   + ROBOTS_ALLOW_AGENTS.map(function(ua) { return "User-agent: " + ua + "\nAllow: /\n" + ROBOTS_CONTENT_SIGNAL + "\n\n"; }).join("")
@@ -415,15 +420,15 @@ const LLMS_TXT = `# turva.dev
 > Language: English. Correspondence in English or Finnish.
 
 ## Services
-- [Services](https://turva.dev/services.md)
-- [Website and API agent-readiness audit](https://turva.dev/agent-readiness-audit.md)
-- [Free tools for agent-readiness](https://turva.dev/tools.md)
-- [llms.txt validator](https://turva.dev/llms-txt-validator.md)
-- [Markdown parity check](https://turva.dev/markdown-parity-check.md)
-- [Company](https://turva.dev/company.md)
-- [Contact](https://turva.dev/contact.md)
-- [Legal](https://turva.dev/legal.md)
-- [The agent-ready badge](https://turva.dev/badge.md)
+- [Services](https://turva.dev/services.md): Website and API audits, advisory, implementation, an MCP server security test, agent operations and MCP server design. Compare prices and deliverables.
+- [Website and API agent-readiness audit](https://turva.dev/agent-readiness-audit.md): Fixed-scope audit of what automated clients read, where published facts disagree and what AI assistants say, with written findings, priorities and fixes.
+- [Free tools for agent-readiness](https://turva.dev/tools.md): Check an llms.txt file, compare a page's HTML and Markdown, read the public MCP server or use the agent-ready badge. Free, no signup.
+- [llms.txt validator](https://turva.dev/llms-txt-validator.md): Check llms.txt structure and home-page discovery links. Free, no signup. Per-check results for browsers, agents and CI.
+- [Markdown parity check](https://turva.dev/markdown-parity-check.md): Compare the main content of a turva.dev page's HTML and Markdown versions. For other sites, run the open-source package. Free, no signup.
+- [Company](https://turva.dev/company.md): Work directly with Erik Rekola in Tampere, Finland. Independent technical audits, documented findings and implementation, handled entirely in writing.
+- [Contact](https://turva.dev/contact.md): Send a website or API URL and the question you need answered. First reply within one business day by email or Signal. All communication stays in writing.
+- [Legal](https://turva.dev/legal.md): Terms for working with turva.dev, how information is handled and where to send a privacy request. No analytics or tracking scripts; Cloudflare logs traffic.
+- [The agent-ready badge](https://turva.dev/badge.md): A self-declared badge for sites meeting public criteria: a turva.dev audit or 100/100 on the named public scanner. Not a certification. Criteria and embed code.
 
 ## Pricing (EUR, VAT not included)
 - Audit: €4,300 (fixed scope, within two weeks of the agreed written kickoff, up to two targets named in the written scope at one fixed price)
@@ -437,7 +442,7 @@ const LLMS_TXT = `# turva.dev
 Final price is confirmed in writing after scope is agreed. The audit, advisory, implementation day rate and audit fix implementation prices above are fixed. The price of every other service is set in the written scope. For the audit, each hostname named in the written scope is one target: a site and its API count as two on different hostnames and one on the same.
 
 ## Sample reports
-- [Sample audit report](https://turva.dev/samples/audit-report.md)
+- [Sample audit report](https://turva.dev/samples/audit-report.md): A fictional website and API audit follows incorrect product data from the evidence to assigned fixes and the checks used to accept the work.
 
 ## Business details
 - Name: turva.dev
@@ -462,86 +467,92 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 - Written contact only, first reply by email or Signal within one business day. LinkedIn has no set reply time.
 
 ## Guides
-- [Practical guides to agent-readiness](https://turva.dev/guides.md)
-- [What a website and API agent-readiness audit covers](https://turva.dev/guides/agent-readiness-audit.md)
-- [How to choose an agent-readiness audit](https://turva.dev/guides/choosing-an-agent-readiness-audit.md)
-- [Make your website easier for AI assistants to find and cite](https://turva.dev/guides/get-cited-by-ai-assistants.md)
-- [SEO and agent-readiness: overlap and differences](https://turva.dev/guides/seo-vs-agent-readiness.md)
-- [Agent-readiness, AEO and GEO](https://turva.dev/guides/agent-readiness-aeo-geo.md)
-- [Measure agent-readiness with evidence](https://turva.dev/guides/measurement-led-agent-readiness.md)
-- [Common agent-readiness gaps in a measured sample](https://turva.dev/guides/agent-readiness-gaps.md)
-- [llms.txt explained](https://turva.dev/guides/llms-txt.md)
-- [Serving Markdown to AI clients](https://turva.dev/guides/markdown-for-agents.md)
-- [Open Knowledge Format explained](https://turva.dev/guides/open-knowledge-format.md)
-- [Sitemaps, robots.txt and AI crawler access](https://turva.dev/guides/sitemaps-and-robots-for-agents.md)
-- [Response headers for AI clients](https://turva.dev/guides/response-headers-for-agents.md)
-- [When AI clients cannot read rendered pages](https://turva.dev/guides/prerendering-for-agents.md)
-- [JSON-LD and structured data for AI clients](https://turva.dev/guides/json-ld-structured-data.md)
-- [MCP server cards and discovery](https://turva.dev/guides/mcp-server-card.md)
-- [What agents.json describes](https://turva.dev/guides/agents-json.md)
-- [The /.well-known directory for agent discovery](https://turva.dev/guides/well-known-for-agents.md)
-- [Agentic Resource Discovery and resource catalogs](https://turva.dev/guides/agentic-resource-discovery.md)
-- [Authentication and authorization for AI agents](https://turva.dev/guides/agent-authentication.md)
-- [x402 and HTTP payment flows](https://turva.dev/guides/x402-agent-payments.md)
-- [Agent commerce discovery: A2A, AP2, ACP and UCP](https://turva.dev/guides/agent-commerce-discovery.md)
-- [Agentic commerce readiness](https://turva.dev/guides/agentic-commerce-readiness.md)
-- [Define what an agent may do with your data](https://turva.dev/guides/letting-agents-act-on-data.md)
-- [AI agent use cases and their operating limits](https://turva.dev/guides/ai-agent-use-cases.md)
+- [Practical guides to agent-readiness](https://turva.dev/guides.md): Guides to technical audits, AI visibility, website content, discovery, authentication and agent commerce. Choose a topic and see what to check.
+- [What a website and API agent-readiness audit covers](https://turva.dev/guides/agent-readiness-audit.md): A technical scan, manual review and observed AI answers reveal different problems.
+- [How to choose an agent-readiness audit](https://turva.dev/guides/choosing-an-agent-readiness-audit.md): Compare an audit by its scope, evidence, deliverables and follow-up checks.
+- [Make your website easier for AI assistants to find and cite](https://turva.dev/guides/get-cited-by-ai-assistants.md): Clear, accessible content and consistent facts help retrieval systems understand a site.
+- [SEO and agent-readiness: overlap and differences](https://turva.dev/guides/seo-vs-agent-readiness.md): SEO, AI-answer visibility and technical agent access overlap, but they answer different questions.
+- [Agent-readiness, AEO and GEO](https://turva.dev/guides/agent-readiness-aeo-geo.md): These labels describe overlapping work around discovery, answers and automated use.
+- [Measure agent-readiness with evidence](https://turva.dev/guides/measurement-led-agent-readiness.md): A scan is one source of evidence. Combine it with direct technical checks and observed AI answers, and record the method and date behind every conclusion.
+- [Common agent-readiness gaps in a measured sample](https://turva.dev/guides/agent-readiness-gaps.md): A prospecting sample of 567 company sites revealed recurring technical gaps.
+- [llms.txt explained](https://turva.dev/guides/llms-txt.md): An llms.txt file offers a curated map of a site for clients that choose to read it. Learn its structure, discovery links and limits.
+- [Serving Markdown to AI clients](https://turva.dev/guides/markdown-for-agents.md): A Markdown representation can make published content easier for text-based clients to consume. Keep its facts and links aligned with the HTML page.
+- [Open Knowledge Format explained](https://turva.dev/guides/open-knowledge-format.md): Open Knowledge Format describes knowledge as linked Markdown documents.
+- [Sitemaps, robots.txt and AI crawler access](https://turva.dev/guides/sitemaps-and-robots-for-agents.md): Sitemaps describe published URLs, while robots.txt communicates crawler rules. Neither file guarantees retrieval or replaces access control.
+- [Response headers for AI clients](https://turva.dev/guides/response-headers-for-agents.md): Response headers describe formats, discovery links and request policy. Check both what a header declares and whether the server behaves accordingly.
+- [When AI clients cannot read rendered pages](https://turva.dev/guides/prerendering-for-agents.md): Some clients read the initial HTTP response without running a browser.
+- [JSON-LD and structured data for AI clients](https://turva.dev/guides/json-ld-structured-data.md): Structured data makes page facts explicit, but those facts must agree with the visible page and underlying source.
+- [MCP server cards and discovery](https://turva.dev/guides/mcp-server-card.md): A server card describes an MCP endpoint for clients that support the relevant discovery convention.
+- [What agents.json describes](https://turva.dev/guides/agents-json.md): agents.json is one pattern for describing actions and endpoints for automated clients.
+- [The /.well-known directory for agent discovery](https://turva.dev/guides/well-known-for-agents.md): Well-known URLs give clients predictable places to look for specific metadata.
+- [Agentic Resource Discovery and resource catalogs](https://turva.dev/guides/agentic-resource-discovery.md): Resource catalogs describe the agent-facing interfaces a site exposes.
+- [Authentication and authorization for AI agents](https://turva.dev/guides/agent-authentication.md): Authentication identifies a client. Authorization determines what it may access or do.
+- [x402 and HTTP payment flows](https://turva.dev/guides/x402-agent-payments.md): x402 describes an HTTP-based payment flow. A payment declaration, an accepted payment and settlement are different states and should be documented separately.
+- [Agent commerce discovery: A2A, AP2, ACP and UCP](https://turva.dev/guides/agent-commerce-discovery.md): Commerce discovery describes the interfaces and payment-related capabilities a service supports.
+- [Agentic commerce readiness](https://turva.dev/guides/agentic-commerce-readiness.md): Agent commerce involves product information, permitted actions and a supported checkout path.
+- [Define what an agent may do with your data](https://turva.dev/guides/letting-agents-act-on-data.md): Reliable agent operations depend on usable inputs, explicit permissions and observable outcomes.
+- [AI agent use cases and their operating limits](https://turva.dev/guides/ai-agent-use-cases.md): Explore examples of agents reading data and taking permitted actions.
 
 ## Blog
-- [Blog](https://turva.dev/blog.md)
-- [Four more outside reads of my TLA+ models](https://turva.dev/blog/four-more-outside-reads-of-my-tla-plus-models.md)
-- [Why I built two Cloudflare agent features myself](https://turva.dev/blog/why-i-built-two-cloudflare-agent-features-myself.md)
-- [The top Finnish health sites say no to AI training](https://turva.dev/blog/finnish-health-sites-and-ai-training.md)
-- [Everyone has the same models. My harness is the difference.](https://turva.dev/blog/everyone-has-the-same-models.md)
-- [My agent's notes were already a graph](https://turva.dev/blog/my-agents-notes-were-already-a-graph.md)
-- [I can't start over, so I back up every night](https://turva.dev/blog/why-i-back-up-every-night.md)
-- [What a publisher owes someone else's agent](https://turva.dev/blog/what-a-publisher-owes-someone-elses-agent.md)
-- [Finnish MiCA crypto providers and AI agents](https://turva.dev/blog/finnish-crypto-providers-and-ai-agents.md)
-- [Keeping my lab and my client work apart](https://turva.dev/blog/keeping-my-lab-and-client-work-apart.md)
-- [TLA+ on my own tools, in numbers](https://turva.dev/blog/tla-plus-in-numbers.md)
-- [What Shopify changed for agent shopping since August](https://turva.dev/blog/what-shopify-changed-for-agent-shopping.md)
-- [Three outside reviews of my TLA+ models](https://turva.dev/blog/three-outside-reviews-of-my-tla-plus-models.md)
-- [Microsoft's own CVE count is up nearly eightfold in a year](https://turva.dev/blog/microsofts-own-cve-count.md)
-- [Thirteen review rounds and one rollback](https://turva.dev/blog/thirteen-review-rounds-and-one-rollback.md)
-- [Twelve days of TLA+ on my own tools](https://turva.dev/blog/twelve-days-of-tla-plus.md)
-- [What 497 cloud agents asked of my desktop](https://turva.dev/blog/cloud-agents-on-my-desktop.md)
-- [The browser my agent and I both run](https://turva.dev/blog/browser-my-agent-and-i-run.md)
-- [A clean Windows install for agent work](https://turva.dev/blog/clean-windows-install-for-agent-work.md)
-- [Why I publish every guide for free](https://turva.dev/blog/why-i-publish-every-guide.md)
-- [My own site is my proof of work](https://turva.dev/blog/my-own-site-is-my-proof-of-work.md)
-- [What agent memory in local files gets me](https://turva.dev/blog/local-agent-memory.md)
-- [HTML and Markdown can disagree](https://turva.dev/blog/html-and-markdown-can-disagree.md)
-- [I rebuilt turva.dev around the report](https://turva.dev/blog/i-rebuilt-turva-dev-around-the-report.md)
-- [What 19 identity vendors publish for agents](https://turva.dev/blog/agent-readiness-identity-vendors.md)
-- [Two files called auth.md, and they disagree on the field names](https://turva.dev/blog/two-auth-md-dialects.md)
-- [Thirty-day follow-up: 201 comparable readings from 210 sites](https://turva.dev/blog/thirty-days-after-the-brief.md)
-- [What four AI assistants call an agent readiness audit](https://turva.dev/blog/what-ai-assistants-call-an-agent-readiness-audit.md)
-- [Website agent readiness, measured on 567 company sites](https://turva.dev/blog/website-agent-readiness-567-sites.md)
-- [TRACE signs how an agent ran, not what it was allowed to reach](https://turva.dev/blog/trace-runtime-attestation.md)
-- [I scanned thirteen code hosts. Not one served an MCP server card.](https://turva.dev/blog/agent-readiness-code-hosts.md)
-- [I thought it was a small job](https://turva.dev/blog/i-thought-it-was-a-small-job.md)
-- [My gate could not see a sixth](https://turva.dev/blog/my-gate-could-not-see-a-sixth.md)
-- [A red reading that measured my own client](https://turva.dev/blog/red-reading-that-measured-my-own-client.md)
-- [The checks that pass for the wrong reason](https://turva.dev/blog/checks-that-pass-for-the-wrong-reason.md)
-- [Finishing the optional commerce checks](https://turva.dev/blog/finishing-the-optional-commerce-checks.md)
-- [The twin is the page](https://turva.dev/blog/the-twin-is-the-page.md)
-- [Every response promised a rate limit. Nothing enforced it.](https://turva.dev/blog/enforcing-the-rate-limit-i-advertised.md)
-- [Microsoft said the patches would get bigger. I measured how much bigger.](https://turva.dev/blog/measuring-the-ai-patch-surge.md)
-- [Reducing secret exposure in coding-agent workflows](https://turva.dev/blog/agent-secret-hygiene.md)
-- [How agent-ready are Finnish B2B sites? I scanned sixteen](https://turva.dev/blog/agent-readiness-finnish-b2b.md)
-- [When honesty and the checker disagree](https://turva.dev/blog/honesty-and-the-checker.md)
-- [Four AI agents re-checked the guides](https://turva.dev/blog/re-checking-the-guides.md)
-- [The page grew, the agent token count did not](https://turva.dev/blog/cheaper-pages-revisited.md)
-- [Moving the source from GitHub to Codeberg](https://turva.dev/blog/moving-source-to-codeberg.md)
-- [A free llms.txt validator](https://turva.dev/blog/free-llms-txt-validator.md)
-- [Agent access is now a setting](https://turva.dev/blog/agent-access-is-now-a-setting.md)
-- [Publishing an ai-catalog.json for agentic discovery](https://turva.dev/blog/publishing-an-ai-catalog.md)
-- [What the Open Knowledge Format is, and what it is not](https://turva.dev/blog/open-knowledge-format.md)
-- [What an agent pays to read your site](https://turva.dev/blog/cheaper-pages-for-agents.md)
-- [When an agent can prove it is Claude](https://turva.dev/blog/verifiable-agent-identity.md)
-- [What makes an AI agent's decisions reliable](https://turva.dev/blog/reliable-agent-decisions.md)
-- [Owning your fediverse identity](https://turva.dev/blog/owning-your-fediverse-identity.md)
+- [Blog](https://turva.dev/blog.md): Dated studies and technical notes on website agent-readiness, AI answers and implementation. Each study states its method and its limits.
+- [Four more outside reads of my TLA+ models](https://turva.dev/blog/four-more-outside-reads-of-my-tla-plus-models.md): Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.
+- [Why I built two Cloudflare agent features myself](https://turva.dev/blog/why-i-built-two-cloudflare-agent-features-myself.md): Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.
+- [The top Finnish health sites say no to AI training](https://turva.dev/blog/finnish-health-sites-and-ai-training.md): Of 33 Finnish health service sites, the two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.
+- [Everyone has the same models. My harness is the difference.](https://turva.dev/blog/everyone-has-the-same-models.md): The models are the same for anyone, and I think the edge is the harness around them. Here is a month of my Claude Code gate logs and how blocks were answered.
+- [My agent's notes were already a graph](https://turva.dev/blog/my-agents-notes-were-already-a-graph.md): I built a reference graph over my agent's knowledge base and tuned it. The searches got better, and two agent tests showed no measurable score difference.
+- [I can't start over, so I back up every night](https://turva.dev/blog/why-i-back-up-every-night.md): A nightly disk clone, encrypted images on a mirrored NAS and off-site copies, what has failed so far, and what I have not yet restored.
+- [What a publisher owes someone else's agent](https://turva.dev/blog/what-a-publisher-owes-someone-elses-agent.md): ASD's guide on agentic AI is written for operators. What an MCP server's publisher owes them, read from the MCP spec and from my own server.
+- [Finnish MiCA crypto providers and AI agents](https://turva.dev/blog/finnish-crypto-providers-and-ai-agents.md): All five Finnish crypto providers in the MiCA register sit at isitagentready Level 1 of 5, and none passes the scanner's nine agent protocol checks.
+- [Keeping my lab and my client work apart](https://turva.dev/blog/keeping-my-lab-and-client-work-apart.md): Client work now runs in a Windows virtual machine apart from my own lab. How I tested it with two test clients, and what it does not isolate.
+- [TLA+ on my own tools, in numbers](https://turva.dev/blog/tla-plus-in-numbers.md): Four outside reviews raised 189 claims and none was refuted, which says little, and a full mutation run caught 1 002 of 1 002 in 64 minutes.
+- [What Shopify changed for agent shopping since August](https://turva.dev/blog/what-shopify-changed-for-agent-shopping.md): Shopify moved store agent tools to /api/ucp/mcp and opened checkout to agents. What a merchant can check publicly and what stays hidden.
+- [Three outside reviews of my TLA+ models](https://turva.dev/blog/three-outside-reviews-of-my-tla-plus-models.md): Three outside reviews read my TLA+ models, none of their claims was refuted, and the third left no high rated finding.
+- [Microsoft's own CVE count is up nearly eightfold in a year](https://turva.dev/blog/microsofts-own-cve-count.md): Microsoft-assigned CVEs rose from 180 to 1417 a month in a year, and the monthly release keeps growing after Patch Tuesday.
+- [Thirteen review rounds and one rollback](https://turva.dev/blog/thirteen-review-rounds-and-one-rollback.md): Eight review rounds kept breaking one gate fix until I undid it, and the mutation runs put me on a forced break.
+- [Twelve days of TLA+ on my own tools](https://turva.dev/blog/twelve-days-of-tla-plus.md): What TLA+ found in my own tools in twelve days, what outside reviews confirmed and the 21 fix rounds so far.
+- [What 497 cloud agents asked of my desktop](https://turva.dev/blog/cloud-agents-on-my-desktop.md): 497 Sonnet subagents checked 70 fixes from my desktop. The model ran in the cloud and the tests ran here. By my estimate a local model would have taken days.
+- [The browser my agent and I both run](https://turva.dev/blog/browser-my-agent-and-i-run.md): Why my agent and I both ran Brave with the V8 optimizer off, Forgetful Browsing and passkeys, with the sources and the limits.
+- [A clean Windows install for agent work](https://turva.dev/blog/clean-windows-install-for-agent-work.md): How I set up a reinstalled Windows 11 machine for parallel Claude Code sessions, and what each protection layer covers that the others leave open.
+- [Why I publish every guide for free](https://turva.dev/blog/why-i-publish-every-guide.md): I answer for client work under my own name. The rules I measure sites against move monthly. What moved from July to September, and one finding that was wrong.
+- [My own site is my proof of work](https://turva.dev/blog/my-own-site-is-my-proof-of-work.md): Why my site shipped 54 minor versions in three weeks, what gets fixed the same day, and what it cost when a change broke my own parity check.
+- [What agent memory in local files gets me](https://turva.dev/blog/local-agent-memory.md): Plain local files let each Claude Code session look up what the earlier sessions recorded. A count of that memory, and why it now reads like a private language.
+- [HTML and Markdown can disagree](https://turva.dev/blog/html-and-markdown-can-disagree.md): A Markdown version can leave out part of a page or send a reader to a different link. I built markdown-parity-check to compare what the two versions contain.
+- [I rebuilt turva.dev around the report](https://turva.dev/blog/i-rebuilt-turva-dev-around-the-report.md): The updated site puts a sample report beside the service it describes, with evidence, correction owners and acceptance checks visible before purchase.
+- [What 19 identity vendors publish for agents](https://turva.dev/blog/agent-readiness-identity-vendors.md): All 19 identity vendors scored zero of nine on the API, auth, MCP and A2A discovery checks. None read above Level 2. The scan read public sites only.
+- [Two files called auth.md, and they disagree on the field names](https://turva.dev/blog/two-auth-md-dialects.md): Two auth.md conventions use similar language and different field names. This comparison records the mismatch and the limited role of turva.dev's own file.
+- [Thirty-day follow-up: 201 comparable readings from 210 sites](https://turva.dev/blog/thirty-days-after-the-brief.md): A 210-site follow-up cohort produced 201 comparable readings. Four changed level. The observations do not establish an effect from the unsolicited briefs.
+- [What four AI assistants call an agent readiness audit](https://turva.dev/blog/what-ai-assistants-call-an-agent-readiness-audit.md): Of 41 answers to the bare term agent readiness, 18 described an organization's readiness and 13 a website's. Four assistants answered on one day.
+- [Website agent readiness, measured on 567 company sites](https://turva.dev/blog/website-agent-readiness-567-sites.md): Of 567 selected company websites, 485 read Level 1 of 5, 85,5 percent. The sample is a prospecting list, and the scanner's check set changed during the study.
+- [TRACE signs how an agent ran, not what it was allowed to reach](https://turva.dev/blog/trace-runtime-attestation.md): This article examines what a TRACE Trust Record attests to, and why runtime evidence does not itself establish the right permissions or correct decisions.
+- [I scanned thirteen code hosts. Not one served an MCP server card.](https://turva.dev/blog/agent-readiness-code-hosts.md): Fourteen code-host surfaces were scanned on one day. The findings concern public discovery paths, not the full capabilities of each hosting service.
+- [I thought it was a small job](https://turva.dev/blog/i-thought-it-was-a-small-job.md): A seven-day review of the author's own workspace found 367 issues across nine packages. The article records the effort, findings and limits of that work.
+- [My gate could not see a sixth](https://turva.dev/blog/my-gate-could-not-see-a-sixth.md): A passing validation gate missed elements it never expected. The investigation shows why checking required members differs from checking the complete set.
+- [A red reading that measured my own client](https://turva.dev/blog/red-reading-that-measured-my-own-client.md): An MCP request seemed to expose a server regression but selected the wrong compatibility path. The article records how request and response were told apart.
+- [The checks that pass for the wrong reason](https://turva.dev/blog/checks-that-pass-for-the-wrong-reason.md): A link can resolve successfully and still point to the wrong version. This investigation examines checks that pass while validating the wrong target.
+- [Finishing the optional commerce checks](https://turva.dev/blog/finishing-the-optional-commerce-checks.md): A dated implementation note separates discoverable payment declarations from settlement. The scanner checks changed, the settlement boundary did not.
+- [The twin is the page](https://turva.dev/blog/the-twin-is-the-page.md): Two separately maintained versions of the same content drifted apart. This build note explains the move to shared content and the limits of the checks on it.
+- [Every response promised a rate limit. Nothing enforced it.](https://turva.dev/blog/enforcing-the-rate-limit-i-advertised.md): A response header advertised a request limit that no code enforced. The investigation separates a published policy, the code and what a probe can show.
+- [Microsoft said the patches would get bigger. I measured how much bigger.](https://turva.dev/blog/measuring-the-ai-patch-surge.md): A comparison of selected Microsoft security-update datasets examines changes in reported vulnerability counts and severity, with the comparison limits stated.
+- [Reducing secret exposure in coding-agent workflows](https://turva.dev/blog/agent-secret-hygiene.md): Ways to reduce secret exposure when coding agents work with a repository, including credential storage and the permissions around runtime access.
+- [How agent-ready are Finnish B2B sites? I scanned sixteen](https://turva.dev/blog/agent-readiness-finnish-b2b.md): Almost all of sixteen selected Finnish B2B sites read Level 1 of 5, and none read above Level 2. A historical sample, followed by the 567-site study.
+- [When honesty and the checker disagree](https://turva.dev/blog/honesty-and-the-checker.md): An optional credential was both declared and denied in the same metadata. The repair made the description consistent without claiming access it did not grant.
+- [Four AI agents re-checked the guides](https://turva.dev/blog/re-checking-the-guides.md): A dated review of the guides found that source specifications and local claims had moved. The article records corrections and the limits of automated checks.
+- [The page grew, the agent token count did not](https://turva.dev/blog/cheaper-pages-revisited.md): A July measurement compared the token counts of the homepage's HTML and Markdown representations. The result describes that page and measurement date.
+- [Moving the source from GitHub to Codeberg](https://turva.dev/blog/moving-source-to-codeberg.md): The source moved to Codeberg and later returned to GitHub. This dated incident log preserves the sequence and links readers to the current public source.
+- [A free llms.txt validator](https://turva.dev/blog/free-llms-txt-validator.md): The launch note for turva.dev's llms.txt validator explains its original checks. The live tool page carries the current interface and supported checks.
+- [Agent access is now a setting](https://turva.dev/blog/agent-access-is-now-a-setting.md): A July product update illustrates how crawler access, discovery and payment controls can sit at the network edge, before the site's content is reached.
+- [Publishing an ai-catalog.json for agentic discovery](https://turva.dev/blog/publishing-an-ai-catalog.md): A dated implementation log records adding an AI Catalog discovery manifest. Later ARD conventions are explained in the current resource-discovery guide.
+- [What the Open Knowledge Format is, and what it is not](https://turva.dev/blog/open-knowledge-format.md): An early reading of Open Knowledge Format version 0.1 separates the file structure it defines from the semantic promises it leaves open.
+- [What an agent pays to read your site](https://turva.dev/blog/cheaper-pages-for-agents.md): This article examines the publisher's influence on the content a text-based client receives, using a dated HTML-versus-Markdown comparison.
+- [When an agent can prove it is Claude](https://turva.dev/blog/verifiable-agent-identity.md): Signed requests can give evidence of a sender's identity. This dated article separates that evidence from trusting a user-agent string or granting an action.
+- [What makes an AI agent's decisions reliable](https://turva.dev/blog/reliable-agent-decisions.md): Usable inputs and explicit operating limits matter for agent decisions, alongside model uncertainty. The article asks where control and verification belong.
+- [Owning your fediverse identity](https://turva.dev/blog/owning-your-fediverse-identity.md): A build note on separating a public identity domain from the server that hosts the account, and the dependencies that still remain.
+
+## Discovery files
+- [Site search](https://turva.dev/.well-known/search?q=agent-readiness): Keyword search over the pages of this site, answered in Markdown. Put your own words in the q parameter.
+- [Blog feed](https://turva.dev/blog/feed.xml): RSS feed of the blog posts, newest first.
+- [Signatures](https://turva.dev/.well-known/signatures.json): Ed25519 signatures of this file, the MCP server card and the agent manifests.
+- [Signing keys](https://turva.dev/.well-known/jwks.json): The public key set that checks those signatures.
 
 ## Agent endpoints
 - Agent registration: https://turva.dev/auth.md
@@ -800,6 +811,26 @@ The replays ran against mocks. I did not measure the real sync client, real git,
 A delta read covers only what changed. I have not measured whether it left an old edge unread.
 
 The prompt and the package format changed between rounds, and rounds 7 and 8 read only changes, so the eight rounds are not one series under the same conditions.
+
+Updated 2026-12-02. The post gained a Frequently asked section.
+
+## Frequently asked
+
+**How many outside reads were there in rounds 5 to 8?**
+
+Four, all by ChatGPT, from 17 to 25 November 2026. Round 5 read 9 packages with 95 models and round 6 read 16 packages with 158 gradable models. The last two rounds read only what had changed, in 13 packages each.
+
+**Did any of rounds 5 to 8 find a final A claim?**
+
+No. Rounds 3 to 8 had no final A, and rounds 5 to 8 ended with 7, 13, 11 and 8 final B claims. Most claims were C, because a prompt that asks for gaps finds many.
+
+**Do zero refuted claims show that the reader was right?**
+
+No. In an October pair test the verifiers refuted none of 26 claims, and they confirmed 8 of the 25 whose changed fact was false. Their check is weaker than the word confirmed suggests.
+
+**Where did several of the faults sit?**
+
+At the edge of an earlier fix, in rounds 5, 6 and 8. In round 8 a guard that round 7 had fixed for one form of a folder name was still case-sensitive, and Windows treats a folder name with a capital letter as the same folder.
 
 ## Related
 
@@ -1078,6 +1109,30 @@ Between 18 October and 17 November the numbered gates in use went from 25 to 33.
 Updated 2026-11-17. The paragraph on heredoc blocks ended at 15 November, although the log window runs to 16 November. It now includes 16 November.
 
 Corrected 2026-11-17. Several sentences said more than their sources do. Subagent permission questions do reach me, so a gate refuses them to spare me the interruption, not because no one would answer. By default a crashed or timed-out hook lets the call through. A setting can change that. A gate enforces only what it recognizes, and the heredoc gate blocked the instances it recognized. I run 48 parts as a limit I chose, not a measured maximum. The gate change of 1 November took effect on 4 November. The three OWASP publications are now named.
+
+Updated 2026-12-02. The post gained a Frequently asked section.
+
+## Frequently asked
+
+**What does the setup around a coding model contain?**
+
+In my case it is rules, hooks, skills, scripts, memory files and tests. They turn a general model that anyone can use into one that works the way my business works.
+
+**What did a month of gate logs show?**
+
+From 18 October to 16 November the log has 2 963 rows under 25 gate names. Of those rows, 1 013 blocked the call and 309 asked me. Subagents caused 1 860 rows and the main session 1 102.
+
+**Does a block mean a gate prevented harm?**
+
+No. A block measures friction and not harm prevented. The log shows only the instances a gate recognized, and many blocks enforce working rules, such as no heredoc with a doubled backslash and no git in a session.
+
+**How can you tell that a gate still blocks?**
+
+With mutation testing, which breaks one place in the code at a time and checks that some test notices. On 17 November the gate suite had 2 114 mutations and 2 113 were caught. The last one changed the code in a way no test can observe, so I removed it.
+
+**Why does the setup matter when everyone has the same models?**
+
+In my logs the same mistakes come back day after day. My setup is the record of those mistakes, turned into code, so it is hard to copy whole, because each part answers a mistake made in my own work.
 
 ## Related
 
@@ -5983,7 +6038,7 @@ only, as [the measurement post](/blog/cheaper-pages-revisited) records.
 
 Start with the question you need answered. I can audit a website or API and help implement the findings, or support your team over time.
 
-You work directly with me, in writing. I send a first reply within one business day by email or Signal. All prices exclude VAT.
+I'm Erik Rekola, and I run turva.dev as an independent consultant in Tampere, Finland, Business ID 3600281-7. You work directly with me, in writing. I send a first reply within one business day by email or Signal. All prices exclude VAT.
 
 [Choose a starting point](#choose-a-starting-point) [Read a sample audit report](/samples/audit-report)
 
@@ -6396,9 +6451,9 @@ All prices exclude VAT. 25,5% for Finnish customers, reverse charge for business
 
   "/agent-readiness-audit": `# Website and API agent-readiness audit
 
-Can an AI assistant find the right information about your product?
+The audit is a fixed-scope review of your website and API. I check what they make available, whether the published facts agree and what selected AI assistants answer about your product. The report gives you the findings and a correction plan, and one re-scan is included.
 
-I check what your website and API make available, whether the facts agree, and what selected AI assistants answer about your product.
+I'm Erik Rekola, and I run turva.dev as an independent consultant in Tampere, Finland, Business ID 3600281-7.
 
 The audit does not assess an organization's readiness to adopt agents.
 
@@ -8642,7 +8697,13 @@ function buildLlmsFullTxt() {
     // named in V08-21 without moving the parity-tested boundary (Tek-499 F08
     // declined the twin-side fix for exactly that reason).
     const checked = (META_BY_PATH as Record<string, Partial<PageMeta>>)[path] && (META_BY_PATH as Record<string, Partial<PageMeta>>)[path].checked;
-    const body = checked ? content + "\n\nSources checked " + checked + ". Erik Rekola." : content;
+    // Tek-945 (REC-13a): a blog post's page head names the author and the update date outside <main>, as a
+    // guide's names the author and the checked date, so the same line goes into this bundle's copy of a post.
+    const postMeta = (META_BY_PATH as Record<string, Partial<PageMeta>>)[path];
+    const postLine = path.indexOf("/blog/") === 0 && postMeta && postMeta.date
+      ? "Erik Rekola. Published " + postMeta.date + (postMeta.modified && postMeta.modified !== postMeta.date ? ", updated " + postMeta.modified : "") + "."
+      : "";
+    const body = checked ? content + "\n\nSources checked " + checked + ". Erik Rekola." : (postLine ? content + "\n\n" + postLine : content);
     return `<!-- ============================================================
  Source: ${canonical}
  ============================================================ -->
@@ -8697,16 +8758,6 @@ X402-Manifest: https://turva.dev/.well-known/x402
 Mpp: https://turva.dev/.well-known/mpp
 Ucp: https://turva.dev/.well-known/ucp
 Openapi: https://turva.dev/openapi.json
-
-User-agent: FacebookBot
-Disallow: /
-Training: disallowed
-Grounding: disallowed
-
-User-agent: Meta-ExternalAgent
-Disallow: /
-Training: disallowed
-Grounding: disallowed
 `;
 
 const SECURITY_TXT = `Contact: mailto:info@turva.dev
@@ -9142,7 +9193,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.278.1",
+    "version": "3.279.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9285,7 +9336,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"EDygi7ruZKZtPne7lFFdjqZxaElyb0iDjUWpDh_1aj4zXMGApOu3Hx0Qgd-t5otV_-Vh4UMk9LUNQ0E_4IEcAA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"UtfYkU49nAz2Lh4jx_Ccw6bPTVrz19UCGa2uk1dEasoKPLxu8SVNdFNnl9ti7vCjjxDNEBumDGbBhJbDmIfhDg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"EDygi7ruZKZtPne7lFFdjqZxaElyb0iDjUWpDh_1aj4zXMGApOu3Hx0Qgd-t5otV_-Vh4UMk9LUNQ0E_4IEcAA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WgBv-HjG3XUwDFZabYZYmVnJfm6xKBTiObtzAwW1u0vXWFYGlMTrck1zrt7DaWL2mrB5ZsQzVHtWbeRR2iZDDQ\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9464,7 +9515,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.278.1",
+  "version": "3.279.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10175,7 +10226,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-01";
+const SITEMAP_LASTMOD = "2026-12-02";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -10444,7 +10495,7 @@ function buildBlogFeedXml() {
   <channel>
     <title>turva.dev blog</title>
     <link>https://turva.dev/blog</link>
-    <description>Notes on AI agents, and the work of letting them read a site and act on a system safely.</description>
+    <description>${escapeHtml(META_BY_PATH["/blog"].description)}</description>
     <language>en</language>
     <lastBuildDate>${lastBuild}</lastBuildDate>
     <atom:link href="https://turva.dev/blog/feed.xml" rel="self" type="application/rss+xml" />
@@ -10473,6 +10524,7 @@ const META_BY_PATH = {
     title: "Four more outside reads of my TLA+ models · turva.dev",
     description: "Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.",
     date: "2026-11-29",
+    modified: "2026-12-02",
     kind: "Lab notes",
     image: "/og-four-more-outside-reads-of-my-tla-plus-models.jpg",
     imageAlt: "turva.dev card: Four more outside reads of my TLA+ models, a lab note on review rounds 5 to 8 and their fix chains.",
@@ -10497,9 +10549,10 @@ const META_BY_PATH = {
   },
   "/blog/everyone-has-the-same-models": {
     title: "Everyone has the same models. My harness is the difference. · turva.dev",
+    titleTag: "Everyone has the same models, but not my setup · turva.dev",
     description: "The models are the same for anyone, and I think the edge is the harness around them. Here is a month of my Claude Code gate logs and how blocks were answered.",
     date: "2026-11-17",
-    modified: "2026-11-17",
+    modified: "2026-12-02",
     kind: "Lab notes",
     image: "/og-everyone-has-the-same-models.jpg",
     imageAlt: "turva.dev blog card: Everyone has the same models. My harness is the difference. A month of gate logs and how the blocks were answered.",
@@ -10716,6 +10769,7 @@ const META_BY_PATH = {
   },
   "/blog/website-agent-readiness-567-sites": {
     title: "Website agent readiness, measured on 567 company sites · turva.dev",
+    titleTag: "Agent readiness of 567 company websites · turva.dev",
     description: "Of 567 selected company websites, 485 read Level 1 of 5, 85,5 percent. The sample is a prospecting list, and the scanner's check set changed during the study.",
     date: "2026-09-03",
     kind: "Research",
@@ -10827,6 +10881,7 @@ const META_BY_PATH = {
   },
   "/blog/agent-readiness-finnish-b2b": {
     title: "How agent-ready are Finnish B2B sites? I scanned sixteen · turva.dev",
+    titleTag: "How agent-ready are sixteen Finnish B2B sites? · turva.dev",
     description: "Almost all of sixteen selected Finnish B2B sites read Level 1 of 5, and none read above Level 2. A historical sample, followed by the 567-site study.",
     date: "2026-07-07",
     kind: "Research",
@@ -11169,6 +11224,7 @@ const META_BY_PATH = {
   },
   "/guides/get-cited-by-ai-assistants": {
     title: "Make your website easier for AI assistants to find and cite · turva.dev",
+    titleTag: "Help AI assistants find and cite your website · turva.dev",
     checked: "2026-11-03",
     description: "Clear, accessible content and consistent facts help retrieval systems understand a site.",
     image: "/og-guide-get-cited-by-ai-assistants.jpg",
@@ -11198,7 +11254,7 @@ function buildMetaBlock(pathname: string, canonicalUrl: string) {
   const ogImage = "https://turva.dev" + (m.image || "/og.jpg");
   let articleMeta = "";
   if (isArticle) {
-    articleMeta = `\n<meta property="article:author" content="https://www.linkedin.com/in/erikrekola/" />\n<meta property="article:section" content="${pathname.startsWith("/blog/") ? "Blog" : "Guides"}" />`;
+    articleMeta = `\n<meta property="article:author" content="https://turva.dev/company" />\n<meta property="article:section" content="${pathname.startsWith("/blog/") ? "Blog" : "Guides"}" />`;
     if (m.date) {
       articleMeta += `\n<meta property="article:published_time" content="${m.date}" />\n<meta property="article:modified_time" content="${m.modified || m.date}" />`;
     }
@@ -11240,8 +11296,8 @@ const PRICE_VALID_UNTIL = "2027-06-30";
 // The Service node with its AggregateOffer and OfferCatalog is one constant because two
 // pages carry it: the home page inside SCHEMA_HOME and /services inside its own graph. A
 // second copy would be a second price list, and verify.mts reads this one against facts.json.
-const SCHEMA_SERVICE = `{"@type":"Service","@id":"https://turva.dev/#service","name":"Agent-readiness audits and advisory","provider":{"@id":"https://turva.dev/#business"},"serviceType":"Agent-readiness consulting","areaServed":{"@type":"Place","name":"Worldwide"},"availableChannel":{"@type":"ServiceChannel","serviceUrl":"https://turva.dev/services","availableLanguage":["en","fi"]},"offers":{"@type":"AggregateOffer","priceCurrency":"EUR","lowPrice":"1500","highPrice":"4300","offerCount":"3","availability":"https://schema.org/InStock","url":"https://turva.dev/services","priceValidUntil":"${PRICE_VALID_UNTIL}"},"hasOfferCatalog":{"@type":"OfferCatalog","name":"turva.dev services with a fixed price","itemListElement":[
-{"@type":"Offer","name":"Audit","description":"Fixed scope, delivered within two weeks of the agreed written kickoff. An independent scanner runs against the site or API and is recorded check by check, plus manual review of /.well-known/ manifests, JSON-LD, head metadata and whether published facts agree, and a documented question set put to several AI assistants. Written findings with evidence, a correction plan ordered by impact with acceptance checks, one round of written follow-up questions submitted within 14 calendar days of the report and answered within five business days, and one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. The written scope agreed before kickoff sets how many questions that round covers. The audit covers up to two targets named in the written scope, at one fixed price.","url":"https://turva.dev/agent-readiness-audit","price":"4300","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"PriceSpecification","price":"4300","priceCurrency":"EUR","valueAddedTaxIncluded":false,"description":"€4,300 fixed price, delivered within two weeks of the agreed written kickoff. VAT (25,5%) added per Finnish law."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Agent-readiness audit"},"addOn":{"@type":"Offer","name":"Audit fix implementation","description":"Exactly the fixes the audit report lists. Sold only with the audit: bought with it, with its report, or after the report and before implementation starts, and only when the required access, an edge runtime in front of your origin, deployment access and any other access the listed fixes require such as DNS, is arranged in advance. If that access cannot be arranged, the add-on is not sold and the report still carries the correction instructions.","price":"499","priceCurrency":"EUR","priceSpecification":{"@type":"PriceSpecification","price":"499","priceCurrency":"EUR","valueAddedTaxIncluded":false},"itemOffered":{"@type":"Service","name":"Audit fix implementation"}}},
+const SCHEMA_SERVICE = `{"@type":"Service","@id":"https://turva.dev/#service","name":"Agent-readiness audits and advisory","provider":{"@id":"https://turva.dev/#business"},"serviceType":"Agent-readiness consulting","areaServed":{"@type":"Place","name":"Worldwide"},"availableChannel":{"@type":"ServiceChannel","serviceUrl":"https://turva.dev/services","availableLanguage":["en","fi"]},"offers":{"@type":"AggregateOffer","priceCurrency":"EUR","lowPrice":"1500","highPrice":"4300","offerCount":3,"availability":"https://schema.org/InStock","url":"https://turva.dev/services","priceValidUntil":"${PRICE_VALID_UNTIL}"},"hasOfferCatalog":{"@type":"OfferCatalog","name":"turva.dev services with a fixed price","itemListElement":[
+{"@type":"Offer","name":"Audit","description":"Fixed scope, delivered within two weeks of the agreed written kickoff. An independent scanner runs against the site or API and is recorded check by check, plus manual review of /.well-known/ manifests, JSON-LD, head metadata and whether published facts agree, and a documented question set put to several AI assistants. Written findings with evidence, a correction plan ordered by impact with acceptance checks, one round of written follow-up questions submitted within 14 calendar days of the report and answered within five business days, and one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. The written scope agreed before kickoff sets how many questions that round covers. The audit covers up to two targets named in the written scope, at one fixed price.","url":"https://turva.dev/agent-readiness-audit","price":"4300","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"PriceSpecification","price":"4300","priceCurrency":"EUR","valueAddedTaxIncluded":false,"description":"€4,300 fixed price, delivered within two weeks of the agreed written kickoff. VAT (25,5%) added per Finnish law."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Agent-readiness audit"},"addOn":{"@type":"Offer","name":"Audit fix implementation","description":"Exactly the fixes the audit report lists. Sold only with the audit: bought with it, with its report, or after the report and before implementation starts, and only when the required access, an edge runtime in front of your origin, deployment access and any other access the listed fixes require such as DNS, is arranged in advance. If that access cannot be arranged, the add-on is not sold and the report still carries the correction instructions.","price":"499","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","availability":"https://schema.org/InStock","url":"https://turva.dev/agent-readiness-audit","priceSpecification":{"@type":"PriceSpecification","price":"499","priceCurrency":"EUR","valueAddedTaxIncluded":false},"itemOffered":{"@type":"Service","name":"Audit fix implementation"}}},
 {"@type":"Offer","name":"Advisory","description":"Monthly retainer, async-only. Monthly re-scan and score delta report, a monthly AI-visibility delta across the same assistants, written review of shipped work within one business day up to four reviews a month, roadmap input, a monthly written summary within five business days after the month ends and a quarterly summary of measured changes within five business days after every third service month. Minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged. After the minimum, the retainer runs month to month and either party can end it by email before the next month starts.","url":"https://turva.dev/services","price":"3000","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"UnitPriceSpecification","price":"3000","priceCurrency":"EUR","valueAddedTaxIncluded":false,"unitCode":"MON","unitText":"month","description":"€3,000 per month, retainer-based. Minimum three months commitment, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Agent-readiness advisory"}},
 {"@type":"Offer","name":"Implementation","description":"Hands-on work on the fixes the audit identified, or new agent-ready infrastructure. Edge workers, well-known manifests, JSON-LD generators, ai.txt and llms.txt authoring. A separately scoped day excludes DNS changes, tool declarations inside your application and agent payment flows. An MCP server is a separate engagement.","url":"https://turva.dev/services","price":"1500","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"UnitPriceSpecification","price":"1500","priceCurrency":"EUR","valueAddedTaxIncluded":false,"unitCode":"DAY","unitText":"day","description":"€1,500 per day. Scoped per task."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Implementation work"}}
 ]}}`;
@@ -11251,9 +11307,10 @@ const ORG_SAME_AS = ["https://tietopalvelu.ytj.fi/yritys/3600281-7", "https://ww
 
 const SCHEMA_HOME = `<script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://turva.dev/#business","name":"turva.dev","url":"https://turva.dev/","image":"https://turva.dev/og.jpg","logo":"https://turva.dev/logo.png","description":"Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.","taxID":"3600281-7","vatID":"FI36002817","email":"info@turva.dev","areaServed":{"@type":"Place","name":"Worldwide"},"address":{"@type":"PostalAddress","addressLocality":"Tampere","addressCountry":"FI"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"info@turva.dev","availableLanguage":["English","Finnish"]},"founder":{"@id":"https://turva.dev/#person"},"sameAs":${JSON.stringify(ORG_SAME_AS)}},
+{"@type":"Organization","@id":"https://turva.dev/#business","name":"turva.dev","url":"https://turva.dev/","image":"https://turva.dev/og.jpg","logo":"https://turva.dev/logo.png","description":"Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.","taxID":"3600281-7","vatID":"FI36002817","email":"info@turva.dev","areaServed":{"@type":"Place","name":"Worldwide"},"address":{"@type":"PostalAddress","addressLocality":"Tampere","addressCountry":"FI"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"info@turva.dev","availableLanguage":["en","fi"]},"founder":{"@id":"https://turva.dev/#person"},"sameAs":${JSON.stringify(ORG_SAME_AS)}},
 {"@type":"Person","@id":"https://turva.dev/#person","name":"Erik Rekola","jobTitle":"Agent-readiness consultant","description":"Founder of turva.dev, an independent agent-readiness audit and advisory business in Tampere, Finland.","url":"https://turva.dev/company","worksFor":{"@id":"https://turva.dev/#business"},"sameAs":["https://www.linkedin.com/in/erikrekola/","https://github.com/erekola","https://www.wikidata.org/wiki/Q140276321","https://social.turva.dev/@erik","https://gravatar.com/erekola"]},
 {"@type":"WebSite","@id":"https://turva.dev/#website","url":"https://turva.dev/","name":"turva.dev","publisher":{"@id":"https://turva.dev/#business"},"inLanguage":"en"},
+{"@type":"WebPage","@id":"https://turva.dev/#webpage","url":"https://turva.dev/","name":"Agent-readiness audits for websites and APIs","isPartOf":{"@id":"https://turva.dev/#website"},"about":{"@id":"https://turva.dev/#business"},"inLanguage":"en"},
 ${SCHEMA_SERVICE},
 {"@type":"FAQPage","@id":"https://turva.dev/#faq","inLanguage":"en","mainEntity":[
 ${jsonLdSafe(mdFaqBlocks("/", "Frequently asked").pairs.map((p) => `{"@type":"Question","name":${JSON.stringify(mdFaqPlain(p.q))},"acceptedAnswer":{"@type":"Answer","text":${JSON.stringify(mdFaqPlain(p.a))}}}`).join(",\n"))}
@@ -11278,7 +11335,7 @@ function appendAgentLinks(headers: Headers) {
   headers.append("Link", '</.well-known/security.txt>; rel="security-txt"; type="text/plain"');
   headers.append("Link", '</.well-known/ai.txt>; rel="ai-policy"; type="text/plain"');
   headers.append("Link", '</robots.txt>; rel="robots"; type="text/plain"');
-  headers.append("Link", '<https://www.linkedin.com/in/erikrekola/>; rel="author"');
+  headers.append("Link", '<https://turva.dev/company>; rel="author"');
   headers.append("Link", '</legal>; rel="license"');
   headers.append("Link", '</.well-known/oauth-authorization-server>; rel="oauth-authorization-server"; type="application/json"');
   headers.append("Link", '</.well-known/oauth-protected-resource>; rel="oauth-protected-resource"; type="application/json"');
@@ -11294,6 +11351,25 @@ function appendAgentLinks(headers: Headers) {
 }
 
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="13" stroke="#5DF18F" stroke-width="2.4"/><path d="M10.5 16.4l3.6 3.6 7.2-7.6" stroke="#5DF18F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+// Tek-945 (REC-18): the web app manifest, linked from every page head next to the icons. The colors are the
+// site's own: #0A1316 is the dark ground of the pages and of their theme-color meta tag. The pages are not an
+// installable app, so display stays "browser".
+const SITE_WEBMANIFEST = JSON.stringify({
+  "name": "turva.dev",
+  "short_name": "turva.dev",
+  "description": "Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#0A1316",
+  "theme_color": "#0A1316",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}, null, 2);
 
 // 405 for a method the route does not serve. Round 16 (S1-1, C1-2, C5-20, C7-2, measured
 // 2026-09-03): until v3.115.0 every GET route answered POST, PUT, DELETE and PATCH with the
@@ -11415,9 +11491,10 @@ function serve404(pathname: string, request?: Request | null) {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0A1316" />
 <meta name="robots" content="noindex" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'><circle cx='16' cy='16' r='13' stroke='%235DF18F' stroke-width='2.4'/><path d='M10.5 16.4l3.6 3.6 7.2-7.6' stroke='%235DF18F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://turva.dev/logo.png" />
 <link rel="apple-touch-icon" href="https://turva.dev/logo.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="alternate" type="application/rss+xml" title="turva.dev blog" href="https://turva.dev/blog/feed.xml" />
 <title>Page not found · turva.dev</title>
 <script src="/nav.js" defer></script>
@@ -12503,16 +12580,17 @@ function buildGuideJsonLd(pathname: string, canonicalUrl: string) {
   const isBlogHub = pathname === "/blog";
   const article: { [k: string]: any } = {
     "@context": "https://schema.org",
-    "@type": pathname === "/guides" ? "CollectionPage" : (isGuide ? "TechArticle" : (isBlogPost ? "BlogPosting" : (isBlogHub ? "Blog" : (pathname === "/company" ? "AboutPage" : "WebPage")))),
+    "@type": pathname === "/guides" ? "CollectionPage" : (isGuide ? "TechArticle" : (isBlogPost ? "BlogPosting" : (isBlogHub ? "Blog" : (pathname === "/company" ? "AboutPage" : (pathname === "/contact" ? "ContactPage" : "WebPage"))))),
     "headline": headline,
     "description": m.description,
     "url": url,
     "image": { "@type": "ImageObject", "url": "https://turva.dev" + (m.image || "/og.jpg"), "width": 1200, "height": 630 },
     "inLanguage": "en",
-    "author": { "@type": "Person", "@id": "https://turva.dev/#person", "name": "Erik Rekola", "url": "https://turva.dev/company", "sameAs": ["https://www.wikidata.org/wiki/Q140276321", "https://www.linkedin.com/in/erikrekola/", "https://github.com/erekola", "https://social.turva.dev/@erik", "https://gravatar.com/erekola"] },
-    "publisher": { "@type": "Organization", "@id": "https://turva.dev/#business", "name": "turva.dev", "url": "https://turva.dev/", "sameAs": ORG_SAME_AS },
-    "isPartOf": { "@type": "WebSite", "name": "turva.dev", "url": "https://turva.dev/" },
-    ...(isBlogPost ? {} : { "about": "agent-readiness" }),
+    // Tek-945: on /company the Person is defined once, as mainEntity below, so the author is a bare reference there.
+    "author": pathname === "/company" ? { "@id": "https://turva.dev/#person" } : { "@type": "Person", "@id": "https://turva.dev/#person", "name": "Erik Rekola", "url": "https://turva.dev/company", "sameAs": ["https://www.wikidata.org/wiki/Q140276321", "https://www.linkedin.com/in/erikrekola/", "https://github.com/erekola", "https://social.turva.dev/@erik", "https://gravatar.com/erekola"] },
+    "publisher": { "@type": "Organization", "@id": "https://turva.dev/#business", "name": "turva.dev", "url": "https://turva.dev/", "logo": "https://turva.dev/logo.png", "sameAs": ORG_SAME_AS },
+    "isPartOf": { "@type": "WebSite", "@id": "https://turva.dev/#website", "name": "turva.dev", "url": "https://turva.dev/" },
+    ...(isBlogPost ? {} : { "about": { "@type": "Thing", "name": "Agent readiness" } }),
     // The company page is the page about the person behind the business: it is an AboutPage and
     // names that person as its main entity, with the same @id, url and sameAs as the home graph.
     ...(pathname === "/company" ? { "mainEntity": { "@type": "Person", "@id": "https://turva.dev/#person", "name": "Erik Rekola", "jobTitle": "Agent-readiness consultant", "description": "Founder of turva.dev, an independent agent-readiness audit and advisory business in Tampere, Finland.", "url": "https://turva.dev/company", "worksFor": { "@id": "https://turva.dev/#business" }, "sameAs": ["https://www.linkedin.com/in/erikrekola/", "https://github.com/erekola", "https://www.wikidata.org/wiki/Q140276321", "https://social.turva.dev/@erik", "https://gravatar.com/erekola"] } } : {})
@@ -12524,7 +12602,8 @@ function buildGuideJsonLd(pathname: string, canonicalUrl: string) {
     // beside the publication date; verify.mts derives it from the twin and fails on drift.
     article.dateModified = m.modified || m.date;
   }
-  if (isGuide || isBlogPost) {
+  // Tek-945: the /guides hub is the page itself, so a mainEntityOfPage that points at its own URL says nothing.
+  if ((isGuide && pathname !== "/guides") || isBlogPost) {
     article.mainEntityOfPage = { "@type": "WebPage", "@id": url };
     // lastReviewed is a schema.org WebPage property: the date the content of the page was last
     // reviewed for accuracy. A guide's checked date is exactly that, so it sits on the WebPage and
@@ -12538,6 +12617,7 @@ function buildGuideJsonLd(pathname: string, canonicalUrl: string) {
       const pmH1 = (PAGE_MARKDOWN[k as keyof typeof PAGE_MARKDOWN] || "").match(/^# (.+)$/m);
       const item: { [k: string]: any } = { "@type": "BlogPosting", "headline": pmH1 ? pmH1[1].trim() : (pm.title || "").replace(/ [|\u00B7] turva\.dev$/, ""), "url": "https://turva.dev" + k };
       if (pm.date) { item.datePublished = pm.date; item.dateModified = pm.modified || pm.date; }
+      item.author = { "@id": "https://turva.dev/#person" };
       return item;
     });
     if (posts.length) article.blogPost = posts;
@@ -12567,6 +12647,7 @@ function buildGuidesFaqJsonLd() {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "inLanguage": "en",
+    "@id": "https://turva.dev/guides#faq",
     "mainEntity": mdFaqBlocks("/guides", "Frequently asked").pairs.map((item) => ({
       "@type": "Question",
       "name": mdFaqPlain(item.q),
@@ -12586,6 +12667,8 @@ ${json}
 // (the homepage and /guides do not go through here), against the twins that carry a
 // Frequently asked section. A page in the twins and in neither list fails the run.
 const GUIDE_PAGE_FAQ = {
+  "/blog/four-more-outside-reads-of-my-tla-plus-models": mdFaqBlocks("/blog/four-more-outside-reads-of-my-tla-plus-models", "Frequently asked").pairs,
+  "/blog/everyone-has-the-same-models": mdFaqBlocks("/blog/everyone-has-the-same-models", "Frequently asked").pairs,
   "/blog/finnish-health-sites-and-ai-training": mdFaqBlocks("/blog/finnish-health-sites-and-ai-training", "Frequently asked").pairs,
   "/blog/my-agents-notes-were-already-a-graph": mdFaqBlocks("/blog/my-agents-notes-were-already-a-graph", "Frequently asked").pairs,
   "/blog/why-i-back-up-every-night": mdFaqBlocks("/blog/why-i-back-up-every-night", "Frequently asked").pairs,
@@ -12960,7 +13043,7 @@ function serveGuideHtml(pathname: string, canonicalUrl: string) {
   const meta: Partial<PageMeta> = META_BY_PATH[pathname as keyof typeof META_BY_PATH] || {};
   const twinDate = (aliased.match(/<p class="date">(\d{4}-\d{2}-\d{2})<\/p>/) || [])[1];
   const byline = navSection === "/blog" && twinDate
-    ? `<p class="date">Erik Rekola${meta.modified && meta.modified !== twinDate ? ` &middot; updated ${meta.modified}` : ""}</p>\n`
+    ? `<p class="date"><a href="/company">Erik Rekola</a>${meta.modified && meta.modified !== twinDate ? ` &middot; updated <time datetime="${meta.modified}">${meta.modified}</time>` : ""}</p>\n`
     : "";
   // Guides carry no date line in the twin. Since 2026-09-06 (the whole-site review, item 6)
   // META_BY_PATH.checked is the day the guide was last read against its primary sources, and
@@ -12970,7 +13053,7 @@ function serveGuideHtml(pathname: string, canonicalUrl: string) {
   // property that names exactly this, and datePublished and dateModified stay off the guides.
   // Since 3.260.6 the head also names the author, in the form of the blog byline above.
   const checkedLine = navSection === "/guides" && meta.checked
-    ? `<p class="date">Erik Rekola &middot; Sources checked ${meta.checked}</p>\n`
+    ? `<p class="date"><a href="/company">Erik Rekola</a> &middot; Sources checked <time datetime="${meta.checked}">${meta.checked}</time></p>\n`
     : "";
   const pageHead = crumb || byline || checkedLine ? `<div class="pagehead">\n${crumb}${byline}${checkedLine}</div>\n` : "";
   const withChecked = aliased;
@@ -13012,9 +13095,10 @@ function serveGuideHtml(pathname: string, canonicalUrl: string) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0A1316" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'><circle cx='16' cy='16' r='13' stroke='%235DF18F' stroke-width='2.4'/><path d='M10.5 16.4l3.6 3.6 7.2-7.6' stroke='%235DF18F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://turva.dev/logo.png" />
 <link rel="apple-touch-icon" href="https://turva.dev/logo.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="alternate" type="application/rss+xml" title="turva.dev blog" href="https://turva.dev/blog/feed.xml" />
 ${metaBlock}
 ${jsonLd}
@@ -13062,6 +13146,7 @@ ${TOC_SUB_CSS}
 .pagehead{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:clamp(28px,4vw,44px) clamp(24px,5vw,72px) 1.2rem;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.35rem 1.5rem;}
 .pagehead + main{padding-top:0;}
 .pagehead .crumb,.pagehead p.date{margin:0;}
+.pagehead p.date a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
 .pagehead p.date{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;color:#9AA3A0;}
 main.has-next{padding-bottom:0;}
 .pagefoot{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:0 clamp(24px,5vw,72px) 3.5rem;}
@@ -13198,9 +13283,10 @@ function serveHomeHtml(canonicalUrl: string) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0A1316" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'><circle cx='16' cy='16' r='13' stroke='%235DF18F' stroke-width='2.4'/><path d='M10.5 16.4l3.6 3.6 7.2-7.6' stroke='%235DF18F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://turva.dev/logo.png" />
 <link rel="apple-touch-icon" href="https://turva.dev/logo.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="alternate" type="application/rss+xml" title="turva.dev blog" href="https://turva.dev/blog/feed.xml" />
 ${metaBlock}
 ${SCHEMA_HOME}
@@ -13703,9 +13789,10 @@ function cardPageHead(metaBlock: string, jsonLd: string, canonicalUrl: string, e
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#0A1316" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'><circle cx='16' cy='16' r='13' stroke='%235DF18F' stroke-width='2.4'/><path d='M10.5 16.4l3.6 3.6 7.2-7.6' stroke='%235DF18F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://turva.dev/logo.png" />
 <link rel="apple-touch-icon" href="https://turva.dev/logo.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <link rel="alternate" type="application/rss+xml" title="turva.dev blog" href="https://turva.dev/blog/feed.xml" />
 ${metaBlock}
 ${jsonLd}
@@ -13946,6 +14033,7 @@ function briefHtmlPage(rec: BriefRec, canonicalUrl: string) {
 <meta name="twitter:image:alt" content="turva.dev" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://turva.dev/logo.png" />
 <link rel="apple-touch-icon" href="https://turva.dev/logo.png" />
+<link rel="manifest" href="/site.webmanifest" />
 ${WEBMCP_SCRIPT}
 <script src="/nav.js" defer></script>
 <link rel="alternate" href="${canonicalUrl}.md" type="text/markdown" />
@@ -17399,11 +17487,11 @@ ${cardPageNav("/llms-txt-validator")}
     <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${error ? (inputRejected ? ' aria-invalid="true"' : "") + ' aria-describedby="vurl-err"' : ""} required>
     <button type="submit">Check llms.txt</button>
   </form>
-  <p class="fine"><a href="/llms-txt-validator?url=turva.dev">Try it with turva.dev</a></p>
+  <p class="fine"><a href="/llms-txt-validator?url=turva.dev" rel="nofollow">Try it with turva.dev</a></p>
   ${resultHtml}
   <section class="sec" id="how-to-use-it"><h2>How to use it</h2><ul>
     <li>In a browser: enter a domain in the field above.</li>
-    <li>Without typing anything: <a href="/llms-txt-validator?url=turva.dev">run the checks against this site's own file</a>.</li>
+    <li>Without typing anything: <a href="/llms-txt-validator?url=turva.dev" rel="nofollow">run the checks against this site's own file</a>.</li>
     <li>As an agent: <code>GET https://turva.dev/llms-txt-validator?url=example.com</code> with <code>Accept: application/json</code>.</li>
   </ul>
   <p>The browser page and the JSON response run the same checks, listed below.</p></section>
@@ -19320,12 +19408,21 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   if (pathLower === "/sitemap.xml") return serveStatic(getSitemapXml(), "application/xml; charset=utf-8", "agent-api");
   if (pathLower === "/blog/feed.xml") return serveStatic(getBlogFeedXml(), "application/rss+xml; charset=utf-8", "agent-api");
   if (pathLower === "/llms.txt") return serveStatic(LLMS_TXT, "text/plain; charset=utf-8", "agent-api", "en");
-  if (pathLower === "/llms-full.txt") return serveStatic(getLlmsFullTxt(), "text/plain; charset=utf-8", "agent-api", "en");
+  if (pathLower === "/llms-full.txt") {
+    // Tek-945 (REC-04): the bundle repeats every page, so a search engine indexing it would show the same text twice.
+    // Agents still read it freely; noindex only asks search crawlers to leave it out of their index.
+    const full = serveStatic(getLlmsFullTxt(), "text/plain; charset=utf-8", "agent-api", "en");
+    full.headers.set("X-Robots-Tag", "noindex");
+    return full;
+  }
   if (pathLower === "/.well-known/ai.txt" || pathLower === "/ai.txt") {
     return serveStatic(AI_TXT, "text/plain; charset=utf-8", "agent-api");
   }
   if (pathLower === "/favicon.ico" || pathLower === "/favicon.svg") {
     return serveStatic(FAVICON_SVG, "image/svg+xml; charset=utf-8", "agent-api");
+  }
+  if (pathLower === "/site.webmanifest") {
+    return serveStatic(SITE_WEBMANIFEST, "application/manifest+json; charset=utf-8", "agent-api");
   }
 
   // Every page is rendered by the worker and static assets (og.jpg) come from

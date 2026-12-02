@@ -225,19 +225,21 @@ test("Tek-730 C: a guide carries its checked date as lastReviewed on the WebPage
   for (const g of guides) {
     const page = await mainPage(g);
     assert.equal(page["@type"], "TechArticle", g);
-    const shown = (await (await worker.fetch(new Request("https://turva.dev" + g), env)).text()).match(/Sources checked (\d{4}-\d{2}-\d{2})/);
+    const shown = (await (await worker.fetch(new Request("https://turva.dev" + g), env)).text()).match(/Sources checked <time datetime="[^"]+">(\d{4}-\d{2}-\d{2})<\/time>/);
     assert.ok(shown, g + " shows a Sources checked line");
     assert.deepEqual(page.mainEntityOfPage, { "@type": "WebPage", "@id": "https://turva.dev" + g, "lastReviewed": shown![1] }, g);
     assert.equal(page.lastReviewed, undefined, g + ": lastReviewed is not on the TechArticle");
     assert.equal(page.datePublished, undefined, g);
     assert.equal(page.dateModified, undefined, g);
-    assert.equal(page.about, "agent-readiness", g);
+    assert.deepEqual(page.about, { "@type": "Thing", "name": "Agent readiness" }, g);
+    assert.deepEqual(page.isPartOf["@id"], "https://turva.dev/#website", g);
   }
 });
 
 test("Tek-730 C: the guides hub and the blog posts get no lastReviewed", async () => {
   const hub = await mainPage("/guides");
   assert.equal(hub["@type"], "CollectionPage");
+  assert.equal(hub.mainEntityOfPage, undefined, "the hub does not point at itself as its main page (Tek-945)");
   assert.equal(JSON.stringify(hub).includes("lastReviewed"), false);
   const post = await mainPage("/blog/tla-plus-in-numbers");
   assert.equal(post["@type"], "BlogPosting");

@@ -226,13 +226,13 @@ test("the article frame sits outside <main>: back link, frame dates and next ste
   assert.ok(gm.includes("<h1>llms.txt explained</h1>"), "the guide's main holds the article");
   for (const frame of ['class="crumb"', "Sources checked", 'class="next"']) assert.ok(!gm.includes(frame), "not inside the guide's main: " + frame);
   // 2026-11-22 (3.260.6): the guide's page head names the author before the checked date, as the blog byline does.
-  assert.match(guide, /<div class="pagehead">\n<p class="crumb"><a href="\/guides">&#8249; all guides<\/a><\/p>\n<p class="date">Erik Rekola &middot; Sources checked \d{4}-\d{2}-\d{2}<\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "back link and checked date in the page head");
+  assert.match(guide, /<div class="pagehead">\n<p class="crumb"><a href="\/guides">&#8249; all guides<\/a><\/p>\n<p class="date"><a href="\/company">Erik Rekola<\/a> &middot; Sources checked <time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time><\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "back link and checked date in the page head");
   assert.match(guide, /<\/main>\n<div class="pagefoot"><aside class="next"><p>/, "the next step follows main");
   const post = await (await get("/blog/html-and-markdown-can-disagree")).text();
   const pm = mainOf(post);
   for (const frame of ['class="crumb"', "Erik Rekola"]) assert.ok(!pm.includes(frame), "not inside the post's main: " + frame);
   assert.match(pm, /<h1>HTML and Markdown can disagree<\/h1>\n<p class="date">2026-09-12<\/p>/, "the twin's bare date line stays under the H1 as the twin has it");
-  assert.match(post, /<div class="pagehead">\n<p class="crumb"><a href="\/blog">&#8249; all posts<\/a><\/p>\n<p class="date">Erik Rekola(?: &middot; updated \d{4}-\d{2}-\d{2})?<\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "the author is in the page head");
+  assert.match(post, /<div class="pagehead">\n<p class="crumb"><a href="\/blog">&#8249; all posts<\/a><\/p>\n<p class="date"><a href="\/company">Erik Rekola<\/a>(?: &middot; updated <time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time>)?<\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "the author is in the page head");
   // Tek-805 (2026-11-11): a post closes with one next step outside main, as a guide does.
   assert.ok(!pm.includes('class="next"'), "not inside the post's main: the next step");
   assert.match(post, /<\/main>\n<div class="pagefoot"><aside class="next"><p>Need this checked on your own site\? <a class="btn-ghost" href="\/agent-readiness-audit">/, "the next step follows the post's main");
@@ -1009,6 +1009,7 @@ const DOCUMENTED_ROUTES: [string, number, RegExp][] = [
   ["/.well-known/openapi.json", 200, /application\/json/],
   ["/favicon.ico", 200, /image\/svg\+xml/],
   ["/favicon.svg", 200, /image\/svg\+xml/],
+  ["/site.webmanifest", 200, /application\/manifest\+json/],
   // Eight more paths endpoints.md lists as resolving. Status and type are read from the matching
   // branches of src/worker.ts: the .json aliases of the AP2 and ACP manifests, the A2A card under
   // /a2a/, the revocation instructions, the well-known alias of the PGP key and the registry
@@ -1076,6 +1077,33 @@ async function unresolvedEndpointsDocRoutes(doc: string): Promise<{ checked: num
   }
   return { checked, broken };
 }
+
+test("Tek-945: /site.webmanifest is a web app manifest with the site's colors and icons, and every page head links it with an encoded favicon", async () => {
+  const r = await get("/site.webmanifest");
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get("content-type") || "", /^application\/manifest\+json/);
+  const m = JSON.parse(await r.text());
+  assert.equal(m.name, "turva.dev");
+  assert.equal(m.start_url, "/");
+  assert.equal(m.display, "browser");
+  assert.match(m.background_color, /^#[0-9A-Fa-f]{6}$/);
+  assert.match(m.theme_color, /^#[0-9A-Fa-f]{6}$/);
+  assert.deepEqual(m.icons.map((i: { src: string; sizes: string; type: string }) => [i.src, i.sizes, i.type]),
+    [["/favicon.svg", "any", "image/svg+xml"], ["/logo.png", "512x512", "image/png"]]);
+  for (const p of ["/", "/contact", "/services", "/guides/llms-txt", "/blog/tla-plus-in-numbers"]) {
+    const html = await (await get(p)).text();
+    assert.ok(html.includes('<link rel="manifest" href="/site.webmanifest" />'), p + " links the manifest");
+    for (const m2 of html.matchAll(/<link rel="icon"[^>]*href="(data:[^"]*)"/g)) assert.ok(!/[<>]/.test(m2[1]), p + ": the favicon data URI holds no raw angle bracket");
+  }
+});
+
+test("Tek-945: /llms-full.txt asks search crawlers not to index it and names a post's author and dates; robots.txt and ai.txt block no Meta crawler", async () => {
+  const r = await get("/llms-full.txt");
+  assert.equal(r.headers.get("x-robots-tag"), "noindex");
+  assert.match(await r.text(), /\nErik Rekola\. Published \d{4}-\d{2}-\d{2}(?:, updated \d{4}-\d{2}-\d{2})?\./);
+  assert.equal((await get("/llms.txt")).headers.get("x-robots-tag"), null, "llms.txt stays indexable");
+  for (const p of ["/robots.txt", "/ai.txt"]) assert.doesNotMatch(await (await get(p)).text(), /FacebookBot|Meta-ExternalAgent/, p);
+});
 
 test("P8: every route that docs/endpoints.md lists resolves in the Worker", async () => {
   const doc = readFileSync(new URL("../../docs/endpoints.md", import.meta.url), "utf8");
@@ -1805,7 +1833,8 @@ test("K24 W2-1: every URL in ai.txt resolves and its Disallow agents equal the r
       seenRule = true;
     }
   }
-  assert.ok(aiAgents.length > 0, "ai.txt must block at least one robot");
+  // Tek-945 (Erik 2026-12-02): no robot is blocked any more, so an empty pair of lists is the valid state; the two
+  // lists still have to be equal, which the deepEqual below keeps.
   assert.deepEqual(aiAgents.slice().sort(), robotsAgents.slice().sort(),
     "ai.txt and robots.txt must block the same user-agents");
 });
@@ -1832,7 +1861,7 @@ test("K24 W2-2: /blog/feed.xml carries the blog posts in the served /blog order,
   const days = posts.map((p) => p.date);
   for (const p of posts) {
     const html = await (await get(p.link.replace("https://turva.dev", ""))).text();
-    const upd = html.match(/Erik Rekola &middot; updated (\d{4}-\d{2}-\d{2})/);
+    const upd = html.match(/Erik Rekola<\/a> &middot; updated <time datetime="[^"]+">(\d{4}-\d{2}-\d{2})<\/time>/);
     if (upd) days.push(upd[1]!);
   }
   const newest = days.sort().pop()!;

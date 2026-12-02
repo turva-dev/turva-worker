@@ -1612,7 +1612,8 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     }
     const agg = (home.match(/"@type":"AggregateOffer"[^}]*}/) || [''])[0];
     const nums = PRICED.map((s) => facts.prices[s.priceKey]);
-    check(agg.includes(`"offerCount":"${PRICED.length}"`), `AggregateOffer offerCount == ${PRICED.length}`);
+    // Tek-945 (REC-09): schema.org types offerCount as an Integer, so the value is a JSON number, not a string.
+    check(agg.includes(`"offerCount":${PRICED.length},`), `AggregateOffer offerCount == ${PRICED.length}, written as an integer and not as a string`);
     check(agg.includes(`"lowPrice":"${Math.min(...nums)}"`), `AggregateOffer lowPrice == ${Math.min(...nums)}`);
     check(agg.includes(`"highPrice":"${Math.max(...nums)}"`), `AggregateOffer highPrice == ${Math.max(...nums)}`);
   }
@@ -1958,6 +1959,26 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     seqSame('PAGE_MARKDOWN blog keys', pmKeys, blogWant);
     seqSame('META_BY_PATH blog keys', metaKeys, blogWant);
     seqSame('LLMS_TXT Blog section', links(section(llms, 'Blog'), /\n- \[[^\]]*\]\(https:\/\/turva\.dev(\/blog\/[a-z0-9-]+)\.md\)/g), blogWant);
+    // Tek-945 (REC-13b): every page link in llms.txt carries the page's META_BY_PATH description after a colon. The
+    // description has one home, META_BY_PATH, and llms.txt is a signed copy of it, so a changed description changes a
+    // signed byte. Read from the META_BY_PATH entry of that path only, never from a region found elsewhere in the file.
+    {
+      const metaAt = w.indexOf('const META_BY_PATH');
+      const metaEntry = (p: string) => {
+        const i = w.indexOf(`\n  "${p}": {`, metaAt);
+        if (i < 0) return '';
+        const j = w.indexOf('\n  "/', i + 5);
+        return w.slice(i, j < 0 ? undefined : j);
+      };
+      const llmsPageLinks = [...llms.matchAll(/\n- \[[^\]]*\]\(https:\/\/turva\.dev(\/[a-z0-9\/-]*)\.md\)([^\n]*)/g)];
+      const llmsOff = llmsPageLinks.filter((m) => {
+        const want = metaStr(metaEntry(m[1]), 'description');
+        return want === undefined || m[2] !== ': ' + want;
+      }).map((m) => m[1]);
+      check(llmsPageLinks.length >= 80 && llmsOff.length === 0,
+        `every page link in LLMS_TXT is followed by ": " and the page's META_BY_PATH description as it stands, ${llmsPageLinks.length} links`
+        + (llmsOff.length ? ` :: differing: ${llmsOff.join(', ')}; copy the description of that META_BY_PATH entry into the llms.txt line (the entry is the one home) and re-sign llms.txt` : ''));
+    }
     seqSame('/blog twin Browse all articles', links((twMdTwin('/blog') || '').replace(/\r\n/g, '\n'), /\n- \[[^\]]*\]\((\/blog\/[a-z0-9-]+)\)\.? \d{4}-\d{2}-\d{2}\./g), blogWant);
     // Tek-488: the twin states the count the page shows over the list, so a new post that adds
     // its row without raising the count, or the reverse, fails here.
@@ -2521,8 +2542,10 @@ console.log('\nRobots.txt agent lists, generated and checked (round 14, R1a-14-2
       const robotsEsc = (s: unknown) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       check(Array.isArray(ROBOTS_ALLOW_AGENTS) && ROBOTS_ALLOW_AGENTS.length > 0,
         `ROBOTS_ALLOW_AGENTS parsed from worker.ts (${(ROBOTS_ALLOW_AGENTS || []).length} agents)`);
-      check(Array.isArray(ROBOTS_DISALLOW_AGENTS) && ROBOTS_DISALLOW_AGENTS.length > 0,
-        `ROBOTS_DISALLOW_AGENTS parsed from worker.ts (${(ROBOTS_DISALLOW_AGENTS || []).length} agents)`);
+      // Tek-945 (Erik 2026-12-02): the list may be empty, because no agent is blocked any more. It has to stay an array,
+      // so a future entry still runs through the Disallow-without-Content-Signal check below.
+      check(Array.isArray(ROBOTS_DISALLOW_AGENTS),
+        `ROBOTS_DISALLOW_AGENTS parsed from worker.ts as an array (${(ROBOTS_DISALLOW_AGENTS || []).length} agents, an empty list is allowed)`);
       const allowMissing = (ROBOTS_ALLOW_AGENTS || []).filter((ua: string) =>
         !new RegExp(`User-agent: ${robotsEsc(ua)}\nAllow: /\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\n`).test(ROBOTS_TXT!));
       check(allowMissing.length === 0,
