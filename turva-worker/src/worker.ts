@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.280.1 - served CSS fixes from an outside read (2026-12-03, CSS only, text unchanged): the signature QR plate sets its own text colour, the global focus ring no longer rounds classed elements, the offer card name link shows only the card focus ring, the .popts border reaches 3:1, the guide and post template gains the button focus offset and transitions of the card pages and explicit skip and brand link colours, the 430 px home rule widens .cta-btn and pads .offer like .rcard, #F2F5F3 becomes #F2F4F3, bare code gets the monospace stack, and reduced motion turns off every transition
 // turva.dev worker v3.280.0 - guide fixes from the 2026-12-02 source check of all 24 guides: the Open Knowledge Format guide describes version 0.3 (spec section 13: three optional capabilities and two breaking changes) and cites the v0.3 specification; FAQ answers and introductions no more absolute than the body (/.well-known reads the metadata defined for a path, citation is more likely and not guaranteed, an MCP server card is advisory); commerce guides on ACP discovery, ChatGPT Wallet approvals, AP2 human-present and human-not-present modes and UCP requires_escalation; own-method sentences name the site's own rateLimitKey for the IP and /64 key, a turva readiness review and the validator's eight structure and two discovery checks; softer token, cost, parity and Accept wording; new sources where verified; every guide's checked date moves to 2026-12-02.
 // turva.dev worker v3.279.0 - on-site SEO and AEO fixes after the 2026-12-02 outside read (Tek-945): the favicon data URIs are percent-encoded so every page validates, /site.webmanifest is served and linked, /llms-full.txt carries X-Robots-Tag noindex, the JSON-LD is tightened (about as a Thing, isPartOf with an @id, integer offerCount, add-on offer fields, ContactPage, a home WebPage node, a guides FAQPage @id, one Person definition on /company, publisher logo, post authors in the blog stubs), the byline links to /company with time elements, four long titles get a titleTag, the llms.txt page links carry their META descriptions and a Discovery files section (re-sign), FacebookBot and Meta-ExternalAgent are no longer blocked in robots.txt and ai.txt, the audit and services twins state who runs turva.dev, and the two newest Lab notes posts gain a Frequently asked section. SITEMAP_LASTMOD moves to 2026-12-02.
 // turva.dev worker v3.278.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.46 to 0.2.47 (2026-12-02, Tek-944), the release that carries that package's share of the same audit fixes; the 2026-12-02 validator tests compare growth ratios instead of fixed millisecond limits, which failed on the slower CI runners. No page text changed.
@@ -9210,7 +9211,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.280.0",
+    "version": "3.280.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9532,7 +9533,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.280.0",
+  "version": "3.280.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -12859,8 +12860,10 @@ const FOOTER_CSS = `${READ_CSS}pre:focus-visible{outline:2px solid #5DF18F;outli
 .tv-foot .foot-meta a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
 .tv-foot .foot-meta a:hover{color:#5DF18F;}
 .turva-nav,.tv-foot{padding-left:max(clamp(24px,5vw,72px),calc(50% - var(--col-half,34rem)));padding-right:max(clamp(24px,5vw,72px),calc(50% - var(--col-half,34rem)));}.turva-nav > ul.nv-menu{flex:1;justify-content:space-between;}.tv-foot .foot-links{justify-content:space-between;}
-a:focus-visible,button:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;border-radius:2px;}
-@media (prefers-reduced-motion:reduce){:root .cell,:root .step,:root .svc{transition:none;}:root .cell:hover,:root .step:hover,:root .svc:hover{transform:none;}}
+a:focus-visible,button:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
+a:not([class]):focus-visible{border-radius:2px;}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
+@media (prefers-reduced-motion:reduce){:root .cell,:root .step,:root .svc{transition:none;}:root .cell:hover,:root .step:hover,:root .svc:hover{transform:none;}*,*::before,*::after{transition:none!important;}}
 ::selection{background:#5DF18F;color:#06100F;}
 h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
@@ -13152,9 +13155,11 @@ ${TOC_SUB_CSS}
 .next .btn-ghost:hover{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin:.4rem 0 1.6rem;}
 .btn,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;padding:.75rem 1.35rem;border-radius:7px;font-size:.9375rem;font-weight:700;max-width:100%;overflow-wrap:break-word;text-align:center;}
-.btn{background:#5DF18F;color:#06100F;}
+.btn{background:#5DF18F;color:#06100F;transition:background-color .15s ease;}
 .btn:hover{background:#7df7a6;text-decoration:none;}
-.btn-ghost{color:#F2F4F3;font-weight:600;border:1px solid rgba(255,255,255,0.38);}
+.btn-ghost{color:#F2F4F3;font-weight:600;border:1px solid rgba(255,255,255,0.38);transition:border-color .15s ease,color .15s ease;}
+.btn:focus-visible,.btn-ghost:focus-visible{outline-offset:3px;}
+a.skip,a.nv-brand{color:#5DF18F;}
 .btn-ghost:hover{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
 @media (max-width:560px){.cta{flex-direction:column;}.btn,.btn-ghost{width:100%;}}
 .crumb{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.78rem;letter-spacing:.04em;}
@@ -13361,6 +13366,7 @@ main{max-width:none;margin:0;padding:0;}
 .offer:hover{border-color:#5DF18F;text-decoration:none;}
 .offer:focus-within{outline:2px solid #5DF18F;outline-offset:3px;}
 .offer-name a{color:inherit;text-decoration:none;outline:none;}
+.offer-name a:focus-visible{outline:none;}
 .offer-name a::after{content:"";position:absolute;inset:0;border-radius:10px;}
 .offer-top{display:flex;flex-direction:column;align-items:flex-start;gap:6px;}
 .offer-name{font-size:1.15rem;font-weight:700;color:#F2F4F3;overflow-wrap:anywhere;}
@@ -13402,11 +13408,11 @@ ${FAQ_CSS}
 .svc p{font-size:.86rem;margin:0;color:#9AA3A0;line-height:1.55;}
 .contact{border-top:1px solid rgba(93,241,143,0.2);}
 .cta-row{margin:1.25rem 0 0;}
-.cta-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;transition:background-color .15s ease;}
+.cta-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;transition:background-color .15s ease;}
 .cta-btn:hover{background:#7df7a6;text-decoration:none;}
 @media (max-width:700px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:32px;}.hero{padding-top:44px;}.hero h1{font-size:clamp(2.125rem,calc(1.875rem + 1.4vw),2.375rem);line-height:1.1;}.lede{font-size:clamp(1rem,calc(1rem + 0.15vw),1.125rem);}}
 @media (max-width:640px){.board-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-@media (max-width:430px){.cta{flex-direction:column;}.btn,.btn-ghost{width:100%;}.rcard{padding:20px;}}
+@media (max-width:430px){.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}.rcard,.offer{padding:20px;}}
 ${FOOTER_CSS}
 </style>
 </head>
@@ -13711,7 +13717,7 @@ a.v,.kv a.v{color:#5DF18F;}
 .sigqr{display:grid;grid-template-columns:1fr auto;gap:1.1rem 1.4rem;align-items:center;margin-top:1.1rem;padding-top:1.1rem;border-top:0.5px solid rgba(255,255,255,0.10);}
 .sigqr-txt p{color:#C9D1CE;margin:0;font-size:.97rem;}
 .sigqr-txt .hint{color:#9AA3A0;font-size:.88rem;margin-top:.35rem;}
-.sigqr-plate{display:block;background:#F2F4F3;border-radius:10px;padding:9px;line-height:0;}
+.sigqr-plate{display:block;background:#F2F4F3;color:#06100F;border-radius:10px;padding:9px;line-height:0;}
 .sigqr-plate img{display:block;width:147px;height:147px;}
 .sigqr-user{display:block;margin-top:.45rem;text-align:center;font:600 .8rem/1 ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;color:#9AA3A0;letter-spacing:.01em;}
 @media (max-width:560px){.sigqr{grid-template-columns:1fr;justify-items:start;}}
@@ -13765,7 +13771,7 @@ search.bfilter:not([hidden]){display:block;}
 .copy-btn:hover{border-color:#5DF18F;color:#5DF18F;}
 .vform{display:flex;flex-wrap:wrap;gap:10px;margin:.6rem 0 .4rem;}
 .vform label{flex-basis:100%;font-size:.95rem;color:#F2F4F3;font-weight:600;}
-.vform input{flex:1 1 16rem;min-width:0;min-height:50px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F5F3;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;}
+.vform input{flex:1 1 16rem;min-width:0;min-height:50px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F4F3;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;}
 #vurl::placeholder,#mpc-url::placeholder{color:#9AA3A0;}
 .vform button{font-family:inherit;min-height:50px;background:#5DF18F;color:#06100F;border:0;border-radius:7px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:.9375rem;}
 @media (max-width:560px){.vform input,.vform button{flex-basis:100%;width:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}}
@@ -13777,11 +13783,11 @@ search.bfilter:not([hidden]){display:block;}
 .chk .d{grid-column:2;color:#C9D1CE;font-size:.95rem;line-height:1.5;}
 .chk.pass .s{color:#5DF18F;}.chk.warn .s{color:#E8C15A;}.chk.fail .s{color:#F17F5D;}.chk.info .s{color:#7FB2D9;}
 .pform>p,.pform>details,.pform>.verr{flex-basis:100%;margin:0;}
-.popts{border:1px solid #2D3D3D;border-radius:7px;padding:0 14px;margin:.3rem 0 .2rem;}
+.popts{border:1px solid #5A6B68;border-radius:7px;padding:0 14px;margin:.3rem 0 .2rem;}
 .popts>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:#F2F4F3;}
 .popts[open]{padding-bottom:14px;}
 .popts label{display:block;font-size:.95rem;color:#F2F4F3;font-weight:600;margin:.8rem 0 .35rem;}
-.popts input[type=url],.popts input[type=text]{display:block;width:100%;box-sizing:border-box;min-height:50px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F5F3;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;}
+.popts input[type=url],.popts input[type=text]{display:block;width:100%;box-sizing:border-box;min-height:50px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F4F3;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;}
 .pcheck{display:flex;align-items:center;gap:10px;min-height:44px;margin:.4rem 0;}
 .popts .pcheck label{display:inline;margin:0;font-weight:500;}
 .pcheck input{width:22px;height:22px;min-height:0;padding:0;margin:0;flex:none;accent-color:#5DF18F;}
