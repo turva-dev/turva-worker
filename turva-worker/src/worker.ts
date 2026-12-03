@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.280.3 - touch and WebKit fixes from an Apple HIG audit (2026-12-03): every page head gets format-detection telephone=no so iOS no longer turns the Business ID into a phone link, the apple-touch-icon is a new opaque 180x180 file instead of the transparent 512 px logo, the URL fields get autocorrect, enterkeyhint and autocapitalize attributes, touch screens get 44 px hit areas for the home mail link, the parity check option labels, the tool card links and the contact value links, the home mail link no longer touches the full-width button on a phone, the green and outlined buttons get an :active state, and the parity check submit button reads Check parity
 // turva.dev worker v3.280.2 - fixes from a second outside read with a design checker (2026-12-03): the validator and parity check submit buttons get the hover colour of the other green buttons, a paragraph after a folded section gets a top margin so the contact link below the last fold on /services is not 2 px from it on a phone, the two longest contact button labels on /contact and /services are shortened so they stay on one line at 390 and 768 px, and the signature QR plate no longer sets line-height 0
 // turva.dev worker v3.280.1 - served CSS fixes from an outside read (2026-12-03, CSS only, text unchanged): the signature QR plate sets its own text colour, the global focus ring no longer rounds classed elements, the offer card name link shows only the card focus ring, the .popts border reaches 3:1, the guide and post template gains the button focus offset and transitions of the card pages and explicit skip and brand link colours, the 430 px home rule widens .cta-btn and pads .offer like .rcard, #F2F5F3 becomes #F2F4F3, bare code gets the monospace stack, and reduced motion turns off every transition
 // turva.dev worker v3.280.0 - guide fixes from the 2026-12-02 source check of all 24 guides: the Open Knowledge Format guide describes version 0.3 (spec section 13: three optional capabilities and two breaking changes) and cites the v0.3 specification; FAQ answers and introductions no more absolute than the body (/.well-known reads the metadata defined for a path, citation is more likely and not guaranteed, an MCP server card is advisory); commerce guides on ACP discovery, ChatGPT Wallet approvals, AP2 human-present and human-not-present modes and UCP requires_escalation; own-method sentences name the site's own rateLimitKey for the IP and /64 key, a turva readiness review and the validator's eight structure and two discovery checks; softer token, cost, parity and Accept wording; new sources where verified; every guide's checked date moves to 2026-12-02.
@@ -9212,7 +9213,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.280.2",
+    "version": "3.280.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9534,7 +9535,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.280.2",
+  "version": "3.280.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11508,11 +11509,12 @@ function serve404(pathname: string, request?: Request | null) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="format-detection" content="telephone=no" />
 <meta name="theme-color" content="#0A1316" />
 <meta name="robots" content="noindex" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://turva.dev/logo.png" />
-<link rel="apple-touch-icon" href="https://turva.dev/logo.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="https://turva.dev/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="alternate" type="application/rss+xml" title="turva.dev blog" href="https://turva.dev/blog/feed.xml" />
 <title>Page not found · turva.dev</title>
@@ -13115,10 +13117,11 @@ function serveGuideHtml(pathname: string, canonicalUrl: string) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="format-detection" content="telephone=no" />
 <meta name="theme-color" content="#0A1316" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://turva.dev/logo.png" />
-<link rel="apple-touch-icon" href="https://turva.dev/logo.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="https://turva.dev/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="alternate" type="application/rss+xml" title="turva.dev blog" href="https://turva.dev/blog/feed.xml" />
 ${metaBlock}
@@ -13153,15 +13156,15 @@ ${TOC_SUB_CSS}
 .next p{margin:0 0 .8rem;}
 .next p:last-child{margin:0;}
 .next .btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem 1.2rem;border-radius:7px;font-size:.9375rem;font-weight:600;color:#F2F4F3;border:1px solid rgba(255,255,255,0.38);}
-.next .btn-ghost:hover{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
+.next .btn-ghost:hover,.next .btn-ghost:active{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin:.4rem 0 1.6rem;}
 .btn,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;padding:.75rem 1.35rem;border-radius:7px;font-size:.9375rem;font-weight:700;max-width:100%;overflow-wrap:break-word;text-align:center;}
 .btn{background:#5DF18F;color:#06100F;transition:background-color .15s ease;}
-.btn:hover{background:#7df7a6;text-decoration:none;}
+.btn:hover,.btn:active{background:#7df7a6;text-decoration:none;}
 .btn-ghost{color:#F2F4F3;font-weight:600;border:1px solid rgba(255,255,255,0.38);transition:border-color .15s ease,color .15s ease;}
 .btn:focus-visible,.btn-ghost:focus-visible{outline-offset:3px;}
 a.skip,a.nv-brand{color:#5DF18F;}
-.btn-ghost:hover{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
+.btn-ghost:hover,.btn-ghost:active{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
 @media (max-width:560px){.cta{flex-direction:column;}.btn,.btn-ghost{width:100%;}}
 .crumb{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.78rem;letter-spacing:.04em;}
 .crumb a{color:#9AA3A0;text-decoration:none;}
@@ -13305,10 +13308,11 @@ function serveHomeHtml(canonicalUrl: string) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="format-detection" content="telephone=no" />
 <meta name="theme-color" content="#0A1316" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://turva.dev/logo.png" />
-<link rel="apple-touch-icon" href="https://turva.dev/logo.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="https://turva.dev/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="alternate" type="application/rss+xml" title="turva.dev blog" href="https://turva.dev/blog/feed.xml" />
 ${metaBlock}
@@ -13337,9 +13341,9 @@ main{max-width:none;margin:0;padding:0;}
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin:0;}
 .btn,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:52px;padding:.8rem 1.35rem;border-radius:7px;font-size:.9375rem;font-weight:700;max-width:100%;overflow-wrap:break-word;text-align:center;}
 .btn{background:#5DF18F;color:#06100F;transition:background-color .15s ease;}
-.btn:hover{background:#7df7a6;text-decoration:none;}
+.btn:hover,.btn:active{background:#7df7a6;text-decoration:none;}
 .btn-ghost{color:#F2F4F3;font-weight:600;border:1px solid rgba(255,255,255,0.38);transition:border-color .15s ease,color .15s ease;}
-.btn-ghost:hover{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
+.btn-ghost:hover,.btn-ghost:active{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
 .btn:focus-visible,.btn-ghost:focus-visible,.hero a:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
 .svcnote{margin:18px 0 0;font-size:.8125rem;color:#9AA3A0;letter-spacing:.01em;}
 .svcnote a{color:#C9D1CE;border-bottom:1px solid rgba(255,255,255,0.25);}
@@ -13377,7 +13381,8 @@ main{max-width:none;margin:0;padding:0;}
 .offer-when{font-size:.95rem;line-height:1.55;color:#C9D1CE;}.offer-covers+.offer-when{border-top:1px solid #2D3D3D;padding-top:10px;}
 .muted{font-size:.9rem;color:#9AA3A0;}
 .mail-link{display:inline-block;margin-left:14px;color:#F2F4F3;font-weight:600;border-bottom:1px solid rgba(255,255,255,0.3);padding:.15rem 0;}
-.mail-link:hover{color:#5DF18F;border-color:#5DF18F;text-decoration:none;}
+.mail-link:hover,.mail-link:active{color:#5DF18F;border-color:#5DF18F;text-decoration:none;}
+@media (pointer:coarse){.mail-link{display:inline-flex;align-items:center;min-height:44px;border-bottom:0;padding:0;text-decoration:underline;text-decoration-color:rgba(255,255,255,0.3);text-underline-offset:.25em;}.mail-link:hover,.mail-link:active{text-decoration:underline;text-decoration-color:#5DF18F;}}
 .board{margin:.7rem 0 1rem;border:1px solid rgba(255,255,255,0.12);border-radius:14px;background:rgba(255,255,255,0.02);padding:1.15rem 1.15rem 1.25rem;}
 .board-top{display:flex;flex-wrap:wrap;gap:.4rem;align-items:baseline;justify-content:space-between;margin:0 0 .9rem;}
 .board-top p{margin:0;}
@@ -13410,10 +13415,10 @@ ${FAQ_CSS}
 .contact{border-top:1px solid rgba(93,241,143,0.2);}
 .cta-row{margin:1.25rem 0 0;}
 .cta-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;transition:background-color .15s ease;}
-.cta-btn:hover{background:#7df7a6;text-decoration:none;}
+.cta-btn:hover,.cta-btn:active{background:#7df7a6;text-decoration:none;}
 @media (max-width:700px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:32px;}.hero{padding-top:44px;}.hero h1{font-size:clamp(2.125rem,calc(1.875rem + 1.4vw),2.375rem);line-height:1.1;}.lede{font-size:clamp(1rem,calc(1rem + 0.15vw),1.125rem);}}
 @media (max-width:640px){.board-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-@media (max-width:430px){.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}.rcard,.offer{padding:20px;}}
+@media (max-width:430px){.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}.rcard,.offer{padding:20px;}.mail-link{margin-left:0;margin-top:.5rem;}}
 ${FOOTER_CSS}
 </style>
 </head>
@@ -13643,9 +13648,9 @@ ${NAV_CORE_CSS}
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin:1.4rem 0 .6rem;}
 .btn,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;padding:.75rem 1.35rem;border-radius:7px;font-size:.9375rem;font-weight:700;max-width:100%;overflow-wrap:break-word;text-align:center;}
 .btn{background:#5DF18F;color:#06100F;transition:background-color .15s ease;}
-.btn:hover{background:#7df7a6;text-decoration:none;}
+.btn:hover,.btn:active{background:#7df7a6;text-decoration:none;}
 .btn-ghost{color:#F2F4F3;font-weight:600;border:1px solid rgba(255,255,255,0.38);transition:border-color .15s ease,color .15s ease;}
-.btn-ghost:hover{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
+.btn-ghost:hover,.btn-ghost:active{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
 .btn:focus-visible,.btn-ghost:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
 .sec{margin:clamp(36px,5vw,56px) 0 0;padding-top:clamp(24px,3vw,32px);border-top:0.5px solid rgba(255,255,255,0.08);}
 .sec>h2,.sec>h3{scroll-margin-top:1rem;}
@@ -13703,6 +13708,7 @@ ul.cards{list-style:none;padding:0;}
 .ocard .name a::after{content:"";position:absolute;inset:0;border-radius:10px;}
 .ocard .cov{font-size:.97rem;line-height:1.55;color:#C9D1CE;}.ocard .cov+.when{border-top:1px solid #2D3D3D;padding-top:10px;}
 .card .go{margin-top:auto;padding-top:6px;font-size:.92rem;font-weight:600;color:#5DF18F;}
+@media (pointer:coarse){.card .go{display:inline-flex;align-items:center;min-height:44px;padding-top:0;}}
 .card ul{list-style:none;margin:0;padding:0;}
 .card li{position:relative;padding:0 0 0 1.4rem;margin:0 0 .4rem;font-size:.95rem;line-height:1.5;color:#C9D1CE;}
 .card li::before{content:"\\203A";content:"\\203A" / "";position:absolute;left:.4rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
@@ -13715,6 +13721,8 @@ ${SCARD_CSS}
 .kv .k{color:#9AA3A0;font-size:.9rem;}
 .kv .v{color:#F2F4F3;font-weight:600;word-break:break-word;}
 a.v,.kv a.v{color:#5DF18F;}
+@media (pointer:coarse){.kv a.v{display:inline-flex;align-items:center;min-height:44px;}}
+@media (pointer:coarse) and (max-width:420px){.kv a.v{margin-bottom:0;}}
 @media (max-width:420px){.kvs,.sec .kvs{grid-template-columns:minmax(0,1fr);gap:.15rem .9rem;}.kv .v{margin-bottom:.55rem;}}
 .sigqr{display:grid;grid-template-columns:1fr auto;gap:1.1rem 1.4rem;align-items:center;margin-top:1.1rem;padding-top:1.1rem;border-top:0.5px solid rgba(255,255,255,0.10);}
 .sigqr-txt p{color:#C9D1CE;margin:0;font-size:.97rem;}
@@ -13753,13 +13761,13 @@ search.bfilter:not([hidden]){display:block;}
 #bsearch::placeholder{color:#9AA3A0;opacity:1;}
 .bkinds{display:flex;flex-wrap:wrap;gap:8px;}
 .bkind{min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,0.38);border-radius:999px;background:transparent;color:#C9D1CE;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
-.bkind:hover{border-color:#5DF18F;color:#F2F4F3;}
+.bkind:hover,.bkind:active{border-color:#5DF18F;color:#F2F4F3;}
 .bkind[aria-pressed="true"]{background:#5DF18F;border-color:#5DF18F;color:#06100F;}
 @media (forced-colors:active){.bkind[aria-pressed="true"]{border:3px solid Highlight;text-decoration:underline;}}
 .bcount,.sec .bcount{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;color:#9AA3A0;margin:0 0 .9rem;}
 .bempty,.sec .bempty{color:#F2F4F3;font-size:1.0625rem;margin:0 0 .9rem;}
 .bclear{min-height:44px;padding:0 16px;margin:0 0 1rem;border:1px solid rgba(255,255,255,0.38);border-radius:7px;background:transparent;color:#F2F4F3;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
-.bclear:hover{border-color:#5DF18F;color:#5DF18F;}
+.bclear:hover,.bclear:active{border-color:#5DF18F;color:#5DF18F;}
 .feed{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.78rem;letter-spacing:.04em;margin:-.6rem 0 1.4rem;}
 .feed a{color:#9AA3A0;}
 .feed a:hover{color:#5DF18F;text-decoration:none;}
@@ -13768,15 +13776,15 @@ search.bfilter:not([hidden]){display:block;}
 .start p{color:#C9D1CE;font-size:1.0625rem;line-height:1.6;margin:0 0 1rem;}
 .cta-row{margin:1.1rem 0 1.3rem;}
 .cta-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;}
-.cta-btn:hover{background:#7df7a6;text-decoration:none;}
+.cta-btn:hover,.cta-btn:active{background:#7df7a6;text-decoration:none;}
 .copy-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin-left:10px;border:1px solid rgba(255,255,255,0.38);border-radius:7px;background:transparent;color:#F2F4F3;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
-.copy-btn:hover{border-color:#5DF18F;color:#5DF18F;}
+.copy-btn:hover,.copy-btn:active{border-color:#5DF18F;color:#5DF18F;}
 .vform{display:flex;flex-wrap:wrap;gap:10px;margin:.6rem 0 .4rem;}
 .vform label{flex-basis:100%;font-size:.95rem;color:#F2F4F3;font-weight:600;}
 .vform input{flex:1 1 16rem;min-width:0;min-height:50px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F4F3;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;}
 #vurl::placeholder,#mpc-url::placeholder{color:#9AA3A0;}
 .vform button{font-family:inherit;min-height:50px;background:#5DF18F;color:#06100F;border:0;border-radius:7px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:.9375rem;transition:background-color .15s ease;}
-.vform button:not([aria-disabled="true"]):hover{background:#7df7a6;}
+.vform button:not([aria-disabled="true"]):hover,.vform button:not([aria-disabled="true"]):active{background:#7df7a6;}
 @media (max-width:560px){.vform input,.vform button{flex-basis:100%;width:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}}
 .result-sum,.sec .result-sum{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:0 0 1rem;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;color:#C9D1CE;}
 .result-sum b{color:#F2F4F3;}
@@ -13793,6 +13801,7 @@ search.bfilter:not([hidden]){display:block;}
 .popts input[type=url],.popts input[type=text]{display:block;width:100%;box-sizing:border-box;min-height:50px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F4F3;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;}
 .pcheck{display:flex;align-items:center;gap:10px;min-height:44px;margin:.4rem 0;}
 .popts .pcheck label{display:inline;margin:0;font-weight:500;}
+@media (pointer:coarse){.popts .pcheck label{display:inline-flex;align-items:center;min-height:44px;flex:1;}}
 .pcheck input{width:22px;height:22px;min-height:0;padding:0;margin:0;flex:none;accent-color:#5DF18F;}
 .pradio{border:0;padding:0;margin:.6rem 0 0;min-width:0;}
 .pradio legend{font-size:.95rem;color:#F2F4F3;font-weight:600;padding:0;}
@@ -13803,7 +13812,7 @@ search.bfilter:not([hidden]){display:block;}
 #result q{color:#F2F4F3;}
 #result .copy-btn{margin:0 10px 0 0;}
 .pform .copy-btn{margin:0;min-height:44px;background:transparent;color:#F2F4F3;border:1px solid rgba(255,255,255,0.38);font-weight:600;}
-.pform .copy-btn:hover{border-color:#5DF18F;color:#5DF18F;}
+.pform .copy-btn:hover,.pform .copy-btn:active{border-color:#5DF18F;color:#5DF18F;}
 .pform #mpc-example{margin-bottom:6px;}
 ${TBL_CSS}
 @media (max-width:360px){main{padding-left:20px;padding-right:20px;}}`;
@@ -13814,10 +13823,11 @@ function cardPageHead(metaBlock: string, jsonLd: string, canonicalUrl: string, e
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="format-detection" content="telephone=no" />
 <meta name="theme-color" content="#0A1316" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://turva.dev/logo.png" />
-<link rel="apple-touch-icon" href="https://turva.dev/logo.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="https://turva.dev/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="alternate" type="application/rss+xml" title="turva.dev blog" href="https://turva.dev/blog/feed.xml" />
 ${metaBlock}
@@ -14038,6 +14048,7 @@ function briefHtmlPage(rec: BriefRec, canonicalUrl: string) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="format-detection" content="telephone=no" />
 <meta name="theme-color" content="#0A1316" />
 <meta name="robots" content="noindex, nofollow" />
 <title>${escapeHtml(title)}</title>
@@ -14058,7 +14069,7 @@ function briefHtmlPage(rec: BriefRec, canonicalUrl: string) {
 <meta name="twitter:image" content="https://turva.dev/og.jpg" />
 <meta name="twitter:image:alt" content="turva.dev" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://turva.dev/logo.png" />
-<link rel="apple-touch-icon" href="https://turva.dev/logo.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="https://turva.dev/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 ${WEBMCP_SCRIPT}
 <script src="/nav.js" defer></script>
@@ -17510,7 +17521,7 @@ ${cardPageNav("/llms-txt-validator")}
   ${mdPageStart("/llms-txt-validator")}
   <form class="vform" method="get" action="/llms-txt-validator#result">
     <label for="vurl">Domain or website address to check</label>
-    <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${error ? (inputRejected ? ' aria-invalid="true"' : "") + ' aria-describedby="vurl-err"' : ""} required>
+    <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${error ? (inputRejected ? ' aria-invalid="true"' : "") + ' aria-describedby="vurl-err"' : ""} required>
     <button type="submit">Check llms.txt</button>
   </form>
   <p class="fine"><a href="/llms-txt-validator?url=turva.dev" rel="nofollow">Try it with turva.dev</a></p>
@@ -18136,18 +18147,18 @@ function parityFormHtml(state: ParityState | null) {
   const shown = (s: string | undefined) => (s ? stripBidi(mpcMaskUrl(s)) : "");
   return `<form class="vform pform" id="mpc-form" method="post" action="/markdown-parity-check#result" novalidate>
     <label for="mpc-url">Page URL</label>
-    <input type="url" id="mpc-url" name="url" inputmode="url" enterkeyhint="go" autocapitalize="none" autocomplete="off" spellcheck="false" required placeholder="https://turva.dev/tools" value="${escapeHtml(shown(v.url))}"${desc("url")}>
-    <button type="submit" id="mpc-submit">Check</button>
+    <input type="url" id="mpc-url" name="url" inputmode="url" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" required placeholder="https://turva.dev/tools" value="${escapeHtml(shown(v.url))}"${desc("url")}>
+    <button type="submit" id="mpc-submit">Check parity</button>
     <p class="fine" id="mpc-url-hint">A published turva.dev page, as a full address that starts with https://. The Markdown is requested from the same address.</p>
     ${errFor("url")}
     <details class="popts"${open ? " open" : ""}>
       <summary>More options</summary>
       <label for="mpc-markdownUrl">Markdown URL, optional</label>
-      <input type="url" id="mpc-markdownUrl" name="markdown_url" inputmode="url" enterkeyhint="go" autocapitalize="none" autocomplete="off" spellcheck="false" value="${escapeHtml(shown(v.markdownUrl))}"${desc("markdownUrl")}>
+      <input type="url" id="mpc-markdownUrl" name="markdown_url" inputmode="url" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(shown(v.markdownUrl))}"${desc("markdownUrl")}>
       <p class="fine" id="mpc-markdownUrl-hint">For a Markdown version at its own address on the same site.</p>
       ${errFor("markdownUrl")}
       <label for="mpc-selector">CSS selector for the HTML content, optional</label>
-      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocomplete="off" spellcheck="false" value="${escapeHtml(stripBidi(v.selector || ""))}"${desc("selector")}>
+      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(stripBidi(v.selector || ""))}"${desc("selector")}>
       <p class="fine" id="mpc-selector-hint">Without one: main, article or role="main", then body.</p>
       ${errFor("selector")}
       <p class="pcheck"><input type="checkbox" id="mpc-strict" name="strict" value="on"${v.strict ? " checked" : ""}><label for="mpc-strict">Strict: count warnings as failures</label></p>
@@ -18259,7 +18270,7 @@ const PARITY_JS = `(function () {
   var submit = document.getElementById("mpc-submit");
   var url = document.getElementById("mpc-url");
   var example = document.getElementById("mpc-example");
-  var label = submit ? submit.textContent : "Check";
+  var label = submit ? submit.textContent : "Check parity";
   function reset() {
     if (pre && copy) copy.hidden = false;
     if (pre && save) save.hidden = false;
@@ -18282,14 +18293,14 @@ const PARITY_JS = `(function () {
       if (strict) strict.checked = false;
       if (keep) keep.checked = true;
       if (result) result.hidden = true;
-      if (status) status.textContent = "The example address is in the Page URL field, and the other options are back to their defaults. Press Check to run it.";
+      if (status) status.textContent = "The example address is in the Page URL field, and the other options are back to their defaults. Press Check parity to run it.";
     });
   }
   form.addEventListener("submit", function (event) {
     if (!submit) return;
     if (submit.getAttribute("aria-disabled") === "true") { event.preventDefault(); return; }
     submit.setAttribute("aria-disabled", "true");
-    submit.textContent = "Checking";
+    submit.textContent = "Checking parity";
     if (status) status.textContent = "Checking. Both versions are being read and compared.";
     // The report on the page belongs to the previous check until the new page loads.
     if (copy) copy.hidden = true;
@@ -18419,7 +18430,7 @@ function blogFilterHtml() {
   // and shows the count, and offers no control that would do nothing.
   return `<search class="bfilter" id="bfilter" hidden>
       <label class="blabel" for="bsearch">Search articles</label>
-      <input id="bsearch" type="search" placeholder="Search titles and summaries" autocomplete="off" spellcheck="false" />
+      <input id="bsearch" type="search" enterkeyhint="search" placeholder="Search titles and summaries" autocomplete="off" spellcheck="false" />
       <div class="bkinds" role="group" aria-label="Filter by kind">
         ${buttons}
       </div>

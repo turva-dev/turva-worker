@@ -107,7 +107,7 @@ Three mechanisms let someone outside turva.dev check a claim against evidence in
 - The `PARITY_LIMITER` binding allows about 10 checks per minute per client IP at each Cloudflare location, where an IPv6 client is counted by its /64 prefix. Without the binding the route answers 503 and runs nothing.
 - Every response to a check carries `Cache-Control: no-store`, and the route does not write the target address or the report to its logs.
 
-The page states the turva.dev limit in its introduction and again in the address field's own hint, so a reader sees it before typing an address. The Fill in an example button writes turva.dev's tools page into the Page URL field and resets the other options. The Check button is the separate step that runs the comparison.
+The page states the turva.dev limit in its introduction and again in the address field's own hint, so a reader sees it before typing an address. The Fill in an example button writes turva.dev's tools page into the Page URL field and resets the other options. The Check parity button is the separate step that runs the comparison.
 
 That example returned a fail on 2026-09-11, described in [HTML and Markdown can disagree](https://turva.dev/blog/html-and-markdown-can-disagree). In that run the Related heading and its four links were in the Markdown and not in the HTML. The same four targets were links inside the HTML page's tool cards. The mismatch was fixed, and on 2026-09-29 the example returned a pass with markdown-parity-check 0.2.17. It matched 26 of 26 HTML and Markdown blocks, with 0 errors, 0 warnings and 0 infos. The current pin is in package.json.
 

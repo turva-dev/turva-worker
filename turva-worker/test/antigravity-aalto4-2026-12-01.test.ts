@@ -174,7 +174,10 @@ test("K53: #mpc-url is required and the address fields are not auto-capitalised 
   assert.match(tag("mpc-url"), /\srequired[\s>]/);
   for (const id of ["mpc-url", "mpc-markdownUrl"]) assert.match(tag(id), /autocapitalize="none"/, id);
   for (const id of ["mpc-url", "mpc-markdownUrl", "mpc-selector"]) assert.match(tag(id), /enterkeyhint="go"/, id);
-  assert.ok(!/autocorrect/.test(tag("mpc-url")), "autocorrect is not standard and stays out");
+  // 2026-12-03 (site 3.280.3): this line used to assert that autocorrect stays out because it is not standard. An Apple HIG
+  // and WebKit audit showed iOS Safari reads it, so the three address and selector fields now carry autocorrect="off".
+  for (const id of ["mpc-url", "mpc-markdownUrl", "mpc-selector"]) assert.match(tag(id), /autocorrect="off"/, id);
+  assert.match(tag("mpc-selector"), /autocapitalize="none"/, "mpc-selector");
 });
 
 // K54: no page uses <base>, so the CSP forbids it outright.
