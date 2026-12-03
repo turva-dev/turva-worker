@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.280.4 - round 32 fixes (2026-12-03): the home page WebMCP search_content lists only links get_page can open, so the llms.txt feed, signatures and JWKS files drop out of its results, the MCP server design button on /services reads Ask about MCP server design, the parity check page says press Check parity, a table region whose heading name is already used on the page gets its first column header and then a number, the gaps guide FAQ and card say company sites, the MCP server card guide limits what a live connection attempt confirms, the AEO guide names the scanner category as the other guides do, four guides gain the sources their sentences rest on, two guides get clearer sentences, and the Shopify post's 2026-10-31 correction reads in the past tense
 // turva.dev worker v3.280.3 - touch and WebKit fixes from an Apple HIG audit (2026-12-03): every page head gets format-detection telephone=no so iOS no longer turns the Business ID into a phone link, the apple-touch-icon is a new opaque 180x180 file instead of the transparent 512 px logo, the URL fields get autocorrect, enterkeyhint and autocapitalize attributes, touch screens get 44 px hit areas for the home mail link, the parity check option labels, the tool card links and the contact value links, the home mail link no longer touches the full-width button on a phone, the green and outlined buttons get an :active state, and the parity check submit button reads Check parity
 // turva.dev worker v3.280.2 - fixes from a second outside read with a design checker (2026-12-03): the validator and parity check submit buttons get the hover colour of the other green buttons, a paragraph after a folded section gets a top margin so the contact link below the last fold on /services is not 2 px from it on a phone, the two longest contact button labels on /contact and /services are shortened so they stay on one line at 390 and 768 px, and the signature QR plate no longer sets line-height 0
 // turva.dev worker v3.280.1 - served CSS fixes from an outside read (2026-12-03, CSS only, text unchanged): the signature QR plate sets its own text colour, the global focus ring no longer rounds classed elements, the offer card name link shows only the card focus ring, the .popts border reaches 3:1, the guide and post template gains the button focus offset and transitions of the card pages and explicit skip and brand link colours, the 430 px home rule widens .cta-btn and pads .offer like .rcard, #F2F5F3 becomes #F2F4F3, bare code gets the monospace stack, and reduced motion turns off every transition
@@ -346,7 +347,7 @@ max_age: 604800
 // an injected tag or script has no open destination to send anything to. media-src is not narrowed with them.
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-iJjmi4puOJ2sUIpgepU1hjZ6tUWDZk3AnQ8XoaoolFU='",
+  "script-src 'self' 'sha256-Iy6ayoL2viQksHBR2zhCnW99XYPEW9FzJrINdrrQ1y8='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -1911,7 +1912,7 @@ In the admin, agent channels are managed under Sales channels > Agentic. The def
 
 Four channels set regional conditions. Shopify calls the checkout inside these channels agentic checkout, the name that replaced direct checkout on 23 November 2026. [Google AI Mode and Gemini](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/google) need a store that sells to customers in the United States, Canada or Australia, and the store can be based in any country. Agentic checkout there is rolling out to customers in those three countries, and a customer without it is sent to your online store to complete the purchase. [Microsoft Copilot](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/microsoft) needs a store that sells to customers in the United States, and its agentic checkout is shown only to customers there. [Meta](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/meta) needs a store that sells to customers in at least one of seven countries: Australia, Canada, Japan, Mexico, Singapore, the United Kingdom and the United States. Meta shows its agentic checkout only to customers in those countries. [ChatGPT](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/chatgpt) needs a store that sells to customers in the United States, and the store can be based elsewhere. Since 23 November 2026 ChatGPT also has an agentic checkout setting next to its Catalog access setting. It is on by default for eligible stores unless Catalog access for ChatGPT or Automatically enable new channels is off, or the store is on the Agentic plan. A store that sells only in Finland or elsewhere in the EU meets none of these four conditions, so the absence of agentic checkout there is not a fault to fix.
 
-Corrected 2026-10-31. The paragraph above says Google AI Mode and Gemini need a store based in the United States that sells there, and that Meta covers the United States, Canada and Mexico. Shopify's channel pages read differently on 31 October 2026. [Google AI Mode and Gemini](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/google) need a store that sells to customers in the United States, Canada or Australia, and the store can be based in any country. Direct checkout there is rolling out to customers in those three countries. [Meta](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/meta) now lists the United States, Canada, Mexico, Brazil, Japan and Singapore. I did not record whether Shopify changed these pages after this post was written. The other Shopify statements in this post now link to their pages.
+Corrected 2026-10-31. Before the 30 November update, the paragraph above said Google AI Mode and Gemini needed a store based in the United States that sells there, and that Meta covered the United States, Canada and Mexico. Shopify's channel pages read differently on 31 October 2026. [Google AI Mode and Gemini](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/google) need a store that sells to customers in the United States, Canada or Australia, and the store can be based in any country. Direct checkout there is rolling out to customers in those three countries. [Meta](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/meta) now lists the United States, Canada, Mexico, Brazil, Japan and Singapore. I did not record whether Shopify changed these pages after this post was written. The other Shopify statements in this post now link to their pages.
 
 Corrected 2026-11-02. The sentence on list_price said the Catalog API began returning it on 9 October 2026. That is the date of Shopify's changelog post, and the post lists 5 October 2026 as the effective date. The sentence now says Shopify announced the change on 9 October.
 
@@ -4669,7 +4670,7 @@ The check compares what the two versions say. It does not score the page. A pass
 
 ## How to use it
 
-- In a browser: open https://turva.dev/markdown-parity-check, enter the page address and press Check.
+- In a browser: open https://turva.dev/markdown-parity-check, enter the page address and press Check parity.
 - More options: a separate Markdown address, a CSS selector for the HTML content, strict mode and front matter handling.
 - As an agent: send a JSON POST request, described below under Use it from an agent or CI.
 
@@ -6404,7 +6405,7 @@ One round of written handover questions is included. Submit them within 14 calen
 
 Before kickoff, I confirm the amount, currency, VAT treatment, payment milestones and third-party costs in the written quote.
 
-[Ask about agent operations](mailto:info@turva.dev?subject=Agent%20operations%20or%20MCP%20server%20design&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20work%20should%20cover%3A%20%0A)
+[Ask about MCP server design](mailto:info@turva.dev?subject=Agent%20operations%20or%20MCP%20server%20design&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20work%20should%20cover%3A%20%0A)
 
 ## Work you can inspect
 
@@ -7447,7 +7448,7 @@ turva.dev publishes a server card that points to a read-only MCP server. The ser
 
 ## Practical steps
 
-Publish the card at the location your target clients actually check, and confirm it with a live connection attempt rather than a directory listing.
+Publish the card at the location your target clients actually check. Confirm the endpoint with a live connection attempt rather than a directory listing, and read the card's other fields against what the live endpoint reports.
 
 The extension's discovery document requires HTTPS with TLS 1.2 or later in production, and CORS headers that let a browser-based client read the card, such as Access-Control-Allow-Origin: *. turva.dev's own card is served with those CORS headers.
 
@@ -7551,7 +7552,7 @@ A micropayment is a very small charge, for example one per request to a paid API
 
 ## How the flow works
 
-When a paid request needs a payment challenge, the server responds with 402 and a PaymentRequired object, which x402 v2 carries in the PAYMENT-REQUIRED response header. In some EVM flows the server answers 412 when a Permit2 approval is needed. The object states what is being sold and how to pay. The agent reads the terms, prepares a payment payload for a supported scheme and network, and retries the request with the payload attached. The server or its facilitator then settles the payment. The transaction happens in the protocol, not in a checkout page built for human eyes.
+When an agent requests a resource that requires payment, the server responds with 402 and a PaymentRequired object, which x402 v2 carries in the PAYMENT-REQUIRED response header. In some EVM flows the server answers 412 when a Permit2 approval is needed. The object states what is being sold and how to pay. The agent reads the terms, prepares a payment payload for a supported scheme and network, and retries the request with the payload attached. The server or its facilitator then settles the payment. The transaction happens in the protocol, not in a checkout page built for human eyes.
 
 ## x402, AP2 and a2a-x402 are separate specifications
 
@@ -7561,7 +7562,7 @@ x402 belongs to a small family of agent payment standards, and its relationship 
 
 A 402 response with a PaymentRequired object is a declaration that a resource can be bought this way, and nothing more. An agent that signs a payload and retries has submitted a payment attempt, which is not yet an accepted payment.
 
-In x402 v2's authorization flow, a read-only verification decides acceptance before the resource runs. In that flow, settlement, where the server or its facilitator durably commits the payment, comes after the resource has completed. Some mechanisms default to another flow. As of November 2026 the specification also defines an upfront flow, which settles before the resource runs, and an escrow flow, which commits a deposit or ceiling before the resource runs and records the final charge in a second settlement after it. Both leave the facilitator's /verify step out, so acceptance and the first settlement happen together there. Treating a declaration as a completed sale hides the point where a purchase can still fail after the agent believes it has paid. For that reason, a site's own record keeps these states apart.
+In x402 v2's authorization flow, a read-only verification decides acceptance before the resource runs. In that flow, settlement, where the server or its facilitator durably commits the payment, comes after the resource has completed. As of November 2026 the specification also defines an upfront flow, which settles before the resource runs, and an escrow flow, which commits a deposit or ceiling before the resource runs and records the final charge in a second settlement after it. Both leave the facilitator's /verify step out, so acceptance and the first settlement happen together there. Treating a declaration as a completed sale hides the point where a purchase can still fail after the agent believes it has paid. For that reason, a site's own record keeps these states apart.
 
 ## Why a declared payment surface matters
 
@@ -7775,6 +7776,7 @@ Yes. A price of 0 with an availability of InStock on every product passes every 
 - [JSON-LD 1.1, W3C recommendation](https://www.w3.org/TR/json-ld11/)
 - [schema.org vocabulary](https://schema.org/)
 - [Google Search Central, structured data introduction](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data)
+- [Google Search Central, merchant listing structured data](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing)
 
 ## Related
 
@@ -7836,6 +7838,10 @@ Because it turns discovery into a lookup rather than a search. A client fetches 
 - [OAuth 2.0 authorization server metadata, RFC 8414](https://www.rfc-editor.org/rfc/rfc8414.html)
 - [security.txt, RFC 9116](https://www.rfc-editor.org/rfc/rfc9116.html)
 - [Server Card discovery document](https://github.com/modelcontextprotocol/ext-server-card/blob/main/docs/discovery.md)
+- [x402 DNS and well-known discovery, individual Internet-Draft](https://datatracker.ietf.org/doc/draft-hawkins-x402-dns-discovery/)
+- [MPP discovery extension](https://mpp.dev/extensions/discovery)
+- [AP2 v0.1 A2A extension](https://github.com/google-agentic-commerce/AP2/blob/v0.1.0/docs/a2a-extension.md)
+- [AP2 specification](https://github.com/google-agentic-commerce/AP2)
 
 ## Related
 
@@ -8217,7 +8223,7 @@ The site offers only HTML, with no markdown form. As a result, an agent may spen
 
 ## Data correctness
 
-In my reading of the sample, capability is usually undeclared. The site may have an API or a useful action. With no server card or published API catalog such as the well-known endpoint RFC 9727 defines, an agent has no standard signal to find it from, although other routes exist, such as a service-desc link (RFC 8631). A server card or API catalog can describe capabilities, while OAuth metadata only helps a client reach a protected resource it already knows. An integration configured by hand with the endpoint and its credentials can still work, so what the site loses is automatic discovery rather than the API itself.
+In my reading of the sample, capability is usually undeclared. The site may have an API or a useful action. With no server card or published API catalog such as the well-known endpoint [RFC 9727](https://www.rfc-editor.org/rfc/rfc9727.html) defines, an agent has no standard signal to find it from, although other routes exist, such as a service-desc link ([RFC 8631](https://www.rfc-editor.org/rfc/rfc8631.html)). A server card or API catalog can describe capabilities, while OAuth metadata only helps a client reach a protected resource it already knows. An integration configured by hand with the endpoint and its credentials can still work, so what the site loses is automatic discovery rather than the API itself.
 
 Among the 439 Level 1 sites with a note, robots.txt appears in 72, structured data in 49 and an MCP server in 35. Structured data is often missing too, so prices and facts are left for the agent to infer from the page text instead of reading them from a declared source.
 
@@ -8229,7 +8235,7 @@ turva.dev runs this exact review and reports each gap with a concrete fix or the
 
 ## Frequently asked
 
-**What are the most common agent-readiness gaps on marketing sites?**
+**What are the most common agent-readiness gaps on company sites?**
 
 In the first-fix notes of the measured sample, robots.txt and the sitemap lead among the Level 0 sites, and the sitemap and llms.txt among the Level 1 sites. HTML-only delivery with no markdown form is another gap to check, and so is client-side rendering that returns an empty shell to non-browser agents, which the sample did not record. In my reading of the sample, capability is usually undeclared and structured data is often missing, so prices and facts are left for the agent to infer from the page text.
 
@@ -8237,7 +8243,7 @@ In the first-fix notes of the measured sample, robots.txt and the sitemap lead a
 
 It depends on the gap. Much of the discovery and content work can be done at the edge or in a few small files, and the result shows up in a scanner on the next run. Rendering and data correctness can reach into the application or the system the data comes from, so their effort is estimated site by site.
 
-**Which gap costs a marketing site the most?**
+**Which gap costs a company site the most?**
 
 In my reading, the costliest is client-side rendering that returns an empty shell to non-browser agents. The measured sample did not record rendering. Even so, nothing else on the page can be read if the first response carries no content, and if the initial response contains no prices or facts, the agent needs another source for them.
 
@@ -8246,6 +8252,8 @@ In my reading, the costliest is client-side rendering that returns an empty shel
 - [isitagentready.com](https://isitagentready.com/)
 - [Robots Exclusion Protocol, RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html)
 - [Sitemaps protocol](https://www.sitemaps.org/protocol.html)
+- [API catalog, RFC 9727](https://www.rfc-editor.org/rfc/rfc9727.html)
+- [Link relation types for web services, RFC 8631](https://www.rfc-editor.org/rfc/rfc8631.html)
 
 ## Related
 
@@ -8351,7 +8359,7 @@ AEO and GEO stop at being read and cited. Agent-readiness adds the surfaces an a
 
 ## How to sequence the work
 
-Measure first, because the three overlap and you do not want to pay for the same fix twice. A scan with isitagentready.com checks five categories: discoverability, content accessibility, bot access control, protocol discovery and commerce. It shows which of those agent surfaces are present and which are missing, and it does not check page-level AEO work such as quotable passages. The page-level gaps are usually AEO and agent-readiness work, fixable on the site itself. Trust gaps are GEO work, earned offsite over time. The point of measuring is to spend effort where an engine or an agent actually changes its behavior, not where a checklist says you should.
+Measure first, because the three overlap and you do not want to pay for the same fix twice. A scan with isitagentready.com checks five categories: discoverability, content accessibility, bot access control, API/auth/MCP and skill discovery, and commerce. It shows which of those agent surfaces are present and which are missing, and it does not check page-level AEO work such as quotable passages. The page-level gaps are usually AEO and agent-readiness work, fixable on the site itself. Trust gaps are GEO work, earned offsite over time. The point of measuring is to spend effort where an engine or an agent actually changes its behavior, not where a checklist says you should.
 
 For a measured audit across agent-readiness, AEO and the agent surfaces an engine cannot see, contact info@turva.dev.
 
@@ -8408,9 +8416,9 @@ The discovery layer has a few standards, each with its own document. An A2A Agen
 
 UCP specifies the boundary between what an agent may finish alone and what a person has to approve. Its checkout capability is a state machine. One of its states, requires_escalation, means the business needs buyer input its API cannot collect or buyer review that policy, regulatory or entitlement rules require, so programmatic execution stops there. The platform resolves recoverable issues first, then hands off the required buyer step before checkout can complete. Escalation is not failure.
 
-The UCP specification defines an Embedded Checkout Protocol, which is checkout's own use of the shared Embedded Protocol transport rather than a mechanism built for escalation alone. It can carry an embedded checkout through a whole session, including the steps where the buyer has to enter something or approve something. When the checkout state says requires_escalation, the specification requires the platform to hand the buyer to the continue_url the business provides, which should preserve the checkout state rather than throw the session away.
+The UCP specification defines an Embedded Checkout Protocol, which is checkout's own use of the shared Embedded Protocol transport rather than a mechanism built for escalation alone. It can carry an embedded checkout through a whole session, including the steps where the buyer has to enter something or approve something. When the checkout state says requires_escalation, the specification requires the platform to hand the buyer to the continue_url the business provides, which should preserve the checkout state rather than throw the session away. Without the escalation handoff, a checkout can stop at the exact point where the buyer was willing to finish it.
 
-The UCP cart can carry a signals object for abuse prevention, and the specification is explicit that its values must not be buyer-asserted claims. Without the escalation handoff, a checkout can stop at the exact point where the buyer was willing to finish it.
+The UCP cart can carry a signals object for abuse prevention, and the specification is explicit that its values must not be buyer-asserted claims.
 
 ## Where sites fail the agent
 
@@ -8582,6 +8590,11 @@ Rarely whether the agent could do the work. In my reading, what decides the outc
 **Which use case depends most on the data path?**
 
 Operations over a link that drops. The agent has to hold a defined safe state and resume after validating fresh data. How long the agent may act on stale data before pausing depends on the transport and on the application, not on the agent itself.
+
+## Sources
+
+- [AP2 payment mandate, amount range constraint](https://github.com/google-agentic-commerce/AP2/blob/main/docs/ap2/payment_mandate.md)
+- [AP2 flows, unresolved constraint](https://github.com/google-agentic-commerce/AP2/blob/main/docs/ap2/flows.md)
 
 ## Related
 
@@ -9213,7 +9226,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.280.3",
+    "version": "3.280.4",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9356,7 +9369,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"EDygi7ruZKZtPne7lFFdjqZxaElyb0iDjUWpDh_1aj4zXMGApOu3Hx0Qgd-t5otV_-Vh4UMk9LUNQ0E_4IEcAA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WgBv-HjG3XUwDFZabYZYmVnJfm6xKBTiObtzAwW1u0vXWFYGlMTrck1zrt7DaWL2mrB5ZsQzVHtWbeRR2iZDDQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"a2M0pUFsZr3uuY2TCNAkT3ozCtkPlQ0S83_GCP1NrB_XJYvaM2l0duE61ipcJgLmPksQFTYzO6F5fbF8YxDaDw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WgBv-HjG3XUwDFZabYZYmVnJfm6xKBTiObtzAwW1u0vXWFYGlMTrck1zrt7DaWL2mrB5ZsQzVHtWbeRR2iZDDQ\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9370,7 +9383,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.12",
+  "version": "1.15.13",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9379,7 +9392,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.12",
+    "version": "1.15.13",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
@@ -9535,7 +9548,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.280.3",
+  "version": "3.280.4",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10156,6 +10169,15 @@ const WEBMCP_SCRIPT = `<script>
  for (var i = 0; i < lines.length && out.length < max; i++) {
   var line = lines[i];
   if (line.indexOf('- [') !== 0) continue;
+  // Only links get_page can read: the last path segment has no extension or ends in .md or .txt.
+  var tgt = line.slice(line.indexOf('(', line.indexOf(']')) + 1, line.lastIndexOf(')'));
+  var sl0 = tgt.indexOf('://');
+  if (sl0 >= 0) { var sl1 = tgt.indexOf('/', sl0 + 3); tgt = sl1 < 0 ? '' : tgt.slice(sl1); }
+  if (tgt.indexOf('?') >= 0) tgt = tgt.slice(0, tgt.indexOf('?'));
+  if (tgt.indexOf('#') >= 0) tgt = tgt.slice(0, tgt.indexOf('#'));
+  var segm = tgt.slice(tgt.lastIndexOf('/') + 1);
+  var dotp = segm.lastIndexOf('.');
+  if (dotp >= 0 && segm.slice(dotp).toLowerCase() !== '.md' && segm.slice(dotp).toLowerCase() !== '.txt') continue;
   var t0 = line.indexOf('[') + 1;
   var t1 = line.indexOf(']', t0);
   var u0 = line.indexOf('(', t1) + 1;
@@ -11262,7 +11284,7 @@ const META_BY_PATH = {
     checked: "2026-12-02",
     description: "A prospecting sample of 567 company sites revealed recurring technical gaps.",
     image: "/og-guide-agent-readiness-gaps.jpg",
-    imageAlt: "turva.dev guide card: Marketing sites are often strong for people and weak for agents. The predictable gaps in rendering, discovery, cost and structured data, and the fixes."
+    imageAlt: "turva.dev guide card: Common agent-readiness gaps in a measured sample. A prospecting sample of 567 company sites revealed recurring technical gaps."
   }
 };
 
@@ -12135,6 +12157,9 @@ function markdownToHtml(md: string) {
   const usedIds = new Set<string>();
   // The text of the last heading read, which names the next table region.
   let lastHeadingText = "";
+  // Names already given to a table scroll box in this document. A region name has to be unique on
+  // its page (round 32, K8): a repeated name gets the first column header added, then a number.
+  const usedTblNames = new Set<string>();
   const uniqueId = (id: string) => {
     if (!id) return id;
     let final = id;
@@ -12173,7 +12198,15 @@ function markdownToHtml(md: string) {
       // the Markdown carries it once. The stacked cards replace that copy: do not bring it back.
       // The scroll box is named by the heading above it, else by its first column header, and only a
       // named box is a region landmark. The pre elements keep their bare tabindex (Tek-719 P7).
-      const tblName = (lastHeadingText || stripTags(headCells[0] || "")).trim().replace(/"/g, "&quot;");
+      const firstCol = stripTags(headCells[0] || "").trim();
+      let tblRaw = (lastHeadingText || firstCol).trim();
+      if (tblRaw && usedTblNames.has(tblRaw) && lastHeadingText && firstCol && firstCol !== lastHeadingText) tblRaw = lastHeadingText + ", " + firstCol;
+      if (tblRaw && usedTblNames.has(tblRaw)) {
+        const baseName = tblRaw;
+        for (let n = 2; usedTblNames.has(tblRaw); n++) tblRaw = baseName + " " + n;
+      }
+      if (tblRaw) usedTblNames.add(tblRaw);
+      const tblName = tblRaw.replace(/"/g, "&quot;");
       html.push(`<div class="tbl" tabindex="0"${tblName ? ` role="region" aria-label="${tblName}"` : ""}>${tableHtml(" stack")}</div>`);
     } else if (/^-{3,}$/.test(trimmed)) {
       // Horizontal rule. Added 2026-08-24 (Tek-269). It came in for the brief page, but a

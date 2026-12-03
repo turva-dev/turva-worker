@@ -2037,10 +2037,11 @@ test("/services: each of the six contact links carries the href of the matching 
   const services = drafts(await (await get("/services")).text());
   assert.deepEqual(Object.keys(contact).sort(), ["Ask about agent operations", "Ask about an MCP security test", "Ask about an audit", "Ask about implementation", "Ask about ongoing advisory"], "/contact has its five buttons");
   for (const hrefs of Object.values(contact)) assert.equal(hrefs.length, 1, "one button per label on /contact");
-  assert.deepEqual(Object.keys(services).sort(), Object.keys(contact).sort(), "/services uses the labels of /contact");
+  assert.deepEqual(Object.keys(services).sort(), [...Object.keys(contact), "Ask about MCP server design"].sort(), "/services uses the labels of /contact, and the MCP server design section names its own button (round 32, P2)");
   assert.equal(Object.values(services).flat().length, 6, "six contact links, one per service section");
-  assert.equal(services["Ask about agent operations"].length, 2, "agent operations and MCP server design share one draft");
-  for (const [label, hrefs] of Object.entries(services)) for (const href of hrefs) assert.equal(href, contact[label][0], "same draft as /contact: " + label);
+  assert.equal(services["Ask about agent operations"].length, 1, "the agent operations section has its own button");
+  assert.equal(services["Ask about MCP server design"].length, 1, "the MCP server design section has its own button");
+  for (const [label, hrefs] of Object.entries(services)) for (const href of hrefs) assert.equal(href, contact[label === "Ask about MCP server design" ? "Ask about agent operations" : label][0], "same draft as /contact: " + label);
 });
 
 // Tek-808 (2026-11-12): /services folds the 18 delivery-terms subsections of its five service sections; Tek-885 (2026-11-21) added the MCP server security test section, six service sections and 19 folds: of its five subsections only "How the test runs" is a paragraph and folds, the other four open with a list and render as labelled checklists inside the section (as the add-on's do), with no id and no fold.

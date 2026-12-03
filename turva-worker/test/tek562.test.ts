@@ -161,10 +161,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-01 (site 3.276.0): the card moved to MCP 1.15.10 after turva-mcp replaced a polynomial regular expression in its K31 skipped-link count (CodeQL alert 2), which the card does not carry; only the two version fields changed, each one character longer, so the length is 5281 and the sha256 is new; the stored signature must be renewed by the resign script before the ship.
 // 2026-12-01 (site 3.277.0): the card moved to MCP 1.15.11 after turva-mcp changed its CONTACT.privacy sentence on rate limits (the /64 prefix for IPv6), which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes.
 // 2026-12-02 (site 3.278.0, Tek-944): the card moved to MCP 1.15.12 after turva-mcp added a response-body depth guard and dropped runtime exception text from error data, which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes; the stored signature must be renewed by the resign script before the ship.
+// 2026-12-03 (site 3.280.4, round 32 P1): the card moved to MCP 1.15.13 after get_page_index of turva-mcp stopped listing the llms.txt links to files that are not pages, which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes; the stored signature must be renewed by the resign script before the ship.
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5281);
-  assert.equal(await sha256Hex(b), "d62f91723e787c241e9c374e5b90d1365379a4c5ab8df95f9ef1cf8d12e5cae6");
+  assert.equal(await sha256Hex(b), "6e7e39adcc2468d8f436006de054ca944a2766d454e612ca9114d2eb5cb69d64");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
