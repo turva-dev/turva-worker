@@ -2035,11 +2035,11 @@ test("/services: each of the six contact links carries the href of the matching 
   };
   const contact = drafts(await (await get("/contact")).text());
   const services = drafts(await (await get("/services")).text());
-  assert.deepEqual(Object.keys(contact).sort(), ["Ask about agent operations or MCP server design", "Ask about an MCP server security test", "Ask about an audit", "Ask about implementation", "Ask about ongoing advisory"], "/contact has its five buttons");
+  assert.deepEqual(Object.keys(contact).sort(), ["Ask about agent operations", "Ask about an MCP security test", "Ask about an audit", "Ask about implementation", "Ask about ongoing advisory"], "/contact has its five buttons");
   for (const hrefs of Object.values(contact)) assert.equal(hrefs.length, 1, "one button per label on /contact");
   assert.deepEqual(Object.keys(services).sort(), Object.keys(contact).sort(), "/services uses the labels of /contact");
   assert.equal(Object.values(services).flat().length, 6, "six contact links, one per service section");
-  assert.equal(services["Ask about agent operations or MCP server design"].length, 2, "agent operations and MCP server design share one draft");
+  assert.equal(services["Ask about agent operations"].length, 2, "agent operations and MCP server design share one draft");
   for (const [label, hrefs] of Object.entries(services)) for (const href of hrefs) assert.equal(href, contact[label][0], "same draft as /contact: " + label);
 });
 

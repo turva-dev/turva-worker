@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.280.2 - fixes from a second outside read with a design checker (2026-12-03): the validator and parity check submit buttons get the hover colour of the other green buttons, a paragraph after a folded section gets a top margin so the contact link below the last fold on /services is not 2 px from it on a phone, the two longest contact button labels on /contact and /services are shortened so they stay on one line at 390 and 768 px, and the signature QR plate no longer sets line-height 0
 // turva.dev worker v3.280.1 - served CSS fixes from an outside read (2026-12-03, CSS only, text unchanged): the signature QR plate sets its own text colour, the global focus ring no longer rounds classed elements, the offer card name link shows only the card focus ring, the .popts border reaches 3:1, the guide and post template gains the button focus offset and transitions of the card pages and explicit skip and brand link colours, the 430 px home rule widens .cta-btn and pads .offer like .rcard, #F2F5F3 becomes #F2F4F3, bare code gets the monospace stack, and reduced motion turns off every transition
 // turva.dev worker v3.280.0 - guide fixes from the 2026-12-02 source check of all 24 guides: the Open Knowledge Format guide describes version 0.3 (spec section 13: three optional capabilities and two breaking changes) and cites the v0.3 specification; FAQ answers and introductions no more absolute than the body (/.well-known reads the metadata defined for a path, citation is more likely and not guaranteed, an MCP server card is advisory); commerce guides on ACP discovery, ChatGPT Wallet approvals, AP2 human-present and human-not-present modes and UCP requires_escalation; own-method sentences name the site's own rateLimitKey for the IP and /64 key, a turva readiness review and the validator's eight structure and two discovery checks; softer token, cost, parity and Accept wording; new sources where verified; every guide's checked date moves to 2026-12-02.
 // turva.dev worker v3.279.0 - on-site SEO and AEO fixes after the 2026-12-02 outside read (Tek-945): the favicon data URIs are percent-encoded so every page validates, /site.webmanifest is served and linked, /llms-full.txt carries X-Robots-Tag noindex, the JSON-LD is tightened (about as a Thing, isPartOf with an @id, integer offerCount, add-on offer fields, ContactPage, a home WebPage node, a guides FAQPage @id, one Person definition on /company, publisher logo, post authors in the blog stubs), the byline links to /company with time elements, four long titles get a titleTag, the llms.txt page links carry their META descriptions and a Discovery files section (re-sign), FacebookBot and Meta-ExternalAgent are no longer blocked in robots.txt and ai.txt, the audit and services twins state who runs turva.dev, and the two newest Lab notes posts gain a Frequently asked section. SITEMAP_LASTMOD moves to 2026-12-02.
@@ -6289,7 +6290,7 @@ Work beyond these limits is agreed in writing before it starts and quoted at the
 - Use of credentials, tokens or keys found during the test, which appear in the evidence you receive only in redacted form.
 - A certificate or a statement of compliance. The framework map and the observation table say what was tested, and they do not state that a framework or the specification is met.
 
-[Ask about an MCP server security test](mailto:info@turva.dev?subject=MCP%20server%20security%20test&body=MCP%20server%20address%3A%20%0ANumber%20of%20tools%3A%20%0AWhat%20the%20test%20should%20answer%3A%20%0A)
+[Ask about an MCP security test](mailto:info@turva.dev?subject=MCP%20server%20security%20test&body=MCP%20server%20address%3A%20%0ANumber%20of%20tools%3A%20%0AWhat%20the%20test%20should%20answer%3A%20%0A)
 
 ## Agent operations
 
@@ -6352,7 +6353,7 @@ One round of written questions is included. Submit them within 14 calendar days 
 
 Before kickoff, I confirm the amount, currency, VAT treatment, payment milestones and any third-party costs in the written quote.
 
-[Ask about agent operations or MCP server design](mailto:info@turva.dev?subject=Agent%20operations%20or%20MCP%20server%20design&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20work%20should%20cover%3A%20%0A)
+[Ask about agent operations](mailto:info@turva.dev?subject=Agent%20operations%20or%20MCP%20server%20design&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20work%20should%20cover%3A%20%0A)
 
 ## MCP server design
 
@@ -6402,7 +6403,7 @@ One round of written handover questions is included. Submit them within 14 calen
 
 Before kickoff, I confirm the amount, currency, VAT treatment, payment milestones and third-party costs in the written quote.
 
-[Ask about agent operations or MCP server design](mailto:info@turva.dev?subject=Agent%20operations%20or%20MCP%20server%20design&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20work%20should%20cover%3A%20%0A)
+[Ask about agent operations](mailto:info@turva.dev?subject=Agent%20operations%20or%20MCP%20server%20design&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20work%20should%20cover%3A%20%0A)
 
 ## Work you can inspect
 
@@ -6673,13 +6674,13 @@ Include the URL and what you want me to keep track of.
 
 Include the address of the MCP server and the number of tools it has.
 
-[Ask about an MCP server security test](mailto:info@turva.dev?subject=MCP%20server%20security%20test&body=MCP%20server%20address%3A%20%0ANumber%20of%20tools%3A%20%0AWhat%20the%20test%20should%20answer%3A%20%0A)
+[Ask about an MCP security test](mailto:info@turva.dev?subject=MCP%20server%20security%20test&body=MCP%20server%20address%3A%20%0ANumber%20of%20tools%3A%20%0AWhat%20the%20test%20should%20answer%3A%20%0A)
 
 ## Agent operations and MCP server design
 
 Include the URL and what you want the work to cover.
 
-[Ask about agent operations or MCP server design](mailto:info@turva.dev?subject=Agent%20operations%20or%20MCP%20server%20design&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20work%20should%20cover%3A%20%0A)
+[Ask about agent operations](mailto:info@turva.dev?subject=Agent%20operations%20or%20MCP%20server%20design&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20work%20should%20cover%3A%20%0A)
 
 ## Or write your own message
 
@@ -9211,7 +9212,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.280.1",
+    "version": "3.280.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9533,7 +9534,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.280.1",
+  "version": "3.280.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10244,7 +10245,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-02";
+const SITEMAP_LASTMOD = "2026-12-03";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -13670,6 +13671,7 @@ ${NAV_CORE_CSS}
 .sec details.fold>summary:hover h3{color:#5DF18F;}
 .sec details.fold>summary:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
 .sec details.fold[open]{padding-bottom:.4rem;}
+.sec details.fold+p{margin-top:1.1rem;}
 .price-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1rem;margin:-.4rem 0 1.1rem;}
 .price-line .price{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.35rem;font-weight:700;color:#5DF18F;}
 .price-line .terms{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.8125rem;color:#9AA3A0;}
@@ -13717,7 +13719,7 @@ a.v,.kv a.v{color:#5DF18F;}
 .sigqr{display:grid;grid-template-columns:1fr auto;gap:1.1rem 1.4rem;align-items:center;margin-top:1.1rem;padding-top:1.1rem;border-top:0.5px solid rgba(255,255,255,0.10);}
 .sigqr-txt p{color:#C9D1CE;margin:0;font-size:.97rem;}
 .sigqr-txt .hint{color:#9AA3A0;font-size:.88rem;margin-top:.35rem;}
-.sigqr-plate{display:block;background:#F2F4F3;color:#06100F;border-radius:10px;padding:9px;line-height:0;}
+.sigqr-plate{display:block;background:#F2F4F3;color:#06100F;border-radius:10px;padding:9px;line-height:1.4;}
 .sigqr-plate img{display:block;width:147px;height:147px;}
 .sigqr-user{display:block;margin-top:.45rem;text-align:center;font:600 .8rem/1 ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;color:#9AA3A0;letter-spacing:.01em;}
 @media (max-width:560px){.sigqr{grid-template-columns:1fr;justify-items:start;}}
@@ -13773,7 +13775,8 @@ search.bfilter:not([hidden]){display:block;}
 .vform label{flex-basis:100%;font-size:.95rem;color:#F2F4F3;font-weight:600;}
 .vform input{flex:1 1 16rem;min-width:0;min-height:50px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F4F3;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;}
 #vurl::placeholder,#mpc-url::placeholder{color:#9AA3A0;}
-.vform button{font-family:inherit;min-height:50px;background:#5DF18F;color:#06100F;border:0;border-radius:7px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:.9375rem;}
+.vform button{font-family:inherit;min-height:50px;background:#5DF18F;color:#06100F;border:0;border-radius:7px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:.9375rem;transition:background-color .15s ease;}
+.vform button:not([aria-disabled="true"]):hover{background:#7df7a6;}
 @media (max-width:560px){.vform input,.vform button{flex-basis:100%;width:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}}
 .result-sum,.sec .result-sum{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:0 0 1rem;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;color:#C9D1CE;}
 .result-sum b{color:#F2F4F3;}
