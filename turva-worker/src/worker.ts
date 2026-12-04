@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.282.0 - new blog post (2026-12-04): 97 of 278 llms.txt files changed in four days, llms.txt quality figures from a 400-host sample read on 30 November and again on 4 December, with its card, index row, sitemap, llms.txt line and FAQ.
 // turva.dev worker v3.281.1 - outside source check fixes (2026-12-04): blog posts corrected after the second outside source check of December, each with a dated Corrected or Updated line and a new modified date (Shopify Unlisted products, the Mastodon account move, the BleepingComputer link, the DPAPI scope, the LocalScore pages back online, the scanner's default checks, IETF rate limit revision 12, the Cloudflare rate limiting page and more); /legal says who maintains YTJ, names Stripe's possible additional contracting party, splits the Article 14 sentence, states the accounting voucher retention and describes Cloudflare's security cookies in full; MCP server card 1.15.15.
 // turva.dev worker v3.281.0 - readability and bookkeeping release (2026-12-04): the Markdown twins of the long pages are tightened so every page stays inside its readability limits (shorter sentences and paragraphs, repeated sentences dropped, no price, date, link or heading changed), /legal states the business insurance policy and its period, the audit JSON-LD wording on VAT and on AI assistants matches the page text, dead helper functions are removed, the older release lines move verbatim to docs/worker-release-history.txt so the file opens on code sooner, and the public verify chain gains checks for served versions, 402 amounts, the parity limits, the Business ID, euro amounts in page text and dropped Markdown shapes
 // turva.dev worker v3.280.4 - round 32 fixes (2026-12-03): the home page WebMCP search_content lists only links get_page can open, so the llms.txt feed, signatures and JWKS files drop out of its results, the MCP server design button on /services reads Ask about MCP server design, the parity check page says press Check parity, a table region whose heading name is already used on the page gets its first column header and then a number, the gaps guide FAQ and card say company sites, the MCP server card guide limits what a live connection attempt confirms, the AEO guide names the scanner category as the other guides do, four guides gain the sources their sentences rest on, two guides get clearer sentences, and the Shopify post's 2026-10-31 correction reads in the past tense
@@ -231,6 +232,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 
 ## Blog
 - [Blog](https://turva.dev/blog.md): Dated studies and technical notes on website agent-readiness, AI answers and implementation. Each study states its method and its limits.
+- [97 of 278 llms.txt files changed in four days](https://turva.dev/blog/llms-txt-files-changed-in-four-days.md): Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.
 - [Four more outside reads of my TLA+ models](https://turva.dev/blog/four-more-outside-reads-of-my-tla-plus-models.md): Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.
 - [Why I built two Cloudflare agent features myself](https://turva.dev/blog/why-i-built-two-cloudflare-agent-features-myself.md): Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.
 - [The top Finnish health sites say no to AI training](https://turva.dev/blog/finnish-health-sites-and-ai-training.md): Of 33 Finnish health service sites, the two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.
@@ -466,6 +468,90 @@ Corrected 2026-09-28. The engagement principles said no tracking, no analytics, 
 `;
 
 const PAGE_MARKDOWN = {
+  "/blog/llms-txt-files-changed-in-four-days": `# 97 of 278 llms.txt files changed in four days
+
+2026-12-04
+
+On 30 November my llms.txt validator read the llms.txt files of a 400-host sample, and 291 hosts answered with a file. Four days later, on 4 December, 278 of those files were read again, and 97 of them, or 34,9 %, no longer had the same bytes. In my view an llms.txt should change every time a new page goes up.
+
+That matters if you treat llms.txt as a file you write once. A third of the re-read files changed within a working week, so a check you ran at launch says little about the file an agent reads today. A frequent gap in the 291 files read on 30 November was also small and easy to fix: 88 of them, 30,2 %, had no one-line summary directly after the title.
+
+## Key figures
+
+Of the 400 hosts in the sample, 291 answered HTTP 200 with a file on 30 November, and 278 of those were read again on 4 December. Each figure's population is in the last column of the table.
+
+| Finding | Count | Share | Population |
+| --- | --- | --- | --- |
+| Summary blockquote directly after the title | 201 | 69,07 % | 291 files, 30 November |
+| Summary missing or in the wrong place, which draws a warning | 88 | 30,24 % | 291 files, 30 November |
+| Starts with an H1 title | 272 | 97,84 % | 278 files, 4 December |
+| At least one relative link | 61 | 21,94 % | 278 files, 4 December |
+| Links at least one .md file | 187 | 67,27 % | 278 files, 4 December |
+| Links an llms-full.txt | 34 | 12,23 % | 278 files, 4 December |
+| Bytes changed since 30 November | 97 | 34,89 % | 278 files, 4 December |
+
+Across the 278 re-read files there were 37 970 links. Leaving out the 91 that point only at a fragment on the same page, 35 631 of 37 879, or 94,07 %, were absolute URLs and 2 248, or 5,93 %, were relative.
+
+## The summary line is a frequent gap
+
+The llms.txt format puts a one-line summary in a blockquote right after the H1 title. My validator reports a missing summary as a warning, because the format recommends it and does not require it. It also warns when a blockquote exists but sits further down, after other text.
+
+In this sample, 88 of the 291 files checked on 30 November drew the summary warning. That was the most frequent warning of validator version 0.8.6, one ahead of the 87 link warnings. 272 of the 278 files re-read on 4 December start with an H1. None of the 291 failed the summary check outright.
+
+One line in a blockquote under the title is enough to pass.
+
+## A third of the re-read files moved in four days
+
+The re-read on 4 December compared each file's SHA-256 hash with the one stored on 30 November. 181 of 278 files were byte for byte the same, and 97 were not. By source, 85 of the 241 re-read files from the public directory changed, and 12 of the 37 from my earlier host list. I think the re-read gives a true picture of how early on companies are with llms.txt.
+
+The hash shows that a file changed but not what changed. A docs platform that rebuilds llms.txt on every deploy changes the bytes when one page title moves, and a hand-written file changes when someone edits it. This run did not tell those apart.
+
+For a site owner the conclusion is the same either way. If your llms.txt is generated, the generator is what you need to check, and a check in the build catches a broken summary or link before the file is served. If it is written by hand, a check after each edit does the same. I expect agents to use the web more than people do, and I think it is worth doing everything to guide them.
+
+## Links to .md files and llms-full.txt
+
+187 of the 278 files link at least one .md file, and 27 249 of all 37 970 links, 71,76 %, end in .md. 34 of the 278 files link an llms-full.txt.
+
+These are counts of links. The run did not request the link targets, so it does not show whether a linked .md file or llms-full.txt exists or matches an HTML page.
+
+Relative links were rarer. 61 of the 278 files had at least one. Version 2.1 of the format allows relative links in the file lists, and my validator has followed that since version 0.9.0.
+
+## Method and limits
+
+- The sample: 400 hosts, 356 from a public GitHub directory of sites with an llms.txt and 44 from a host list of an earlier run of mine. It is not a random sample of the web. A directory like this favours sites that chose to publish the file.
+- 30 November: OpenAI's Codex ran turva-llms-txt-validator 0.8.6, my open-source npm package, against the 400 hosts. 291 answered HTTP 200 with a file. 95 hosts stopped at the robots.txt step. Eight of them stopped because robots.txt disallowed /llms.txt, and most of the rest were DNS failures, redirects to another host or unclear rules.
+- 4 December: Codex read the 291 files again and computed the statistics. 278 were read. Four were skipped because of robots rules, and nine had been stored only under an alias for a personal site.
+- Two of the 291 files failed the content type check on 30 November, so their summary check has no result.
+- The link counts come from Codex's own parser, which was not checked line by line here.
+- The figures in this post were recomputed twice from the per-file table, by a separate checking run and again for this post. Codex's own script was not run here.
+- The run counted links and did not fetch their targets.
+- The 97 changed files were compared by hash only.
+- The post names no host. The per-file table holds real hostnames, and the point here is the pattern, not any one site.
+
+## Frequently asked
+
+**How often do llms.txt files change?**
+
+In this sample, often. Of 278 files read on 30 November and again on 4 December, 97, or 34,9 %, had different bytes after four days. The run compared hashes, so it does not say what changed.
+
+**What was the most frequent llms.txt warning in this sample?**
+
+The summary warning. 88 of 291 files had no one-line blockquote summary directly after the H1 title, or had it further down. Link warnings came next with 87. The title itself was present in 272 of 278 re-read files.
+
+**Do llms.txt files use relative links?**
+
+In this sample, few links were relative. Of 37 879 non-fragment links in 278 files, 5,93 % were relative, and 61 of the 278 files had at least one. Version 2.1 of the format allows them in file lists.
+
+**Does a link to a .md file mean the file exists?**
+
+No. This run counted links that end in .md or point at llms-full.txt. It did not request those targets, so a link can point at a page that is missing or differs from its HTML.
+
+## Related
+
+- [A free llms.txt validator](/blog/free-llms-txt-validator)
+- [llms.txt explained](/guides/llms-txt)
+`,
+
   "/blog/four-more-outside-reads-of-my-tla-plus-models": `# Four more outside reads of my TLA+ models
 
 2026-11-29
@@ -4651,8 +4737,9 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 
 ## Browse all articles
 
-52 articles.
+53 articles.
 
+- [97 of 278 llms.txt files changed in four days](/blog/llms-txt-files-changed-in-four-days). 2026-12-04. Research. Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.
 - [Four more outside reads of my TLA+ models](/blog/four-more-outside-reads-of-my-tla-plus-models). 2026-11-29. Lab notes. Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.
 - [Why I built two Cloudflare agent features myself](/blog/why-i-built-two-cloudflare-agent-features-myself). 2026-11-27. Build notes. Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.
 - [The top Finnish health sites say no to AI training](/blog/finnish-health-sites-and-ai-training). 2026-11-23. Research. Of 33 Finnish health service sites, the two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.
@@ -9043,7 +9130,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.281.1",
+    "version": "3.282.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9186,7 +9273,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"6w6uYEk-lAWDHYnkhyuyaMOO8EgdqYohpUXvAGBnmbeY3BJyJ3hq9CS_bPxnLBGTWDi7nZXetIINJ1SH7PpkCg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WgBv-HjG3XUwDFZabYZYmVnJfm6xKBTiObtzAwW1u0vXWFYGlMTrck1zrt7DaWL2mrB5ZsQzVHtWbeRR2iZDDQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"6w6uYEk-lAWDHYnkhyuyaMOO8EgdqYohpUXvAGBnmbeY3BJyJ3hq9CS_bPxnLBGTWDi7nZXetIINJ1SH7PpkCg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"dgITId1i0Hto6XZjfZNMhql3q2JnOwylPbzrZc_rq_aZWzcoZ1Ox3mHphT3tepBV05nelHC75DxLzfqiuSbKCA\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9365,7 +9452,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.281.1",
+  "version": "3.282.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10125,6 +10212,7 @@ const SITEMAP_ENTRIES = [
   ["/guides/letting-agents-act-on-data", "monthly", "0.7"],
   ["/guides/ai-agent-use-cases", "monthly", "0.7"],
   ["/blog", "weekly", "0.7"],
+  ["/blog/llms-txt-files-changed-in-four-days", "monthly", "0.6"],
   ["/blog/four-more-outside-reads-of-my-tla-plus-models", "monthly", "0.6"],
   ["/blog/why-i-built-two-cloudflare-agent-features-myself", "monthly", "0.6"],
   ["/blog/finnish-health-sites-and-ai-training", "monthly", "0.6"],
@@ -10369,7 +10457,7 @@ function getBlogFeedXml() {
   return _blogFeedCache;
 }
 
-const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
+const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
 
 function getCanonicalForPath(pathname: string) {
   if (CANONICAL_PATHS.has(pathname)) {
@@ -10379,6 +10467,14 @@ function getCanonicalForPath(pathname: string) {
 }
 
 const META_BY_PATH = {
+  "/blog/llms-txt-files-changed-in-four-days": {
+    title: "97 of 278 llms.txt files changed in four days · turva.dev",
+    description: "Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.",
+    date: "2026-12-04",
+    kind: "Research",
+    image: "/og-llms-txt-files-changed-in-four-days.jpg",
+    imageAlt: "turva.dev blog card: 97 of 278 llms.txt files changed in four days, files read on 30 November and again on 4 December.",
+  },
   "/blog/four-more-outside-reads-of-my-tla-plus-models": {
     title: "Four more outside reads of my TLA+ models · turva.dev",
     description: "Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.",
@@ -12535,6 +12631,7 @@ ${json}
 // (the homepage and /guides do not go through here), against the twins that carry a
 // Frequently asked section. A page in the twins and in neither list fails the run.
 const GUIDE_PAGE_FAQ = {
+  "/blog/llms-txt-files-changed-in-four-days": mdFaqBlocks("/blog/llms-txt-files-changed-in-four-days", "Frequently asked").pairs,
   "/blog/four-more-outside-reads-of-my-tla-plus-models": mdFaqBlocks("/blog/four-more-outside-reads-of-my-tla-plus-models", "Frequently asked").pairs,
   "/blog/everyone-has-the-same-models": mdFaqBlocks("/blog/everyone-has-the-same-models", "Frequently asked").pairs,
   "/blog/finnish-health-sites-and-ai-training": mdFaqBlocks("/blog/finnish-health-sites-and-ai-training", "Frequently asked").pairs,
