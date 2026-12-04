@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.282.1 - llms.txt validator links check (2026-12-04): the count of Markdown links follows CommonMark in the shapes a differential run against a CommonMark reference found, and in one more found while fixing them: an escaped > inside an angle-bracket destination, a link text holding an image whose alt text holds a link, a ] inside raw inline HTML or an autolink, escaped and unescaped brackets in a definition label, a [label]: that is no definition, text after an angle-bracket destination, and the line of a definition, which holds no link. Mirrored in turva-llms-txt-validator 0.9.7.
 // turva.dev worker v3.282.0 - new blog post (2026-12-04): 97 of 278 llms.txt files changed in four days, llms.txt quality figures from a 400-host sample read on 30 November and again on 4 December, with its card, index row, sitemap, llms.txt line and FAQ.
 // turva.dev worker v3.281.1 - outside source check fixes (2026-12-04): blog posts corrected after the second outside source check of December, each with a dated Corrected or Updated line and a new modified date (Shopify Unlisted products, the Mastodon account move, the BleepingComputer link, the DPAPI scope, the LocalScore pages back online, the scanner's default checks, IETF rate limit revision 12, the Cloudflare rate limiting page and more); /legal says who maintains YTJ, names Stripe's possible additional contracting party, splits the Article 14 sentence, states the accounting voucher retention and describes Cloudflare's security cookies in full; MCP server card 1.15.15.
 // turva.dev worker v3.281.0 - readability and bookkeeping release (2026-12-04): the Markdown twins of the long pages are tightened so every page stays inside its readability limits (shorter sentences and paragraphs, repeated sentences dropped, no price, date, link or heading changed), /legal states the business insurance policy and its period, the audit JSON-LD wording on VAT and on AI assistants matches the page text, dead helper functions are removed, the older release lines move verbatim to docs/worker-release-history.txt so the file opens on code sooner, and the public verify chain gains checks for served versions, 402 amounts, the parity limits, the Business ID, euro amounts in page text and dropped Markdown shapes
@@ -9130,7 +9131,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.282.0",
+    "version": "3.282.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9452,7 +9453,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.282.0",
+  "version": "3.282.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -15181,6 +15182,9 @@ function quoteMarkers(line: string): { quote: number; at: number } {
 // makes the whole line not a definition, matching CommonMark. A destination without angle brackets must have balanced
 // parentheses (S3, LV-09). Only the first definition of a given label counts, per spec. A destination wrapped in angle brackets
 // has them stripped. defAt, when given, receives the index of the "[" of every definition line.
+// A label holds no unescaped bracket and may hold an escaped one ("[\]]"), and a destination in angle brackets may hold an
+// escaped ">" but no unescaped "<" or ">", so "[[]:" is no definition and "[x]:<>a" is none either: a destination that starts
+// with "<" is read in the angle form only, as CommonMark reads it (Codex differential run K11, 2026-12-04).
 function collectLinkDefinitions(text: string, lineBlocks?: number[], defAt?: Set<number>): Map<string, string> {
   const defs = new Map<string, string>();
   const lines = text.split("\n");
@@ -15209,7 +15213,7 @@ function collectLinkDefinitions(text: string, lineBlocks?: number[], defAt?: Set
     else if (qm.quote === 0 && before === 0) opens = blocks[i] !== blocks[i - 1];
     else opens = isMdBlank(beforeInner) || /^ {0,3}(?:#{1,6}(?:[ \t]|$)|([-*_])(?:[ \t]*\1){2,}[ \t]*$)/.test(beforeInner);
     if (!opens) continue;
-    const m = /^ {0,3}\[([^\]]+)\]:[ \t]*(<[^<>\n]*>|[^\x00-\x20\x7f]+)([ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*$/.exec(rest);
+    const m = /^ {0,3}\[((?:[^\\\[\]\n]|\\[^\n])+)\]:[ \t]*(<(?:[^<>\n\\]|\\[^\n])*>|[^\x00-\x20\x7f<][^\x00-\x20\x7f]*)([ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*$/.exec(rest);
     if (!m) continue;
     const bracketAt = starts[i] + line.indexOf("[");
     if (code[bracketAt]) continue;
@@ -15246,10 +15250,18 @@ interface MdLink { name: string; target: string; at: number }
 // ">", quote, "]" and line end are looked up in a list of every position of that character, built on its first use and
 // searched by bisection, so a look-up costs the same in whatever order the queries come, and the parenthesis pairs of a
 // plain target are built once, so a file that repeats "[a](", "![" or "[a](x \"" stays linear.
-function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: number[]): MdLink[] {
+// The line of a link reference definition is the definition and holds no link, so "[a]: [b]" defines a and does not use b;
+// defAt names the "[" of every definition line, as collectLinkDefinitions fills it (Codex differential run K11, 2026-12-04).
+function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: number[], defAt?: Set<number>): MdLink[] {
   const out: MdLink[] = [];
+  // Every link found, those inside the alt text of an image included, which are dropped from out: a link text that holds one
+  // is no link (CommonMark 0.31.2, section 6.3).
+  let found = 0;
+  const add = (entry: MdLink): void => { out.push(entry); found++; };
   const code = codeSpanMask(text, lineBlocks);
-  const refs: Map<string, string> = defs || collectLinkDefinitions(text, lineBlocks);
+  const defStarts = defAt ?? new Set<number>();
+  const refs: Map<string, string> = defs || collectLinkDefinitions(text, lineBlocks, defStarts);
+  if (defs && !defAt) collectLinkDefinitions(text, lineBlocks, defStarts);
   // The index of the first c at or after from, or -1. A cache of the last answer only helped queries that move
   // forward; a query that moves back made the next one scan from the start again, which is quadratic on a text of
   // "![" openers whose labels and targets are looked up from the inside out.
@@ -15329,14 +15341,23 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
     pairs = m;
     return m;
   };
+  // The first c at or after from and before limit that no backslash escapes, or -1.
+  const nextUnescaped = (c: string, from: number, limit: number): number => {
+    let p = nextIdx(c, from);
+    while (p !== -1 && p < limit && isEscaped(text, p)) p = nextIdx(c, p + 1);
+    return p !== -1 && p < limit ? p : -1;
+  };
   const readTarget = (k: number): { target: string; end: number } | null => {
     k = skipSpace(k);
     if (text[k] === "<") {
-      const gt = nextIdx(">", k + 1);
-      if (gt === -1) return null;
-      const lt = nextIdx("<", k + 1);
+      // An escaped "<" or ">" is part of the destination: "[a](<\>>)" points to ">", and "[](<\>)" is no link, because its
+      // ">" is escaped and nothing closes the brackets (Codex differential run K11, 2026-12-04). The search for the closing
+      // ">" stops at the line end and at the first unescaped "<", so the stretches read for different targets do not overlap.
       const nl = nextIdx("\n", k + 1);
-      if ((lt !== -1 && lt < gt) || (nl !== -1 && nl < gt)) return null;
+      const lineEnd = nl === -1 ? text.length : nl;
+      const lt = nextUnescaped("<", k + 1, lineEnd);
+      const gt = nextUnescaped(">", k + 1, lt === -1 ? lineEnd : lt);
+      if (gt === -1) return null;
       return afterTarget(text.slice(k + 1, gt), gt + 1);
     }
     const m = pairOf();
@@ -15375,7 +15396,7 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
     const pairs = new Int32Array(text.length).fill(-1);
     const stack: number[] = [];
     for (let k = 0; k < text.length; k++) {
-      if (code[k]) continue;
+      if (code[k] || inline[k]) continue;
       const c = text[k];
       if (c === "\\" && text[k + 1] !== "\n") k++;
       else if (c === "[") stack.push(k);
@@ -15437,30 +15458,58 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
     while (nextBreak !== -1 && nextBreak < i) { lineStart = nextBreak + 1; nextBreak = text.indexOf("\n", lineStart); }
     return i - lineStart <= 64 && DEF_HEAD.test(text.slice(lineStart, i));
   };
+  // True when only spaces and tabs follow p on its line and the next line holds text: a "[label]:" there may continue as a
+  // definition on the next line.
+  const openDefinitionHead = (p: number): boolean => {
+    let q = p;
+    while (q < text.length && isBlank(text[q])) q++;
+    if (q < text.length && text[q] !== "\n") return false;
+    if (q >= text.length || blankAt(q)) return false;
+    return true;
+  };
+  // Raw inline HTML and autolinks, marked per character: a bracket inside "<a title=']'>" or "<x:]()>" is no bracket of a
+  // link text, because CommonMark reads a tag and an autolink before the brackets (Codex differential run K11, 2026-12-04).
+  // The tags are read from left to right, a "<" inside a code span or after a backslash opens none, and the end of a
+  // comment, a processing instruction, a declaration or a CDATA section is looked up with a pointer that only moves forward,
+  // so the scan stays linear. A tag ends at the paragraph, where blankAt says it does, as a link label does, and also before
+  // a line that opens an HTML block of types 1 to 6, the ones that can interrupt a paragraph: "a <!--x [a](b)" followed by
+  // a "<div>" line holds one link (independent check of 2026-12-04).
+  const paragraphEnds: number[] = [];
+  for (let k = text.indexOf("\n"); k !== -1; k = text.indexOf("\n", k + 1)) {
+    if (blankAt(k)) { paragraphEnds.push(k); continue; }
+    const e = text.indexOf("\n", k + 1);
+    const next = text.slice(k + 1, e === -1 ? text.length : e);
+    if (HTML_TYPE6.test(next) || RAW_HTML_BLOCKS.some(([re]) => re.test(next))) paragraphEnds.push(k);
+  }
+  const inline = inlineHtmlMask(text, code, paragraphEnds);
   // The brackets that closeOf paired and whose "]" has not been reached yet, innermost last. The text of a link may hold
   // balanced brackets ("[rewrite Optional[T] to T](x)") and backslash-escaped ones, so a label ends at the "]" that closeOf
   // paired with its "[", and the link is read there, once everything inside has been read. child records that another "[" opened
   // inside, which keeps a shortcut or collapsed reference from taking a label with brackets in it. Links do not nest: when a
   // link was found inside the text, the outer one is not a link and its "]" is plain text (CommonMark 0.31.2, section 6.3).
-  const pending: { open: number; close: number; outLen: number; child: boolean }[] = [];
+  // An image is on the stack too, with image set to the index where it ends: the links written in its alt text are read, so
+  // that a link text holding the image is no link when one of them is (Codex differential run K11, 2026-12-04), and then
+  // dropped from out, because the alt text of an image holds no link (S3, LV-08).
+  const pending: { open: number; close: number; outLen: number; found: number; child: boolean; image: number }[] = [];
   // Reads what follows the "]" at j of the link text opened at i: an inline target, a full or collapsed reference, or a
   // shortcut reference. Returns the index the scan resumes from, or j when no link starts at i.
   const closeLink = (i: number, j: number, plain: boolean): number => {
     if (text[j + 1] === "(") {
       const t = readTarget(j + 2);
-      if (t) { out.push({ name: text.slice(i + 1, j), target: decodeDestination(t.target), at: i }); return t.end; }
+      if (t) { add({ name: text.slice(i + 1, j), target: decodeDestination(t.target), at: i }); return t.end; }
       // A target that does not parse leaves "[text]" to be read as a shortcut reference below (S3, LV-11).
     }
     if (text[j + 1] === "[") {
+      // A label holds no unescaped "[", so "[t][x[]" names no label.
       let m = j + 2;
-      while (m < text.length && text[m] !== "]" && text[m] !== "\n") m += text[m] === "\\" ? 2 : 1;
+      while (m < text.length && text[m] !== "]" && text[m] !== "[" && text[m] !== "\n") m += text[m] === "\\" ? 2 : 1;
       if (m < text.length && text[m] === "]") {
         const rawLabel = text.slice(j + 2, m);
         if (rawLabel !== "" || plain) {
           const label = normalizeLinkLabel(rawLabel === "" ? text.slice(i + 1, j) : rawLabel);
           const dest = label ? refs.get(label) : undefined;
           if (dest !== undefined) {
-            out.push({ name: text.slice(i + 1, j), target: decodeRef(label, dest), at: i });
+            add({ name: text.slice(i + 1, j), target: decodeRef(label, dest), at: i });
             return m;
           }
         }
@@ -15469,12 +15518,14 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
       // A shortcut reference, "[text]" alone with neither "(" nor "[" right after it, resolves
       // against a definition using the link text itself as the label (VN2, round 3 Tek-542).
       // Checked last, and only here, so it never overrides the full or collapsed reference
-      // forms above. Not tried when a ":" follows at the start of a definition line: that is the definition's own
-      // "[label]:" syntax, not a use of the label, and a definition line must not resolve against itself.
-      const label = text[j + 1] === ":" && atDefinitionStart(i) ? "" : normalizeLinkLabel(text.slice(i + 1, j));
+      // forms above. A definition line never gets here, because the scan skips it. Not tried either when a ":" and nothing
+      // else follow at the start of a line whose next line has text: that may be a definition whose destination stands on the
+      // next line, which collectLinkDefinitions does not read. "[a]:" with nothing after it is a use of the label, as is
+      // "[a]: x y", which is no definition (Codex differential run K11, 2026-12-04).
+      const label = text[j + 1] === ":" && atDefinitionStart(i) && openDefinitionHead(j + 2) ? "" : normalizeLinkLabel(text.slice(i + 1, j));
       const dest = label ? refs.get(label) : undefined;
       if (dest !== undefined) {
-        out.push({ name: text.slice(i + 1, j), target: decodeRef(label, dest), at: i });
+        add({ name: text.slice(i + 1, j), target: decodeRef(label, dest), at: i });
         return j;
       }
     }
@@ -15484,21 +15535,92 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
     while (pending.length > 0 && pending[pending.length - 1].close < i) pending.pop();
     if (pending.length > 0 && pending[pending.length - 1].close === i) {
       const p = pending.pop()!;
+      if (p.image >= 0) {
+        // The alt text holds no link; found keeps the count, so an outer link text holding this image is no link.
+        out.length = p.outLen;
+        i = p.image;
+        continue;
+      }
       // Nothing found inside the text: the outer bracket pair may be a link.
-      if (out.length === p.outLen) i = closeLink(p.open, i, !p.child);
+      if (found === p.found) i = closeLink(p.open, i, !p.child);
       continue;
     }
-    if (text[i] !== "[" || code[i] || isEscaped(text, i)) continue;
+    if (text[i] !== "[" || code[i] || inline[i] || isEscaped(text, i)) continue;
+    if (defStarts.has(i)) {
+      // A definition line: its label and destination are no link.
+      const nl = nextIdx("\n", i);
+      i = nl === -1 ? text.length : nl;
+      continue;
+    }
     if (pending.length > 0) pending[pending.length - 1].child = true;
     if (i > 0 && text[i - 1] === "!" && !isEscaped(text, i - 1)) {
       const after = skipImage(i);
-      if (after !== null) i = after - 1;
+      if (after !== null) pending.push({ open: i, close: closeOf()[i], outLen: out.length, found, child: false, image: after - 1 });
       continue;
     }
     const c = closeOf()[i];
-    if (c >= 0) { pending.push({ open: i, close: c, outLen: out.length, child: false }); }
+    if (c >= 0) { pending.push({ open: i, close: c, outLen: out.length, found, child: false, image: -1 }); }
   }
   return out;
+}
+
+// The raw inline HTML and the autolinks of a text, marked per character (Codex differential run K11, 2026-12-04): an open or
+// closing tag, a comment, a processing instruction, a declaration, a CDATA section, a URI autolink and an e-mail autolink,
+// in the forms of CommonMark 0.31.2, sections 6.5 and 6.6. White space inside a tag may cross a line end but not the end of
+// the paragraph: paragraphEnds lists, in order, the index of every line end after which the paragraph does not go on.
+const INLINE_AUTOLINK = /<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\x00-\x20<>]*>/y;
+const INLINE_EMAIL = /<[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*>/y;
+const INLINE_OPEN_TAG = /<[A-Za-z][A-Za-z0-9-]*(?:[ \t\n]+[A-Za-z_:][A-Za-z0-9_.:-]*(?:[ \t\n]*=[ \t\n]*(?:[^ \t\n"'=<>`]+|'[^']*'|"[^"]*"))?)*[ \t\n]*\/?>/y;
+const INLINE_CLOSE_TAG = /<\/[A-Za-z][A-Za-z0-9-]*[ \t\n]*>/y;
+function inlineHtmlMask(text: string, code: Uint8Array, paragraphEnds: number[]): Uint8Array {
+  const mask = new Uint8Array(text.length);
+  if (!text.includes("<")) return mask;
+  // The first index of s at or after from, with a cache that serves the forward-moving scan below.
+  const found: Record<string, number> = Object.create(null);
+  const nextOf = (s: string, from: number): number => {
+    const last = found[s];
+    if (last !== undefined && (last === -1 || last >= from)) return last;
+    const at = text.indexOf(s, from);
+    found[s] = at;
+    return at;
+  };
+  // The first paragraph end at or after p, read with an index that only moves forward as p does.
+  let endAt = 0;
+  const nextParagraphEnd = (p: number): number => {
+    while (endAt < paragraphEnds.length && paragraphEnds[endAt] < p) endAt++;
+    return endAt < paragraphEnds.length ? paragraphEnds[endAt] : -1;
+  };
+  const sticky = (re: RegExp, p: number): number => {
+    re.lastIndex = p;
+    const m = re.exec(text);
+    return m ? p + m[0].length : -1;
+  };
+  for (let p = text.indexOf("<"); p !== -1; p = text.indexOf("<", p + 1)) {
+    if (code[p] || isEscaped(text, p)) continue;
+    let end = -1;
+    if (text.startsWith("<!--", p)) {
+      if (text.startsWith("<!-->", p)) end = p + 5;
+      else if (text.startsWith("<!--->", p)) end = p + 6;
+      else { const e = nextOf("-->", p + 4); end = e === -1 ? -1 : e + 3; }
+    } else if (text.startsWith("<?", p)) {
+      const e = nextOf("?>", p + 2); end = e === -1 ? -1 : e + 2;
+    } else if (text.startsWith("<![CDATA[", p)) {
+      const e = nextOf("]]>", p + 9); end = e === -1 ? -1 : e + 3;
+    } else if (/^<![A-Za-z]/.test(text.slice(p, p + 3))) {
+      const e = nextOf(">", p + 2); end = e === -1 ? -1 : e + 1;
+    } else {
+      end = sticky(INLINE_AUTOLINK, p);
+      if (end === -1) end = sticky(INLINE_EMAIL, p);
+      if (end === -1) end = sticky(INLINE_OPEN_TAG, p);
+      if (end === -1) end = sticky(INLINE_CLOSE_TAG, p);
+    }
+    if (end === -1) continue;
+    const stop = nextParagraphEnd(p);
+    if (stop !== -1 && stop < end) continue;
+    mask.fill(1, p, end);
+    p = end - 1;
+  }
+  return mask;
 }
 
 // CommonMark fenced code blocks, marked line by line. A "## " or a link inside a fence is
@@ -16096,7 +16218,7 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   const linkBlocks = blocksAroundHtml(lineBlocks, htmlLine);
   const defAt = new Set<number>();
   const linkDefs = collectLinkDefinitions(linkText, linkBlocks, defAt);
-  const proseLinks = collectLinks(linkText, linkDefs, linkBlocks);
+  const proseLinks = collectLinks(linkText, linkDefs, linkBlocks, defAt);
   // Which original line each recognized link starts on, so the section scan below can ask "does
   // this line carry a link" against the same whole-document result the links check itself uses,
   // instead of re-finding links one isolated line at a time. V2 (Tek-526). proseLinks is already
