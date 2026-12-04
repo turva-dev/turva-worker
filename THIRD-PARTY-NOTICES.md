@@ -4,6 +4,8 @@ This repository's own source is MIT licensed (see LICENSE). It also carries a sm
 data copied from a third-party package rather than imported as a runtime dependency. This file
 gives that data's own license, in full, as its own terms require.
 
+The deployed Worker also contains third-party code that is not copied into this repository. Wrangler bundles the runtime npm packages into the script. The lockfile resolves 69 of them: 61 under the MIT license, 7 under BSD-2-Clause and 1 under ISC. The file turva-worker/package-lock.json lists each package with its license.
+
 ## character-entities
 
 - Package: [character-entities](https://github.com/wooorm/character-entities)

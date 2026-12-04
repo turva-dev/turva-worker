@@ -51,7 +51,7 @@ advisories in `undici` 7.29.0, cleared when wrangler 4.145.0 brought in the
 patched `undici` 7.29.1. Three later advisories against that `undici` 7.29.1,
 GHSA-4qv8-2p9j-2685, GHSA-f72v-6w45-q472 and GHSA-xjj6-f33q-929c, all fixed in
 7.30.1, cleared on 2026-10-26, when wrangler 4.153.0 brought in `miniflare`
-5.20261023.0-beta, which pinned `undici` at exactly 7.30.1. Checked 2026-12-01.
+5.20261023.0-beta, which pinned `undici` at exactly 7.30.1.
 Since 2026-11-21, `miniflare` pins `undici` at exactly 7.30.2; wrangler
 4.170.0 brings in `miniflare` 5.20261129.0-beta, which keeps that pin.
 

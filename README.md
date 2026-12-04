@@ -179,8 +179,9 @@ Requires Node.js, npm and a Cloudflare account. Wrangler is a development depend
 3. Use your own `RATE_LIMITER`, `PARITY_LIMITER`, `VALIDATOR_LIMITER`, `VALIDATOR_HOST_LIMITER` and `BRIEFIT` bindings. The Markdown parity check and the hosted llms.txt validator fail closed: they answer 503 when their limiter bindings (`PARITY_LIMITER`, or `VALIDATOR_LIMITER` and `VALIDATOR_HOST_LIMITER`) are missing. `BRIEFIT` is a KV namespace that stores separately managed client briefs, and those records are not included in this repository. Remove the corresponding functionality if your site does not need it.
 4. Replace the IndexNow key and scheduled submission configuration, or remove the scheduled task if you do not use it.
 5. Publish your own verification key and regenerate the detached signatures for your response bytes. Modified manifests need new signatures. Keep the private signing key outside the repository and publish only the public key and signatures.
+6. The hosted llms.txt validator signs the requests it sends with Web Bot Auth. Set the Worker secret `WBA_SIGNING_KEY` to your own Ed25519 private key, as a JWK in JSON. `WBA_AGENT_URL` and `WBA_PUBLIC_JWK` in [the Worker source](turva-worker/src/worker.ts) name turva.dev, so replace both. Without a usable key the validator sends unsigned requests, and the key directory route answers 503.
 
-The Worker does not require a runtime signing secret. Its signatures are prepared ahead of deployment and stored with the public content. You still need your own Cloudflare bindings and deployment credentials.
+The manifest signatures need no runtime secret. They are prepared ahead of deployment and stored with the public content. The validator's signing key is the only Worker secret, and it is optional. You still need your own Cloudflare bindings and deployment credentials.
 
 After adapting the configuration and passing the checks under Develop, run from the repository root:
 

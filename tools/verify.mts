@@ -19,6 +19,9 @@
 // existsSync added 2026-08-16: the og-cards.json check used it without an import, and it
 // had never run, because the manifest was empty. The first card in the manifest brought the
 // whole verify run down with a ReferenceError. A check that has never run is not green, it is unrun.
+// A note on references: the Tek-N, round-N and similar numbers in the comments of this file point to the
+// maintainer's private decision log and audit records, which are not published. They are kept as provenance,
+// so a reader can see that a check came from a recorded decision, and nothing in the checks depends on them.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -132,7 +135,102 @@ const OWN_HOSTS = new Set(['turva.dev', 'mcp.turva.dev', 'mta-sts.turva.dev']);
 // signed path must all fail here, not just a changed count (a gate has to measure what it claims to measure).
 const REQUIRED_SIGNED_PATHS = new Set(['/llms.txt', '/.well-known/agent.json', '/.well-known/ai-plugin.json', '/.well-known/mcp/server-card.json']);
 let rateWaits = 0;
+// ONE RUN, ONE ANSWER PER REQUEST (2026-12-04, audit finding on the 60 s rate-limit pause).
+// A live run asked turva.dev for the same URL several times (the home page, /nav.js and the
+// A2A POST /v1/message:send each more than five times), made about 98 requests in five
+// seconds against a limiter of 100 per 60 s and so waited out a 429 in nearly every ship.
+// The wrapper below keeps the first answer for an identical request (same method, URL,
+// redirect mode, headers and body) on turva.dev itself and hands every later caller a fresh
+// Response built from the kept bytes, so each check still reads and asserts the same bytes
+// and only the request count drops. The body is read into memory at once, because a body left
+// unread keeps the 20 s abort signal of timedFetch attached and a check that read it after a
+// 60 s rate-limit wait got a TimeoutError (the first live run of this wrapper, 2026-12-04).
+// A 429 or a 5xx is never kept, a call with its own abort signal is never cached, and the
+// MCP host and the DNS-over-HTTPS resolver are never cached, because a session or a
+// resolver answer is not the same thing twice. The run prints sent and reused counts.
+const CACHED_HOSTS = new Set(['turva.dev']);
+const answerCache = new Map<string, () => Response>();
+let ownRequestsSent = 0;
+let ownRequestsReused = 0;
+const sentByHost = new Map<string, number>();
+const askedByRequest = new Map<string, number>();
+const noteAsked = (input: string | URL | Request, init: any, sent: boolean) => {
+  try {
+    const u = new URL(typeof input === 'object' && input && (input as Request).url ? (input as Request).url : String(input));
+    if (!OWN_HOSTS.has(u.host)) return;
+    const what = `${String((init && init.method) || 'GET').toUpperCase()} ${u.host}${u.pathname}`;
+    askedByRequest.set(what, (askedByRequest.get(what) || 0) + 1);
+    if (sent) sentByHost.set(u.host, (sentByHost.get(u.host) || 0) + 1);
+  } catch { /* not a URL, not counted */ }
+};
+const cacheKeyOf = (input: string | URL | Request, init: any): string | null => {
+  if (init && init.signal) return null;
+  let url: URL;
+  try { url = new URL(typeof input === 'object' && input && (input as Request).url ? (input as Request).url : String(input)); } catch { return null; }
+  if (!CACHED_HOSTS.has(url.host)) return null;
+  const method = String((init && init.method) || 'GET').toUpperCase();
+  if (method !== 'GET' && method !== 'POST') return null;
+  const body = init && init.body;
+  if (body != null && typeof body !== 'string') return null;
+  // Headers can arrive as a plain object, a Headers instance or an array of pairs. Object.entries read a Headers
+  // instance as empty, so two calls that differed only in a header shared one cached answer (workspace audit E4, 2026-12-04).
+  const rawHdrs: any = (init && init.headers) || {};
+  const hdrPairs: Array<[unknown, unknown]> = typeof rawHdrs.entries === 'function' && !Array.isArray(rawHdrs)
+    ? [...rawHdrs.entries()]
+    : Array.isArray(rawHdrs) ? rawHdrs.map((p: any) => [p[0], p[1]] as [unknown, unknown]) : Object.entries(rawHdrs);
+  const hdrs = hdrPairs.map(([k, v]) => [String(k).toLowerCase(), String(v)]).sort();
+  return JSON.stringify([method, url.href, (init && init.redirect) || 'follow', hdrs, body || '']);
+};
 const fetch = async (input: string | URL | Request, init: any = {}) => {
+  const key = cacheKeyOf(input, init);
+  const kept = key === null ? undefined : answerCache.get(key);
+  if (kept) { ownRequestsReused++; noteAsked(input, init, false); return kept(); }
+  noteAsked(input, init, true);
+  const r = await rateAwareFetch(input, init);
+  if (key !== null) {
+    ownRequestsSent++;
+    if (r.status === 429 || r.status >= 500) return r;
+    const bytes = await r.arrayBuffer();
+    const bodyless = [101, 204, 205, 304].includes(r.status);
+    const build = () => new Response(bodyless ? null : bytes.slice(0), { status: r.status, statusText: r.statusText, headers: r.headers });
+    answerCache.set(key, build);
+    return build();
+  } else {
+    let own = false;
+    try { own = OWN_HOSTS.has(new URL(typeof input === 'object' && input && (input as Request).url ? (input as Request).url : String(input)).host); } catch { /* not a URL */ }
+    if (own) ownRequestsSent++;
+  }
+  return r;
+};
+// A SLIDING WINDOW UNDER THE LIMITER (2026-12-04). Caching identical requests saved only 16 of about 130 (measured
+// on two live runs), because the rest are distinct requests that each assert something of their own: the run still sent
+// 118 to turva.dev inside one minute and the 101st met the limiter. So the wrapper also keeps a window: it never lets more than
+// REQUEST_WINDOW_MAX requests per host group leave in any REQUEST_WINDOW_MS, and sleeps only as long as the oldest
+// request of the window still needs. The site and mta-sts.turva.dev are one Worker and share a window, the MCP host has
+// its own. The 429 handling below stays as the fallback for a limiter that is already used up by someone else.
+const REQUEST_WINDOW_MS = 60000;
+const REQUEST_WINDOW_MAX = 85;
+const sentWindows = new Map<string, number[]>();
+let throttledMs = 0;
+const throttleOwnHost = async (input: string | URL | Request) => {
+  let u: URL;
+  try { u = new URL(typeof input === 'object' && input && (input as Request).url ? (input as Request).url : String(input)); } catch { return; }
+  if (!OWN_HOSTS.has(u.host)) return;
+  const group = u.host === 'mcp.turva.dev' ? 'mcp' : 'site';
+  const win = sentWindows.get(group) || [];
+  sentWindows.set(group, win);
+  for (;;) {
+    const now = Date.now();
+    while (win.length && now - win[0] >= REQUEST_WINDOW_MS) win.shift();
+    if (win.length < REQUEST_WINDOW_MAX) { win.push(now); return; }
+    const wait = REQUEST_WINDOW_MS - (now - win[0]) + 50;
+    if (throttledMs === 0) console.log(`  note  ${REQUEST_WINDOW_MAX} requests to the ${group === 'mcp' ? 'MCP host' : 'site'} went out inside ${REQUEST_WINDOW_MS / 1000} s; pausing until the oldest is a minute old so the site's own limiter is not met`);
+    throttledMs += wait;
+    await new Promise((res) => setTimeout(res, wait));
+  }
+};
+const rateAwareFetch = async (input: string | URL | Request, init: any = {}) => {
+  await throttleOwnHost(input);
   const r = await timedFetch(input, init);
   if (r.status !== 429 || (init && init.signal)) return r;
   let url;
@@ -596,8 +694,15 @@ const securityDocDrift = (text: string, packages: Record<string, any>): string[]
   check(drifts(changed(/Wrangler\s+\d+\.\d+\.\d+/, () => 'Wrangler 4.0.0'), 'wrangler'), 'SECURITY.md gate self-test: a wrong wrangler version is caught');
   check(drifts(changed(/declares it at exactly `\d+\.\d+\.\d+`/, () => 'declares it at exactly `0.0.1`'), 'esbuild declared'), 'SECURITY.md gate self-test: a wrong esbuild version declared by wrangler is caught');
   check(drifts(changed(/resolves `\d+\.\d+\.\d+`/, () => 'resolves `0.0.1`'), 'esbuild resolved'), 'SECURITY.md gate self-test: a wrong resolved esbuild version is caught');
-  check(drifts(changed(/`undici` at exactly 7\.30\.2/, () => '`undici` at exactly 7.0.0'), 'undici'), 'SECURITY.md gate self-test: a wrong undici version is caught');
-  check(drifts(changed(/`sharp` at exactly 0\.35\.5/, () => '`sharp` at exactly 0.0.1'), 'sharp'), 'SECURITY.md gate self-test: a wrong sharp version is caught');
+  // The undici and sharp controls rewrite the LAST statement, the one the gate reads, so a later version bump that
+  // appends a new sentence cannot turn the control red against a correct SECURITY.md (audit 2026-12-03, S11).
+  const changedLast = (from: RegExp, to: (m: RegExpExecArray) => string): string => {
+    const all = [...t.matchAll(from)];
+    const m = all[all.length - 1];
+    return m ? t.slice(0, m.index) + to(m as RegExpExecArray) + t.slice(m.index! + m[0].length) : t;
+  };
+  check(drifts(changedLast(/`undici`\s+at\s+exactly\s+\d+\.\d+\.\d+/g, () => '`undici` at exactly 7.0.0'), 'undici'), 'SECURITY.md gate self-test: a wrong undici version is caught');
+  check(drifts(changedLast(/`sharp`\s+at\s+exactly\s+\d+\.\d+\.\d+/g, () => '`sharp` at exactly 0.0.1'), 'sharp'), 'SECURITY.md gate self-test: a wrong sharp version is caught');
   check(drifts(changed(/runtime tree to \d+ packages/, () => 'runtime tree to 1 packages'), 'runtime package count'), 'SECURITY.md gate self-test: a wrong runtime package count is caught');
   check(drifts(t, 'runtime package count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0' } }), 'SECURITY.md gate self-test: a lockfile with one more runtime package is caught');
   check(!drifts(t, 'runtime package count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0', dev: true } }), 'SECURITY.md gate self-test: a dev-only package does not change the runtime count');
@@ -1512,6 +1617,15 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
   const seen = [...new Set([...w.matchAll(/\bFI\d{8}\b/g)].map((m) => m[0]))];
   check(seen.length === 1 && seen[0] === want,
     `worker.ts spells one VAT ID and it is ${want} (saw ${JSON.stringify(seen)})`);
+  // The Business ID has the same shape of risk: one mistyped copy in page prose would pass every check that reads
+  // another surface (audit 2026-12-03, koodi-verify-ja-faktat-09). Every NNNNNNN-N in worker.ts must be it; the floor of
+  // 10 keeps the pattern from going quiet if the spelling of the ID changes on the pages.
+  // The pattern also reads spaced and dashed variants (3600281 - 8, 3600281 -8, an en dash), which are not the canonical
+  // spelling and so land in bidOdd (workspace audit E4, 2026-12-04).
+  const bidSeen = [...w.matchAll(/(?<![\w.-])\d{7}\s?[-\u2010-\u2015\u2212]\s?\d\b/g)].map((m) => m[0]);
+  const bidOdd = [...new Set(bidSeen.filter((v) => v !== facts.businessId))];
+  check(bidSeen.length >= 10 && bidOdd.length === 0,
+    `every 7-digit-hyphen-digit in worker.ts is the Business ID ${facts.businessId} (${bidSeen.length} read, floor 10${bidOdd.length ? '; stray ' + JSON.stringify(bidOdd) : ''})`);
   // Derivable from the business ID, so a drift between the two is the likelier error
   // than a typo in either alone.
   check(want === 'FI' + facts.businessId.replace('-', ''),
@@ -1751,7 +1865,7 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
   // three-backtick pattern can never match source text. The pattern also flags a backtick
   // fence whose info string holds a backtick, which mdFenceOpen refuses; that over-reach is
   // deliberate. The card pages were skipped by name until Tek-489 (2026-09-26): their "- " lists reach
-  // the same markdownToHtml through mdBodyHtml, so a wrapped item vanishes there too. A headed
+  // the same markdownToHtml through the card renderers, so a wrapped item vanishes there too. A headed
   // checklist ("Label:" or "### Label" over "- " items), which mdSecBodyHtml reads and
   // whose continuation line they join to its item, does not open with "- " and is not flagged.
   {
@@ -1760,11 +1874,40 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     check(keys.length > 20, `PAGE_MARKDOWN twins found (${keys.length})`);
     const cardKeys = keys.filter((k) => cards.has(k));
     check(cardKeys.length >= 10, `the dropped-construct check reads the card pages too, ${cardKeys.length} of ${keys.length} twins (Tek-489)`);
+    const droppedShapes = (md: string): string[] => {
+      const out: string[] = [];
+      const blockquote = md.split('\n').find((l: string) => /^ {0,3}>/.test(l));
+      if (blockquote) out.push('blockquote line (' + blockquote.trim().slice(0, 40) + ')');
+      const deepHeading = md.split('\n').find((l: string) => /^ {0,3}#{4,}\s/.test(l));
+      if (deepHeading) out.push('heading deeper than ### (' + deepHeading.trim().slice(0, 40) + ')');
+      for (const block of md.split(/\n{2,}/)) {
+        const bl = block.split('\n').filter((l: string) => l.trim() !== '');
+        if (bl.length > 1 && !/^(- |#|\||\d+\. )/.test(bl[0]) && !/:\s*$/.test(bl[0]) && bl.slice(1).some((l: string) => /^- /.test(l))) {
+          out.push('prose followed by a list in one block (' + bl[0].trim().slice(0, 40) + ')');
+        }
+      }
+      const noCode = md.replace(/\\`[^`\n]*\\`/g, '').replace(/`[^`\n]*`/g, '');
+      const italic = /(?<![*\w\\])\*(?![\s*])[^*\n]*[^\s*\\]\*(?![*\w])/.exec(noCode);
+      if (italic) out.push('single-asterisk italics (' + italic[0].slice(0, 40) + ')');
+      return out;
+    };
+    // Controls: each new shape is caught on a synthetic twin, and the shapes the renderer reads are not flagged.
+    check(droppedShapes('> quoted').length === 1 && droppedShapes('#### deep').length === 1
+        && droppedShapes('Intro line\n- one\n- two').length === 1 && droppedShapes('Some *slanted* word').length === 1,
+      'markdown-drop self-test: a blockquote, a #### heading, prose over a list and single-asterisk italics are each caught');
+    check(droppedShapes('## H\n\nPlain **bold** and `a * b * c` code.\n\n- one\n- two\n\nLabel:\n- a\n- b\n\n### Head\n- a\n\n| a | b |\n| - | - |\n| 1 | 2 |').length === 0,
+      'markdown-drop self-test: bold, inline code with asterisks, a "Label:" checklist, a headed list and a table are not flagged');
     const probs = [];
     for (const k of keys) {
       const md = (twMdTwin(k) || '').replace(/\r\n/g, '\n');
       if (/^\d+\. /m.test(md)) probs.push(k + ': numbered list');
       if (/^ {0,3}((?:\\?`){3,}|~{3,})/m.test(md)) probs.push(k + ': fenced code block');
+      // Added 2026-12-04 (audit koodi-worker-4-003). Four more shapes the renderer does not read: a line that starts with
+      // ">" (rendered as a paragraph with a literal greater-than sign), a heading deeper than ###, a block that opens with
+      // prose and then has "- " lines (rendered as one paragraph), and single-asterisk italics (renderInline knows only
+      // bold and code). A block that opens with a heading line, a "Label:" line or a table row is the headed checklist and
+      // table shape the renderer does read, so it is not flagged.
+      for (const s of droppedShapes(md)) probs.push(k + ': ' + s);
       for (const block of md.split(/\n{2,}/)) {
         const lines = block.split('\n').filter((l: string) => l.trim() !== '');
         if (lines.length > 1 && /^- /.test(lines[0]) && lines.some((l: string) => !/^- /.test(l))) {
@@ -2351,6 +2494,20 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     check(valSentence.length >= 1 && valWarn !== null && valCap !== null
         && valSentence.every((m) => Number(m[1]) * 1024 === valWarn && Number(m[2]) * 1024 === valCap),
       `the validator page states the same warning size and read cap, in KiB, as the code applies (${valSentence.length} sentence(s); code ${valWarn} and ${valCap} bytes)`);
+    // The public README repeats the same three limits and the limiter rate in two bullets (audit 2026-12-03,
+    // koodi-verify-ja-faktat-08). Only the worker.ts prose was bound to the code above, so a changed constant
+    // could leave the README wrong. Same numbers, read out of README.md with the same shapes.
+    {
+      const rm = src.readme.text;
+      const rmSize = [...rm.matchAll(/HTML up to (\d+) KiB, Markdown up to (\d+) KiB and at most (\d+(?:[ \u00a0\u202f]\d{3})*) block pairs/g)];
+      check(rmSize.length === 1 && codeHtml !== null && codeMd !== null && codePairs !== null
+          && Number(rmSize[0][1]) * 1024 === codeHtml && Number(rmSize[0][2]) * 1024 === codeMd
+          && Number(rmSize[0][3].replace(/[ \u00a0\u202f]/g, '')) === codePairs,
+        `README.md states the parity HTML size, Markdown size and block pair limits the code enforces (${rmSize.length} sentence(s); code ${codeHtml} and ${codeMd} bytes, ${codePairs} pairs)`);
+      const rmRate = [...rm.matchAll(/`PARITY_LIMITER` binding allows about (\d+) checks per minute/g)];
+      check(rmRate.length === 1 && !!limiter && limiter.period === 60 && Number(rmRate[0][1]) === limiter.limit,
+        `README.md states the checks per minute wrangler.jsonc PARITY_LIMITER enforces (${rmRate.length} sentence(s); limiter ${JSON.stringify(limiter)})`);
+    }
   }
 
   console.log('\nPrice surfaces compared to facts.json one by one');
@@ -2494,7 +2651,7 @@ const boardProblems = (source: string, categories: unknown, totalScore: unknown,
   const cDrifted = cBoard(cCell('alpha', '100/100') + cCell('beta', '80/100'), '100/100');   // the surface drifted from the data
   const cMissing = cBoard(cCell('alpha', '100/100'), '100/100');                              // a cell vanished from the surface
   const cReordered = cBoard(cCell('beta', '90/100') + cCell('alpha', '100/100'), '100/100');    // the cells swapped places
-  const cSummary = cBoard(cCell('alpha', '100/100') + cCell('beta', '90/100'), '99/100');         // the summary drifted
+  const cSummary = cBoard(cCell('alpha', '100/100') + cCell('beta', '90/100'), '42/100');         // the summary drifted (any total that differs from 100/100; kept clear of a claimed score)
   const cEmptyData = [{ id: 'a', label: 'alpha', score: '100/100' }, { id: 'b', label: 'beta', score: '' }];
   const c1 = boardProblems(cGood, cCats, '100/100', 'Level 5').length === 0;
   const c2 = boardProblems(cDrifted, cCats, '100/100', 'Level 5').length > 0;
@@ -2721,6 +2878,60 @@ console.log('\nAutolink: bare hosts in the served markdown (round 18, S5-1)');
   }
 }
 
+console.log('\nEuro amounts in the page prose (PAGE_MARKDOWN), bound to facts.json');
+// Audit 2026-12-03 (koodi-verify-ja-faktat-10). Euro amounts were bound to facts.json on the named price surfaces
+// (og cards, meta fields, the buyer guide answer, the home and /services render, llms.txt) but no check read every
+// EUR amount in the page prose, so a stray or stale price in one paragraph passed. Every euro amount in PAGE_MARKDOWN
+// must be a facts.json price or a bundled price, except the named entries below. An entry is [page, listed amounts,
+// reason]; a null amount list exempts the whole page. Each entry must still match something, so the list cannot
+// outlive its reason, and a floor of read amounts keeps the pattern from going quiet.
+{
+  const pmText = src.worker.text.slice(src.worker.text.indexOf('const PAGE_MARKDOWN = {'), src.worker.text.indexOf('\nconst PRIMARY_PATHS'));
+  const pmKeyList = [...pmText.matchAll(/\n  "(\/[a-z0-9/-]*)": `/g)].map((m) => ({ key: m[1], at: m.index as number }));
+  const allowedAmounts = new Set<number>([
+    ...Object.entries(facts.prices || {}).filter(([k, v]) => k !== 'currency' && typeof v === 'number').map(([, v]) => v as number),
+    ...(facts.bundledImplementation || []).filter((b: { price?: unknown }) => typeof b.price === 'number').map((b: { price: number }) => b.price),
+  ]);
+  const EURO_EXEMPT: Array<[string, string[] | null, string]> = [
+    // Dated history: the post records the old price and the 2026-08-21 correction, so old amounts are the record.
+    ['/blog/finishing-the-optional-commerce-checks', null, 'dated blog history, quotes the price before the 2026-08-21 correction'],
+    // The fictional example report: the product prices in it belong to an invented shop, not to turva.dev.
+    ['/samples/audit-report', ['0,42', '0,00'], 'fictional sample report, prices of an invented shop'],
+    // The home page teases the same invented example.
+    ['/', ['0,42', '0,00'], 'home page teaser of the fictional sample report, prices of an invented shop'],
+  ];
+  // Workspace audit E4 (2026-12-04): the euro sign before the figure, EUR before it and the euro sign after it are all
+  // read, and a decimal part such as .50 stays in the captured text, so '€4,300.50' is read as 4,300.50 and not as 4,300.
+  const amountRe = [
+    /(?<![\d,.])€\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?(?![\d])/g,
+    /(?<![\d,.])(\d{1,3}(?:[,\u00a0 ]\d{3})+|\d+(?:,\d{1,2})?)\s?EUR\b/g,
+    /\bEUR\s?(\d{1,3}(?:[,\u00a0 ]\d{3})+|\d+)(\.\d{1,2})?(?![\d])/g,
+    /(?<![\d,.])(\d{1,3}(?:[,\u00a0 ]\d{3})+|\d+)(\.\d{1,2})?\s?€/g,
+  ];
+  let read = 0;
+  const stray: string[] = [];
+  const used = new Set<string>();
+  pmKeyList.forEach((kk, i) => {
+    const body = pmText.slice(kk.at, i + 1 < pmKeyList.length ? pmKeyList[i + 1].at : pmText.length);
+    for (const re of amountRe) {
+      for (const m of body.matchAll(re)) {
+        read++;
+        const raw = m[1] + (m[2] || '');
+        const asNumber = /^\d{1,3}([,\u00a0 ]\d{3})+$/.test(raw) || /^\d+$/.test(raw) ? Number(raw.replace(/[,\u00a0 ]/g, '')) : NaN;
+        if (allowedAmounts.has(asNumber)) continue;
+        const ex = EURO_EXEMPT.find((e) => e[0] === kk.key && (e[1] === null || e[1].includes(raw)));
+        if (ex) { used.add(ex[0] + '|' + (ex[1] === null ? '' : raw)); continue; }
+        stray.push(`${kk.key} ${m[0]}`);
+      }
+    }
+  });
+  const unusedExempt = EURO_EXEMPT.filter((e) => e[1] === null ? !used.has(e[0] + '|') : !e[1].every((a) => used.has(e[0] + '|' + a)));
+  check(pmKeyList.length > 20 && read >= 20 && stray.length === 0,
+    `every euro amount in PAGE_MARKDOWN is a facts.json price or a bundled price (${[...allowedAmounts].join(', ')}), outside ${EURO_EXEMPT.length} named exemptions (${read} amounts read, ${pmKeyList.length} pages${stray.length ? '; stray ' + [...new Set(stray)].slice(0, 6).join(' / ') : ''})`);
+  check(unusedExempt.length === 0,
+    `every euro exemption still matches an amount on its page, so the list cannot outlive its reason${unusedExempt.length ? ' :: unused ' + unusedExempt.map((e) => e[0]).join(', ') : ''}`);
+}
+
 console.log('\nRetest window: the correction add-on exception (Tek-481, Tek-482)');
 // Tek-481 gave every served sentence that names the start day of an included retest
 // window the exception for the correction add-on: when it is bought, the window starts on
@@ -2796,6 +3007,26 @@ console.log('\nx402 amounts derive from facts.json eurUsdc (round 18, S6-1)');
     check(src.worker.text.includes(`converted at ${eu.rate} USDC per EUR, the rate read on ${eu.measuredAt}`),
       `x402 manifest priceNote states the facts.json rate ${eu.rate} and its date ${eu.measuredAt}`);
   }
+}
+
+console.log('\nAge of every measuredAt in facts.json (note only, no pass or fail)');
+// Audit 2026-12-03 (G-176). The dates were checked for being real days and for agreeing with the surfaces that print
+// them, but nothing showed how old a measurement is, so the EUR/USDC rate could age for months unseen. This prints the
+// age in days of each measuredAt, as a note only: the rate of refresh is the owner's decision and no threshold fails here.
+{
+  const ageLines: string[] = [];
+  const walk = (node: unknown, path: string) => {
+    if (!node || typeof node !== 'object') return;
+    for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+      if (k === 'measuredAt' && typeof v === 'string' && isRealIsoDate(v)) {
+        const days = Math.floor((Date.now() - Date.parse(v + 'T00:00:00Z')) / 86400000);
+        ageLines.push(`${path ? path + '.' : ''}measuredAt ${v} is ${days} days old`);
+      } else walk(v, path ? path + '.' + k : k);
+    }
+  };
+  walk(facts, '');
+  for (const l of ageLines) console.log(`  note  facts.json ${l}`);
+  if (ageLines.length === 0) console.log('  note  facts.json carries no measuredAt date to age');
 }
 
 console.log('\nSigning material is declared where an agent looks (round 18, S6-3)');
@@ -2978,6 +3209,52 @@ if (LIVE) {
     check(main.length > 0 && main.every((a: { extra?: { name?: string } }) => (a.extra || {}).name === 'USD Coin'),
       `live x402 manifest: ${main.length} mainnet USDC entries all carry extra.name "USD Coin"`);
   } catch (e) { bad('server card CORS and x402 name: ' + errWhy(e)); }
+
+  // Served site version and CSP hash (audit 2026-12-03, koodi-verify-ja-faktat-04). The version was compared with
+  // facts.json only in worker.ts source and package.json, and the CSP hash only in source, so a deploy that served an
+  // older build or a changed header passed this live block. Read from what is served: the version the agent card and
+  // openapi.json state, and the script-src directive of the response to GET /. facts.json moves with every version
+  // bump, so these follow the release without a second edit.
+  try {
+    const card2 = JSON.parse(await (await fetch(base + '/.well-known/agent-card.json')).text());
+    check(card2.version === facts.versions.site, `served agent-card.json version == facts.json versions.site ${facts.versions.site} (saw ${JSON.stringify(card2.version)})`);
+    const oa = JSON.parse(await (await fetch(base + '/openapi.json')).text());
+    check(oa && oa.info && oa.info.version === facts.versions.site, `served openapi.json info.version == facts.json versions.site ${facts.versions.site} (saw ${JSON.stringify(oa && oa.info && oa.info.version)})`);
+    const w2 = src.worker.text;
+    const at2 = w2.indexOf('const WEBMCP_SCRIPT = `<script>');
+    const from2 = at2 < 0 ? -1 : w2.indexOf('<script>', at2) + '<script>'.length;
+    const to2 = from2 < 0 ? -1 : w2.indexOf('<\\/script>', from2);
+    check(at2 >= 0 && to2 > from2, 'live CSP check: WEBMCP_SCRIPT body found in worker.ts');
+    if (at2 >= 0 && to2 > from2) {
+      const hash2 = createHash('sha256').update(w2.slice(from2, to2).replace(/\r\n/g, '\n'), 'utf8').digest('base64');
+      const homeRes = await fetch(base + '/');
+      const cspHeader = homeRes.headers.get('content-security-policy') || '';
+      const scriptSrc = (cspHeader.match(/(?:^|;)\s*script-src ([^;]*)/) || [])[1] || '';
+      check(scriptSrc.includes(`'sha256-${hash2}'`) && !scriptSrc.includes(`'unsafe-inline'`),
+        `served CSP script-src of / carries the WEBMCP_SCRIPT hash sha256-${hash2} and no 'unsafe-inline' (script-src is "${scriptSrc}")`);
+    }
+  } catch (e) { bad('served site version and CSP hash: ' + errWhy(e)); }
+
+  // The payable 402 challenges as served (audit 2026-12-03, koodi-verify-ja-faktat-05). The amounts were compared with
+  // facts.json only in worker.ts source. Each route in X402_ROUTES is asked once: it must answer 402 and accepts[0].amount
+  // must be round(price * eurUsdc.rate) USDC in micro units, the same figure the static block above derives.
+  try {
+    const w3 = src.worker.text;
+    const i3 = w3.indexOf('const X402_ROUTES');
+    const j3 = i3 < 0 ? -1 : w3.indexOf('\n};', i3);
+    const routeKeys = i3 < 0 || j3 < 0 ? [] : [...new Set([...w3.slice(i3, j3).matchAll(/"\/api\/agent\/([a-z0-9-]+)"/g)].map((m) => m[1]))];
+    check(routeKeys.length > 0, `live 402 check: X402_ROUTES keys read from worker.ts (${routeKeys.join(', ') || 'none'})`);
+    for (const key of routeKeys) {
+      const eur3 = facts.prices[key];
+      if (typeof eur3 !== 'number' || !facts.eurUsdc) { bad(`live 402 ${key}: no facts.json price or rate to compare with`); continue; }
+      const wantMicro = String(Math.round(eur3 * facts.eurUsdc.rate) * 1e6);
+      const r402 = await fetch(base + '/api/agent/' + key);
+      const j402: any = await r402.json().catch(() => ({}));
+      const gotMicro = j402 && Array.isArray(j402.accepts) && j402.accepts[0] ? j402.accepts[0].amount : undefined;
+      check(r402.status === 402 && gotMicro === wantMicro,
+        `served /api/agent/${key} answers 402 with accepts[0].amount ${wantMicro} micro-USDC = round(${eur3} EUR * ${facts.eurUsdc.rate}) (saw ${r402.status}, ${JSON.stringify(gotMicro)})`);
+    }
+  } catch (e) { bad('served x402 challenge amounts: ' + errWhy(e)); }
 type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer?: { text?: string } }[]; '@graph'?: FaqLdNode } | FaqLdNode[] | null | undefined;
   console.log('\nFAQ published where a reader can see it (B1-03)');
   // Read from the served page, not from worker.ts: a gate that greps the source proves the
@@ -4364,7 +4641,13 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       bad('MTA-STS: ' + ((e as NodeJS.ErrnoException).code || (e as Error).message) + why);
     }
   }
-} else {
+}
+if (LIVE) {
+  console.log(`\n  note  requests to the site's own hosts: ${ownRequestsSent} sent (${[...sentByHost].map(([h, n]) => h + ' ' + n).join(', ')}), ${ownRequestsReused} answered from this run's cache (${ownRequestsSent + ownRequestsReused} asked), ${rateWaits} rate-limit waits, ${Math.round(throttledMs / 1000)} s paused by the sliding window of ${REQUEST_WINDOW_MAX} per ${REQUEST_WINDOW_MS / 1000} s`);
+  const often = [...askedByRequest].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  if (often.length) console.log(`  note  most often asked of the site: ${often.map(([w, n]) => w + ' x' + n).join(', ')}`);
+}
+if (!LIVE) {
   console.log('\n(static run - add --live on a networked machine to GET the fixed list of declared surfaces in the live block and verify signatures; --twins adds every canonical page)');
 }
 
