@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.281.1 - outside source check fixes (2026-12-04): blog posts corrected after the second outside source check of December, each with a dated Corrected or Updated line and a new modified date (Shopify Unlisted products, the Mastodon account move, the BleepingComputer link, the DPAPI scope, the LocalScore pages back online, the scanner's default checks, IETF rate limit revision 12, the Cloudflare rate limiting page and more); /legal says who maintains YTJ, names Stripe's possible additional contracting party, splits the Article 14 sentence, states the accounting voucher retention and describes Cloudflare's security cookies in full; MCP server card 1.15.15.
 // turva.dev worker v3.281.0 - readability and bookkeeping release (2026-12-04): the Markdown twins of the long pages are tightened so every page stays inside its readability limits (shorter sentences and paragraphs, repeated sentences dropped, no price, date, link or heading changed), /legal states the business insurance policy and its period, the audit JSON-LD wording on VAT and on AI assistants matches the page text, dead helper functions are removed, the older release lines move verbatim to docs/worker-release-history.txt so the file opens on code sooner, and the public verify chain gains checks for served versions, 402 amounts, the parity limits, the Business ID, euro amounts in page text and dropped Markdown shapes
 // turva.dev worker v3.280.4 - round 32 fixes (2026-12-03): the home page WebMCP search_content lists only links get_page can open, so the llms.txt feed, signatures and JWKS files drop out of its results, the MCP server design button on /services reads Ask about MCP server design, the parity check page says press Check parity, a table region whose heading name is already used on the page gets its first column header and then a number, the gaps guide FAQ and card say company sites, the MCP server card guide limits what a live connection attempt confirms, the AEO guide names the scanner category as the other guides do, four guides gain the sources their sentences rest on, two guides get clearer sentences, and the Shopify post's 2026-10-31 correction reads in the past tense
 // turva.dev worker v3.280.3 - touch and WebKit fixes from an Apple HIG audit (2026-12-03): every page head gets format-detection telephone=no so iOS no longer turns the Business ID into a phone link, the apple-touch-icon is a new opaque 180x180 file instead of the transparent 512 px logo, the URL fields get autocorrect, enterkeyhint and autocapitalize attributes, touch screens get 44 px hit areas for the home mail link, the parity check option labels, the tool card links and the contact value links, the home mail link no longer touches the full-width button on a phone, the green and outlined buttons get an :active state, and the parity check submit button reads Check parity
@@ -730,7 +731,7 @@ This is a reading of 33 front pages and their discovery files on one day. It say
 
 Mehiläinen answered 429 to the scanner and to my own curl requests. Omaolo answered the scanner with 403 and my own request for its front page with 200. Whether ChatGPT's or Claude's own agents get the same answers, I did not measure.
 
-Cloudflare's edge blocking is not visible from outside. I read what the robots.txt files say, not which requests Cloudflare actually stops.
+Cloudflare's edge blocking cannot be read from robots.txt. I read what the robots.txt files say, not which requests Cloudflare actually stops.
 
 ## Method
 
@@ -756,6 +757,8 @@ Corrected 2026-11-28. Two sentences said the rules for all user agents apply to 
 
 Corrected 2026-11-29. Three sentences said more than the reading shows. Two said every crawler in the disallowed list collects content for training or for an index, which I did not check for each of the 32. One now says so, and the answer above on blocking training crawlers no longer makes the claim. The other said a model trained on last year's guidance does not help anyone, which this reading of front pages does not measure, so it now says only that such a model may not have the current text.
 
+Corrected 2026-12-04. A sentence said Cloudflare's edge blocking is not visible from outside. Cloudflare's AI Crawl Control documentation says a site on a paid plan can choose which HTTP response code to return when it blocks an AI crawler, so a blocked crawler does see the result. The sentence now says only that the blocking cannot be read from robots.txt.
+
 ## Related
 
 - [Finnish MiCA crypto providers and AI agents](/blog/finnish-crypto-providers-and-ai-agents)
@@ -766,7 +769,7 @@ Corrected 2026-11-29. Three sentences said more than the reading shows. Two said
 
 2026-11-17
 
-The models I use are the same ones anyone can use. What I have built around them is mine: rules, hooks, skills, scripts, memory files and tests that turn a general model into one that works the way my business works. I call that the harness. Right now I think it is where the advantage is. This is how it stood on 17 November 2026, with a month of its own logs. It changes almost daily, so read it as a snapshot.
+The models I use are the same ones anyone with an account can use. What I have built around them is mine: rules, hooks, skills, scripts, memory files and tests that turn a general model into one that works the way my business works. I call that the harness. Right now I think it is where the advantage is. This is how it stood on 17 November 2026, with a month of its own logs. It changes almost daily, so read it as a snapshot.
 
 ## What do I mean by a harness?
 
@@ -847,11 +850,15 @@ Corrected 2026-11-17. Several sentences said more than their sources do. Subagen
 
 Updated 2026-12-02. The post gained a Frequently asked section.
 
+Corrected 2026-12-04. Two sentences said anyone can use the models I use. Claude Code's overview says most surfaces require a Claude subscription or an Anthropic Console account, so both now say anyone with an account.
+
+Updated 2026-12-04. The OWASP listing and the resource page now both give 2 November, not 3 November, as the date of GenAI Data Security Best Practices v2 Part 1. I could not read the listing as it stood on 17 November, so the sentence above keeps the date I read then.
+
 ## Frequently asked
 
 **What does the setup around a coding model contain?**
 
-In my case it is rules, hooks, skills, scripts, memory files and tests. They turn a general model that anyone can use into one that works the way my business works.
+In my case it is rules, hooks, skills, scripts, memory files and tests. They turn a general model that anyone with an account can use into one that works the way my business works.
 
 **What did a month of gate logs show?**
 
@@ -1064,7 +1071,7 @@ Updated 2026-11-17. The sentence on the Macrium logs said there was an image on 
 
 2026-11-02
 
-The Australian Signals Directorate published [Agentic AI Harnesses](https://www.cyber.gov.au/news/asd-releases-new-guidance-on-the-agentic-ai-harnesses) in September 2026. It is written for organizations adopting agents. An MCP server appears in it as a part of somebody else's system, a row in the connector layer or the tool registry, and a site that agents read appears as content a model processes. ASD gives publishers no instructions, so the question of what they owe that system is my reading of the guide. The duties I can point to come from the MCP specification, and I measured them on one server, my own. ASD has no connection with turva.dev and has not endorsed this post.
+The Australian Signals Directorate published [Agentic AI Harnesses](https://www.cyber.gov.au/news/asd-releases-new-guidance-on-the-agentic-ai-harnesses) in September 2026. It is written for organizations adopting agents. An MCP server appears in it as part of somebody else's system. The connector layer row names MCP-enabled tools, and the tool registry row covers tool definitions in general. A site that agents read appears as content a model processes. ASD gives publishers no instructions, so the question of what they owe that system is my reading of the guide. The duties I can point to come from the MCP specification, and I measured them on one server, my own. ASD has no connection with turva.dev and has not endorsed this post.
 
 ## Key figures
 
@@ -1097,7 +1104,7 @@ A publisher owes a name that says what the tool acts on, because the name will s
 
 ### Schemas
 
-ASD tells the operator to validate tool parameters and outputs, and an operator can validate only against what you publish. \`outputSchema\` is optional in MCP, and a tool without one leaves the operator no schema to check a structured result against.
+ASD tells the operator to validate tool parameters and outputs. An operator can apply rules of its own, but it can check a result against a schema only if you publish one. \`outputSchema\` is optional in MCP, and a tool without one leaves the operator no schema to check a structured result against.
 
 A publisher owes an input schema that refuses what the tool does not read, an output schema where the result has a stable shape, and a server that enforces both.
 
@@ -1196,6 +1203,8 @@ No. On isitagentready.com the MCP row reads the fields of the server card, which
 
 Corrected 2026-11-22. A tool without an output schema leaves the operator no schema to check a structured result against, and the post no longer says that it leaves nothing to check. The figure of 3 174 bytes now names the version and the day it was read. The method said that every raw response was saved. Two were not: the responses of version 1.7.1 to a short and a long unknown key were overwritten during the run, and only their log lines were kept.
 
+Corrected 2026-12-04. The opening paragraph described an MCP server as a row in the connector layer or the tool registry. In [ASD's list of harness components](https://www.cyber.gov.au/publication/agentic-ai-harnesses) only the connector layer row names MCP-enabled tools, and the tool registry row covers tool definitions in general, so the paragraph now says that. The section on schemas said an operator can validate only against what you publish. ASD tells the operator to validate tool parameters and outputs and does not limit that to the publisher's material. The sentence now says an operator can apply rules of its own and can check a result against a schema only if the publisher supplies one.
+
 ## Related
 
 - [MCP server cards and discovery](/guides/mcp-server-card)
@@ -1253,6 +1262,8 @@ It also does not mean a crypto provider should open its trading to agents. An au
 
 Corrected 2026-11-01. The last Method item said the two sites' Link headers held no link meant for agents. They carry WordPress's REST API discovery links, and the item now names them. The FAQ answer on the Binance theft now says that Binance first linked the breach to the laptop, as the body does.
 
+Updated 2026-12-04. The register link in the key figures opens the live file, which ESMA replaces as it updates it, so the link does not hold the 31 October version. The file as I read it on 4 December 2026 still has five rows with Finland as the home state.
+
 ## Frequently asked
 
 **Are Finnish crypto providers ready for AI agents?**
@@ -1282,7 +1293,7 @@ The security news of 17 to 24 October made me think hard about one question: how
 
 ## What happened that week?
 
-Three incidents landed close together. PHP2Shell is a pair of unauthenticated remote code execution flaws, CVE-2026-109618 and CVE-2026-109619, which [Wiz says](https://www.wiz.io/blog/php2shell-php-rce) reach back to PHP 5.4. PHP released fixes for its supported branches on 21 October, and [Amazon's threat intelligence team](https://aws.amazon.com/blogs/security/amazon-threat-intelligence-identifies-php2shell-exploitation-prior-to-public-disclosure-in-madpot/) had seen an attempt to exploit them in its honeypot telemetry on 17 October, four days before the disclosure. The same day [Node.js fixed CVE-2026-111497](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases), an out of bounds write in the Brotli decoder bundled with Node.js that permits remote code execution. Also on 21 October, LiteLLM's release pipeline published a compromised version 1.107.0 carrying malware that steals credentials. [LiteLLM's own account](https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain) of the attack chain starts from an administrative key to an internal deployment, committed to a public repository in May and never revoked, so it was still valid more than four months later.
+Three incidents landed close together. PHP2Shell is a pair of unauthenticated remote code execution flaws, CVE-2026-109618 and CVE-2026-109619, which [Wiz says](https://www.wiz.io/blog/php2shell-php-rce) between them affect nearly every PHP version, including releases back to PHP 5.4. PHP released fixes for its supported branches on 21 October, and [Amazon's threat intelligence team](https://aws.amazon.com/blogs/security/amazon-threat-intelligence-identifies-php2shell-exploitation-prior-to-public-disclosure-in-madpot/) had seen an attempt to exploit them in its honeypot telemetry on 17 October, four days before the disclosure. The same day [Node.js fixed CVE-2026-111497](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases), an out of bounds write in the Brotli decoder bundled with Node.js that permits remote code execution. Also on 21 October, LiteLLM's release pipeline published a compromised version 1.107.0 carrying malware that steals credentials. [LiteLLM's own account](https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain) of the attack chain starts from an administrative key to an internal deployment, committed to a public repository in May and never revoked, so it was still valid more than four months later.
 
 Corrected 2026-11-01. The sentence above called the leaked key "a master key". LiteLLM's account calls it an administrative key to an internal deployment of its Agent Platform, and the sentence now says administrative key.
 
@@ -1294,7 +1305,7 @@ Corrected 2026-10-31. The August post this paragraph refers to is now linked.
 
 ## Why does the place an agent runs matter?
 
-An agent session runs commands with the rights of the person who started it. It installs packages and reads web pages with those rights, so a poisoned package or a prompt injection in a page it reads would see what that person can see. My gates read each command as text before it runs, and they catch a session's mistakes. For client work I wanted a boundary that the operating system enforces.
+An agent session runs commands with the rights of the person who started it. It installs packages through its shell and reads web pages through a web tool, so a poisoned package or a prompt injection in a page it reads would see what that person can see. My gates read each command as text before it runs, and they catch a session's mistakes. For client work I wanted a boundary that the operating system enforces.
 
 ## What runs where now?
 
@@ -1326,7 +1337,7 @@ Most of what went wrong showed up only in a real run. Every script had a dry run
 - The virtual machine got no address on the default Hyper-V network. As far as I could establish, the workstation's application firewall blocks incoming traffic from the virtual machine, the address request included. I did not loosen the firewall. I gave the virtual machine its own network, which needs nothing from the workstation.
 - Behind my VPN, the virtual machine's MTU of 1500 lost large TLS packets. Connections opened and a small test passed. Then the first large download from GitHub hung. An MTU of 1380 fixed it.
 - The virtual machine's SSH firewall rule applied to the Private profile, and the fixed address network was classified as Public. Every readiness check looked true, and the connection still timed out.
-- The desktop app syncs a plugin's skills into an SSH session but not its hooks, so my own gates were missing there without any error. I wired them in through the virtual machine's own settings and confirmed that a gate blocks the same command there with the same message. The copies do not update themselves, so I compare them after every release of my plugin.
+- On Windows the desktop app syncs a plugin's skills into an SSH session but not its hooks, so my own gates were missing there without any error. I wired them in through the virtual machine's own settings and confirmed that a gate blocks the same command there with the same message. The copies do not update themselves, so I compare them after every release of my plugin.
 - The virtual machine has only Windows PowerShell 5.1, and my workstation runs PowerShell 7. Version 5.1 turned a null passed to a .NET method into an empty string and serialized a list of names as objects. A function that returned an array of one item handed back the bare item, which PowerShell does in every version, so a count of one came out as two. The code read correctly and ran wrong, so four independent reviews passed it, and the first real run failed on it.
 
 ## How did I test it end to end?
@@ -1360,6 +1371,8 @@ Yes, in three ways. Whatever the session reads goes to the model, the desktop ap
 No. Client work and risky work of my own run there. The rest of my work stays on my workstation, where the browser pane, the terminal panel, the command panel and the scheduled tasks are.
 
 Corrected 2026-11-06. A sentence said "According to the app's documentation, scheduled tasks run only on the local machine or in the cloud, not on an SSH target." The documentation names the local machine and the cloud and does not mention SSH at all, so the sentence now says only that and links the page.
+
+Corrected 2026-12-04. Three sentences were imprecise. Wiz says the two PHP2Shell flaws between them affect nearly every PHP version, and the sentence now says that instead of saying they both reach back to PHP 5.4. The sentence on agent sessions now says that packages are installed through the session's shell and web pages are read through a web tool. The note on plugin hooks now says that it holds on Windows, because the desktop app's documentation says Desktop omits the hooks when the computer or the remote machine runs Windows.
 
 ## Related
 
@@ -1638,7 +1651,7 @@ On the same day, Shopify announced that the [Global Catalog REST API would stop 
 
 ## Which Agentic settings and regional limits apply to your store?
 
-In the admin, agent channels are managed under Sales channels > Agentic. The default setting, Allow Shopify to manage for me, keeps every channel active and enrolls the store in new channels automatically. When you turn it off, you get a Shopify Catalog access setting for third-party agentic storefronts, a setting for automatic enrollment, controls for each channel and one group setting for smaller platforms. According to [Shopify](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/agentic-home), after you turn off Catalog access it can take up to 7 days before your product data is no longer shared.
+In the admin, agent channels are managed under Sales channels > Agentic. The default setting, Manage for me, keeps every channel active and enrolls the store in new channels automatically. When you switch to Manual, you get a Shopify Catalog access setting for third-party agentic storefronts, a setting for automatic enrollment, controls for each channel and one group setting for smaller platforms. According to [Shopify](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/agentic-home), after you turn off Catalog access it can take up to 7 days before your product data is no longer shared.
 
 Four channels set regional conditions. Shopify calls the checkout inside these channels agentic checkout, the name that replaced direct checkout on 23 November 2026. [Google AI Mode and Gemini](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/google) need a store that sells to customers in the United States, Canada or Australia, and the store can be based in any country. Agentic checkout there is rolling out to customers in those three countries, and a customer without it is sent to your online store to complete the purchase. [Microsoft Copilot](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/microsoft) needs a store that sells to customers in the United States, and its agentic checkout is shown only to customers there. [Meta](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/meta) needs a store that sells to customers in at least one of seven countries: Australia, Canada, Japan, Mexico, Singapore, the United Kingdom and the United States. Meta shows its agentic checkout only to customers in those countries. [ChatGPT](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/chatgpt) needs a store that sells to customers in the United States, and the store can be based elsewhere. Since 23 November 2026 ChatGPT also has an agentic checkout setting next to its Catalog access setting. It is on by default for eligible stores unless Catalog access for ChatGPT or Automatically enable new channels is off, or the store is on the Agentic plan. A store that sells only in Finland or elsewhere in the EU meets none of these four conditions, so the absence of agentic checkout there is not a fault to fix.
 
@@ -1650,7 +1663,7 @@ Corrected 2026-11-13. The 31 October correction said Meta now lists the United S
 
 Updated 2026-11-30. On 23 November 2026 Shopify [renamed direct checkout to agentic checkout and made it available for ChatGPT](https://changelog.shopify.com/posts/manage-whether-ai-agents-can-buy-your-products-for-shoppers-through-chatgpt). I read Shopify's four channel pages again on 30 November 2026, and the paragraph on regional conditions now says what they say. It supersedes the country lists of the notes of 31 October and 13 November, which stay as a dated record. The Meta page now lists seven countries, and the ChatGPT page asks for a store that sells to customers in the United States. The sentence on the Global Catalog REST API now reports what Shopify announced, because 2 November has passed.
 
-Two limits hold whatever you choose. You cannot opt out of Shopify Catalog itself, and turning off Catalog access does not remove your products from it, because Shopify keeps using Catalog for other purposes, Shop among them. To hide a product from AI channels completely, [Shopify's instruction](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/products) is to set its status to Unlisted, which also removes it from sitemaps, from Google and from your online store search.
+Two limits hold whatever you choose. You cannot opt out of Shopify Catalog itself in the Agentic settings, and turning off Catalog access does not remove your products from it, because Shopify keeps using Catalog for other purposes, Shop among them. Shopify's [requirements page](https://help.shopify.com/en/manual/shopify-catalog/requirements) also lists a separate store-level state, opted out of sharing products with AI channels, which it says is unrelated to the Catalog access setting and tells the merchant to take to Shopify Support. To hide a product from Shopify Catalog and search engines, [Shopify's instruction](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/products) is to set its status to Unlisted, which also removes it from sitemaps, from Google and from your online store search. An Unlisted product stays reachable by its direct address, and Shopify says it cannot control other ways in which AI channels might list or reference a product.
 
 ## What can you check on your own store?
 
@@ -1693,6 +1706,10 @@ Updated 2026-11-05. Since 31 October 2026 I no longer sell the Shopify check, an
 Updated 2026-11-06. The 2 November date has passed, and the answer now says what the date changed.
 
 Corrected 2026-11-28. Two sentences gave the dates of Shopify's changelog posts as the days the changes took effect. They now say Shopify announced the changes on those days.
+
+Corrected 2026-12-04. The paragraph on Agentic settings called the default setting Allow Shopify to manage for me. [Shopify's agentic storefronts page](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/agentic-home) calls it Manage for me, with Manual as the alternative, and the paragraph now uses those names. The sentence on Unlisted said a product could be hidden from AI channels completely. Shopify's instruction hides a product from Shopify Catalog and search engines, keeps it reachable by its direct address, and says Shopify cannot control other ways in which AI channels might list or reference it. The sentence now says so. The same paragraph now says Catalog itself cannot be opted out of in the Agentic settings, and names the store-level state that Shopify's requirements page lists as opted out of sharing products with AI channels.
+
+Updated 2026-12-04. The statement above that agent support for WebMCP is limited to Chromium-based browsers through an origin trial is what I found when this post was written, and it no longer covers every agent. On 4 December 2026 the [WebMCP implementation status page](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md) lists an origin trial in Chrome 149 and in Edge 150, support in ChatGPT Desktop, and Leo AI chat in Brave 1.102.2, which it expects on 5 January 2027.
 
 ## Related
 
@@ -1838,13 +1855,15 @@ On the day of the release MSRC [published a post](https://www.microsoft.com/en-u
 
 Microsoft is careful with it. The post calls the cohorts exploratory and says they do not change Microsoft's update guidance or replace the review of each CVE. Its one line about AI ties the approach to AI-assisted discovery: "As AI-assisted research contributes to vulnerability discovery", this kind of grouping may become more useful. It does not say how much of this month's count that explains.
 
-That is as far as Microsoft's own October text goes. [BleepingComputer](https://www.bleepingcomputer.com/news/microsoft/microsoft-october-2026-patch-tuesday-fixes-1-411-flaws-3-zero-days/) attributes the record to Microsoft's use of AI platforms in its own voice, with no source cited in the text. In July the head of Windows wrote that customers would see higher update volume as AI helps defenders find more issues, which I measured [in an earlier post](/blog/measuring-the-ai-patch-surge). This post measures the count. It does not prove the cause.
+That is as far as Microsoft's own October text goes. [BleepingComputer](https://www.bleepingcomputer.com/news/microsoft/microsoft-october-2026-patch-tuesday-fixes-1-411-flaws-3-zero-days/) attributes the record to Microsoft's use of AI platforms in its own voice, linking only to its own earlier article on Microsoft's forecast. In July the head of Windows wrote that customers would see higher update volume as AI helps defenders find more issues, which I measured [in an earlier post](/blog/measuring-the-ai-patch-surge). This post measures the count. It does not prove the cause.
 
 ## The one that had a deadline
 
-One October CVE was already exploited: CVE-2026-96951, a Mark of the Web bypass in Windows Shell rated CVSS 8,8. CISA added it to its [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) on 13 October with a due date of 16 October.
+One October CVE was already exploited: CVE-2026-96951, a Mark of the Web bypass in Windows Shell rated CVSS 8,8. CISA added it to its [Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) on 13 October with a due date of 16 October. The same entry is in CISA's [JSON feed](https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json).
 
 Corrected 2026-10-31. The MSRC post, the BleepingComputer article and the CISA catalog are now linked from the sentences that rely on them.
+
+Corrected 2026-12-04. The sentence on BleepingComputer said it cited no source. Its AI sentence links to the site's own earlier article on Microsoft's forecast, and the sentence now says that. The CISA sentence now also links CISA's JSON feed, where the entry for CVE-2026-96951 can be read directly.
 
 The CVE with a CISA due date three days out arrived in the same release as 1416 other Microsoft-assigned CVEs. Finding it in the list is easy, because it is flagged. Deciding what comes next for the rest is the slow part, and that part depends on facts about your own environment that no feed contains.
 
@@ -2129,7 +2148,7 @@ This is an estimate and not a measurement. The speeds come from other people's p
 - Each agent writes 10 000 tokens. I have no measured split between reading and writing, so this figure is my guess.
 - The time the tools themselves take is left out.
 
-The 4080 SUPER figures come from tests at 32 000 tokens of context, and LocalScore does not state its prompt length. My agents start near 76 000 tokens, and speed falls as the context grows, so the context effect alone makes every time below optimistic.
+The 4080 SUPER figures come from the publisher's 32k context tier, and LocalScore does not state its prompt length. My agents start near 76 000 tokens, and speed falls as the context grows, so the context effect alone makes every time below optimistic.
 
 | Machine and model | Read | Write | Per agent | 497 agents |
 |---|---|---|---|---|
@@ -2137,15 +2156,15 @@ The 4080 SUPER figures come from tests at 32 000 tokens of context, and LocalSco
 | RTX 4060 Laptop 8 GB, Llama 3.1 8B Q4 | 1 365 t/s | 36,0 t/s | about 6 min | about 52 h |
 | Core Ultra 9 285H, no discrete graphics card, Llama 3.1 8B Q4 | 44 t/s | 11,3 t/s | about 66 min | about 23 days |
 
-The 4080 SUPER figures are hardware-corner.net's [RTX 4080 SUPER table](https://www.hardware-corner.net/gpu-llm-benchmarks/rtx-4080-super/) at 32k context. The other two rows are LocalScore results for the RTX 4060 Laptop GPU, from an [archived copy](https://web.archive.org/web/20260809131454/https://www.localscore.ai/accelerator/529), and for the Core Ultra 9 285H, whose page is no longer online.
+The 4080 SUPER figures are hardware-corner.net's [RTX 4080 SUPER table](https://www.hardware-corner.net/gpu-llm-benchmarks/rtx-4080-super/) at 32k context. The other two rows are LocalScore results for the [RTX 4060 Laptop GPU](https://www.localscore.ai/accelerator/529) and for the [Core Ultra 9 285H](https://www.localscore.ai/accelerator/3156).
 
 In the cloud the five workflows took 6 hours 45 minutes added together, and the two largest ran side by side.
 
 ## Would the context even fit?
 
-Not as the agents run today. Qwen3-14B has 40 layers with 8 key and value heads of 128 dimensions each, according to its [model configuration](https://huggingface.co/Qwen/Qwen3-14B/raw/main/config.json). At 16 bits that cache takes 160 KiB per token, so a 76 000 token start needs about 11,6 GiB. Its 4-bit weights take roughly 8 GiB more, about 19,6 GiB in all against a card with 16 GB. Native context for this model is 40 960 tokens, well short of where an agent starts.
+Not as the agents run today. Qwen3-14B has 40 layers with 8 key and value heads of 128 dimensions each, according to its [model configuration](https://huggingface.co/Qwen/Qwen3-14B/raw/main/config.json). At 16 bits that cache takes 160 KiB per token, so a 76 000 token start needs about 11,6 GiB. Its 4-bit weights take roughly 8 GiB more, about 19,6 GiB in all against a card with 16 GB. Its model card lists 32 768 tokens of native context and its configuration sets 40 960, both well short of where an agent starts.
 
-Llama 3.1 8B, the model in both laptop rows, takes 128 KiB per token, according to a public copy of its [configuration](https://huggingface.co/unsloth/Meta-Llama-3.1-8B-Instruct/raw/main/config.json). Its context alone would need about 9,3 GiB, more than the 8 GB of the laptop card. The 14B model would need a quantized cache and a context extension, and the 8B model a quantized cache on the laptop card. I have tested neither.
+Llama 3.1 8B, the model in both laptop rows, takes 128 KiB per token, according to a public copy of its [configuration](https://huggingface.co/unsloth/Meta-Llama-3.1-8B-Instruct/raw/main/config.json). Its context alone would need about 9,3 GiB, more than the 8 GB of the laptop card. To keep weights and cache on the card, the 14B model would need a quantized cache and a context extension, and the 8B model a quantized cache on the laptop card. Offloading the cache to system memory is the other route. I have tested neither.
 
 ## Why would a laptop not keep up?
 
@@ -2175,7 +2194,7 @@ The model runs in the cloud, but the commands it starts run on your machine. In 
 
 **Could a 16 GB graphics card run this check with a local 14B model?**
 
-Not as the agents run today. For Qwen3-14B, one agent's starting context of about 76 000 tokens needs about 11,6 GiB of 16-bit cache on top of roughly 8 GiB of 4-bit weights, and the model's native context is 40 960 tokens.
+Not as the agents run today. For Qwen3-14B, one agent's starting context of about 76 000 tokens needs about 11,6 GiB of 16-bit cache on top of roughly 8 GiB of 4-bit weights, and its model card lists 32 768 tokens of native context, with 40 960 in its configuration.
 
 **How long would the same check take on a local model?**
 
@@ -2184,6 +2203,10 @@ By my estimate at least 43 hours on an RTX 4080 SUPER, if a quantized cache lets
 Corrected 2026-11-02. A sentence equated the reason HWiNFO showed with ICCmax. Intel lists other causes for that throttling as well, so the sentence now says that on my machine the limit is ICCmax.
 
 Updated 2026-11-21. LocalScore no longer serves its pages. The RTX 4060 Laptop link now points at an archived copy from 2026-08-09 that shows the same figures. I found no archived copy of the Core Ultra 9 285H page, so that row comes from the page as I read it for this post.
+
+Updated 2026-12-04. LocalScore serves its pages again. On 4 December both result pages loaded and showed the figures in the table, so the two LocalScore links in the table's note now go to the live pages. The note of 21 November describes what I found that day.
+
+Corrected 2026-12-04. Four sentences were imprecise. The 4080 SUPER figures come from the publisher's 32k context tier, and the sentence no longer calls them tests at 32 000 tokens. Qwen3-14B's model card lists 32 768 tokens of native context and its configuration 40 960, where the post and its answer on running the agents locally gave only the second number. The sentence on what the 14B and 8B models would need now says that holds for keeping weights and cache on the card, and names offloading the cache to system memory as the other route.
 
 ## Related
 
@@ -2203,6 +2226,8 @@ Corrected 2026-10-31. The title and the card still say my agent and I both run B
 
 Corrected 2026-11-02. A sentence said a browser runs JavaScript from every page it opens. Not every page has a script, so it no longer says every.
 
+Corrected 2026-12-04. Two sentences were too firm. The one on Chromium's optimizer setting said it had worked as described since a fix in February 2024. A later change brought the bug back and a Chromium commit of 16 September 2024 fixed it again, and the FAQ now names both fixes. The sentence on hardening said a hardened browser does nothing against a password typed into a fake page, and it now says that browsers can warn about known phishing sites.
+
 ## Why turn off the JavaScript optimizer?
 
 A browser runs the JavaScript of the pages it opens. Brave runs it in V8, the engine from Chromium, which compiles frequently run code to machine code while the page runs. Microsoft's Edge vulnerability research team wrote, in [its post on the Super Duper Secure Mode experiment](https://microsoftedge.github.io/edgevr/posts/Super-Duper-Secure-Mode/), that CVE data after 2019 showed roughly 45% of the CVEs issued for V8 were related to the JIT engine. By their estimate, turning the JIT off would remove roughly half of the V8 bugs that must be fixed. The Chromium project [reports a related figure](https://www.chromium.org/Home/chromium-security/memory-safety/) for the whole browser: around 70% of the high-severity security bugs it analyzed since 2015 are memory safety problems.
@@ -2211,7 +2236,7 @@ A browser runs the JavaScript of the pages it opens. Brave runs it in V8, the en
 
 Brave has a per-site setting for the V8 optimizer, and I keep it off by default. On top of it I have turned on Brave's JITless mode flag, \`brave://flags/#brave-v8-jitless-mode\`. A [Privacy Guides forum thread](https://discuss.privacyguides.net/t/mention-brave-supporting-jitless-mode/33611) describes the flag as a JITless mode toggle that also enables DrumBrake, the WebAssembly interpreter for Chromium. According to the same thread, with the flag on, the optimizer setting skips the Liftoff-only mode and goes straight to DrumBrake.
 
-Without the flag, Chromium's setting turns off only V8's high-tier compilers. Early versions of it turned off all JIT in the page, WebAssembly included, until [a fix in February 2024](https://issues.chromium.org/issues/325974501).
+Without the flag, Chromium's setting turns off only V8's high-tier compilers. Early versions of it turned off all JIT in the page, WebAssembly included, until [a fix in February 2024](https://issues.chromium.org/issues/325974501). A later change brought that bug back, and [a Chromium commit of 16 September 2024](https://chromium.googlesource.com/chromium/src/+/36c70929e3b600e616056db5c9593cea78157377) fixed it again.
 
 Turning the JIT off does not turn JavaScript off, but it costs speed. Microsoft measured the cost in the Super Duper Secure Mode experiment for Edge. On the tests that showed a page-load regression, the slowdown averaged around 17%, and startup times only improved.
 
@@ -2231,7 +2256,7 @@ The blocker can also cut the amount of JavaScript the browser runs, because a th
 
 ## Why passkeys and a YubiKey?
 
-Google's threat intelligence group [counted the zero-days exploited in 2025](https://cloud.google.com/blog/topics/threat-intelligence/2025-zero-day-review), and browsers accounted for less than 10% of them. That is a marked fall from the browser-heavy years of 2021 and 2022, and Google says this suggests that browser hardening measures are working. A hardened browser still does nothing against a password typed into a fake page.
+Google's threat intelligence group [counted the zero-days exploited in 2025](https://cloud.google.com/blog/topics/threat-intelligence/2025-zero-day-review), and browsers accounted for less than 10% of them. That is a marked fall from the browser-heavy years of 2021 and 2022, and Google says this suggests that browser hardening measures are working. A hardened browser does not stop a password typed into a fake page, though browsers can warn about known phishing sites.
 
 That is the gap passkeys and security keys close. [A CISA fact sheet from October 2022](https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf) says the only widely available phishing-resistant authentication is FIDO/WebAuthn, and calls phishing-resistant MFA the gold standard. [The WebAuthn standard](https://www.w3.org/TR/webauthn-3/) scopes each credential to the relying party ID, normally the site's domain, so a lookalike domain cannot use it. In a [2019 study](https://security.googleblog.com/2019/05/new-research-how-effective-is-basic.html) Google found that zero users who used only security keys fell victim to targeted phishing during the investigation. If I could recommend only one change from this post, it would be this one.
 
@@ -2249,7 +2274,7 @@ In my use the exception that mattered was passkey sign-in to my password manager
 
 **Does turning off the optimizer stop WebAssembly?**
 
-Not in Chromium's site setting since a fix in February 2024, which turns off only V8's high-tier compilers. With Brave's JITless mode flag on, a site where the optimizer is off runs its WebAssembly in DrumBrake, an interpreter, according to a Privacy Guides forum thread.
+Not in Chromium's site setting since its fixes of February and September 2024. It turns off only V8's high-tier compilers. With Brave's JITless mode flag on, a site where the optimizer is off runs its WebAssembly in DrumBrake, an interpreter, according to a Privacy Guides forum thread.
 
 **Is a passkey enough without a YubiKey?**
 
@@ -2272,9 +2297,9 @@ The gap in one layer is easiest to see next to the others. Before the reinstall 
 
 ## What was off after the cleanup?
 
-After the reinstall I ran O&O ShutUp10++, which I need before Windows is usable for me at all. I also ran RemoveWindowsAI by zoicware with every option except the one for Defender's AI protection, to remove Recall and Copilot along with the other Windows AI features. A measurement afterwards found three protections off. The tool's registry option disables what it calls experimental agentic features, so it had disabled the agent isolation service and added four agent policies. Defender's protection for AI agents was off as well, but I had left the tool's Defender option unchecked, and the off state was Defender's own default on this machine. Resetting it to the default does not turn it on, so it has to be set to Block explicitly. Cloud protection was off because of a policy I had set myself earlier.
+After the reinstall I ran O&O ShutUp10++, which I need before Windows is usable for me at all. I also ran RemoveWindowsAI by zoicware with every option except the one for Defender's AI protection, to remove Recall and Copilot along with the other Windows AI features. A measurement afterwards found three protections off. The tool's registry option disables what it calls experimental agentic features, so it had disabled the agent isolation service and added four agent policies. Defender's protection for AI agents was off as well, but I had left the tool's Defender option unchecked, and the off state was Defender's own default on this machine. Resetting it to the default does not turn it on, so it has to be set explicitly. I set it to Block. Audit mode only logs a detection. Cloud protection was off because of a policy I had set myself earlier.
 
-A reviewed script returned the agent isolation service to manual start. It removed the four agent policies and set three Defender values on: protection for AI agents, its network inspection and cloud protection. It recorded how to undo each step. Group Policy then undid part of that, because my own local policy file still set cloud protection off and still held the agent policies the script had removed. On 5 October I took three of those policies out of the file and changed cloud protection there to Advanced MAPS. Group Policy now sets it again at every policy refresh, along with virtualization-based security and memory integrity. The fourth policy turns off only the AI search in the Settings app, and I left it in place. The Windows toggle for the agent workspace stays gone, because the tool removed its packages, and I do not use that feature. Everything else the tool removed stays removed. A tool that removes features can remove protections in the same run, so I measure after every such tool. RemoveWindowsAI also often leaves something in Windows broken. It is easy to put right if you know Windows and read a little on the tool's GitHub page, and I have used the tool for a long time.
+A reviewed script returned the agent isolation service to manual start. It removed the four agent policies and set three Defender values on: protection for AI agents, its network inspection and cloud protection. It recorded how to undo each step. Group Policy then undid part of that, because my own local policy file still set cloud protection off and still held the agent policies the script had removed. On 5 October I took three of those policies out of the file and changed cloud protection there to Advanced MAPS. Group Policy now sets it again when a policy refresh detects a change, along with virtualization-based security and memory integrity. The fourth policy turns off only the agent in the Settings app, and I left it in place. The Windows toggle for the agent workspace stays gone, because the tool removed its packages, and I do not use that feature. Everything else the tool removed stays removed. A tool that removes features can remove protections in the same run, so I measure after every such tool. RemoveWindowsAI also often leaves something in Windows broken. It is easy to put right if you know Windows and read a little on the tool's GitHub page, and I have used the tool for a long time.
 
 Several of Windows' own protections were already on when I measured them: virtualization-based security with memory integrity, LSA protection and the vulnerable driver blocklist. Defender's real-time protection and Tamper Protection were on as well. I have checked Secure Boot and the TPM myself, and both are on.
 
@@ -2355,6 +2380,8 @@ Updated 2026-10-27. The section on what else sits between the machine and the in
 
 Updated 2026-11-04. The drives are in and my disk images go to the NAS. [My post on the backup chain](/blog/why-i-back-up-every-night) says what I have tested so far, and a full disk restore from a NAS image is still open.
 
+Corrected 2026-12-04. Three sentences were imprecise. Defender's protection for AI agents has to be set explicitly. The post now says I chose Block and that audit mode only logs a detection, where it had said it has to be Block. By default a Group Policy refresh reapplies a setting only when it detects a change, so the sentence no longer says it sets cloud protection again at every refresh. The fourth agent policy turns off the agent in the Settings app, which the sentence had called the AI search.
+
 ## Related
 
 - [What agent memory in local files gets me](/blog/local-agent-memory)
@@ -2396,7 +2423,7 @@ On 26 August the Agentic Resource Discovery draft, version 0.91, renamed its wel
 
 It found four claims in my guides that had moved since the previous read, and all four corrections are on the site.
 
-The ARD repository now carries a versioned draft, and a normative change starts as an issue. The x402 payment protocol's repository moved from Coinbase to the x402 Foundation, which sits under the Linux Foundation, and my x402 guide still linked the old address. Work on AP2, the agent payments protocol, continues in FIDO Alliance working groups. The Google page three of my guides cited no longer carried the sentence they attributed to it, and the same guidance now sits on another Google page, which the guides link instead.
+The ARD repository now carries a versioned draft, and a normative change starts as an issue. The x402 payment protocol's repository moved from Coinbase to the x402 Foundation, which sits under the Linux Foundation, and my x402 guide still linked the old address. Google contributed AP2, the agent payments protocol, to the FIDO Alliance, whose Payments Technical Working Group is developing agentic payment specifications with contributions from Google and Mastercard as the initial foundation. The Google page three of my guides cited no longer carried the sentence they attributed to it, and the same guidance now sits on another Google page, which the guides link instead.
 
 ## What did the review get wrong?
 
@@ -2436,6 +2463,10 @@ Updated 2026-11-06. The section on what happens when nothing has changed now say
 
 Corrected 2026-11-28. A sentence said llms.txt published its second version on 10 August and that the file format did not change at all. The specification's change page dates version 2 to August 2026, and version 2 also changed the accepted Markdown addresses, the reach of a file in a subpath and the Optional section, so the sentence now says the file syntax did not change and names those changes.
 
+Corrected 2026-12-04. One sentence said work on AP2 continues in FIDO Alliance working groups. The FIDO Alliance announcement of 28 April 2026 says Google contributed AP2 and that the Payments Technical Working Group is developing agentic payment specifications, so the sentence now names that group and the contributions from Google and Mastercard it builds on.
+
+Updated 2026-12-04. The sentence in the section on what changed that says a request on the new revision needs its protocol version and method as headers, and a tool call the tool's name, records what I found on my own client on those days, and it stays as written. The 2026-07-28 revision defines these headers in its Streamable HTTP transport: MCP-Protocol-Version on every POST request to the endpoint, Mcp-Method on all requests, and Mcp-Name on tools/call, resources/read and prompts/get requests. The finding therefore applies to servers that use that transport, as mine does.
+
 ## Related
 
 - [Four AI agents re-checked the guides](/blog/re-checking-the-guides)
@@ -2471,7 +2502,7 @@ I do all of this alone. Think what the same pace asks of a company with dozens o
 
 ## What does it cost when a change breaks my own tools?
 
-On 10 September I found that 14 of the last 18 Dependabot runs in my MCP server's repository had failed. The run's own annotation said only "The updater encountered one or more errors". The cause sat on an error page that only the repository owner can open. An override in package.json pinned the same package that was also a direct dependency, so Dependabot could raise neither. The repair was one line.
+On 10 September I found that 14 of the last 18 Dependabot runs in my MCP server's repository had failed. The run's own annotation said only "The updater encountered one or more errors". The cause sat on an error page that only people with write access to the repository can open. An override in package.json pinned the same package that was also a direct dependency, so Dependabot could raise neither. The repair was one line.
 
 Today the broken tool was my own. I ran my [parity check](/markdown-parity-check) on my home page and it reported 38 errors. Across the site 63 of 71 checkable pages passed, with 142 errors and 46 warnings. The differences came from my own earlier releases. Card layouts, button rows, renamed FAQ headings and a second copy of every wide table for narrow screens had each made the HTML say something its Markdown version did not.
 
@@ -2485,7 +2516,7 @@ Most of them sit on the floor. Between 28 June and 3 September 2026 I measured [
 
 I work with AI agents every day. Claude Code writes the changes behind those 544 commits under rules I wrote: a session reads the rules, makes the change, runs the gates and hands me the result to review. I know what they can do because I watch it release after release.
 
-Then I look at the 567 sites. An agent that reads one of them today gets what an ordinary CMS gives it, and little of what the scanner looks for above Level 1. When I describe the distance between what agents already do and what those sites give them, people do not believe me. That is the hardest part of this work for me. It is also why most numbers in this post are ones you can check yourself: the commits are on GitHub, the parity check runs on my site for anyone, and the scanner is public. The Cloudflare traffic figures are the exception, because they come from my own dashboard.
+Then I look at the 567 sites. An agent that reads most of them gets little of what the scanner looks for above Level 1, on the days I measured. When I describe the distance between what agents already do and what those sites give them, people do not believe me. That is the hardest part of this work for me. It is also why most numbers in this post are ones you can check yourself: the commits are on GitHub, the parity check runs on my site for anyone, and the scanner is public. The Cloudflare traffic figures are the exception, because they come from my own dashboard.
 
 ## Frequently asked
 
@@ -2513,6 +2544,8 @@ Corrected 2026-10-23. The section on what I see but cannot get across had a sent
 
 Corrected 2026-11-09. The opening paragraph said anyone can read every release in the site's history. Not every version has a release tag, and at least three versions of the site have none. It now says the commit history. The answer on release pace said every release passes the same automated checks and is checked live after each deploy. The public CI runs a subset of the checks I run before a deploy, and the live reading after a deploy reports rather than blocks, so the answer now says that. No number changed.
 
+Corrected 2026-12-04. Two sentences said more than the sources support. One said the cause of the failed Dependabot runs sat on an error page that only the repository owner can open. GitHub's documentation says users with write access can view Dependabot job logs, and the sentence now says that. The other said an agent reading one of the 567 sites gets what an ordinary CMS gives it, although the study did not record which CMS each site runs. It now says only what the scanner looks for on most of the sites, on the days I measured. No number changed.
+
 ## Related
 
 - [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree)
@@ -2529,7 +2562,7 @@ I run turva.dev with Claude Code sessions and a memory made of plain files on my
 
 It lets a new session look up what the earlier sessions recorded. The session starts with 476 numbered decisions and 662 recorded traps in reach, and its 22 procedures load when a task needs them.
 
-A Claude Code session remembers nothing from yesterday. Without the files every session would be a capable stranger, and I would explain the same things again and watch the same mistakes happen again. With them, a session already knows how I publish and which mistakes were made once before. A mistake becomes an entry in the trap log and usually a rule. A rule that matters becomes a gate that stops the next session before it repeats the mistake, and the gates have written 713 entries into their log.
+A new Claude Code session starts without yesterday's conversation history. Without the files every session would be a capable stranger, and I would explain the same things again and watch the same mistakes happen again. With them, a session already knows how I publish and which mistakes were made once before. A mistake becomes an entry in the trap log and usually a rule. A rule that matters becomes a gate that stops the next session before it repeats the mistake, and the gates have written 713 entries into their log.
 
 I get far more out of the same model with this memory than a session could give me without it. Much of that difference is work I can hand over whole, because the checks are written down and many of them run by themselves.
 
@@ -2591,7 +2624,7 @@ The word for gate is portti, and the knowledge base uses 108 different compound 
 
 Every word in it arrived with a reason I remember. A trap entry is written on the day a session makes the mistake, and each new term made sense at the moment it was named. Read one at a time, they never piled up in front of me.
 
-The reader these files are written for is not a person either. It is the next agent session. It reads fast and forgets everything when it ends, so it needs each rule together with the incident behind it. Dense cross references suit that reader, and for a person they are a wall.
+The reader these files are written for is not a person either. It is the next agent session. It reads fast and starts every new session with a fresh context window, so it needs each rule together with the incident behind it. Dense cross references suit that reader, and for a person they are a wall.
 
 It is hard for me too in places. The memory index grew to 79 KB, and the hook that loads it at the start of a session now loads a shorter map of titles, because the whole index had grown too large to put in front of every session. Many things in it I would have to look up before I could explain them to someone else.
 
@@ -2611,7 +2644,7 @@ The gates' log mixes stops with warnings about a write already made, and it does
 
 **What is agent memory in this workspace?**
 
-A folder of Markdown files with one fact in each, and an index file that every Claude Code session is pointed to when it starts. It is how a session that remembers nothing from yesterday knows what was already decided.
+A folder of Markdown files with one fact in each, and an index file that every Claude Code session is pointed to when it starts. It is how a session that starts without yesterday's conversation knows what was already decided.
 
 **Does the memory leave my machine?**
 
@@ -2628,6 +2661,8 @@ The scripts and gates check new work against the old entries. A shorter log woul
 Corrected 2026-09-27. One sentence said a new session gets everything the earlier sessions learned. It can look up what they recorded, so the sentence, the summary and the card now say that. A second sentence now names what the audits compare. No number changed.
 
 Updated 2026-11-10. Two sentences named a Proton backup as the offsite copy. I stopped using it for that on 10 November, and both now say an encrypted cloud backup.
+
+Corrected 2026-12-04. Three sentences said a Claude Code session remembers nothing or forgets everything. Claude Code's documentation says each new session starts with a fresh context window, without the conversation history from earlier sessions, and that Claude can persist learnings across sessions through auto memory. The three sentences now say that a session starts without yesterday's conversation.
 
 ## Related
 
@@ -2846,7 +2881,7 @@ The scanner has a group for API, auth, MCP and A2A discovery, nine checks in all
 
 ## The smaller readings
 
-Two of the 19 serve no robots.txt at all. A third serves one with no wildcard rule, so the file exists and says nothing about most crawlers. Content Signals, the line where a site declares whether it wants its text used for AI training, appeared exactly once in the set. That company says ai-train=no and search=yes. Markdown content negotiation worked on one company as well, though that is a single reading and I have not repeated it. The same check moved on me within one day on a different site, from 406 to 200 to 200, so I treat it as provisional.
+Two of the 19 serve no robots.txt at all. A third serves one with no wildcard rule, so the file exists and says nothing about crawlers it does not name. Content Signals, the line where a site declares whether it wants its text used for AI training, appeared exactly once in the set. That company says ai-train=no and search=yes. Markdown content negotiation worked on one company as well, though that is a single reading and I have not repeated it. The same check moved on me within one day on a different site, from 406 to 200 to 200, so I treat it as provisional.
 
 Seven of the 19 have an llms.txt an agent can fetch, and one of those seven is a redirect to a file parked on a marketing platform host. Twelve have nothing there. One of the seven announces in its own first line that an SEO plugin generated it, which names the file's producer rather than whether anyone chose to publish it. Seven of the 19 serve no JSON-LD at all on the front page.
 
@@ -2890,6 +2925,8 @@ Corrected 2026-11-01. The FAQ called the nine checks nine addresses. One of them
 
 Corrected 2026-11-04. One sentence said "Not one of the 19 publishes" five kinds of document. The scan read only the addresses its checks use on each company's front-page host, so the sentence now says served at those addresses. No reading changed.
 
+Corrected 2026-12-04. One sentence said a robots.txt file with no wildcard rule says nothing about most crawlers. RFC 9309 says that when no group matches a crawler and there is no wildcard group, no rules apply to it, so the sentence now speaks of crawlers the file does not name. No reading changed.
+
 ## Related
 
 - [I scanned thirteen code hosts. Not one served an MCP server card.](/blog/agent-readiness-code-hosts)
@@ -2909,21 +2946,21 @@ WorkOS released [Agent Auth for AuthKit](https://workos.com/changelog/agent-auth
 | --- | --- | --- |
 | Registration endpoint | register_uri | identity_endpoint |
 | Claim endpoint | claim_uri | claim_endpoint |
-| Revocation surface | revocation_uri | events_endpoint |
+| Revocation or identity-event surface | revocation_uri | events_endpoint |
 
 ## What each document asks for
 
-The scanner this site is measured by publishes its own recipe for the check it calls authMd, at https://isitagentready.com/.well-known/agent-skills/auth-md/SKILL.md, which answered 200 with 2 112 bytes. It asks for a markdown file at the service root with an H1 containing auth.md, protected resource metadata carrying resource, authorization_servers, scopes_supported and bearer_methods_supported, and an agent_auth block in the authorization server metadata. It names that block's fields: skill, register_uri, claim_uri, revocation_uri, identity_types_supported, identity_assertion.assertion_types_supported and anonymous.credential_types_supported.
+The scanner this site is measured by publishes its own recipe for the check it calls authMd, at https://isitagentready.com/.well-known/agent-skills/auth-md/SKILL.md, which answered 200 with 2 112 bytes. It asks for a markdown file at the service root with an H1 containing auth.md. It prefers protected resource metadata carrying resource, authorization_servers, scopes_supported and bearer_methods_supported, and when authorization server metadata is available it asks for an agent_auth block in that metadata. When OAuth metadata is not available, it asks for a self-contained /auth.md that documents registration and credential use for the agent audience. It names the agent_auth block's fields: skill, register_uri, claim_uri, revocation_uri, identity_types_supported, identity_assertion.assertion_types_supported and anonymous.credential_types_supported.
 
 Corrected 2026-10-31. The recipe does not require every field in that list. It requires skill, register_uri and at least one complete registration method. The claim_uri field belongs to the verified email and anonymous flows, and revocation_uri to the ID-JAG flow, where a scanner may warn when it is missing.
 
 The WorkOS file format at https://workos.com/auth-md/docs/auth-md asks for the same two-hop discovery walk and the same agent_auth block. It names the block's fields identity_endpoint, claim_endpoint and events_endpoint.
 
-So the two documents agree on the path, the file name, the H1 and the discovery order, and they nearly agree on the protected resource metadata: the scanner asks for four fields in it and WorkOS for those four plus resource_name. They disagree on what to call the registration endpoint, the claim endpoint and the revocation surface inside the block both of them require, as the table above shows.
+So the two documents agree on the path, the file name and the H1, and on the discovery order when OAuth metadata is available, and they nearly agree on the protected resource metadata: the scanner asks for four fields in it and WorkOS for those four plus resource_name. They disagree on what to call the registration endpoint, the claim endpoint and the revocation or identity-event surface inside the agent_auth block they share, as the table above shows.
 
 ## Why that is worth knowing before you implement
 
-A site built from the scanner recipe and a site built from the WorkOS specification both serve a file called auth.md at the root, both publish an agent_auth block, and both can be described as having implemented auth.md. An agent that fetches one and looks for the other's field names finds nothing where it expects an endpoint. Nothing in either document warns you, because each is internally complete and neither cites the other.
+A site built from the scanner recipe and a site built from the WorkOS specification both serve a file called auth.md at the root, both publish an agent_auth block when OAuth metadata is available, and both can be described as having implemented auth.md. An agent that fetches one and looks for the other's field names finds nothing where it expects an endpoint. Nothing in either document warns you, because each is internally complete and neither cites the other.
 
 The gap is easy to walk into in one direction in particular. If you build against the specification and then test with the scanner, the check reports the file as missing rather than as differently named, and the natural reading of that result is that the file is not being served.
 
@@ -2960,6 +2997,8 @@ Corrected 2026-11-02. The answer on field names said no third answer exists. Nei
 Corrected 2026-11-04. A sentence said "every resource is public and read only", and an answer below called the site "entirely public". A brief sent to one company sits at an unlisted address, so the sentence now says every resource the site lists and the answer says the site asks for no credential. No other claim changed.
 
 Corrected 2026-11-06. The first sentence said "WorkOS shipped Agent Auth for AuthKit on 2 September". WorkOS's changelog calls that release early access, so the sentence now says so and links both changelog entries.
+
+Corrected 2026-12-04. Three passages described the scanner's recipe as asking for an agent_auth block in the authorization server metadata in every case. The recipe asks for that block when authorization server metadata is available and for a self-contained /auth.md when it is not, and it is still 2 112 bytes, the size this post recorded on 4 September. The paragraph on the recipe, the paragraph comparing the two documents and the sentence on a site built from either now say that. The recipe also prefers protected resource metadata and does not require it, and the 31 October correction above stands. The third row of the table and the sentence under it now say revocation or identity-event surface. WorkOS's events_endpoint is where the provider pushes identity events, and its revocation_endpoint is a separate, standard OAuth field.
 
 ## Related
 
@@ -2999,7 +3038,7 @@ During the series the scanner added a check named ard to its API group. The twel
 
 The sample is my own prospecting list, sites I chose to write to, not a random draw. So 2,0 percent is a fact about these 201 comparable sites and not a rate for the web. Zero movement in thirty days is also the expected result when nobody has decided to act. The fixes are small, a sitemap line, a robots.txt group, a header, but they need a person who owns the website to schedule them, and my own guess, not measured here, is that one unsolicited email rarely does that inside a month.
 
-What the series does show is narrower and still useful. The promise has been kept for 208 of these 210 sites, and the two exceptions are named above. The scanner is stable enough to compare across a month for 201 of them, and where it is not, the reason can be named: on the host side for three of the nine, unresolved among readings that never settled for four more, and in my own records for the two that had no address. And the one site that went down is a reminder that agent readiness is not a state a site reaches once: a sitemap that disappears in an update takes the level with it, and nobody notices until something reads the site as a machine.
+What the series does show is narrower and still useful. The promise has been kept for 208 of these 210 sites, and the two exceptions are named above. The scanner is stable enough to compare across a month for 201 of them, and where it is not, the reason can be named: on the host side for three of the nine, unresolved among readings that never settled for four more, and in my own records for the two that had no address. And the one site that went down is a reminder that agent readiness is not a state a site reaches once: a sitemap that disappears takes the level with it, and nobody notices until something reads the site as a machine.
 
 292 promises are still open, the next of them due on 9 September. When the set is larger the same reading will be repeated.
 
@@ -3028,6 +3067,8 @@ Corrected again 2026-09-27. The post did not say which day the thirty days are c
 Corrected 2026-09-28. Two sentences let two unrelated date ranges read as the same step. One now explains that measurement and sending are separate steps with their own lag, and the other replaces the phrase most of the nine with the exact split: three on the host side, four that never settled, and two in this site's own records. No number changed.
 
 Corrected 2026-09-28. A sentence stated as fact that one unsolicited email rarely gets a fix scheduled inside a month. That was not measured, and the sentence now names it as my own guess.
+
+Corrected 2026-12-04. One sentence said a sitemap that disappears in an update takes the level with it. The post did not measure what caused the one drop, so the words in an update are removed. No number changed.
 
 ## Related
 
@@ -3124,7 +3165,7 @@ The scanner added one check to its set during these ten weeks, Agentic Resource 
 
 ## What the Level 0 notes say
 
-For each site I wrote down the single sharpest finding, the thing I would fix first. Sixty-eight of the 74 Level 0 sites have such a note. Robots.txt appears in 45 of those notes and the sitemap in 38, and 29 notes mention both. The pattern in those 29 is what looked to me like a robots.txt the CMS shipped by default and a sitemap that is either missing at every standard address or never announced in robots.txt, so an agent that follows the rules gets no list of pages to read. A person browsing the site does not start from the sitemap.
+For each site I wrote down the single sharpest finding, the thing I would fix first. Sixty-eight of the 74 Level 0 sites have such a note. Robots.txt appears in 45 of those notes and the sitemap in 38, and 29 notes mention both. The pattern in those 29 is what looked to me like a robots.txt the CMS shipped by default and a sitemap that is either missing where the scanner looks for it or never announced in robots.txt, so an agent that follows the rules gets no list of pages from the sitemap and has to follow links. A person browsing the site does not start from the sitemap.
 
 Of the 485 Level 1 sites, 439 have such a note, and those notes are more varied. The sitemap appears in 102 notes, llms.txt in 99, robots.txt in 72, structured data in 49 and an MCP server in 35. Level 1 is where the site can be found and the rest is missing, and the rest is where the work is.
 
@@ -3132,7 +3173,7 @@ Of the 485 Level 1 sites, 439 have such a note, and those notes are more varied.
 
 A level from an independent scanner is a claim someone else can verify. Run the same scanner on the same site and you get the same reading, or a newer one that shows what changed, except for the handful of readings this site's own later series found unstable and recorded as such rather than as a level. That is the only reason I publish my own score, and it is why every company I wrote to got the level on the day of writing and an offer to read it again thirty days later.
 
-In this sample, four levels separate the typical site from a Level 5 site, and the gap is mostly mechanical: serve markdown next to HTML, publish structured data, publish an llms.txt that lists real pages, expose the discovery files, and answer on the endpoints they declare. That is web development with a checklist, and it can start before anyone writes an AI strategy.
+In this sample, four levels separate the typical site from a Level 5 site, and the gap is mostly mechanical: serve markdown next to HTML, expose the discovery files, and answer on the endpoints they declare. The scanner's default run scores neither structured data nor an llms.txt. That is web development with a checklist, and it can start before anyone writes an AI strategy.
 
 ## How to read your own site
 
@@ -3142,7 +3183,7 @@ Run isitagentready.com on your domain and read the level, then read which checks
 
 **Are these 567 sites broken?**
 
-No. They answered the scanner's requests, and the scan did not test how people use them. The level measures something else, whether a machine reading on someone's behalf can find the site, read it without a browser, learn what the company sells and find a declared interface to act through. Level 1 is where most sites in this sample sat on the day I wrote to them.
+No. They answered the scanner's requests, and the scan did not test how people use them. The level measures something else, whether a machine reading on someone's behalf can find the site, read it without a browser and find a declared interface to act through. Level 1 is where most sites in this sample sat on the day I wrote to them.
 
 **Why do Finnish and other sites land on the same floor?**
 
@@ -3172,6 +3213,8 @@ Corrected 2026-11-21. A third sentence said four levels separate the typical sit
 
 Corrected 2026-11-29. The 13 November correction said the CMS default is my reading of the notes, while the paragraph itself still stated it as a finding. The paragraph now says it is what the notes looked like to me. Two more sentences claimed something the scan did not test. One answer said a person can use these sites without trouble, and the paragraph on the Level 0 notes said these sites work for a person. That answer now says only that the sites answered the scanner's requests, and that paragraph no longer says how the sites work for a person. No number changed.
 
+Corrected 2026-12-04. The paragraph on what separates a typical site from a Level 5 site listed structured data and an llms.txt among the mechanical steps. Cloudflare's post introducing the score, dated 17 April 2026, says the scanner's default scan does not check for llms.txt, and on 4 December the default run had 24 checks, none of them for llms.txt or structured data. The sentence now says the scanner scores neither. The paragraph on the Level 0 notes said the sitemap was missing at every standard address. The study did not record which addresses were checked, so it now says where the scanner looks for it and that an agent without a sitemap has to follow links. The answer on whether the sites are broken said the level measures whether a machine can learn what the company sells, which no check measures, and that clause is removed. The definition near the top still names it, because it describes the term and not a scanner check. My first-fix notes still list llms.txt and structured data as subjects, because they are my notes and not scanner checks. No number changed.
+
 ## Related
 
 - [How agent-ready are Finnish B2B sites? I scanned sixteen](/blog/agent-readiness-finnish-b2b)
@@ -3186,11 +3229,11 @@ This article examines what a TRACE Trust Record attests to, and why runtime evid
 
 | What a Trust Record attests | What it does not establish |
 | --- | --- |
-| Which model ran, on what hardware, under which policy, against which class of data and which tools it called, as a claim that at Level 0 a privileged operator can forge | Whether the systems the agent touched were readable to it, or should have been |
+| Which model ran, on what hardware, under which policy, against which class of data and which instrumented tool calls it recorded, as a claim that at Level 0 a privileged operator can forge | Whether the systems the agent touched were readable to it, or should have been |
 | At Level 1 and above, a signed report from the processor showing where it ran | Whether the tool it called should have been callable at all, or whether the decision boundary around it was written down anywhere |
 | At Level 2, that the record has not been altered since it was logged in a transparency log | The state of the machine that produced the report, even when the producer checked it |
 
-The Linux Foundation now governs TRACE, short for Trust, Runtime Attestation and Compliance Evidence. OPAQUE contributed the specification, announced on 25 August 2026, and developed it together with AMD, Intel, Microsoft and the Technology Innovation Institute. The idea is one signed artifact, called a Trust Record, that says which model ran, on what hardware, under which policy, against which class of data and which tools it called. The point of signing it inside a trusted execution environment is that, at Level 1 and above, the record also carries a signed report from the processor showing where it ran. At Level 2 it is also published to an append-only log that others can audit, so at that level the record no longer rests only on the system being audited.
+The Linux Foundation now governs TRACE, short for Trust, Runtime Attestation and Compliance Evidence. OPAQUE contributed the specification, announced on 25 August 2026, and developed it together with AMD, Intel, Microsoft and the Technology Innovation Institute. The idea is one signed artifact, called a Trust Record, that says which model ran, on what hardware, under which policy, against which class of data and which instrumented tool calls it recorded. The specification scopes that record to invocations crossing a protocol boundary such as MCP or A2A, so functions embedded inside the deployed binary fall outside the tool transcript, and the record binds them only through build provenance and the model. The point of signing it inside a trusted execution environment is that, at Level 1 and above, the record also carries a signed report from the processor showing where it ran. At Level 2 it is also published to an append-only log that others can audit, so at that level the record no longer rests only on the system being audited.
 
 That is a real distinction and it is the same distinction my own work rests on. A number someone reports about themselves is a claim. A number a third party can check is evidence. TRACE moves runtime logging from the first category toward the second.
 
@@ -3206,7 +3249,7 @@ Corrected 2026-10-31. The project has since revised that page, which now says Le
 
 Level 1 requires the record to be signed by a key generated inside a verified TEE, with a non-zero measurement of the launch state and a verifier that has actually checked the quote. This is where hardware-rooted starts meaning something.
 
-Level 2 adds a SCITT transparency log entry at a resolvable address, so a third party can check later that the record has not been altered since it was logged. It still does not prove that every field in the record was correct in the first place.
+Level 2 adds a SCITT transparency log entry. An address for that entry is only a reference, so a third party needs an inclusion proof bound to the record and a log it independently trusts before it can check later that the record has not been altered since it was logged. It still does not prove that every field in the record was correct in the first place.
 
 So "we use TRACE" is not a statement about assurance. The level is the statement, and a vendor who names the standard without naming the level has told you nothing. Anyone who has read an agent-readiness score without the scanner and the level next to it will recognize the shape of that problem.
 
@@ -3214,7 +3257,7 @@ So "we use TRACE" is not a statement about assurance. The level is the statement
 
 The specification is honest about both, which is more than most standards manage.
 
-Revocation is the place where the project's own two documents pull in different directions. They agree on the underlying fact. A signature stays mathematically valid forever, so a record signed by a key that has since been revoked keeps verifying on a machine with no network. The limitations page then says the verifier has to consult current revocation status at verification time and calls that an online step by definition. The specification says close to the opposite and says it by design: revocation statements are anchored in the same transparency log as the records they govern, verifiers cache a signed revocation bundle carrying an expiry, and the text describes this as deliberately replacing a status endpoint that would require a callback. Which behavior you get depends on which of the two a given implementation followed, so ask. Both documents agree on the fallback, and it is the sane one. A verifier holding no revocation bundle, or only an expired one, reports that instead of treating it as a pass.
+Revocation is the place where the project's own two documents pull in different directions. They agree on the underlying fact. A signature stays mathematically valid forever, so a record signed by a key that has since been revoked keeps verifying on a machine with no network. The limitations page then says the verifier has to consult current revocation status at verification time and calls that an online step by definition. The specification says close to the opposite and says it by design: revocation statements are anchored in the same transparency log as the records they govern, verifiers cache a signed revocation bundle carrying an expiry, and the text describes this as deliberately replacing a status endpoint that would require a callback. The specification says its supporting documentation must not override its normative requirements, and that a disagreement is to be treated as a defect in the supporting document, so if the limitations page counts as supporting documentation, the specification's wording is the one to follow where the two differ. On the fallback, the specification requires a verifier whose newest bundle has expired to report the record as unverified for revocation, and a verifier with no bundle to report that it performed no revocation check instead of treating the record as a pass. The limitations page says that without a revocation store the result means only that the record was validly signed.
 
 Platform state is not appraised. On the AMD path the verification chain checks the report signature and the certificate chain from the VCEK up to a root the operator pins, and it checks the measurement binding. What it has no field for is the state of the machine that produced the report. As the documentation puts it, a verifier reading a conformant claim cannot appraise platform state even when the producer did check it.
 
@@ -3234,7 +3277,7 @@ The specification is a developer preview. Version 0.2 is current and the draft s
 
 The part that is already useful is the vocabulary. If you run agents against production data, the question to ask a vendor is not whether they support TRACE. Ask which level their records reach, whether their verification checks revocation, and what happens to the answer when the network is down. Those three questions are answerable today and they do not depend on the specification reaching v1.0.
 
-For EU buyers there is one more concrete hook, and it cuts against the easy reading. The project's own limitations page says Article 12 of the EU AI Act requires a logging capability but does not prescribe a TRACE level or format, and that neither a TRACE level nor transparency-log anchoring alone establishes compliance with the EU AI Act or DORA; deployment-specific obligations need a separate assessment. If someone shows you a compliance story that treats a TRACE level as satisfying DORA or the AI Act by itself, that gap is written down in the specification's own limitations page.
+For EU buyers there is one more concrete hook, and it cuts against the easy reading. The project's own limitations page says Article 12 of the EU AI Act requires a logging capability but does not prescribe a TRACE level or tamper-evident format, and that neither a TRACE level nor transparency-log anchoring alone establishes compliance with the EU AI Act or DORA; deployment-specific obligations need a separate assessment. The specification's overview adds that Article 12 applies to high-risk AI systems. If someone shows you a compliance story that treats a TRACE level as satisfying DORA or the AI Act by itself, that gap is written down in the specification's own limitations page.
 
 Sources: [Linux Foundation press release, 25 August 2026](https://www.linuxfoundation.org/press/linux-foundation-welcomes-trace-to-advance-verifiable-runtime-evidence-for-ai-workloads), [TRACE v0.2 specification](https://trace.agentrust-io.com/spec/trace-v0.2/), [TRACE trust levels](https://trace.agentrust-io.com/docs/trust-levels/), [TRACE known limitations](https://trace.agentrust-io.com/LIMITATIONS/), [trace-spec on GitHub](https://github.com/agentrust-io/trace-spec).
 
@@ -3248,6 +3291,10 @@ Corrected 2026-11-28. A sentence and a table row said that at Level 1 and above 
 
 Corrected 2026-11-29. A paragraph ended with "An ordinary audit log is written by the system being audited. This one is not." That holds only for the Level 2 log, and the post itself says a privileged operator can produce a valid-looking Level 0 record, so the sentence now says it of Level 2.
 
+Corrected 2026-12-04. Several sentences described TRACE more broadly than the project's own pages do. The tool-call lists now say the record covers calls crossing an instrumented protocol boundary, because the specification puts functions embedded in the deployed binary outside the tool transcript. The Level 2 paragraph now says a transparency log address is only a reference and a verifier needs an inclusion proof bound to the record and a log it independently trusts. The revocation paragraph no longer says the behavior depends on which document an implementation followed, because the specification says its supporting documentation must not override it. It now gives the specification's fallback and the limitations page's separately. The paragraph on the EU AI Act now quotes the limitations page as saying Article 12 does not prescribe a TRACE level or tamper-evident format, and adds that the specification applies Article 12 to high-risk AI systems.
+
+Updated 2026-12-04. The trace-spec repository also holds an experimental SEV-SNP platform collateral appraisal, a prototype module that checks TCB floors, revocation and product line (commit ac3602a). The limitations page still says a conformant TRACE claim has no field for platform state, so the paragraph above stands as written.
+
 ## Related
 
 - [When an agent can prove it is Claude](/blog/verifiable-agent-identity)
@@ -3260,7 +3307,7 @@ Corrected 2026-11-29. A paragraph ended with "An ordinary audit log is written b
 
 Fourteen code-host surfaces were scanned on one day. The findings concern public discovery paths, not the full capabilities of each hosting service.
 
-Cursor [launched Origin on August 17](https://cursor.com/changelog/origin-code-hosting) and calls it a Git forge for the agentic era. I ran an independent agent-readiness scanner over its public surface and over twelve other code hosts on August 22, one of them on two surfaces. Not one of them reached Level 2 of 5.
+Cursor [launched Origin on August 17](https://cursor.com/changelog/origin-code-hosting) and its [product page](https://cursor.com/origin) calls it a git forge for the agentic era. I ran an independent agent-readiness scanner over its public surface and over twelve other code hosts on August 22, one of them on two surfaces. Not one of them reached Level 2 of 5.
 
 A 403 answer is a refusal, not evidence that a file is absent. Where the count below reads zero, some of those checks got no answer at all rather than a confirmed absence, and that qualification applies directly to the headline claim above.
 
@@ -3337,11 +3384,11 @@ No. GitHub works, and so does its MCP server, which I used on the same day I ran
 
 **Why would a code host publish an MCP server card?**
 
-So that an agent arriving at the domain can learn that a server exists, where it is and what it does, without a human pasting the endpoint into a config file first. The card is a JSON document at a location the catalog names, or inline in the catalog. It does not change the forge and it does not expose anything the docs do not already say.
+So that an agent arriving at the domain can learn that a server exists, where it is and how it describes itself, without a human pasting the endpoint into a config file first. Under the draft extension specification, a card does not list the server's tools. The card is a JSON document at a location the catalog names, or inline in the catalog. It does not change the forge and it does not expose anything the docs do not already say.
 
 **How do I check a host myself?**
 
-Run the same public scanner against the domain and read the group named API, Auth, MCP & A2A Discovery. The result is a snapshot of that day, mine included, because these specifications move month to month.
+Run the same public scanner against the domain and read the group the scanner's web page now labels API / Auth / MCP, which was named API, Auth, MCP & A2A Discovery on the day of my scan and is still printed that way in its scan report. The result is a snapshot of that day, mine included, because these specifications move month to month.
 
 Corrected 2026-09-27. The title said fourteen code hosts. The table has fourteen surfaces from thirteen hosts, because GitLab was read twice, so the title now says thirteen hosts. A sentence also said every integration has to be hard-coded, and it now keeps to the paths this scan read. No reading changed.
 
@@ -3354,6 +3401,8 @@ Corrected 2026-09-28. The H2 heading itself still generalized across the whole d
 Corrected 2026-10-02. A sentence said the two passes were metadata published so people can log in and not so agents can find anything. The scanner counts that check in its discovery group and OAuth discovery tells an agent where to request access. It now says: "Both passes were OAuth and OpenID Connect discovery metadata, which tells a client where to log in and request tokens. Neither announced an MCP server or any code host action, so no host passed a check for what an agent can do there."
 
 Corrected 2026-11-28. Two sentences said a server card is a JSON file at a known path. The draft extension specification lets a card live at any unreserved address that an AI catalog entry names, or inline in the entry, so both now say that.
+
+Corrected 2026-12-04. The sentence on Cursor's description of Origin quoted a phrase from the product page while linking the changelog. It now links the product page, where the phrase appears. Cursor's changelog entry describes the first release as designed for agent scale. The FAQ answer on server cards said a card tells an agent what the server does. The draft extension specification says a card holds identity and connection details with a name, description and version, and does not list tools, resources or prompts, so the answer now says that. The FAQ also named the scanner group as API, Auth, MCP & A2A Discovery. The scanner's web page now labels it API / Auth / MCP while its scan report still prints the old name, and the answer gives both names. The key figures keep the group name as it was on the day of the scan. No reading changed.
 
 ## Related
 
@@ -3522,13 +3571,13 @@ Taken at face value that is a server that never migrated. The required new reque
 
 ## The server was right and my request was not
 
-Reaching the new lane takes three things at once, and I had none of them. The request has to carry the header MCP-Protocol-Version: 2026-07-28. It has to carry an Mcp-Method header naming the same method as the body. And params._meta has to carry the keys io.modelcontextprotocol/protocolVersion and io.modelcontextprotocol/clientCapabilities. Send none of that and the request is not malformed. It is a legacy request, and the library's compatibility lane answers it correctly, because answering it correctly is what the lane exists to do.
+Over Streamable HTTP, reaching the new lane takes three things at once, and I had none of them. The request has to carry the header MCP-Protocol-Version: 2026-07-28. It has to carry an Mcp-Method header naming the same method as the body. And params._meta has to carry the keys io.modelcontextprotocol/protocolVersion and io.modelcontextprotocol/clientCapabilities. Send none of that and, on a server that serves both eras, the request is not malformed. It is a legacy request, and the library's compatibility lane answers it correctly, because answering it correctly is what the lane exists to do.
 
 That is the part worth stopping on. A compatibility lane is built to be invisible, which is right for a client and wrong for anyone taking a measurement. When the old lane answers politely, "this server does not implement the new revision" and "my client did not ask for the new revision" arrive looking the same. Neither response carries the thing that would separate them.
 
 ## The cheap test
 
-There is one and it costs a single request. If initialize answers, you are on the legacy lane, and whatever you conclude next is a statement about your client. A server serving 2026-07-28 does not offer initialize on the new lane at all, so a working handshake is evidence about the caller.
+There is one and it costs a single request. If initialize succeeds, you are on the legacy lane, and whatever you conclude next is a statement about your client. A server that supports only the new versions may refuse initialize instead, and the specification says it should name the versions it supports in that error. A server serving 2026-07-28 does not offer initialize on the new lane at all, so a working handshake is evidence about the caller.
 
 ## What the five requests returned
 
@@ -3556,6 +3605,8 @@ None of this is visible to the agent-readiness scanner I measure with. It checks
 Corrected 2026-09-27. The heading above the results said four requests. The first row covers two, so it now says five.
 
 Corrected 2026-11-02. Two sentences spoke of scanners in general. They now name the one scanner I measure with, which checks for an MCP server card and, going by its published recipe, does not open an MCP session.
+
+Corrected 2026-12-04. The specification defines the version, method and name headers for the Streamable HTTP transport, so the sentence on reaching the new lane now says so. The sentence saying a request without the new keys is not malformed now says that holds on a server that serves both eras. The cheap test now says a successful initialize shows the legacy lane, and that a server supporting only the new versions may refuse it. No number changed.
 
 ## Related
 
@@ -3637,7 +3688,7 @@ For x402 the scanner requests /api and expects an HTTP 402 with payment terms. t
 
 ## Settlement did not change
 
-What did not move is the part worth stating plainly. turva does not auto-settle. The 402 challenge and the OpenAPI discovery both declare a real payment surface, priced in USDC on Base and payable by card through Stripe, but the money is confirmed out of band rather than taken by the site. An agent can discover the offer and read the terms. A person or an agent then completes the purchase, and scope for bespoke work is agreed in writing first. A green check here says the surface is present and correct. It does not say the site quietly charged anyone.
+What did not move is the part worth stating plainly. turva does not auto-settle. The 402 challenge and the OpenAPI discovery both declare a real payment surface, priced in USDC on Base and payable by card through Stripe, but the money is confirmed out of band rather than taken by the site. An agent can discover the offer and read the terms. A person or an agent then completes the purchase, and scope for bespoke work is agreed in writing first. A green check here says the scanner found the payment declaration it expects. It does not say the site quietly charged anyone.
 
 An earlier post left these two checks red, on the reasoning that satisfying them meant disturbing surfaces that were already correct. Reading the scanner's probe more closely showed a cleaner path, so the position changed. That is the use of measuring against a tool you do not control. It shows you where you were wrong.
 
@@ -3662,6 +3713,10 @@ A green check is worth something only when it reflects what an agent actually fi
 For an agent-readiness audit that reports measured results, contact info@turva.dev.
 
 Corrected 2026-11-06. The first paragraph said "with Visa, Mastercard, Google and Stripe among its founding members". The Linux Foundation's announcement of 14 July 2026 lists the four as premier members, so the paragraph now says so and links the announcement.
+
+Corrected 2026-12-04. The section on settlement said a green check says the surface is present and correct. [Cloudflare's post on the scanner](https://blog.cloudflare.com/agent-readiness/) describes the x402 flow as a server answering with a 402 and a machine-readable payload describing the payment terms. The check can find that payload. It cannot show that the declared terms are correct, so the sentence now says the scanner found the payment declaration it expects.
+
+Updated 2026-12-04. Revision -01 of the [payment-discovery draft](https://paymentauth.org/draft-payment-discovery-01.pdf), published on 4 December 2026, says servers publishing new discovery documents should use the multi-offer form and that clients and registries must accept both forms. The single-offer form this post describes is an accepted shorthand in that revision. I did not re-measure how the scanner reads either form.
 
 ## Related
 
@@ -3747,11 +3802,11 @@ The binding's documentation says, in a section titled Accuracy, that the API "is
 
 Corrected 2026-10-31. Cloudflare revised this documentation page on 21 October 2026. The quoted Accuracy wording was on the page when this post was written, and the section now says the API provides an approximate limit with eventually consistent counts.
 
-Measured from here, permissive looks like this. A parallel burst of 300 requests, ten at a time, returned 279 responses of 200 and 21 of 429. That run tagged each request with its index, so it could see where the refusals sat: all of them pooled at the end, indexes 240 through 299. A second run from another network split 281 and 19. A single request sent straight after the burst was refused on one network and served on the other, which is eventual consistency behaving exactly as advertised, and why the Retry-After: 60 on the 429 is a fixed wait the server asks for, as RFC 6585 allows, not a measured one.
+Measured from here, permissive looks like this. A parallel burst of 300 requests, ten at a time, returned 279 responses of 200 and 21 of 429. That run tagged each request with its index, so it could see where the refusals sat: all of them pooled at the end, indexes 240 through 299. A second run from another network split 281 and 19. A single request sent straight after the burst was refused on one network and served on the other, which is consistent with the documented eventual consistency, although the two networks may also have reached different Cloudflare locations. The Retry-After: 60 on the 429 is a fixed wait the server asks for, as RFC 6585 allows, not a measured one.
 
-The contrast that stings is local. A wrangler dev run enforces the limit exactly, 100 requests pass and the rest are refused, so the environment where you would naturally verify your own code is the one environment that behaves nothing like production.
+The contrast that stings is local. In my wrangler dev run exactly 100 requests passed and the rest were refused, so the environment where you would naturally verify your own code behaved nothing like production.
 
-There is also a slower path to the limit, and our first test walked toward it without knowing. The budget refills at 100 per 60 seconds, a little under two requests a second. A sequential loop at three per second drains faster than the refill, so on a bucket model it would meet its first refusal somewhere past request 220. Ours stopped at 115 requests and 38 seconds, saw nothing but 200s, and I misread that as a broken deploy and asked for a second one. The deploy had been fine. The measurement was too small to say anything in either direction, and the possibly wasted deploy is part of this story's bill.
+There is also a slower path to the limit, and our first test walked toward it without knowing. The configured threshold is 100 requests per 60-second period, which averages a little under two requests a second. A sequential loop at three per second runs faster than that average, so on a bucket model it would meet its first refusal somewhere past request 220. Ours stopped at 115 requests and 38 seconds, saw nothing but 200s, and I misread that as a broken deploy and asked for a second one. The deploy had been fine. The measurement was too small to say anything in either direction, and the possibly wasted deploy is part of this story's bill.
 
 ## If you want to test it
 
@@ -3763,9 +3818,9 @@ Expect most of the burst to pass and a tail of it to be refused. My two runs spl
 
 ## One header was from a retired revision
 
-The guide on this site names the current pair of fields, RateLimit and RateLimit-Policy. The code was sending RateLimit-Limit and RateLimit-Policy. Before touching anything I went to the IETF archive to check which surface was right, and the answer was unambiguous. Revision 11 of draft-ietf-httpapi-ratelimit-headers, the active revision from May 2026 until revision 12 followed on 20 November 2026, defines exactly two fields, RateLimit-Policy and RateLimit. RateLimit-Limit belongs to the early revisions. Revision 11 does not define it. The name appears there only inside X-RateLimit-Limit, in a survey of header fields currently used on the web, in a section the draft marks to be removed before publication as an RFC. The site was sending one field from the current draft and one from a retired lineage in the same response. The guide had been right all along. Only the code was wrong.
+The guide on this site names RateLimit and RateLimit-Policy, the two fields the draft defined when I checked. Revision 12 has since added a third, RateLimit-Partition. The code was sending RateLimit-Limit and RateLimit-Policy. Before touching anything I went to the IETF archive to check which surface was right, and the answer was unambiguous. Revision 11 of draft-ietf-httpapi-ratelimit-headers, the active revision from May 2026 until revision 12 followed on 20 November 2026, defines exactly two fields, RateLimit-Policy and RateLimit. RateLimit-Limit belongs to the early revisions. Revision 11 does not define it. The name appears there only inside X-RateLimit-Limit, in a survey of header fields currently used on the web, in a section the draft marks to be removed before publication as an RFC. The site was sending one field from the current draft and one from a retired lineage in the same response. The guide had been right all along. Only the code was wrong.
 
-The fix shipped yesterday: RateLimit-Limit is gone and RateLimit-Policy stays. The field the current draft does define, RateLimit, was deliberately not added. Revision 11 made its r parameter, the remaining quota, required, and revision 12 keeps it required under the name a. Cloudflare's limit() returns a success boolean and nothing else, no remaining and no reset, so sending RateLimit would mean inventing the very number the field exists to carry. Revision 11 also says the policy field alone lets a client control its own flow of requests, and positions the RateLimit field for limits that are highly dynamic. This limit is a static 100 per 60 seconds. For a static limit, RateLimit-Policy alone is a correct form, and the only one this Worker can send without inventing a number.
+The fix shipped yesterday: RateLimit-Limit is gone and RateLimit-Policy stays. The field the current draft does define, RateLimit, was deliberately not added. Revision 10 already required its r parameter, the remaining quota, revision 11 kept it, and revision 12 keeps it required under the name a. Cloudflare's limit() returns a success boolean and nothing else, no remaining and no reset, so sending RateLimit would mean inventing the very number the field exists to carry. Revision 11 also says the policy field alone lets a client control its own flow of requests, and positions the RateLimit field for limits that are highly dynamic. This limit is a static 100 per 60 seconds. For a static limit, RateLimit-Policy alone is a correct form, and the only one this Worker can send without inventing a number.
 
 ## What to take from it
 
@@ -3792,6 +3847,10 @@ Corrected 2026-11-11. The closing line offered an audit that reads agent-facing 
 Corrected 2026-11-28. Revision 12 of the draft followed on 20 November 2026, so the section now dates revision 11 and says revision 12 keeps the remaining quota parameter required under the name a. A sentence said revision 11 mentions RateLimit-Limit, and it now says the name appears there only inside X-RateLimit-Limit. Another said the Retry-After value is the minimum wait RFC 9110 defines. That minimum applies to redirects, so the sentence now names RFC 6585, which lets a 429 say how long to wait. No number changed.
 
 Corrected 2026-12-01. The Worker now counts an IPv6 client by its /64 prefix instead of its full address, because one IPv6 connection can hold a whole /64. Two sentences about the key now say so. No number changed.
+
+Corrected 2026-12-04. A sentence called RateLimit and RateLimit-Policy the current pair of fields. Revision 12 of the draft also defines RateLimit-Partition, so the sentence now names the two fields the draft defined when I checked and says revision 12 added a third. Another said revision 11 made the r parameter required, and it now says revision 10 already required it. A sentence on a split result across two networks called it eventual consistency behaving as advertised. It now says the result is consistent with the documented eventual consistency and that the two networks may have reached different locations. Two sentences described my local run and a refill rate as general facts, and they now say what my wrangler dev run did and what the configured threshold is. No number changed.
+
+Updated 2026-12-04. Cloudflare's Rate Limiting documentation now carries a last-updated date of 12 November 2026, and I read it again on 4 December 2026. Its Performance section no longer mentions a backing store or the cost of a call. It says each check uses a locally cached count, that Cloudflare updates shared counts in the background within the same Cloudflare location, and that the limit() promise resolves with the decision without waiting for counts to synchronize across every running instance. The sentence above about the Performance section describes the page as I first read it.
 
 ## Related
 
@@ -3876,11 +3935,11 @@ MDASH re-found almost all of the confirmed bugs in those two drivers from five y
 
 On that reading the well was not draining, and what we are watching is a backlog as old as the code rather than a bug explosion.
 
-This explains capacity. It is not proof of cause. Microsoft's own post attributes the higher volume to AI-assisted discovery. The measurement in this post confirms that the volume rose and puts a size on it. It does not, on its own, prove that AI is the sole or demonstrated cause of that rise, only that the rise coincides with the capability Microsoft describes.
+This explains capacity. It is not proof of cause. Microsoft's own post predicts a higher volume of security updates as AI helps defenders discover more issues. The measurement in this post confirms that the volume rose and puts a size on it. It does not, on its own, prove that AI is the sole or demonstrated cause of that rise, only that the rise coincides with the capability Microsoft describes.
 
 ## The capability is in the harness
 
-MDASH is over a hundred agents, multi-model debate across model families, and a separate pipeline that proves candidates before a human ever sees them. Microsoft reports it at 88,45 % on [CyberGym](https://arxiv.org/abs/2506.02548), a benchmark for real-world vulnerability discovery, in its [12 May 2026 announcement](https://www.microsoft.com/en-us/security/blog/2026/05/12/defense-at-ai-speed-microsofts-new-multi-model-agentic-security-system-tops-leading-industry-benchmark/). Anthropic's gated frontier model, Claude Mythos, is reported at 83,1 % on the same benchmark; the same Microsoft post names that figure as the entry just below its own, and [GeekWire's coverage](https://www.geekwire.com/2026/microsofts-multi-agent-ai-system-tops-anthropics-mythos-on-cybersecurity-benchmark/) attributes it to Mythos.
+MDASH is over a hundred agents, multi-model debate across model families, and a separate prove pipeline that, as [Microsoft describes its Windows version](https://blogs.windows.com/windowsexperience/2026/07/09/evolving-windows-vulnerability-management-to-meet-the-speed-of-ai-powered-discovery/), helps eliminate remaining false positives so that only the highest-confidence findings reach the engineering team. Microsoft's [12 May 2026 announcement](https://www.microsoft.com/en-us/security/blog/2026/05/12/defense-at-ai-speed-microsofts-new-multi-model-agentic-security-system-tops-leading-industry-benchmark/) reports it at 88,45 % on [CyberGym](https://arxiv.org/abs/2506.02548), a benchmark of real-world vulnerabilities in which agents mainly reproduce a known vulnerability from its text description and the codebase. Anthropic's gated frontier model, Claude Mythos, is reported at 83,1 % on the same benchmark; the same Microsoft post names that figure as the entry just below its own, and [GeekWire's coverage](https://www.geekwire.com/2026/microsofts-multi-agent-ai-system-tops-anthropics-mythos-on-cybersecurity-benchmark/) attributes it to Mythos.
 
 I am not going to tell you the orchestration layer beats the model. Those two figures come from two different parties. Microsoft names its side of the setup, the CyberGym default level 1 configuration across 1507 tasks from 188 OSS-Fuzz projects, but Anthropic's system card gives only part of its setup for Mythos, pass@1 over the same 1507 tasks with no extended thinking, and does not name the CyberGym difficulty level, so the two scores cannot be assumed to share a setup, and a gap of 5,35 percentage points does not show that either approach is better. What the pair does establish is an order of magnitude: an orchestration layer running an ensemble, distilled models included, lands in the same range as Anthropic's gated frontier model.
 
@@ -3890,7 +3949,7 @@ That has a consequence worth sitting with. Anthropic gives access to Claude Myth
 
 In January 2026 the curl project shut down its bug bounty. Twenty reports arrived in the first twenty-one days of the year, seven of them in one 16-hour window, and none was a real vulnerability, according to [Bugcrowd's account of the shutdown](https://www.bugcrowd.com/blog/hacker-opinion-piece-how-lazy-hacking-killed-curls-bug-bounty/). Daniel Stenberg called such reports AI slop. HackerOne reported March 2026 submissions up 76 % year over year, with the share of valid findings steady at roughly 25 % ([HackerOne](https://www.hackerone.com/blog/continuous-threat-exposure-management-remediation-crisis)). Google raised the proof it requires in its open-source reward program after a surge of low-quality reports ([Google's rule update](https://bughunters.google.com/blog/ossvrp-rule-updates-2026)). GitHub tightened its requirements.
 
-So in the same six months, one organization shipped 1150 real CVEs and credited AI-assisted discovery for the rise, and another ended its bug bounty when its share of real findings collapsed, with AI slop the first of three causes its lead developer names.
+So in the same six months, one organization shipped 1150 real CVEs and said AI-assisted discovery would raise update volume, and another ended its bug bounty when its share of real findings collapsed, with AI slop the first of three causes its lead developer names.
 
 Same technology. The difference is the prove pipeline. Microsoft built one, with dedicated cloud infrastructure behind it. curl has paid backing too: its [sponsor page](https://curl.se/sponsors.html) names Haxx as the primary sponsor and says wolfSSL employs Daniel Stenberg and lets him spend paid work hours on curl. For bounty reports it relied on the platform's reputation system and program settings, and in [his account of the shutdown](https://daniel.haxx.se/blog/2026/01/26/the-end-of-the-curl-bug-bounty/) Stenberg writes that these were not enough to keep the bad reports out. The share of submissions confirmed as vulnerabilities fell from above 15 % in earlier years to below 5 % in 2025, and curl dropped the rewards to remove the incentive to submit made-up reports. Pull requests are a different case, Stenberg writes: tests, scanners and 200 CI jobs check a contribution before anyone spends human time on it, so they are not a problem for curl.
 
@@ -3934,6 +3993,8 @@ Corrected 2026-11-29. Two sentences claimed more than the post's sources. One sa
 
 Updated 2026-11-30. The paragraph on access to Mythos now also reports the 6 October 2026 entry on Anthropic's Project Glasswing page. It says existing members will transition to the Specialized Access tier of the expanded Cyber Verification Program, and it gives no date for the transition. The entry also lists Claude Mythos 5.1 among the models the tiers include.
 
+Corrected 2026-12-04. Microsoft's 9 July post is a forecast. It says customers will see a higher volume of security updates as AI helps defenders discover more issues. It does not say the July count was caused by AI-assisted discovery. Two sentences that said it attributes the higher volume to AI-assisted discovery, or that Microsoft credited it for the rise, now say it predicts the volume. The note added September 27 calls this an attribution and is left as written. The MDASH sentence said the prove pipeline proves candidates before a human ever sees them. Microsoft says its Windows prove pipeline helps eliminate remaining false positives so that only the highest-confidence findings reach the engineering team, in a Windows post of 9 July 2026, and the sentence now says that and links that post. CyberGym is now described as a benchmark where agents mainly reproduce a known vulnerability, as its paper says. The 2026-10-23 note says curl's sponsor page contradicts the claim that curl had no money to fund a filter. The page shows that curl has paid backing and says nothing about the cost of a filter. It supports the new paragraph and does not contradict the old claim outright.
+
 ## Related
 
 - [Measure agent-readiness with evidence](/guides/measurement-led-agent-readiness)
@@ -3960,17 +4021,17 @@ Move every secret into storage the operating system encrypts and scopes to your 
 
 ## Git credentials through a credential manager
 
-If git authenticates with a personal access token pasted into a credentials file, drop that. Use a credential manager that speaks OAuth, so the token lives in the OS store, refreshes on its own, and never lands in a file you can commit or copy by accident.
+If git authenticates with a personal access token pasted into a credentials file, drop that. Use a credential manager that speaks OAuth and keeps the token in the OS credential store, as Git Credential Manager does by default on Windows and macOS, so the token refreshes on its own and does not land in a file you can commit or copy by accident.
 
-One trap to know if you are on Windows and your forge is not GitHub. The common advice is git-credential-oauth with the wincred store. That store writes to Windows Credential Manager, which limits the secret-data field of each credential, CredentialBlob, to 2560 bytes ([CRED_MAX_CREDENTIAL_BLOB_SIZE in the CREDENTIAL structure](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw)). Some forges issue OAuth tokens well past that, and the write fails with a bare "CredWrite failed" while fetch still works, so nothing looks wrong until you notice every command re-authenticating. Git Credential Manager's Bitbucket provider splits a large token across entries. At [Git Credential Manager commit 9c3b25d](https://github.com/git-ecosystem/git-credential-manager/tree/9c3b25dcc030ae95bf489c5a3f9ec15b8914950d), its GitLab provider and the generic store path write the token as one entry, so the Windows size limit still applies there. If a self-hosted forge keeps opening a browser prompt on push, a token over the limit is one possible cause.
+One trap to know if you are on Windows and your forge is not GitHub. The common advice is git-credential-oauth with the wincred store. That store writes to Windows Credential Manager, which limits the secret-data field of each credential, CredentialBlob, to 2560 bytes ([CRED_MAX_CREDENTIAL_BLOB_SIZE in the CREDENTIAL structure](https://learn.microsoft.com/en-us/windows/win32/api/wincred/ns-wincred-credentialw)). Some forges, Bitbucket Cloud among them, issue OAuth tokens that can exceed that, and the write fails with a bare "CredWrite failed" while fetch still works, so nothing looks wrong until you notice every command re-authenticating. Git Credential Manager's Bitbucket provider splits a large token across entries. At [Git Credential Manager commit 9c3b25d](https://github.com/git-ecosystem/git-credential-manager/tree/9c3b25dcc030ae95bf489c5a3f9ec15b8914950d), its GitLab provider and the generic store path write the token as one entry, so the Windows size limit still applies there. If a self-hosted forge keeps opening a browser prompt on push, a token over the limit is one possible cause.
 
 ## A small vault for everything else
 
 Credential managers are built to store one username and password per host. They are the wrong shape for an API key you set as an environment variable, or a private key you would rather not keep as a loose file. Some values also run past the size limit above.
 
-For those, a small file based vault does the job. Encrypt each value with the same OS primitive, keep them in one file, and give it a get command. A deploy script then reads the token when it runs, setting the environment variable from that call instead of from a file on disk. The file is encrypted and tied to your account, so a backup or a stray copy exposes nothing.
+For those, a small file based vault does the job. Encrypt each value with the same OS primitive, keep them in one file, and give it a get command. A deploy script then reads the token when it runs, setting the environment variable from that call instead of from a file on disk. The file is encrypted and tied to your account, so a backup or a stray copy typically opens only for someone signed in with your credentials, usually on the same computer.
 
-Two caveats. A vault encrypted with a key from your OS account stays readable after a reinstall only if that key material survived it, through a backup or a migration the platform supports, so keep an offline backup of anything you cannot regenerate, like a private signing key. And do not write your own crypto here. Call the OS primitive. It is audited, and it is the same mechanism your credential manager already trusts.
+Two caveats. A vault encrypted with a key from your OS account stays readable after a reinstall only if that key material survived it, through a backup or a migration the platform supports, so keep an offline backup of anything you cannot regenerate, like a private signing key. And do not write your own crypto here. Call the OS primitive. On Windows, Git Credential Manager's DPAPI store uses the same one.
 
 The vault only changes where a secret sits at rest. It does not by itself stop an agent from reaching the value, because if the agent can run the script that calls get, it can still see what that command returns or read it from the environment of the process it started. Encrypting the secret and scoping what the agent is allowed to run and access at runtime are two separate controls, and the vault only provides the first one.
 
@@ -3992,7 +4053,7 @@ Because the file is no longer only yours. A coding agent reads your files and ru
 
 **Why does a git push keep asking for authentication on Windows?**
 
-Windows Credential Manager limits the secret-data field of each credential to 2560 bytes and some forges issue OAuth tokens past that. The write fails while fetch still works, so nothing looks wrong until every command re-authenticates. Git Credential Manager's Bitbucket provider splits a large token across entries, but its GitLab provider and generic store write one entry, so a token over the limit can still fail there.
+Windows Credential Manager limits the secret-data field of each credential to 2560 bytes and some forges, Bitbucket Cloud among them, issue OAuth tokens that can exceed that. The write fails while fetch still works, so nothing looks wrong until every command re-authenticates. Git Credential Manager's Bitbucket provider splits a large token across entries, but its GitLab provider and generic store write one entry, so a token over the limit can still fail there.
 
 Corrected 2026-10-02. Two sentences claimed more than their sources. The Linux sentence said the Secret Service encrypts the value and only your account can decrypt it. It now says: "On Linux libsecret through the Secret Service, whose backend usually encrypts the value at rest. The specification leaves access control to the implementation, so check what your keyring does when the machine is locked and which applications it lets read the value." The credential manager sentence said splitting a large token across entries is how Git Credential Manager handles it for self-hosted forges. At commit 9c3b25d, only the Bitbucket provider splits. It now says: "Git Credential Manager's Bitbucket provider splits a large token across entries. At Git Credential Manager commit 9c3b25d, its GitLab provider and the generic store path write the token as one entry, so the Windows size limit still applies there. If a self-hosted forge keeps opening a browser prompt on push, a token over the limit is one possible cause." The summary and the frequently asked answer on storage still stated the Linux guarantee without that limit, and both now carry it.
 
@@ -4005,6 +4066,8 @@ Corrected 2026-11-04. One sentence said "every plaintext secret on your disk is 
 Corrected 2026-11-06. A sentence said "I build this into my own setup because I sell the audit that checks for it." The audit reads a product's public surfaces and does not check how a team stores its secrets, so the sentence now says what the audit asks.
 
 Corrected 2026-11-28. Two sentences said Windows Credential Manager caps a single entry at 2560 bytes. The limit applies to the secret-data field of each credential, CredentialBlob, so both now say that.
+
+Corrected 2026-12-04. Several sentences claimed more than their sources. The vault paragraph said a backup or a stray copy exposes nothing. Microsoft's DPAPI documentation says typically only a user with the same logon credential as the one who encrypted the data can decrypt it, so the paragraph now says a copy typically opens only for someone signed in with your credentials, usually on the same computer. The sentence on the OS primitive called it audited and the same mechanism your credential manager already trusts. This post does not source that, so the sentence now says only that Git Credential Manager's DPAPI store on Windows uses the same primitive. The git credentials paragraph said the token lives in the OS store and never lands in a file, and it now says that is Git Credential Manager's default on Windows and macOS. Two sentences said some forges issue OAuth tokens well past the Windows limit. They now name Bitbucket Cloud, whose large tokens Git Credential Manager's release notes say it splits across entries, and say such tokens can exceed the limit.
 
 ## Related
 
@@ -4042,7 +4105,7 @@ That does not mean these are broken websites. They answered the scanner's reques
 
 ## The three gaps that showed up almost everywhere
 
-Discoverability was usually fine, legibility was not. Most sites had robots.txt, a sitemap, sometimes explicit AI-bot rules, so an agent can find them. But the same sites served HTML only, often with heavy token overhead. One consumer-facing corporate site returned about 16500 tokens of HTML where a markdown version was estimated at 1400 tokens, a 91 percent saving. An agent can fetch the page, but reading it is slow and lossy.
+Discoverability was usually fine, legibility was not. Most sites had robots.txt, a sitemap, sometimes explicit AI-bot rules, so an agent can find them. But the same sites served HTML only, often with heavy token overhead. One consumer-facing corporate site returned about 16500 tokens of HTML where a markdown version was estimated at 1400 tokens, a 91 percent saving. An agent can fetch the page, but reading it costs more tokens than reading the markdown version would.
 
 The second gap was structured data, or the lack of it. Missing JSON-LD and product data was common, so an agent that reaches the site finds no structured statement of what the company makes or sells and has to infer it from the markup.
 
@@ -4067,6 +4130,8 @@ Corrected 2026-10-16. One sentence called Level 1 the floor an ordinary CMS site
 Corrected 2026-11-21. A sentence said the real llms.txt was exactly why two sites sat at the top of the range. The scan cannot show a cause, as the 17 July note above says, so the sentence now says only that both sat at the top. Another sentence said the scanner measures whether an AI agent can act on a site. The scanner reads what a site publishes, so that sentence now says so. No number changed.
 
 Corrected 2026-11-29. A sentence said a person can use these sites without trouble, which the scan did not test. It now says only that they answered the scanner's requests. No number changed.
+
+Corrected 2026-12-04. One sentence said reading the heavy page is slow and lossy. The scan measured neither, so the sentence now says only that reading it costs more tokens than the markdown version would. No number changed.
 
 ## Related
 
@@ -4133,9 +4198,11 @@ Update, July 16: the RateLimit sentence above was wrong when it was published. T
 
 Corrected 2026-12-04. Revision 12 of the draft followed on 20 November 2026, so revision 11 is no longer the active draft. The July 16 update describes the state on that date.
 
+Corrected 2026-12-04. The sentence on the MPP manifest in the next section now adds where the payment discovery draft requires the API version.
+
 ## The sharpest findings were not in the guides
 
-Two of the machine-readable profiles this site serves had drifted from their own specifications, and that is a harder failure than stale prose, because these files exist for software and both had passed every scan since they shipped. The UCP profile used service keys in a namespace the specification reserves for its own governing body, and listed transports its enum does not contain. The MPP manifest declared a version field the protocol does not define. A scanner checks that a profile exists and parses. It does not check that the vocabulary inside it exists in the specification, so an invented key passes as easily as a real one. Both profiles are now in the specification's own shape, verified against the primary text and validated programmatically, and the scanner stayed green through the change. The honest form cost nothing.
+Two of the machine-readable profiles this site serves had drifted from their own specifications, and that is a harder failure than stale prose, because these files exist for software and both had passed every scan since they shipped. The UCP profile used service keys in a namespace the specification reserves for its own governing body, and listed transports its enum does not contain. The MPP manifest declared a version field the protocol does not define. The payment discovery draft requires the API version in info.version. A scanner checks that a profile exists and parses. It does not check that the vocabulary inside it exists in the specification, so an invented key passes as easily as a real one. Both profiles are now in the specification's own shape, verified against the primary text and validated programmatically, and the scanner stayed green through the change. The honest form cost nothing.
 
 ## What the scores did not measure
 
@@ -4173,7 +4240,7 @@ Corrected 2026-11-05. Four token counts in this post used a comma as the thousan
 
 ## Two surfaces, two growth rates
 
-The HTML form of a page carries everything a site accumulates: navigation, styling, social metadata, structured data and links to whatever shipped last week. Each of those earns its place for a human reader or a search engine. The markdown form carries the words and the links and nothing else, so it grows only when the actual content grows. Serve one surface to everyone and every agent pays for the whole accumulation on every visit. Serve both forms from the same URL and the costs come apart on their own, the human page free to get richer while the agent page stays at the price of the text.
+The HTML form of a page carries everything a site accumulates: navigation, styling, social metadata, structured data and links to whatever shipped last week. Each of those earns its place for a human reader or a search engine. The markdown form carries the words and the links and little else, so it grows only when the actual content grows. Serve one surface to everyone and every agent pays for the whole accumulation in tokens on each visit, less any discount that prompt caching gives on reused input. Serve both forms from the same URL and the costs come apart on their own, the human page free to get richer while the agent page stays at the price of the text.
 
 ## Read the number yourself
 
@@ -4192,6 +4259,8 @@ Corrected 2026-09-29. The opening still explained the word bill in the title aft
 Corrected 2026-10-02. One sentence said the site had gained seven blog posts since the earlier post. The blog index lists six, so it now says: "Since that post went out the site has gained six blog posts before this one."
 
 Corrected 2026-11-11. The closing line offered an audit that measures what agents pay to read a site. The audit page names no token cost measurement, so the line now offers what the audit checks.
+
+Corrected 2026-12-04. Two sentences in the section on the two surfaces were too absolute. One said every agent pays for the whole accumulation on every visit. A provider's prompt caching bills a reused prefix at a reduced rate, so it now says the cost is in tokens, less that discount. The other said the markdown form carries the words and the links and nothing else. Markdown can also carry images, code and raw HTML, so it now says little else. No number changed.
 
 ## Related
 
@@ -4213,6 +4282,8 @@ The company page of this site tells a buyer they can read every line before hiri
 
 Corrected 2026-09-06: the paragraph above used to carry the mirror's own address as a link, and the mirror was deleted on 24 July, so that link answered 404.
 
+Corrected 2026-12-04. One sentence said no scanner runs the logged-out check on external pointers. I know only that the agent-readiness scanner I measure with does not, so the sentence now says that.
+
 ## Two weeks of 404s I could not see
 
 On June 18 GitHub's spam detection flagged my account. There was no notification. Logged in, everything looked normal and every repo was in place. Logged out, the profile and every repo returned 404, and the search API answered "flagged as spammy". Every public pointer at the source was dead for everyone except me: the homepage hero, the guides, the READMEs, the profile links.
@@ -4231,7 +4302,7 @@ The measurable part is two weeks of broken pointers. The probable part is worse.
 
 ## Why the move, and why it stuck
 
-I moved the repos to Codeberg on July 2 with full history, updated every public link the same day, and deleted the GitHub account once the flag was lifted. Codeberg is run by a non-profit on open-source infrastructure, which I like, but that is not the reason. No host is immune to mistakes. The reason is what the incident showed about the failure mode: a silent flag, no notification, an appeal channel that took two weeks to reach a human, and a breakage only visible from outside my own session. A dependency that can fail that way gets treated accordingly. Source hosting now sits in the site's threat model like any other third-party dependency, and the monthly self-audit checks logged-out visibility of every external pointer, because no scanner runs that check for you.
+I moved the repos to Codeberg on July 2 with full history, updated every public link the same day, and deleted the GitHub account once the flag was lifted. Codeberg is run by a non-profit on open-source infrastructure, which I like, but that is not the reason. No host is immune to mistakes. The reason is what the incident showed about the failure mode: a silent flag, no notification, an appeal channel that took two weeks to reach a human, and a breakage only visible from outside my own session. A dependency that can fail that way gets treated accordingly. Source hosting now sits in the site's threat model like any other third-party dependency, and the monthly self-audit checks logged-out visibility of every external pointer, because the scanner I measure with does not run that check.
 
 Update, July 7: GitHub is back, in a different role and on my own initiative. The account erekola now exists as a push mirror: every push lands on both hosts, and Codeberg stays canonical for fetch and for every source link on this site. The failure-mode reasoning above is unchanged, and losing the mirror would break nothing.
 
@@ -4261,7 +4332,7 @@ turva.dev now has a free llms.txt validator at https://turva.dev/llms-txt-valida
 
 ## What the format asks for
 
-llms.txt is a small format, and that is the point of it. One H1 line names the site. A blockquote under the title carries a one line summary. H2 sections group markdown links an agent can follow to the content itself. A file that follows this shape gives an agent a map of the site at a fraction of the cost of crawling it.
+llms.txt is a small format, and that is the point of it. One H1 line names the site. A blockquote under the title carries a short summary, though only the H1 is required. H2 sections group markdown links an agent can follow to the content itself. A file that follows this shape gives an agent a map of the site at a fraction of the cost of crawling it.
 
 ## What the validator checks
 
@@ -4294,6 +4365,8 @@ For an audit of the whole surface an agent sees, not just this one file, contact
 Corrected 2026-10-02. The build note stated the same-zone fetch limit for any Worker. Cloudflare documents it for Route targets, and turva.dev is served by a Route. It now says: "A Cloudflare Worker cannot fetch a same-zone URL that a Route serves, and turva.dev is served by a Route, so asking the validator about turva.dev started a request that could never return and timed out after eight seconds."
 
 Updated 2026-11-30. llms.txt v2.1, published in November 2026, allows relative links in file lists and H3 headings in the top section. Since site version 3.271.0 the validator follows v2.1, so a relative link passes. The list above describes the checks at launch, and the [validator page](/llms-txt-validator) describes them as they run now.
+
+Corrected 2026-12-04. A sentence said the blockquote under the title carries a one line summary. llmstxt.org calls it a short summary and names the H1 as the only required section, so the sentence now says so.
 
 ## Related
 
@@ -4650,7 +4723,7 @@ An agent-readiness review therefore has to read the edge configuration next to t
 
 ## Citations are replacing clicks, and both are measurable now
 
-Cloudflare's stated reason for the package is a 2025 Pew Research Center finding: when Google shows an AI summary, users click a traditional result 8% of the time and a link inside the summary about 1% of the time. The visit is no longer where the value moves. Cloudflare's response is to make the citation itself payable. Ceramic.ai pays publishers per query their content answers, and You.com lets agents buy individual premium pages. In the Cloudflare/Ceramic program, participating sites also get reporting on which AI-search queries surfaced their content, down to the page and the snippet.
+Cloudflare says it sees this shift firsthand and cites a 2025 Pew Research Center finding as independent backing: when Google shows an AI summary, users click a traditional result 8% of the time and a link inside the summary about 1% of the time. The visit is no longer where the value moves. Cloudflare's response is to make the citation itself payable. It describes experiments with Ceramic.ai, whose pay-per-query model lets publishers who opt in be paid when their content appears in its search results, and with You.com, where agents can pay on demand for a specific piece of premium content. In the Cloudflare/Ceramic program, Cloudflare says participating content owners will get reporting on the top queries behind their content appearing in search results, down to the page and the snippet.
 
 The reading this is meant to price is already routine. Over the past seven days this site answered 604 requests from identified AI and search crawlers, and AI answers and search referred 88 human visits (Cloudflare edge data), most from Google, the rest led by Meta, DuckDuckGo and Bing. Whether that reading starts to pay is what the new programs will test.
 
@@ -4674,6 +4747,8 @@ Corrected 2026-11-11. The closing line offered an audit that reads the edge conf
 
 Updated 2026-11-30. Cloudflare [opened the Monetization Gateway as a beta](https://blog.cloudflare.com/pay-per-use/) on 30 September 2026. The sentence on the gateway called it a waitlist, and it now gives both states with their dates.
 
+Corrected 2026-12-04. The paragraph on citations called the Pew finding Cloudflare's stated reason for the package. [Cloudflare's post](https://blog.cloudflare.com/making-ai-search-smarter/) presents it as independent backing for what it says it sees itself. The paragraph also said Ceramic.ai pays publishers and You.com lets agents buy pages. Cloudflare describes both as experiments, and the paragraph now says so. The note of 2 October said Cloudflare describes the reporting for the Cloudflare/Ceramic program only. The post says content owners participating in that program will get the reporting, describes Ceramic as one of its experiments and calls the reporting the first of many discoverability products. The source does not say the reporting is limited to that program, and the paragraph now uses the source's future tense.
+
 ## Related
 
 - [What an agent pays to read your site](/blog/cheaper-pages-for-agents)
@@ -4692,7 +4767,7 @@ In 2026 Google announced Agentic Resource Discovery, an open specification built
 
 ## What the file says
 
-The manifest is a small envelope with a specVersion, a host block, and an entries array. Each entry names one agentic resource with an identifier, a type, a url, and a description. turva.dev publishes four entries, and every one points at a surface that already resolves: the MCP server card, the A2A agent card, the OpenAPI description, and the agent skills index. Nothing in the catalog is aspirational. If a line names a resource, that resource answers.
+The manifest is a small envelope with a specVersion, a host block, and an entries array. Each entry names one agentic resource with an identifier, a display name, a type, a url, and a description. turva.dev publishes four entries, and every one points at a surface that already resolves: the MCP server card, the A2A agent card, the OpenAPI description, and the agent skills index. Nothing in the catalog is aspirational. If a line names a resource, that resource answers.
 
 ## Why it is additive
 
@@ -4713,6 +4788,8 @@ Corrected 2026-09-27. A sentence said adoption is near zero. The June check cove
 Corrected 2026-09-28. A sentence implied the June check covered a known number of contributor companies. It now says the check covered only the companies the announcement names as contributors, without stating that count, because it was not recorded at the time.
 
 Corrected 2026-11-02. The first sentence named a Linux Foundation working group as a publisher of the specification. Google announced it, and the announcement thanks the working group, whose AI Catalog data model it builds on. The sentence now says so.
+
+Corrected 2026-12-04. A sentence listed an entry's fields as an identifier, a type, a url and a description. Each entry in the manifest this post describes also carries a display name, which the ARD draft requires, so the sentence now lists it.
 
 ## Related
 
@@ -4738,7 +4815,7 @@ OKF represents a body of knowledge as a folder of markdown files. Each concept f
 
 It is not a data-model format, even though that is how it is being pitched. A concept can be a metric, a runbook or an API just as easily as a table, so framing it mainly as a way to draw data models narrows it to the one use that makes a good demo.
 
-It is also not a semantic standard yet. Version 0.1 fixes the shape of the files, the folder and the frontmatter. It requires a type field and gives a short definition for each of five recommended fields, but it registers no type values and does not say how two teams should agree on the same names. The spec itself is clear that this is structural interoperability, with the semantic half left to producers and to conventions that do not exist yet. A shared folder layout is real progress. It is not the same as a shared meaning, and that gap is the whole reason these formats are hard.
+It is also not a semantic standard yet. Version 0.1 fixes the shape of the files, the folder and the frontmatter. It requires a type field and gives a short definition for each of five recommended fields, but it registers no type values and does not say how two teams should agree on the same names. The spec itself is clear that it standardizes only a small set of structural conventions and leaves anything beyond them to the producer. A shared folder layout is real progress. It is not the same as a shared meaning, and that gap is the whole reason these formats are hard.
 
 ## Why it still matters
 
@@ -4758,6 +4835,8 @@ Corrected 2026-11-11. The closing line offered an audit of how legibly AI agents
 
 Corrected 2026-11-28. A sentence said each file is one concept. The specification reserves index.md and log.md for other uses, so it now says that. The same paragraph called the format vendor-neutral, a word the specification does not use, and now says an agent can parse it without bespoke SDKs, as the specification puts it.
 
+Corrected 2026-12-04. A sentence said the specification leaves the semantic half to conventions that do not exist yet. The specification says it standardizes only a small set of structural conventions and leaves anything beyond them to the producer, so the sentence now says that. This post remains a dated read of version 0.1.
+
 ## Related
 
 - [Serving Markdown to AI clients](/guides/markdown-for-agents)
@@ -4774,7 +4853,7 @@ When an AI agent visits your site to check a price or finish a task for someone,
 
 ## Your surface sets the cost
 
-Most advice about agent token cost is aimed at the people building agents. Cache the prompt, route easy work to a cheaper model. That is real, but it misses the half of the bill that the publisher controls. If your page is heavy and agents read the same markup browsers get, every agent that reads it pays for that weight, on every visit. You cannot tune someone else's model, but you can decide how much your own content costs to read.
+Most advice about agent token cost is aimed at the people building agents. Cache the prompt, route easy work to a cheaper model. That is real, but it misses the half of the bill that the publisher controls. If your page is heavy and agents read the same markup browsers get, every agent that reads it pays for that weight in tokens on each visit, less any discount that prompt caching gives on reused input. You cannot tune someone else's model, but you can decide how much your own content costs to read.
 
 ## The same page, served as clean text
 
@@ -4822,6 +4901,8 @@ Corrected 2026-10-30. The opening and the first FAQ answer said that navigation,
 
 Corrected 2026-11-11. The closing line offered an audit of how cheaply agents can read a site. The audit page names no token cost measurement, so the line now offers what the audit checks.
 
+Corrected 2026-12-04. A sentence said every agent pays for a heavy page's weight on every visit. OpenAI's prompt caching guide says a reused prompt prefix is billed at a reduced cached-input rate, so the sentence now says the cost is in tokens, less any such discount.
+
 ## Related
 
 - [Serving Markdown to AI clients](/guides/markdown-for-agents)
@@ -4836,7 +4917,7 @@ Signed requests can give evidence of a sender's identity. This dated article sep
 
 This is a snapshot from 25 June 2026, written while Claude has not yet joined the signed list Cloudflare maintains. Read the title as a question about the mechanism, not a claim that Claude carries a verified identity today.
 
-A site that wants to let an AI agent act has a problem it rarely says out loud. It cannot tell which agent is actually at the door. A user-agent string is just text, and anything can send it. An IP range drifts as providers move their infrastructure around. So the site guesses, and the guess collapses into one of two bad defaults. Block too much, and the helpful agent never reaches the page. Trust too much, and anything wearing the right header walks straight in.
+A site that wants to let an AI agent act has a problem it rarely says out loud. It cannot tell which agent is actually at the door. A user-agent string is just text, and anything can send it. An IP range can drift as providers move their infrastructure around, though at least one provider, Anthropic, publishes fixed ranges and says they will not change without notice. So the site guesses, and the guess collapses into one of two bad defaults. Block too much, and the helpful agent never reaches the page. Trust too much, and anything wearing the right header walks straight in.
 
 ## What Web Bot Auth actually is
 
@@ -4872,7 +4953,7 @@ With Web Bot Auth. The agent publishes the public half of a signing key at an ad
 
 **Why is a user-agent string not enough to identify an agent?**
 
-It is just text, and anything can send it. An IP range drifts as providers move their infrastructure around. The site is left guessing, and the guess collapses into blocking too much or trusting too much.
+It is just text, and anything can send it. An IP range can drift as providers move their infrastructure around, though at least one provider, Anthropic, publishes fixed ranges and says they will not change without notice. The site is left guessing, and the guess collapses into blocking too much or trusting too much.
 
 **Can a block-all bot rule block an agent the user asked for?**
 
@@ -4885,6 +4966,8 @@ Corrected 2026-11-11. The closing line offered an audit that covers how a site r
 Corrected 2026-11-13. A heading asked what "the tag" actually is without saying which tag. It now names Web Bot Auth.
 
 Updated 2026-11-30. The [IETF draft of 29 October 2026](https://www.ietf.org/archive/id/draft-ietf-webbotauth-httpsig-protocol-01.txt) lets the Signature-Agent header name the agent's key set at any HTTPS address, and it says an agent may sign every request or only when a site asks for a signature. The post said the key sits at a fixed location and that every request is signed. It now says that the fixed location is what Cloudflare requires, and that the agent may sign every request or only on request.
+
+Corrected 2026-12-04. Two passages said an IP range drifts as providers move their infrastructure. Anthropic's IP address page says its addresses will not change without notice, and it also lists phased-out addresses. Both passages now say a range can drift and that at least one provider, Anthropic, says its addresses will not change without notice.
 
 ## Related
 
@@ -4902,7 +4985,7 @@ In the audits I have run, including this site's own, one thing keeps surfacing. 
 
 ## A decision is only as good as its inputs
 
-The decision an agent reaches is bounded by the data that reaches the agent. In a clean datacenter that is invisible, so it gets ignored. Move the same agent to where the work actually happens and it becomes the whole problem. A link drops as a crane passes over it. A satellite hop can add roughly half a second to a full second, by my own rough estimate. On a transport that delivers in order, one lost packet can stall every packet queued behind it, and whether it does depends on the transport and the application. The agent waits on stale input while the moment it needed to act goes by.
+The decision an agent reaches is bounded by the data that reaches the agent. In a clean datacenter that is invisible, so it gets ignored. Move the same agent to where the work actually happens and it becomes the whole problem. A link drops as a crane passes over it. A geostationary satellite hop can add roughly half a second to a full second of round-trip time, by my own rough estimate. On a transport that delivers in order, one lost packet can stall every packet queued behind it, and whether it does depends on the transport and the application. The agent waits on stale input while the moment it needed to act goes by.
 
 The agent did not get worse. Its inputs did. By my own reading of these audits, a large share of the reliability of an autonomous decision lives in the unglamorous layer below the model, where data either arrives in order and on time or it does not. A site or a system that wants an agent to act on live data has to earn that layer first.
 
@@ -4934,7 +5017,7 @@ Not always the model. Two things sit below it. The data that reaches the agent, 
 
 **Why does the network layer decide whether an agent can act?**
 
-A link drops as a crane passes over it, a satellite hop can add roughly half a second to a full second by my own rough estimate, and on a transport that delivers in order one lost packet can stall every packet queued behind it. Whether it does depends on the transport and the application. The agent waits on stale input while the moment to act goes by.
+A link drops as a crane passes over it, a geostationary satellite hop can add roughly half a second to a full second of round-trip time by my own rough estimate, and on a transport that delivers in order one lost packet can stall every packet queued behind it. Whether it does depends on the transport and the application. The agent waits on stale input while the moment to act goes by.
 
 **What does good autonomy look like in practice?**
 
@@ -4951,6 +5034,8 @@ Corrected 2026-09-28. Two more sentences stated an unmeasured comparison as fact
 Corrected 2026-10-31. Two more comparisons, how wide the capability is next to the conversation about it and which fields worked this out first, now say they are my own reading.
 
 Corrected 2026-11-13. The opening said "In the audits I have run, including this site's own, one thing keeps surfacing". The audits read the files, metadata and access rules that affect discovery and access. So the examples of a dropped link, a satellite hop and a lost packet are my own reading and not audit findings.
+
+Corrected 2026-12-04. Two passages gave the added time of a satellite hop without naming the orbit or the kind of delay. RFC 2488 gives at least 558 ms of round-trip time over one geostationary hop, so both passages now say geostationary and round-trip time.
 
 ## Related
 
@@ -4982,7 +5067,7 @@ The profile links to turva.dev, and turva.dev links back to the profile with a r
 
 ## The principle
 
-For me, identity is infrastructure. Because mine lives on a domain I own, I can move the same account to new infrastructure, a new machine or a self-hosted instance, without changing my address, the way Mastodon's own machine migration moves an installation and keeps its followers intact. Only a move to a genuinely different account needs Mastodon's separate account-move feature, which aliases the old account to the new one and carries followers across. Because I control the webfinger answers for turva.dev, that move can still resolve to the same address, though the account itself is new and its followers arrive through the alias, not through the domain alone.
+For me, identity is infrastructure. Because mine lives on a domain I own, I can move the same account to new infrastructure, a new machine or a self-hosted instance, without changing my address, the way Mastodon's own machine migration moves an installation and keeps its followers intact. Only a move to a genuinely different account needs Mastodon's separate account-move feature. You first set the old account as an alias of the new one, and the account move then redirects the old profile and moves the followers whose software supports the Move activity. Because I control the webfinger answers for turva.dev, that move can still resolve to the same address, provided Mastodon's check of the new actor's own WebFinger answer links back to the same actor. The account itself is new, and its followers arrive through the account move, not through the alias or the domain alone.
 
 Find me on the fediverse at [@erik@turva.dev](https://social.turva.dev/@erik). For an agent-readiness audit, contact info@turva.dev.
 
@@ -4993,6 +5078,8 @@ Corrected 2026-09-28. A sentence said owning the domain alone lets me change ser
 Corrected 2026-09-28. Two more sentences overstated what the domain protects. The opening said followers are stuck on a server that changes its rules. A move away is possible only through Mastodon's own account move, and the sentence now says that instead of calling them stuck. The closing sentence now says owning the domain keeps the address resolving to whichever account it points at, not that it saves the name on its own.
 
 Corrected 2026-11-13. Two sentences referred to an argument this post does not make: "The same logic that says frontier model access is not a moat" and "Renting the frontier is fine". The first now says only that a platform handle is not an identity. The second is removed together with the sentence after it, "Renting my name is not."
+
+Corrected 2026-12-04. The closing section said Mastodon's account-move feature aliases the old account to the new one and that followers arrive through the alias. Mastodon's moving guide says the alias only prepares the move. The account move itself redirects the old profile and moves the followers whose software supports the Move activity. Mastodon's WebFinger documentation also has it check the new actor's own WebFinger answer, so the address resolves to the new account only when that check passes. The section now says both.
 
 ## Related
 
@@ -6047,7 +6134,7 @@ Client material is kept only on systems needed for the work and deleted within t
 
 **Which copies can outlast the thirty days?**
 
-Four kinds of copy follow their own rules. Bookkeeping material is kept for six years from the end of the year in which the financial year ended. AI model providers retain data under their own terms. A backup copy stays until its rotation replaces it, and earlier versions of files exist only inside backups. Deleted client material has left every backup within 16 weeks of its deletion at most. If two engagements overlap in the virtual machine, the earlier client's folder also stays in the later one's restore point until that engagement closes.
+Four kinds of copy follow their own rules. Accounting vouchers are kept for six years from the end of the year in which the financial year ended. AI model providers retain data under their own terms. A backup copy stays until its rotation replaces it, and earlier versions of files exist only inside backups. Deleted client material has left every backup within 16 weeks of its deletion at most. If two engagements overlap in the virtual machine, the earlier client's folder also stays in the later one's restore point until that engagement closes.
 
 **Do you use AI tools?**
 
@@ -6454,7 +6541,7 @@ turva.dev is the controller of the personal data it collects for its own busines
 
 Outreach, the server logs that keep the site running and secure, and the analysis of a traffic spike rest on legitimate interest. So do the site's rate limit, processing a client's own contact persons and operating the llms.txt validator, which fetches and checks the documents the user names. Vulnerability reports and agent registration requests arrive by email and also rest on legitimate interest, in keeping the site secure and in answering the sender. They are kept for 24 months from the latest message and removed sooner on request.
 
-For personal data that reaches a report from public sources, Article 14 applies: the report masks names and personal contact details found in public results and shows only the role.
+For personal data that reaches a report from public sources, Article 14 of the GDPR governs the information given to the person concerned. The report masks names and personal contact details found in public results and shows only the role.
 
 Contact and invoicing details are needed to agree and invoice an engagement, and without them the work cannot be agreed.
 
@@ -6482,7 +6569,7 @@ Cloudflare, Inc. in the United States is certified under the EU-U.S. Data Privac
 
 For a customer in the EEA, Anthropic's commercial terms name Anthropic Ireland, Limited as the contracting party. Anthropic's data processing addendum for the Anthropic API incorporates the EU Standard Contractual Clauses, Module Two or Module Three, where data protection law requires them. The Anthropic entity that signed the agreement is the data importer. Anthropic says that data is stored in the US. Its data residency documentation adds that by default inference can run in any available geography.
 
-For a business in Finland, the Stripe contracting party is Stripe Payments Europe, Limited in Ireland, and Stripe relies on the EU-U.S. Data Privacy Framework for transfers to Stripe, LLC in the United States.
+For a business in Finland, the Stripe contracting party is Stripe Payments Europe, Limited in Ireland. Stripe's service terms can name Stripe Technology Europe, Limited as an additional party to the agreement. Stripe relies on the EU-U.S. Data Privacy Framework for transfers to Stripe, LLC in the United States.
 
 Proton AG is in Switzerland, which the European Commission recognizes as providing adequate protection.
 
@@ -6496,7 +6583,7 @@ For a site outside the EEA, the validator sends the fixed address instead of the
 
 ### Email
 
-Email related to an engagement, with its attachments, is deleted under the closing rule in the Client material section below. Only bookkeeping material is kept longer. Accounting vouchers such as invoices and receipts, with their attachments, are kept for six years from the end of the year in which the financial year ended, the retention the Finnish Accounting Act sets for accounting material.
+Email related to an engagement, with its attachments, is deleted under the closing rule in the Client material section below. Only bookkeeping material is kept longer. Accounting vouchers such as invoices and receipts, with their attachments, are kept for six years from the end of the year in which the financial year ended, the minimum the Finnish Accounting Act sets for accounting vouchers.
 
 A question sent by email, Signal or LinkedIn that does not lead to an engagement is deleted 24 months after the latest message. The Mastodon link in the site footer points to a public profile and is not an offered way to contact turva.dev.
 
@@ -6588,7 +6675,7 @@ For an audit, turva.dev also looks up the public Hardenize report for the domain
 
 The Cloudflare 1.1.1.1 public DNS resolver receives the names that turva.dev queries, as its [privacy page](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/) describes. The same page says that APNIC, Cloudflare's research partner for the resolver, can access query names and other metadata through a Cloudflare API.
 
-YTJ is the Finnish business information system of the Finnish Patent and Registration Office and the Tax Administration. Looking up a Business ID there, a foreign register ID in that country's open register or a VAT ID in the EU's VIES service sends that ID to the public register or service.
+YTJ is the Finnish business information system. The Finnish Patent and Registration Office is responsible for its technical maintenance and development, and that Office and the Tax Administration can make entries in it. Looking up a Business ID there, a foreign register ID in that country's open register or a VAT ID in the EU's VIES service sends that ID to the public register or service.
 
 A new provider is added to this list before it receives client material.
 
@@ -6606,7 +6693,7 @@ Report a security issue to [info@turva.dev](mailto:info@turva.dev). Encrypted re
 
 This site sets no cookies of its own. A check of the home page, this page and the contact page on 27 September 2026 received no cookie.
 
-If Cloudflare's bot protection is triggered, it can set one of its own security cookies for that purpose only, as [Cloudflare's own cookie table](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/) names them. One is __cf_bm, which tells bot traffic apart from human visitors. The other is cf_clearance, which records that a challenge was passed. Cloudflare describes __cf_bm as necessary for its bot protection and cf_clearance as required to reach the origin after a challenge. turva.dev treats both as strictly necessary for security and does not ask for consent.
+If Cloudflare's bot protection or its challenge page is triggered, Cloudflare can set cookies of its own. [Cloudflare's own cookie table](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/) lists them under its bot products and its Challenge Platform. Examples are __cf_bm, which tells bot traffic apart from human visitors, and cf_clearance, which records that a challenge was passed. Cloudflare describes __cf_bm as necessary for its bot solutions to function and cf_clearance as required to reach the origin after a challenge. Section 205 of the Finnish Act on Electronic Communications Services (917/2014) lets a service provider store data on a user's device without consent when that is necessary to provide a service the user has expressly requested. turva.dev treats __cf_bm and cf_clearance as strictly necessary to deliver the page a visitor asked for securely and does not ask for consent.
 
 ## Updates
 
@@ -8956,7 +9043,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.281.0",
+    "version": "3.281.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9099,7 +9186,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"cbst38cvuHAQrOsLKLAPReevkdRTVDox6IXVrSSULgIlDz10cy6Po2HLbXHuDCO09C2u0rPqADwFV_Umhi7JAg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WgBv-HjG3XUwDFZabYZYmVnJfm6xKBTiObtzAwW1u0vXWFYGlMTrck1zrt7DaWL2mrB5ZsQzVHtWbeRR2iZDDQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"6w6uYEk-lAWDHYnkhyuyaMOO8EgdqYohpUXvAGBnmbeY3BJyJ3hq9CS_bPxnLBGTWDi7nZXetIINJ1SH7PpkCg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WgBv-HjG3XUwDFZabYZYmVnJfm6xKBTiObtzAwW1u0vXWFYGlMTrck1zrt7DaWL2mrB5ZsQzVHtWbeRR2iZDDQ\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9113,7 +9200,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.14",
+  "version": "1.15.15",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9122,7 +9209,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.14",
+    "version": "1.15.15",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
@@ -9278,7 +9365,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.281.0",
+  "version": "3.281.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10314,7 +10401,7 @@ const META_BY_PATH = {
     title: "The top Finnish health sites say no to AI training · turva.dev",
     description: "Of 33 Finnish health service sites, the two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.",
     date: "2026-11-23",
-    modified: "2026-11-29",
+    modified: "2026-12-04",
     kind: "Research",
     image: "/og-finnish-health-sites-and-ai-training.jpg",
     imageAlt: "turva.dev blog card: The top Finnish health sites say no to AI training. Two of 33 sites rise above Level 1, both through one Cloudflare setting.",
@@ -10324,7 +10411,7 @@ const META_BY_PATH = {
     titleTag: "Everyone has the same models, but not my setup · turva.dev",
     description: "The models are the same for anyone, and I think the edge is the harness around them. Here is a month of my Claude Code gate logs and how blocks were answered.",
     date: "2026-11-17",
-    modified: "2026-12-02",
+    modified: "2026-12-04",
     kind: "Lab notes",
     image: "/og-everyone-has-the-same-models.jpg",
     imageAlt: "turva.dev blog card: Everyone has the same models. My harness is the difference. A month of gate logs and how the blocks were answered.",
@@ -10351,7 +10438,7 @@ const META_BY_PATH = {
     title: "What a publisher owes someone else's agent · turva.dev",
     description: "ASD's guide on agentic AI is written for operators. What an MCP server's publisher owes them, read from the MCP spec and from my own server.",
     date: "2026-11-02",
-    modified: "2026-11-22",
+    modified: "2026-12-04",
     kind: "Protocol notes",
     image: "/og-what-a-publisher-owes-someone-elses-agent.jpg",
     imageAlt: "Card with the headline What a publisher owes someone else's agent, and the line Tool definitions and error text, read from the MCP spec and my own server.",
@@ -10360,7 +10447,7 @@ const META_BY_PATH = {
     title: "Finnish MiCA crypto providers and AI agents · turva.dev",
     description: "All five Finnish crypto providers in the MiCA register sit at isitagentready Level 1 of 5, and none passes the scanner's nine agent protocol checks.",
     date: "2026-10-31",
-    modified: "2026-11-01",
+    modified: "2026-12-04",
     kind: "Research",
     image: "/og-finnish-crypto-providers-and-ai-agents.jpg",
     imageAlt: "Card with the headline Finland's MiCA crypto providers, scanned for agent-readiness, and the line Five providers in the MiCA register, all at Level 1 of 5.",
@@ -10369,7 +10456,7 @@ const META_BY_PATH = {
     title: "Keeping my lab and my client work apart · turva.dev",
     description: "Client work now runs in a Windows virtual machine apart from my own lab. How I tested it with two test clients, and what it does not isolate.",
     date: "2026-10-26",
-    modified: "2026-11-30",
+    modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-keeping-my-lab-and-client-work-apart.jpg",
     imageAlt: "Keeping my lab and my client work apart, a turva.dev build note on client work in its own virtual machine and what it does not isolate.",
@@ -10388,7 +10475,7 @@ const META_BY_PATH = {
     titleTag: "What Shopify changed for agent shopping · turva.dev",
     description: "Shopify moved store agent tools to /api/ucp/mcp and opened checkout to agents. What a merchant can check publicly and what stays hidden.",
     date: "2026-10-18",
-    modified: "2026-11-30",
+    modified: "2026-12-04",
     kind: "Protocol notes",
     image: "/og-what-shopify-changed-for-agent-shopping.jpg",
     imageAlt: "What Shopify changed for agent shopping since August, a turva.dev protocol note for merchants on the new agent tools, checkout and catalog data.",
@@ -10407,7 +10494,7 @@ const META_BY_PATH = {
     titleTag: "Microsoft's own CVE count, up nearly eightfold · turva.dev",
     description: "Microsoft-assigned CVEs rose from 180 to 1417 a month in a year, and the monthly release keeps growing after Patch Tuesday.",
     date: "2026-10-14",
-    modified: "2026-10-31",
+    modified: "2026-12-04",
     kind: "Research",
     image: "/og-microsofts-own-cve-count.jpg",
     imageAlt: "Microsoft's own CVE count up nearly eightfold in a year, a turva.dev research post on the monthly security release.",
@@ -10433,7 +10520,7 @@ const META_BY_PATH = {
     title: "What 497 cloud agents asked of my desktop · turva.dev",
     description: "497 Sonnet subagents checked 70 fixes from my desktop. The model ran in the cloud and the tests ran here. By my estimate a local model would have taken days.",
     date: "2026-10-08",
-    modified: "2026-11-21",
+    modified: "2026-12-04",
     kind: "Lab notes",
     image: "/og-cloud-agents-on-my-desktop.jpg",
     imageAlt: "turva.dev card: What 497 cloud agents asked of my desktop",
@@ -10442,7 +10529,7 @@ const META_BY_PATH = {
     title: "The browser my agent and I both run · turva.dev",
     description: "Why my agent and I both ran Brave with the V8 optimizer off, Forgetful Browsing and passkeys, with the sources and the limits.",
     date: "2026-10-06",
-    modified: "2026-11-02",
+    modified: "2026-12-04",
     kind: "Lab notes",
     image: "/og-browser-my-agent-and-i-run.jpg",
     imageAlt: "turva.dev card: The browser my agent and I both run",
@@ -10451,7 +10538,7 @@ const META_BY_PATH = {
     title: "A clean Windows install for agent work · turva.dev",
     description: "How I set up a reinstalled Windows 11 machine for parallel Claude Code sessions, and what each protection layer covers that the others leave open.",
     date: "2026-10-05",
-    modified: "2026-11-04",
+    modified: "2026-12-04",
     kind: "Lab notes",
     image: "/og-clean-windows-install-for-agent-work.jpg",
     imageAlt: "turva.dev card: A clean Windows install for agent work",
@@ -10460,7 +10547,7 @@ const META_BY_PATH = {
     title: "Why I publish every guide for free · turva.dev",
     description: "I answer for client work under my own name. The rules I measure sites against move monthly. What moved from July to September, and one finding that was wrong.",
     date: "2026-09-29",
-    modified: "2026-11-28",
+    modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-why-i-publish-every-guide.jpg",
     imageAlt: "turva.dev blog card: why I publish every guide for free, because the rules move monthly and the reading has to be done before a client needs it.",
@@ -10469,7 +10556,7 @@ const META_BY_PATH = {
     title: "My own site is my proof of work · turva.dev",
     description: "Why my site shipped 54 minor versions in three weeks, what gets fixed the same day, and what it cost when a change broke my own parity check.",
     date: "2026-09-26",
-    modified: "2026-11-09",
+    modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-my-own-site-is-my-proof-of-work.jpg",
     imageAlt: "turva.dev blog card: my own site is my proof of work, so nothing on it waits. What gets fixed the same day, and what it cost when a change broke my own tools.",
@@ -10478,7 +10565,7 @@ const META_BY_PATH = {
     title: "What agent memory in local files gets me · turva.dev",
     description: "Plain local files let each Claude Code session look up what the earlier sessions recorded. A count of that memory, and why it now reads like a private language.",
     date: "2026-09-25",
-    modified: "2026-11-10",
+    modified: "2026-12-04",
     kind: "Lab notes",
     image: "/og-local-agent-memory.jpg",
     imageAlt: "turva.dev blog card: what agent memory in local files gets me. Plain local files let each Claude Code session look up what the earlier sessions recorded.",
@@ -10505,7 +10592,7 @@ const META_BY_PATH = {
     title: "What 19 identity vendors publish for agents · turva.dev",
     description: "All 19 identity vendors scored zero of nine on the API, auth, MCP and A2A discovery checks. None read above Level 2. The scan read public sites only.",
     date: "2026-09-05",
-    modified: "2026-11-04",
+    modified: "2026-12-04",
     kind: "Research",
     image: "/og-agent-readiness-identity-vendors.jpg",
     imageAlt: "turva.dev blog card: 19 digital identity and trust vendors scanned, every one scored zero of nine on agent, API and MCP discovery.",
@@ -10515,7 +10602,7 @@ const META_BY_PATH = {
     titleTag: "Two auth.md formats compared · turva.dev",
     description: "Two auth.md conventions use similar language and different field names. This comparison records the mismatch and the limited role of turva.dev's own file.",
     date: "2026-09-04",
-    modified: "2026-11-06",
+    modified: "2026-12-04",
     kind: "Protocol notes",
     image: "/og-two-auth-md-dialects.jpg",
     imageAlt: "turva.dev blog card: WorkOS publishes an open auth.md protocol and the isitagentready scanner publishes another. Both live at the same path and name three fields differently.",
@@ -10526,7 +10613,7 @@ const META_BY_PATH = {
     description: "A 210-site follow-up cohort produced 201 comparable readings. Four changed level. The observations do not establish an effect from the unsolicited briefs.",
     date: "2026-09-03",
     kind: "Research",
-    modified: "2026-09-28",
+    modified: "2026-12-04",
     image: "/og-thirty-days-after-the-brief.jpg",
     imageAlt: "turva.dev blog card: thirty days after the brief, four of 201 sites moved: 197 unchanged, three up, one down, and none of the three that improved had replied.",
   },
@@ -10545,7 +10632,7 @@ const META_BY_PATH = {
     description: "Of 567 selected company websites, 485 read Level 1 of 5, 85,5 percent. The sample is a prospecting list, and the scanner's check set changed during the study.",
     date: "2026-09-03",
     kind: "Research",
-    modified: "2026-11-29",
+    modified: "2026-12-04",
     image: "/og-website-agent-readiness-567-sites.jpg",
     imageAlt: "turva.dev blog card: 567 company sites read with one independent scanner in ten weeks: 85,5 percent at Level 1 of 5, 13,1 percent at Level 0, and the floor is the same in Finland and elsewhere.",
   },
@@ -10554,7 +10641,7 @@ const META_BY_PATH = {
     titleTag: "TRACE runtime attestation and its limits · turva.dev",
     description: "This article examines what a TRACE Trust Record attests to, and why runtime evidence does not itself establish the right permissions or correct decisions.",
     date: "2026-08-30",
-    modified: "2026-11-29",
+    modified: "2026-12-04",
     kind: "Protocol notes",
     image: "/og-trace-runtime-attestation.jpg",
     imageAlt: "turva.dev blog card: The Linux Foundation now governs TRACE. Its own documentation is where the limits are: three trust levels, and Level 0 records a privileged operator can forge.",
@@ -10564,7 +10651,7 @@ const META_BY_PATH = {
     titleTag: "Agent discovery on thirteen code hosts · turva.dev",
     description: "Fourteen code-host surfaces were scanned on one day. The findings concern public discovery paths, not the full capabilities of each hosting service.",
     date: "2026-08-22",
-    modified: "2026-11-28",
+    modified: "2026-12-04",
     kind: "Research",
     image: "/og-agent-readiness-code-hosts.jpg",
     imageAlt: "turva.dev blog card: Fourteen code host surfaces scanned with an independent scanner on one day. Not one served an MCP server card, and the highest reading was Level 1 of 5.",
@@ -10590,7 +10677,7 @@ const META_BY_PATH = {
     title: "A red reading that measured my own client · turva.dev",
     description: "An MCP request seemed to expose a server regression but selected the wrong compatibility path. The article records how request and response were told apart.",
     date: "2026-07-30",
-    modified: "2026-11-02",
+    modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-red-reading-that-measured-my-own-client.jpg",
     imageAlt: "turva.dev blog card: My MCP server answered Method not found to the request its new revision requires, and the fault was in my request. What a compatibility lane hides."
@@ -10609,7 +10696,7 @@ const META_BY_PATH = {
     description: "A dated implementation note separates discoverable payment declarations from settlement. The scanner checks changed, the settlement boundary did not.",
     date: "2026-07-20",
     kind: "Build notes",
-    modified: "2026-11-22",
+    modified: "2026-12-04",
     image: "/og-finishing-the-optional-commerce-checks.jpg",
     imageAlt: "turva.dev blog card: Taking the last two optional commerce checks, x402 and MPP, to green on isitagentready without faking settlement, and what the scanner actually probes."
   },
@@ -10627,7 +10714,7 @@ const META_BY_PATH = {
     titleTag: "Every response promised a rate limit · turva.dev",
     description: "A response header advertised a request limit that no code enforced. The investigation separates a published policy, the code and what a probe can show.",
     date: "2026-07-18",
-    modified: "2026-12-01",
+    modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-enforcing-the-rate-limit-i-advertised.jpg",
     imageAlt: "turva.dev blog card: Every response promised a rate limit. Nothing enforced it."
@@ -10638,7 +10725,7 @@ const META_BY_PATH = {
     description: "A comparison of selected Microsoft security-update datasets examines changes in reported vulnerability counts and severity, with the comparison limits stated.",
     date: "2026-07-15",
     kind: "Research",
-    modified: "2026-11-30",
+    modified: "2026-12-04",
     image: "/og-measuring-the-ai-patch-surge.jpg",
     imageAlt: "turva.dev blog card: Microsoft said the patches would get bigger. I measured how much bigger. Twelve months of MSRC data: the July package is 3,0 times the sampled baseline, and the CVE mix moved the severity figures."
   },
@@ -10646,7 +10733,7 @@ const META_BY_PATH = {
     title: "Reducing secret exposure in coding-agent workflows · turva.dev",
     description: "Ways to reduce secret exposure when coding agents work with a repository, including credential storage and the permissions around runtime access.",
     date: "2026-07-12",
-    modified: "2026-11-28",
+    modified: "2026-12-04",
     kind: "Lab notes",
     image: "/og-agent-secret-hygiene.jpg",
     imageAlt: "turva.dev blog card: Coding agents run with your shell, so plaintext secrets on disk are exposed to them."
@@ -10657,7 +10744,7 @@ const META_BY_PATH = {
     description: "Almost all of sixteen selected Finnish B2B sites read Level 1 of 5, and none read above Level 2. A historical sample, followed by the 567-site study.",
     date: "2026-07-07",
     kind: "Research",
-    modified: "2026-11-29",
+    modified: "2026-12-04",
     image: "/og-agent-readiness-finnish-b2b.jpg",
     imageAlt: "turva.dev blog card: I ran an independent scanner over sixteen Finnish B2B sites. Almost every one landed at isitagentready Level 1 of 5, and the same three gaps showed up almost everywhere."
   },
@@ -10683,7 +10770,7 @@ const META_BY_PATH = {
     title: "The page grew, the agent token count did not · turva.dev",
     description: "A July measurement compared the token counts of the homepage's HTML and Markdown representations. The result describes that page and measurement date.",
     date: "2026-07-04",
-    modified: "2026-11-11",
+    modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-cheaper-pages-revisited.jpg",
     imageAlt: "turva.dev blog card: The site kept growing after June's token-cost post. The 4 July scan reports an 83% token saving between the HTML and markdown forms."
@@ -10694,7 +10781,7 @@ const META_BY_PATH = {
     description: "The source moved to Codeberg and later returned to GitHub. This dated incident log preserves the sequence and links readers to the current public source.",
     date: "2026-07-04",
     kind: "Build notes",
-    modified: "2026-11-25",
+    modified: "2026-12-04",
     image: "/og-moving-source-to-codeberg.jpg",
     imageAlt: "turva.dev blog card: GitHub's spam filter silently hid this site's source from everyone but its owner for two weeks."
   },
@@ -10702,7 +10789,7 @@ const META_BY_PATH = {
     title: "A free llms.txt validator · turva.dev",
     description: "The launch note for turva.dev's llms.txt validator explains its original checks. The live tool page carries the current interface and supported checks.",
     date: "2026-07-02",
-    modified: "2026-11-30",
+    modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-free-llms-txt-validator.jpg",
     imageAlt: "turva.dev blog card: turva.dev now has a free llms.txt validator: structure checks against the format and JSON output for agents."
@@ -10741,7 +10828,7 @@ const META_BY_PATH = {
     title: "Agent access is now a setting · turva.dev",
     description: "A July product update illustrates how crawler access, discovery and payment controls can sit at the network edge, before the site's content is reached.",
     date: "2026-07-02",
-    modified: "2026-11-30",
+    modified: "2026-12-04",
     kind: "Protocol notes",
     image: "/og-agent-access-is-now-a-setting.jpg",
     imageAlt: "turva.dev blog card: Cloudflare moves crawler access, citation payment and x402 rails into CDN configuration."
@@ -10750,7 +10837,7 @@ const META_BY_PATH = {
     title: "Publishing an ai-catalog.json for agentic discovery · turva.dev",
     description: "A dated implementation log records adding an AI Catalog discovery manifest. Later ARD conventions are explained in the current resource-discovery guide.",
     date: "2026-06-29",
-    modified: "2026-11-02",
+    modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-publishing-an-ai-catalog.jpg",
     imageAlt: "turva.dev blog card: Publishing an ai-catalog.json for agentic discovery."
@@ -10759,7 +10846,7 @@ const META_BY_PATH = {
     title: "What the Open Knowledge Format is, and what it is not · turva.dev",
     description: "An early reading of Open Knowledge Format version 0.1 separates the file structure it defines from the semantic promises it leaves open.",
     date: "2026-06-27",
-    modified: "2026-11-28",
+    modified: "2026-12-04",
     kind: "Protocol notes",
     image: "/og-open-knowledge-format.jpg",
     imageAlt: "turva.dev blog card: Google Cloud shipped the Open Knowledge Format. What it is, what it is not yet, and how it relates to an agent-readiness audit."
@@ -10768,7 +10855,7 @@ const META_BY_PATH = {
     title: "What an agent pays to read your site · turva.dev",
     description: "This article examines the publisher's influence on the content a text-based client receives, using a dated HTML-versus-Markdown comparison.",
     date: "2026-06-26",
-    modified: "2026-11-11",
+    modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-cheaper-pages-for-agents.jpg",
     imageAlt: "turva.dev blog card: An agent pays to read your site in tokens, and an HTML-only page is expensive."
@@ -10784,7 +10871,7 @@ const META_BY_PATH = {
     title: "When an agent can prove it is Claude · turva.dev",
     description: "Signed requests can give evidence of a sender's identity. This dated article separates that evidence from trusting a user-agent string or granting an action.",
     date: "2026-06-25",
-    modified: "2026-11-30",
+    modified: "2026-12-04",
     kind: "Protocol notes",
     image: "/og-verifiable-agent-identity.jpg",
     imageAlt: "turva.dev blog card: Web Bot Auth gives an AI agent a verifiable, signed identity a site can check."
@@ -10807,7 +10894,7 @@ const META_BY_PATH = {
     title: "What makes an AI agent's decisions reliable · turva.dev",
     description: "Usable inputs and explicit operating limits matter for agent decisions, alongside model uncertainty. The article asks where control and verification belong.",
     date: "2026-06-22",
-    modified: "2026-11-13",
+    modified: "2026-12-04",
     kind: "Protocol notes",
     image: "/og-reliable-agent-decisions.jpg",
     imageAlt: "turva.dev blog card: What makes an agent's decisions reliable: data that arrives intact, and an envelope of settings that defines what the agent may do."
@@ -10816,7 +10903,7 @@ const META_BY_PATH = {
     title: "Owning your fediverse identity · turva.dev",
     description: "A build note on separating a public identity domain from the server that hosts the account, and the dependencies that still remain.",
     date: "2026-06-21",
-    modified: "2026-11-13",
+    modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-owning-your-fediverse-identity.jpg",
     imageAlt: "turva.dev blog card: Owning your fediverse identity. A domain split and rel=me verification on your own domain."
