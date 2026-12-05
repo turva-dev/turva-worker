@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.283.0 - new blog post (2026-12-05): My audit report kept eight folders it flagged, a Lab notes post on a workspace audit whose own appendix kept eight folders out of the archive, with its card, index row, sitemap, llms.txt line and FAQ.
 // turva.dev worker v3.282.1 - llms.txt validator links check (2026-12-04): the count of Markdown links follows CommonMark in the shapes a differential run against a CommonMark reference found, and in one more found while fixing them: an escaped > inside an angle-bracket destination, a link text holding an image whose alt text holds a link, a ] inside raw inline HTML or an autolink, escaped and unescaped brackets in a definition label, a [label]: that is no definition, text after an angle-bracket destination, and the line of a definition, which holds no link. Mirrored in turva-llms-txt-validator 0.9.7.
 // turva.dev worker v3.282.0 - new blog post (2026-12-04): 97 of 278 llms.txt files changed in four days, llms.txt quality figures from a 400-host sample read on 30 November and again on 4 December, with its card, index row, sitemap, llms.txt line and FAQ.
 // turva.dev worker v3.281.1 - outside source check fixes (2026-12-04): blog posts corrected after the second outside source check of December, each with a dated Corrected or Updated line and a new modified date (Shopify Unlisted products, the Mastodon account move, the BleepingComputer link, the DPAPI scope, the LocalScore pages back online, the scanner's default checks, IETF rate limit revision 12, the Cloudflare rate limiting page and more); /legal says who maintains YTJ, names Stripe's possible additional contracting party, splits the Article 14 sentence, states the accounting voucher retention and describes Cloudflare's security cookies in full; MCP server card 1.15.15.
@@ -233,6 +234,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 
 ## Blog
 - [Blog](https://turva.dev/blog.md): Dated studies and technical notes on website agent-readiness, AI answers and implementation. Each study states its method and its limits.
+- [My audit report kept eight folders it flagged](https://turva.dev/blog/my-audit-report-kept-eight-folders.md): An audit by 92 Sonnet subagents flagged 32 folders for archiving, and its own appendix kept eight in place because my script read it as a reference.
 - [97 of 278 llms.txt files changed in four days](https://turva.dev/blog/llms-txt-files-changed-in-four-days.md): Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.
 - [Four more outside reads of my TLA+ models](https://turva.dev/blog/four-more-outside-reads-of-my-tla-plus-models.md): Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.
 - [Why I built two Cloudflare agent features myself](https://turva.dev/blog/why-i-built-two-cloudflare-agent-features-myself.md): Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.
@@ -469,6 +471,106 @@ Corrected 2026-09-28. The engagement principles said no tracking, no analytics, 
 `;
 
 const PAGE_MARKDOWN = {
+  "/blog/my-audit-report-kept-eight-folders": `# My audit report kept eight folders it flagged
+
+2026-12-05
+
+On 3 December a workflow of 92 Sonnet subagents audited my workspace and counted 32 dated work folders old enough to move to the archive. The next day my archiving script moved 22 of them. Two stayed because scripts in other work folders still use them. The other eight stayed because the script treats any file that names a folder as a living reader of that folder, and for those eight the only reader it found was the audit's own appendix.
+
+Anyone who cleans up by references can hit the same thing: the report that lists what to clean up is itself a reference. The fix stopped counting workspace audit reports as readers and let undated folders in by their last changelog mention. After it, the dry run went from 0 candidates to 38 candidates, 288 788 355 bytes in all. 26 of the 38 were dated folders whose only reader had been a workspace audit report.
+
+## How the script decides a folder is still needed
+
+The script, tools/arkistoi.mjs, reads every text file under five folders, tools, agent-memory, pipeline, cross-post and docs, plus three single files. A dated folder under my work folder stays in place when any of those files holds its name as a whole name. The idea is sound: a folder that a script, a memory note or a playbook points at should not move out from under it.
+
+The audit reports live under docs/auditit/, so they were readers too. An audit names a folder because it measured it, which says nothing about whether anything depends on that folder. The appendix of this audit grouped all 308 of its findings, and every dated folder it named that was old enough to move stayed in place.
+
+The fix skips each workspace audit folder as a whole when the script walks docs/. Every other file under docs/, other audit folders included, is still a reader. Measured on 4 December, 35 dated folders had a workspace audit file as their first reader, and 20 of those were this audit's own appendix.
+
+## Two more traps the fix found
+
+The first version of the fix had its own trap. Its tests and code comments used real folder names, and the script reads tools/ as a reader as well. The first dry run kept four folders with the reason that tools/arkistoi.mjs names the path. They would have stayed for good. The tests and comments now use invented names that no work folder has.
+
+My changelog was the second trap. The rule reads a folder's age from its last mention in the changelog, so a session that lists the move candidates by name in the changelog makes each of them 30 days fresh again. Candidates are now listed by name in a file in the work folder, and the changelog gets only the count and the bytes.
+
+## The run in numbers
+
+| Measure | Value |
+| --- | --- |
+| Sonnet subagents | 92 |
+| Subagent tokens | 14 156 662 |
+| Tool calls | 3 155 |
+| Run length | about 58 minutes |
+| Findings that need action | 308, of which 9 at the top priority |
+| Verdicts after the critic rounds | 212 confirmed, 96 adjusted, 129 clean, 10 already decided, 11 refuted |
+| Decision groups for me | 40 |
+| Text files in the secret scan | 200 710, no real secret among 1 258 raw pattern hits |
+
+The previous full run, on 4 November, used 95 subagents, 15,8 million tokens and 75 minutes.
+
+## Most findings stayed hypotheses until a batch read the source
+
+Before the fixes started, the session that ran the audit checked only the top-priority findings against the disk itself. Every other finding stayed a hypothesis until the batch that fixed it read the file it was about, and some were never taken to a batch. Eleven findings were already refuted in the summary, and the batches refuted more as they read the files. One finding asked for a change that was already in the code, and another was right only in part.
+
+The fixes could break things too. One batch shortened the markdown twins of 32 site pages to the site's readability limits, and the readability gate went from 2 of 34 pages to 34 of 34. The /services page went from 6 608 words to 4 696. An independent check of the shortened pages found five places where the shorter text said something different, such as a "may" that was lost and a measurement of two requests that became a general statement. All five were fixed before the ship.
+
+## What the batches did
+
+I answered the 40 decision groups at once with two words in Finnish, "Kaikkiin suositukset", which means the recommendation on all of them. I have run this audit many times, and by now I know that Claude picks the safe option so that a workspace this large stays in good shape. And it has.
+
+Five groups needed facts that only I had, so the two words did not settle those, and a few follow-up questions came back to me during the batches. The fixes ran as five batches in separate Claude Code sessions, each owning a set of files to keep parallel writes apart. A few shared files, such as a test file and the changelog, were still written by more than one batch in turn.
+
+| Batch | Work | Result |
+| --- | --- | --- |
+| E1 | Archiving and deletion | 24 folders archived, 125 run folders moved to quarantine, a deletion package of 5 512 files in its dry run |
+| E1, follow-up | The reader rule and a reusable deletion tool | 0 to 38 archive candidates. The deletion tool removed 347 files with 0 failures. |
+| E2 | Hooks and skills | Hook tests 1 373 of 1 373 |
+| E3 | Instruction files and memory | CLAUDE.md from 55 588 to 54 871 bytes |
+| E4 | Site and public repos | Live verify 1 048 of 1 048 after the ship |
+| E5 | Backups and personal data | An inventory of 938 pipeline records, 888 with a name or email and 867 with a retention date |
+
+The 24 folders E1 archived were the 22 from the audit's list and two that had turned 30 days old since the audit ran.
+
+An independent Sonnet review of the new deletion tool found four gaps before its first real run. One let a path past the tool's bans through a different letter case on NTFS. Another missed a reader reference when a line number followed the path. All four were fixed first. I ran the deletions, the changelog rotation, the git maintenance and the ships myself.
+
+You can't take too much care of your most important edge over others.
+
+## Method and limits
+
+- The audit ran on 3 December 2026 as one Workflow run of about 58 minutes, and it fixed nothing. 105 paths changed during the run. All of them were in the work and tools folders, most were the run's own logs and notes, and 3 stayed unexplained.
+- The batches ran on 4 December, and E4 and E2 each went out in a ship that day.
+- The split of the 32 into 22, 8 and 2 is derived from the dry-run logs and the move log, because the list of the 32 names is not on disk.
+- The eight held by the appendix all became candidates after the fix, so none of them had another reader. The 35 and the 20 are upper bounds, because the script reports only the first reader it finds.
+- The 38 candidates after the fix were 26 dated folders whose only reader was a workspace audit report and 12 undated folders let in by their last changelog mention.
+- Only the top-priority findings were checked before the batches. The audit could not read the state of the backup chain, and two Dependabot alerts were not read.
+- The critic rounds stopped at two.
+- This is one person's workspace. The counts describe it and no other.
+
+## Frequently asked
+
+**Why would an audit report stop a cleanup?**
+
+When a cleanup keeps every file or folder that another file names, the report that lists what to clean up is one of those files. In this run the audit's own appendix kept eight of its 32 folders in place until the archiving script stopped reading workspace audit reports as references.
+
+**How many folders did the fix make candidates?**
+
+The dry run went from 0 candidates to 38, 288 788 355 bytes. 26 of the 38 were dated folders whose only reference was a workspace audit report, and 12 were undated folders let in by their last changelog mention.
+
+**Can tests and logs keep files alive too?**
+
+Yes. The first version of the fix used real folder names in its own tests and comments, and four folders stayed because the script named them. A changelog that lists move candidates by name also made them count as fresh again.
+
+**How many subagents did the audit use?**
+
+92 Sonnet subagents in one Workflow run of about 58 minutes, with 14 156 662 subagent tokens and 3 155 tool calls. It produced 308 findings that need action.
+
+## Related
+
+- [My agent's notes were already a graph](/blog/my-agents-notes-were-already-a-graph)
+- [What agent memory in local files gets me](/blog/local-agent-memory)
+- [My gate could not see a sixth](/blog/my-gate-could-not-see-a-sixth)
+`,
+
   "/blog/llms-txt-files-changed-in-four-days": `# 97 of 278 llms.txt files changed in four days
 
 2026-12-04
@@ -4738,8 +4840,9 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 
 ## Browse all articles
 
-53 articles.
+54 articles.
 
+- [My audit report kept eight folders it flagged](/blog/my-audit-report-kept-eight-folders). 2026-12-05. Lab notes. An audit by 92 Sonnet subagents flagged 32 folders for archiving, and its own appendix kept eight in place because my script read it as a reference.
 - [97 of 278 llms.txt files changed in four days](/blog/llms-txt-files-changed-in-four-days). 2026-12-04. Research. Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.
 - [Four more outside reads of my TLA+ models](/blog/four-more-outside-reads-of-my-tla-plus-models). 2026-11-29. Lab notes. Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.
 - [Why I built two Cloudflare agent features myself](/blog/why-i-built-two-cloudflare-agent-features-myself). 2026-11-27. Build notes. Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.
@@ -9131,7 +9234,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.282.1",
+    "version": "3.283.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9274,7 +9377,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"6w6uYEk-lAWDHYnkhyuyaMOO8EgdqYohpUXvAGBnmbeY3BJyJ3hq9CS_bPxnLBGTWDi7nZXetIINJ1SH7PpkCg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"dgITId1i0Hto6XZjfZNMhql3q2JnOwylPbzrZc_rq_aZWzcoZ1Ox3mHphT3tepBV05nelHC75DxLzfqiuSbKCA\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"6w6uYEk-lAWDHYnkhyuyaMOO8EgdqYohpUXvAGBnmbeY3BJyJ3hq9CS_bPxnLBGTWDi7nZXetIINJ1SH7PpkCg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"M64iQuohdWsT72DY34se2T7qqoqEewu2HLOg9Ln3POlyqdVlUoW7FAK8XwsCACEM5Gzg7W4Tuakd7z3SPNfvBg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9453,7 +9556,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.282.1",
+  "version": "3.283.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10213,6 +10316,7 @@ const SITEMAP_ENTRIES = [
   ["/guides/letting-agents-act-on-data", "monthly", "0.7"],
   ["/guides/ai-agent-use-cases", "monthly", "0.7"],
   ["/blog", "weekly", "0.7"],
+  ["/blog/my-audit-report-kept-eight-folders", "monthly", "0.6"],
   ["/blog/llms-txt-files-changed-in-four-days", "monthly", "0.6"],
   ["/blog/four-more-outside-reads-of-my-tla-plus-models", "monthly", "0.6"],
   ["/blog/why-i-built-two-cloudflare-agent-features-myself", "monthly", "0.6"],
@@ -10458,7 +10562,7 @@ function getBlogFeedXml() {
   return _blogFeedCache;
 }
 
-const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
+const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
 
 function getCanonicalForPath(pathname: string) {
   if (CANONICAL_PATHS.has(pathname)) {
@@ -10468,6 +10572,14 @@ function getCanonicalForPath(pathname: string) {
 }
 
 const META_BY_PATH = {
+  "/blog/my-audit-report-kept-eight-folders": {
+    title: "My audit report kept eight folders it flagged | turva.dev",
+    description: "An audit by 92 Sonnet subagents flagged 32 folders for archiving, and its own appendix kept eight in place because my script read it as a reference.",
+    date: "2026-12-05",
+    kind: "Lab notes",
+    image: "/og-my-audit-report-kept-eight-folders.jpg",
+    imageAlt: "Card with the headline My audit report kept eight folders it flagged.",
+  },
   "/blog/llms-txt-files-changed-in-four-days": {
     title: "97 of 278 llms.txt files changed in four days · turva.dev",
     description: "Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.",
@@ -12632,6 +12744,7 @@ ${json}
 // (the homepage and /guides do not go through here), against the twins that carry a
 // Frequently asked section. A page in the twins and in neither list fails the run.
 const GUIDE_PAGE_FAQ = {
+  "/blog/my-audit-report-kept-eight-folders": mdFaqBlocks("/blog/my-audit-report-kept-eight-folders", "Frequently asked").pairs,
   "/blog/llms-txt-files-changed-in-four-days": mdFaqBlocks("/blog/llms-txt-files-changed-in-four-days", "Frequently asked").pairs,
   "/blog/four-more-outside-reads-of-my-tla-plus-models": mdFaqBlocks("/blog/four-more-outside-reads-of-my-tla-plus-models", "Frequently asked").pairs,
   "/blog/everyone-has-the-same-models": mdFaqBlocks("/blog/everyone-has-the-same-models", "Frequently asked").pairs,

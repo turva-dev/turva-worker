@@ -371,6 +371,12 @@
     "subhead": "Tuning made the searches better. In two agent tests the graph made no measurable difference to the scores.",
     "white": "My agent's notes"
   },
+  "og-my-audit-report-kept-eight-folders.jpg": {
+    "green": "eight folders it flagged",
+    "kicker": "Blog",
+    "subhead": "The archive script read the audit's own appendix as a reference.",
+    "white": "My audit report kept"
+  },
   "og-my-gate-could-not-see-a-sixth.jpg": {
     "green": "a sixth",
     "kicker": "Blog",
