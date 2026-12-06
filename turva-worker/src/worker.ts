@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.283.1 - guide wording (2026-12-05): get-cited-by-ai-assistants, seo-vs-agent-readiness, measurement-led-agent-readiness and choosing-an-agent-readiness-audit name the platforms' own reports on AI answers, Bing Webmaster Tools AI Performance and the Search Console generative AI performance report, and seo-vs-agent-readiness says the Search generative AI control is on by default and has rolled out to all websites as of August 31, 2026; agentic-commerce-readiness states Shopify's conditions for agentic checkout in ChatGPT. Sources added for each.
 // turva.dev worker v3.283.0 - new blog post (2026-12-05): My audit report kept eight folders it flagged, a Lab notes post on a workspace audit whose own appendix kept eight folders out of the archive, with its card, index row, sitemap, llms.txt line and FAQ.
 // turva.dev worker v3.282.1 - llms.txt validator links check (2026-12-04): the count of Markdown links follows CommonMark in the shapes a differential run against a CommonMark reference found, and in one more found while fixing them: an escaped > inside an angle-bracket destination, a link text holding an image whose alt text holds a link, a ] inside raw inline HTML or an autolink, escaped and unescaped brackets in a definition label, a [label]: that is no definition, text after an angle-bracket destination, and the line of a definition, which holds no link. Mirrored in turva-llms-txt-validator 0.9.7.
 // turva.dev worker v3.282.0 - new blog post (2026-12-04): 97 of 278 llms.txt files changed in four days, llms.txt quality figures from a 400-host sample read on 30 November and again on 4 December, with its card, index row, sitemap, llms.txt line and FAQ.
@@ -7620,12 +7621,12 @@ The terms above blur together because people use one word, visibility, for four 
 | --- | --- | --- |
 | Indexing | A crawler has fetched the page, and the search engine has stored it in its index | Crawl access, sitemap and robots.txt, then the Page indexing report in Google Search Console |
 | Search match | The page ranks for a query a person typed | Position on a results page |
-| Source citation | An AI answer names the page as its source | Whether an assistant's answer links back to it |
+| Source citation | An AI answer names the page as its source | Whether an assistant's answer links back to the page, and the platform's own report where one exists, such as AI Performance in Bing Webmaster Tools or the generative AI performance report in Google Search Console |
 | API action | An agent calls an endpoint to do something | Whether the call resolves and returns a usable result |
 
 ## Where Google's AI features fit
 
-Indexing and search match are the classic SEO pair, and they are the input Google's own AI search features build on. Google states that its generative features in Search are rooted in the same core ranking and quality systems. So being indexed, and being relevant to the original or related searches, is the starting point for AI Overviews and similar results inside Google Search. Google adds two conditions: a page that is eligible to show in Search with a snippet, and a site that is included in Search generative AI features in Search Console. It does not guarantee that a page is shown.
+Indexing and search match are the classic SEO pair, and they are the input Google's own AI search features build on. Google states that its generative features in Search are rooted in the same core ranking and quality systems. So being indexed, and being relevant to the original or related searches, is the starting point for AI Overviews and similar results inside Google Search. Google adds two conditions: a page that is eligible to show in Search with a snippet, and a site that is included in Search generative AI features in Search Console. Inclusion is the default setting, and Google says that as of August 31, 2026 the control has rolled out to all websites worldwide. Meeting these conditions does not guarantee that a page is shown.
 
 That connection does not extend to source citation from an assistant that retrieves outside a search index. On my working assumption, that depends on whether the model can read the content cleanly and confirm it elsewhere. Nor does it extend to API action, which depends on callable interfaces that classic SEO does not cover.
 
@@ -7653,6 +7654,9 @@ Yes. A search engine ranks a page on relevance to a query. An agent needs to rea
 
 - [Google Search Central, optimizing your website for generative AI features on Google Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
 - [Google Search Central, control how your content is used for generative AI](https://developers.google.com/search/docs/fundamentals/gen-ai-controls)
+- [Search Console Help, Search generative AI control](https://support.google.com/webmasters/answer/16908024?hl=en)
+- [Search Console Help, Generative AI performance report (Search)](https://support.google.com/webmasters/answer/16984139?hl=en)
+- [Bing Webmaster Blog, Introducing AI Performance in Bing Webmaster Tools Public Preview](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/)
 - [isitagentready.com](https://isitagentready.com/)
 
 ## Related
@@ -7961,6 +7965,8 @@ A person reads the surfaces a scanner does not score. One is whether an example 
 
 Asking a named assistant a buyer's question and recording the answer is a third kind of evidence. It shows which sources that assistant named and what it answered on that date, not the site's technical readiness. The answer can change on a later run without the site changing at all.
 
+Some platforms also report to the site owner how its pages appear in their AI answers. Such a report is the platform's own count. AI Performance in Bing Webmaster Tools counts how often a site's pages are displayed as sources in answers on Microsoft's AI surfaces and select partner integrations. The generative AI performance report in Google Search Console counts the impressions and clicks from AI Overviews and AI Mode. Each report covers only the AI surfaces its platform names, over a period, and shows nothing about assistants outside them.
+
 ## Recording the method and the date
 
 Each conclusion should say which of the three it rests on and when it was taken. This is the standard turva.dev applies to its own site. An audit reports the exact checks that pass or fail. Each failure comes with a concrete fix or the reason the gap is left open. A later scan is checked against the categories the report named.
@@ -7990,6 +7996,8 @@ A hand-filled checklist stays green after a deploy drops a header. A scan reads 
 ## Sources
 
 - [isitagentready.com](https://isitagentready.com/)
+- [Bing Webmaster Blog, Introducing AI Performance in Bing Webmaster Tools Public Preview](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/)
+- [Search Console Help, Generative AI performance report (Search)](https://support.google.com/webmasters/answer/16984139?hl=en)
 
 ## Related
 
@@ -8266,6 +8274,8 @@ A technical scan against an independent scanner's current rule set gives the pas
 
 Ask a provider which of the three it actually runs. A report built on the scan alone carries different findings than one built on all three.
 
+Apart from any audit, the site owner can open the platforms' own reports for the site: AI Performance in Bing Webmaster Tools and the generative AI performance report in Google Search Console. Each one counts how the site's pages appear on the AI surfaces its platform names, and on no others.
+
 ## Deliverables
 
 A written report lists each check, what was found, and a concrete fix for each gap it asks you to close, ordered by priority. It also lists the reason for any gap it records and leaves open. The result is verifiable. An independent scanner reads the site before and after. A rescan after a fix shows whether a scored fix passed, and a manual-review fix is verified by a direct test.
@@ -8308,6 +8318,8 @@ Async only. No calls, no calendar links, no discovery meetings. First reply with
 - [internet.nl](https://internet.nl/)
 - [Hardenize](https://www.hardenize.com/)
 - [Google Search Central, optimizing your website for generative AI features on Google Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
+- [Bing Webmaster Blog, Introducing AI Performance in Bing Webmaster Tools Public Preview](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/)
+- [Search Console Help, Generative AI performance report (Search)](https://support.google.com/webmasters/answer/16984139?hl=en)
 
 ## Related
 
@@ -8400,7 +8412,7 @@ An agent needs three things. Which of them must be machine-readable depends on w
 
 ## The protocols in play
 
-Checkout can use a commerce protocol alongside existing web checkout. OpenAI documents the Agentic Commerce Protocol as a connective layer for product discovery in ChatGPT, and originally introduced it to power Instant Checkout. Google and Shopify introduced the Universal Commerce Protocol in early 2026, with its own discovery manifest at /.well-known/ucp. Shopify offers agentic checkout for eligible merchants on ChatGPT.
+Checkout can use a commerce protocol alongside existing web checkout. OpenAI documents the Agentic Commerce Protocol as a connective layer for product discovery in ChatGPT, and originally introduced it to power Instant Checkout. Google and Shopify introduced the Universal Commerce Protocol in early 2026, with its own discovery manifest at /.well-known/ucp. Shopify turns on agentic checkout in ChatGPT by default for eligible stores, unless automatic enabling of new channels is off or the store is on the Agentic plan, and removing ChatGPT's access to the products through Shopify Catalog also turns that checkout off. Among the eligibility requirements, the store must sell to customers in the United States, though it can be based elsewhere.
 
 The discovery layer has a few standards, each with its own document. An A2A Agent Card describes the interface, AP2 authorizes agent payments, ACP carries the checkout, and x402 lets an agent meet a price with HTTP 402 and continue. A site needs only the ones its buyers' agents speak, declared where they look.
 
@@ -8460,6 +8472,7 @@ The agent does not complain. It may stop, ask the user to take over, or move on 
 - [Google, New tech and tools for retailers to succeed in an agentic shopping era](https://blog.google/products/ads-commerce/agentic-commerce-ai-tools-protocol-retailers-platforms/)
 - [Shopify, The agentic commerce platform](https://www.shopify.com/news/ai-commerce-at-scale)
 - [Shopify changelog, Manage agentic checkout for ChatGPT](https://changelog.shopify.com/posts/manage-whether-ai-agents-can-buy-your-products-for-shoppers-through-chatgpt)
+- [Shopify Help Center, Selling on ChatGPT](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/chatgpt)
 
 ## Related
 
@@ -8635,7 +8648,7 @@ Several assistants retrieve through a search index before they answer. If a page
 
 ## Measure it
 
-Whether a site is cited is observable, and only asking the assistants settles it, not reasoning. Ask the assistants the questions a buyer would ask and record which sources they name. Repeat on a schedule. The sources that appear, and the ones that do not, tell you where the work is. turva.dev runs this check against its own queries. For an audit that measures whether AI assistants can find and cite a site, contact info@turva.dev.
+Whether a site is cited can be observed, so check it directly. Microsoft and Google report to the site owner how its pages appear in their AI answers. AI Performance in Bing Webmaster Tools counts how often a site's pages are displayed as sources in answers from Microsoft Copilot, AI-generated summaries in Bing and select partner integrations, page by page. Microsoft introduced it as a public preview in February 2026. Microsoft notes that a count shows neither where the source appeared in the answer nor its ranking. The generative AI performance report in Google Search Console counts the impressions and clicks a site's pages receive in AI Overviews and AI Mode. Each report covers only the surfaces its own platform names, so ask the other assistants the questions a buyer would ask and record which sources they name. Repeat on a schedule. The sources that appear, and the ones that do not, show where the work is. turva.dev runs this question check against its own queries. For an audit that measures whether AI assistants can find and cite a site, contact info@turva.dev.
 
 ## Frequently asked
 
@@ -8657,6 +8670,8 @@ Facts stated as data rather than prose, and the same fact visible in more than o
 - [OpenAI crawler and user-agent documentation](https://developers.openai.com/api/docs/bots)
 - [Content Signals](https://contentsignals.org/)
 - [llms.txt proposal](https://llmstxt.org/)
+- [Bing Webmaster Blog, Introducing AI Performance in Bing Webmaster Tools Public Preview](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/)
+- [Search Console Help, Generative AI performance report (Search)](https://support.google.com/webmasters/answer/16984139?hl=en)
 - [Google Search Central, build and submit a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
 
 ## Related
@@ -9234,7 +9249,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.283.0",
+    "version": "3.283.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9556,7 +9571,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.283.0",
+  "version": "3.283.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10276,7 +10291,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-04";
+const SITEMAP_LASTMOD = "2026-12-05";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
