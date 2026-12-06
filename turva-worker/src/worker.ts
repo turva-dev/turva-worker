@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.283.2 - guide wording (2026-12-06): seo-vs-agent-readiness states Google's own eligibility conditions for its generative AI features instead of calling indexing and relevance the starting point, agentic-commerce-readiness says OpenAI announced the Agentic Commerce Protocol in September 2025 as the technology behind Instant Checkout and cites that announcement, and agentic-commerce-readiness and agent-commerce-discovery cite the UCP specification overview for the /.well-known/ucp profile.
 // turva.dev worker v3.283.1 - guide wording (2026-12-05): get-cited-by-ai-assistants, seo-vs-agent-readiness, measurement-led-agent-readiness and choosing-an-agent-readiness-audit name the platforms' own reports on AI answers, Bing Webmaster Tools AI Performance and the Search Console generative AI performance report, and seo-vs-agent-readiness says the Search generative AI control is on by default and has rolled out to all websites as of August 31, 2026; agentic-commerce-readiness states Shopify's conditions for agentic checkout in ChatGPT. Sources added for each.
 // turva.dev worker v3.283.0 - new blog post (2026-12-05): My audit report kept eight folders it flagged, a Lab notes post on a workspace audit whose own appendix kept eight folders out of the archive, with its card, index row, sitemap, llms.txt line and FAQ.
 // turva.dev worker v3.282.1 - llms.txt validator links check (2026-12-04): the count of Markdown links follows CommonMark in the shapes a differential run against a CommonMark reference found, and in one more found while fixing them: an escaped > inside an angle-bracket destination, a link text holding an image whose alt text holds a link, a ] inside raw inline HTML or an autolink, escaped and unescaped brackets in a definition label, a [label]: that is no definition, text after an angle-bracket destination, and the line of a definition, which holds no link. Mirrored in turva-llms-txt-validator 0.9.7.
@@ -5888,6 +5889,7 @@ A UCP profile at /.well-known/ucp lists the services the business offers. It als
 - [Agent Payments Protocol (AP2) repository](https://github.com/google-agentic-commerce/AP2)
 - [Agentic Commerce Protocol (ACP)](https://www.agenticcommerce.dev/)
 - [Universal Commerce Protocol (UCP)](https://ucp.dev/)
+- [UCP specification overview, 2026-08-25 release](https://ucp.dev/2026-08-25/specification/overview/)
 - [UCP checkout capability, 2026-08-25 release](https://ucp.dev/2026-08-25/specification/shopping/checkout/)
 
 ## Related
@@ -7626,7 +7628,7 @@ The terms above blur together because people use one word, visibility, for four 
 
 ## Where Google's AI features fit
 
-Indexing and search match are the classic SEO pair, and they are the input Google's own AI search features build on. Google states that its generative features in Search are rooted in the same core ranking and quality systems. So being indexed, and being relevant to the original or related searches, is the starting point for AI Overviews and similar results inside Google Search. Google adds two conditions: a page that is eligible to show in Search with a snippet, and a site that is included in Search generative AI features in Search Console. Inclusion is the default setting, and Google says that as of August 31, 2026 the control has rolled out to all websites worldwide. Meeting these conditions does not guarantee that a page is shown.
+Indexing and search match are the classic SEO pair, and they are the input Google's own AI search features build on. Google states that its generative features in Search are rooted in the same core ranking and quality systems. These features highlight content from the Search index, and to address a question they can also run related queries of their own. Google sets two conditions for eligibility. The page must be indexed and eligible to be shown in Search with a snippet. The site must also be included in Search generative AI features in Search Console. Inclusion is the default setting, and Google says that as of August 31, 2026 the control has rolled out to all websites worldwide. Meeting these conditions does not guarantee that a page is shown.
 
 That connection does not extend to source citation from an assistant that retrieves outside a search index. On my working assumption, that depends on whether the model can read the content cleanly and confirm it elsewhere. Nor does it extend to API action, which depends on callable interfaces that classic SEO does not cover.
 
@@ -7644,7 +7646,7 @@ No. SEO covers indexing, crawlability and ranking on a results page for a person
 
 **Why does search ranking not guarantee presence in AI answers?**
 
-It depends on the product. Google states that its generative features in Search use the same core ranking and quality systems, so indexing and search match are the starting point for results built inside Google Search. My working assumption is that an assistant retrieving outside a search index is more likely to cite a site whose content it can read cleanly and confirm elsewhere. That depends on the discovery and content surface rather than on ranking.
+It depends on the product. Google states that its generative features in Search are rooted in its core Search ranking and quality systems and highlight content from its Search index. To be eligible for them, a page must be indexed and eligible to be shown with a snippet, and the site must be included in Search generative AI features in Search Console. My working assumption is that an assistant retrieving outside a search index is more likely to cite a site whose content it can read cleanly and confirm elsewhere. That depends on the discovery and content surface rather than on ranking.
 
 **Can a site rank well and still be invisible to agents?**
 
@@ -8412,7 +8414,7 @@ An agent needs three things. Which of them must be machine-readable depends on w
 
 ## The protocols in play
 
-Checkout can use a commerce protocol alongside existing web checkout. OpenAI documents the Agentic Commerce Protocol as a connective layer for product discovery in ChatGPT, and originally introduced it to power Instant Checkout. Google and Shopify introduced the Universal Commerce Protocol in early 2026, with its own discovery manifest at /.well-known/ucp. Shopify turns on agentic checkout in ChatGPT by default for eligible stores, unless automatic enabling of new channels is off or the store is on the Agentic plan, and removing ChatGPT's access to the products through Shopify Catalog also turns that checkout off. Among the eligibility requirements, the store must sell to customers in the United States, though it can be based elsewhere.
+Checkout can use a commerce protocol alongside existing web checkout. OpenAI documents the Agentic Commerce Protocol as a connective layer for product discovery in ChatGPT. It announced the protocol in September 2025 as the technology behind Instant Checkout. Google and Shopify introduced the Universal Commerce Protocol in early 2026, with its own discovery manifest at /.well-known/ucp. Shopify turns on agentic checkout in ChatGPT by default for eligible stores, unless automatic enabling of new channels is off or the store is on the Agentic plan, and removing ChatGPT's access to the products through Shopify Catalog also turns that checkout off. Among the eligibility requirements, the store must sell to customers in the United States, though it can be based elsewhere.
 
 The discovery layer has a few standards, each with its own document. An A2A Agent Card describes the interface, AP2 authorizes agent payments, ACP carries the checkout, and x402 lets an agent meet a price with HTTP 402 and continue. A site needs only the ones its buyers' agents speak, declared where they look.
 
@@ -8464,9 +8466,11 @@ The agent does not complain. It may stop, ask the user to take over, or move on 
 ## Sources
 
 - [Universal Commerce Protocol (UCP)](https://ucp.dev/)
+- [UCP specification overview, 2026-08-25 release](https://ucp.dev/2026-08-25/specification/overview/)
 - [Agentic Commerce Protocol (ACP)](https://www.agenticcommerce.dev/)
 - [Agent Payments Protocol (AP2) repository](https://github.com/google-agentic-commerce/AP2)
 - [x402 protocol site](https://x402.org/)
+- [OpenAI, Buy it in ChatGPT: Instant Checkout and the Agentic Commerce Protocol](https://openai.com/index/buy-it-in-chatgpt/)
 - [OpenAI, Powering product discovery in ChatGPT](https://openai.com/index/powering-product-discovery-in-chatgpt/)
 - [OpenAI, Introducing ChatGPT Wallet](https://openai.com/index/introducing-chatgpt-wallet/)
 - [Google, New tech and tools for retailers to succeed in an agentic shopping era](https://blog.google/products/ads-commerce/agentic-commerce-ai-tools-protocol-retailers-platforms/)
@@ -9249,7 +9253,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.283.1",
+    "version": "3.283.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9571,7 +9575,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.283.1",
+  "version": "3.283.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10291,7 +10295,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-05";
+const SITEMAP_LASTMOD = "2026-12-06";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
