@@ -12,13 +12,15 @@ currently deployed version is supported. There are no released version branches.
 ## Open advisories
 
 The deployed Worker carries third-party runtime code.
-`turva-worker/package.json` declares one runtime dependency,
-`markdown-parity-check`, pinned to an exact version. Since 2026-09-11 the
-Worker imports it for the hosted check at `/markdown-parity-check`, so wrangler
-bundles that package into the deployed script together with the code it uses
-from its own dependencies, such as `htmlparser2` and the `micromark` parsers.
-`turva-worker/package-lock.json` resolves the runtime tree to 69 packages,
-`markdown-parity-check` included.
+`turva-worker/package.json` declares two runtime dependencies, each pinned to
+an exact version. Since 2026-09-11 the Worker imports `markdown-parity-check`
+for the hosted check at `/markdown-parity-check`. Since version 3.284.0 it also
+imports `css-what`, the selector parser that `markdown-parity-check` already
+used through `css-select`, so that the route can count a selector's limits
+before the check runs. Wrangler bundles both into the deployed script together
+with the code they use from their own dependencies, such as `htmlparser2` and
+the `micromark` parsers. `turva-worker/package-lock.json` resolves the
+runtime tree to 69 packages, both of them included.
 
 An advisory against a package in that tree can reach production, and it is
 handled as a production issue: the pin moves to a fixed version and the Worker

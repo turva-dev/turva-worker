@@ -29,8 +29,9 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node }}
-      # Since v3.154.0 src/worker.ts imports one npm package, markdown-parity-check, for the
-      # hosted parity check, and tools/verify.mts resolves it too. Only the runtime dependencies
+      # Since v3.154.0 src/worker.ts imports markdown-parity-check for the hosted parity check,
+      # and since v3.284.0 css-what for that check's selector limits; tools/verify.mts resolves
+      # both too. Only the runtime dependencies
       # are installed, from the lock: --omit=dev leaves out wrangler, which the tests do not need,
       # and --ignore-scripts runs no package install script. Without this step both jobs fail on
       # ERR_MODULE_NOT_FOUND (run 13, commit 143d2e3).

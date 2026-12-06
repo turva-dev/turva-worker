@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.284.0 - security fixes (2026-12-06), with the MCP server card at 1.15.16 for turva-mcp's own fixes of the same audit round: the hosted Markdown parity check counts its selector limits on the tree css-what parses, the parser css-select runs, so a quote or comment trick no longer hides a general-sibling combinator, and refuses a selector css-what cannot parse before any fetch; the two angle-bracket autolinks take no whitespace or nested angle bracket and hold each finished link until the end of renderInline; the www hop of a /brief/ address with leading extra slashes carries the no-store and noindex headers; the 404 page and the brief page link the agent registry descriptor; the llms.txt validator cleans every address from the checked site of invisible and control characters before it masks and cuts it, masks a protocol-relative or invalid-scheme address with a password after a query as //***, reads a slash as an HTML attribute separator, a tab or line break inside a scheme as part of it, and a name made only of invisible characters as empty.
 // turva.dev worker v3.283.2 - guide wording (2026-12-06): seo-vs-agent-readiness states Google's own eligibility conditions for its generative AI features instead of calling indexing and relevance the starting point, agentic-commerce-readiness says OpenAI announced the Agentic Commerce Protocol in September 2025 as the technology behind Instant Checkout and cites that announcement, and agentic-commerce-readiness and agent-commerce-discovery cite the UCP specification overview for the /.well-known/ucp profile.
 // turva.dev worker v3.283.1 - guide wording (2026-12-05): get-cited-by-ai-assistants, seo-vs-agent-readiness, measurement-led-agent-readiness and choosing-an-agent-readiness-audit name the platforms' own reports on AI answers, Bing Webmaster Tools AI Performance and the Search Console generative AI performance report, and seo-vs-agent-readiness says the Search generative AI control is on by default and has rolled out to all websites as of August 31, 2026; agentic-commerce-readiness states Shopify's conditions for agentic checkout in ChatGPT. Sources added for each.
 // turva.dev worker v3.283.0 - new blog post (2026-12-05): My audit report kept eight folders it flagged, a Lab notes post on a workspace audit whose own appendix kept eight folders out of the archive, with its card, index row, sitemap, llms.txt line and FAQ.
@@ -21,6 +22,10 @@
 // deploy time and pinned with its integrity in package-lock.json. See the parity block above
 // serveToolsHtml for how the hosted check uses it.
 import { run as mpcRun, errorReport as mpcErrorReport, renderJson as mpcRenderJson, redactReport as mpcRedactReport, RunError as MpcRunError, maskUrl as mpcMaskUrl } from "markdown-parity-check";
+// The parser css-select runs a selector through (css-what 8, pinned in package.json beside markdown-parity-check, which
+// brings the same version through css-select): the hosted parity check counts its selector limits on the parsed tree
+// (audit 2026-12-05, W1).
+import { parse as cssWhatParse, type Selector as CssWhatSelector } from "css-what";
 
 const INDEXNOW_KEY = "9b7e4c21a8f3d65e0c1b9a4d7f2e8c63";
 
@@ -9253,7 +9258,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.283.2",
+    "version": "3.284.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9396,7 +9401,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"6w6uYEk-lAWDHYnkhyuyaMOO8EgdqYohpUXvAGBnmbeY3BJyJ3hq9CS_bPxnLBGTWDi7nZXetIINJ1SH7PpkCg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"M64iQuohdWsT72DY34se2T7qqoqEewu2HLOg9Ln3POlyqdVlUoW7FAK8XwsCACEM5Gzg7W4Tuakd7z3SPNfvBg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"mm7q4P6ScP6f9dr0a0Jh-gUX1rQ3KvK4d6BaYyLqIzHoIRq3aLc54eWTW1ESN5Q240ViNOABodjwoKiS7zDDDQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"M64iQuohdWsT72DY34se2T7qqoqEewu2HLOg9Ln3POlyqdVlUoW7FAK8XwsCACEM5Gzg7W4Tuakd7z3SPNfvBg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9410,7 +9415,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.15",
+  "version": "1.15.16",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9419,7 +9424,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.15",
+    "version": "1.15.16",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
@@ -9575,7 +9580,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.283.2",
+  "version": "3.284.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11584,6 +11589,7 @@ function serve404(pathname: string, request?: Request | null) {
 <link rel="apple-touch-icon" sizes="180x180" href="https://turva.dev/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="alternate" type="application/rss+xml" title="turva.dev blog" href="https://turva.dev/blog/feed.xml" />
+<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/json" />
 <title>Page not found · turva.dev</title>
 <script src="/nav.js" defer></script>
 <style>
@@ -11723,7 +11729,7 @@ function a2aJson(body: unknown, status?: number, allow?: string) {
 // not UTF-16 units, so the cut never splits a surrogate pair (E3 of the Antigravity run, 2026-12-02). The text is bounded
 // first, so a long identifier costs a fixed amount.
 function a2aEchoId(s: string) {
-  const clean = stripControls(stripBidi(s)).slice(0, 512);
+  const clean = stripInvisible(stripControls(stripBidi(s))).slice(0, 512);
   const points = Array.from(clean);
   return points.length > 128 ? points.slice(0, 128).join("") : points.join("");
 }
@@ -12049,8 +12055,22 @@ function renderInline(text: string) {
   const mark = String.fromCharCode(0xE0F0);
   const src = typeof text === "string" && !text.includes(mark) ? text.replace(/`([^`]+)`/g, (m: string, c: string) => { code.push(c); return mark + (code.length - 1) + mark; }) : text;
   let out = escapeHtml(src);
-  out = out.replace(/&lt;mailto:(.+?)&gt;/g, (m: string, a: string) => { const v = stripBidi(a); return '<a href="mailto:' + v + '">' + v + "</a>"; });
-  out = out.replace(/&lt;(https?:\/\/.+?)&gt;/g, (m: string, a: string) => { const v = stripBidi(a); return '<a href="' + v + '">' + v + "</a>"; });
+  // The two angle-bracket autolinks (audit 2026-12-05, W2, turva-worker/F5). An address holds no whitespace and no
+  // escaped angle bracket, as CommonMark's autolink has none, so "<mailto:a <https://b style=x>>" is no link at all.
+  // Each finished link then waits behind a private-use marker (U+E0F1, next to the code marker) until the end, so no
+  // later rule, the second autolink or the [label](href) rule, can run inside the markup it built: before, a nested
+  // https or [label](href) link inside a mailto address put style and event attributes on the <a>. A text that already
+  // carries the marker gets no angle-bracket autolink at all, and a marker pair that names no stored link stays as it is.
+  // A held link must never become part of an address built later: the [label](href) rule refuses an href that holds the
+  // marker, the two bare autolinkers below and the https angle rule here end an address at it, so "https://a<https://b/x>"
+  // links both side by side and no held <a> or marker lands inside an href attribute (independent checks of 3.284.0, 2026-12-06).
+  const links: string[] = [];
+  const linkMark = String.fromCharCode(0xE0F1);
+  const holdLink = (html: string) => { links.push(html); return linkMark + (links.length - 1) + linkMark; };
+  if (typeof src === "string" && !src.includes(linkMark)) {
+    out = out.replace(new RegExp('&lt;mailto:((?:(?!&lt;|&gt;)[^\\s<>"' + linkMark + '])+)&gt;', "g"), (m: string, a: string) => { const v = stripBidi(a); return holdLink('<a href="mailto:' + v + '">' + v + "</a>"); });
+    out = out.replace(new RegExp('&lt;(https?:\\/\\/(?:(?!&lt;|&gt;)[^\\s<>"' + linkMark + '])+)&gt;', "g"), (m: string, a: string) => { const v = stripBidi(a); return holdLink('<a href="' + v + '">' + v + "</a>"); });
+  }
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, label, href) => {
     // out has already been through escapeHtml, so href arrives escaped, and escaping it
     // again would double-encode: the first link to carry two query parameters would render
@@ -12064,7 +12084,7 @@ function renderInline(text: string) {
     // An href that already carries a quote, an angle bracket or whitespace was cut out of markup an
     // autolinker built above (audit R1-1, 2026-10-22): kept, it would close the attribute and let a
     // brief add its own, so the link degrades to its label.
-    const ok = !/["<>\s]/.test(h) && (low.startsWith("https://") || low.startsWith("http://") || low.startsWith("mailto:") || h.startsWith("#") || (h.startsWith("/") && mdSameOrigin(h)));
+    const ok = !/["<>\s]/.test(h) && !h.includes(linkMark) && (low.startsWith("https://") || low.startsWith("http://") || low.startsWith("mailto:") || h.startsWith("#") || (h.startsWith("/") && mdSameOrigin(h)));
     const shown = stripBidi(label);
     return ok ? `<a href="${stripBidi(href)}">${shown}</a>` : escapeHtml(shown);
   });
@@ -12075,13 +12095,15 @@ function renderInline(text: string) {
   // reports live; a Sonnet checker found it on 2026-09-06.
   const outside = (text: string, fn: (s: string) => string) => text.split(/(<a [^>]*>[\s\S]*?<\/a>)/).map((seg: string, i: number) => (i % 2 ? seg : fn(seg))).join("");
   out = outside(out, (t: string) => t.replace(/(^|[\s(])(info@turva\.dev)/g, '$1<a href="mailto:info@turva.dev">$2</a>'));
-  out = outside(out, (t: string) => t.replace(/(^|[\s(])(https?:\/\/[^\s<)"]+)/g, function(m: string, pre: string, url: string) {
+  // An address ends at a held angle-bracket link's marker as it ends at "<" (see the hold above).
+  const urlChar = '[^\\s<)"' + linkMark + "]";
+  out = outside(out, (t: string) => t.replace(new RegExp("(^|[\\s(])(https?:\\/\\/" + urlChar + "+)", "g"), function(m: string, pre: string, url: string) {
     const tm = url.match(/[.,;:!?]+$/);
     let tail = "";
     if (tm) { tail = tm[0]; url = url.slice(0, url.length - tail.length); }
     return pre + '<a href="' + stripBidi(url) + '">' + stripBidi(url) + '</a>' + tail;
   }));
-  out = outside(out, (t: string) => t.replace(/(^|[\s(])((?:www\.)?[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)+\/[^\s<)"]*)/gi, function(m: string, pre: string, url: string) {
+  out = outside(out, (t: string) => t.replace(new RegExp("(^|[\\s(])((?:www\\.)?[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9-]+)+\\/" + urlChar + "*)", "gi"), function(m: string, pre: string, url: string) {
     // Round 18 (2026-09-06, S5-1): this branch used to link ANY "label.label/path"
     // string, and a reverse-DNS identifier has exactly that shape, so two MCP metadata
     // keys in a blog post rendered as links to a host that does not resolve. The last
@@ -12098,6 +12120,7 @@ function renderInline(text: string) {
     if (tm) { tail = tm[0]; url = url.slice(0, url.length - tail.length); }
     return pre + '<a href="https://' + stripBidi(url) + '">' + stripBidi(url) + '</a>' + tail;
   }));
+  if (links.length) out = out.replace(new RegExp(linkMark + "([0-9]+)" + linkMark, "g"), (m: string, i: string) => (Number(i) < links.length ? links[Number(i)] : m));
   if (code.length) out = out.replace(new RegExp(mark + "([0-9]+)" + mark, "g"), (m: string, i: string) => (Number(i) < code.length ? "<code>" + escapeHtml(mdCodeText(code[Number(i)])) + "</code>" : m));
   return out;
 }
@@ -14152,6 +14175,7 @@ ${WEBMCP_SCRIPT}
 <script src="/nav.js" defer></script>
 <link rel="alternate" href="${canonicalUrl}.md" type="text/markdown" />
 <link rel="alternate" href="${canonicalUrl}.json" type="application/json" />
+<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/json" />
 <style>
 ${CARDPAGE_CSS}
 ${FOOTER_CSS}
@@ -14487,7 +14511,9 @@ function trimEnds(s: string, strip: (c: number) => boolean): string {
 // fillers, the variation selectors and the tag characters among them), plus U+0085, U+180E, U+200B, U+2800 and U+FFFD.
 // A list of three such characters left the rest in front of "//user:password@host", which then read as a relative path
 // and showed the password (K2-F1 of the outside reading, 2026-11-22). Every other character at an end stays.
-const URL_EDGE_CLASS = /^[\s\p{Cc}\p{Cf}\p{Z}\p{Default_Ignorable_Code_Point}]$/u;
+// The Unicode noncharacters (U+FDD0 to U+FDEF and U+xFFFE, U+xFFFF of every plane) and U+FFFC, the object replacement
+// character, are at an end too: a reader sees nothing there (V6 of the Antigravity run, 2026-12-05).
+const URL_EDGE_CLASS = /^[\s\p{Cc}\p{Cf}\p{Z}\p{Default_Ignorable_Code_Point}\p{Noncharacter_Code_Point}\uFFFC]$/u;
 function isUrlEdge(c: number): boolean {
   if (c <= 0x20 || c === 0x85 || c === 0x180e || c === 0x200b || c === 0x2800 || c === 0xfffd) return true;
   if (c >= 0xd800 && c <= 0xdfff) return false;
@@ -14656,6 +14682,8 @@ function maskLocation(href: string, base?: string, written?: string): string {
       if (firstSlash < 0) {
         if (!s.slice(0, s.lastIndexOf("@")).includes(":")) return s;
       } else if (firstAt > firstSlash) {
+        // Kept as a path on purpose (Tek-898, Tek-956): "CORP/erik:secret/sub@example.com" is a relative path to every
+        // URL parser, and a rule that masked it would also mask real paths such as "img/photo:1@2x.png".
         return s;
       }
     }
@@ -14719,12 +14747,30 @@ function maskLocation(href: string, base?: string, written?: string): string {
   // and a ? or # before the last @: no parse tells where the user information ends, and the cut at the ? showed part
   // of the password, so only the scheme is shown (fourth independent check). A refused target with no ? or # before
   // its last @ keeps the reading below, everything up to the last @ shown as ***.
+  // The same holds for a text that starts with "//" and for a scheme the parser refuses ("my_app://", "1app://",
+  // "ht tps://"): the cut at the ? showed the start of the password, so the scheme, when it is one, and "//***" are shown
+  // (V1 of the Antigravity run, 2026-12-05). The package mirrors this.
   const qAt = text.slice(shape.from).search(/[?#]/);
-  if (!shape.invalid && shape.from - shape.start >= 2 && qAt >= 0 && text.lastIndexOf("@") > shape.from + qAt) {
+  if (shape.from - shape.start >= 2 && qAt >= 0 && text.lastIndexOf("@") > shape.from + qAt) {
     const sc = /^[a-z][a-z0-9+.-]*:/i.exec(text);
-    if (sc) return sc[0] + "//***";
+    return (sc ? sc[0] : "") + "//***";
   }
   return fromText();
+}
+
+// The characters no address, redirect target or quoted link of a report shows, whatever their source: the control
+// characters, the format characters, the default-ignorable code points, the line and paragraph separators, the Unicode
+// noncharacters and U+FFFC. They are removed from every string that comes from the checked site before it is masked, so
+// an invisible character cannot hide the start of "//user:password@host" from the mask or push a different path out of
+// the cut (V2 of the Antigravity run, 2026-12-05). It is no part of stripInvisible(), which the page renderer and the
+// rest of the report use. The package mirrors this as cleanSiteText().
+function cleanSiteText(s: unknown): string {
+  return String(s).replace(/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\p{Zl}\p{Zp}\p{Noncharacter_Code_Point}\uFFFC]/gu, "");
+}
+// The one place an address from the checked site becomes text of a check's detail: cleaned, then masked, then cut to 120.
+// Every Location, Link header, href and final address goes through it (K2 of the fix plan, 2026-12-06).
+function shownTarget(raw: string, base?: string, written?: string): string {
+  return cut(maskLocation(cleanSiteText(raw), base, written === undefined ? undefined : cleanSiteText(written)), 120);
 }
 // The validator form repeats what was typed. An entry with an @, a ? or a # can carry a user name,
 // a password or a query value, so for such an entry the field shows only the host that
@@ -14734,7 +14780,9 @@ function maskLocation(href: string, base?: string, written?: string): string {
 // "https:/user:secret@host" read as a host named https with the secret in its path (independent
 // review of the repair, same day).
 function validatorEcho(typed: string, shown: string): string {
-  if (!/[@?#]/.test(typed)) return shown;
+  // Invisible, control and bidi characters, the noncharacters and U+FFFC do not come back in the form either: the same
+  // cleanSiteText() every address from a checked site goes through (V7 of the Antigravity run, 2026-12-05).
+  if (!/[@?#]/.test(typed)) return cleanSiteText(shown);
   // The parsed host is named only when it is the text right after the last @, or the text has no @: with a ? or #
   // before the @ the parser reads the user name as the host, and //user?@example.com echoed "user" (n8, independent
   // rerun 2026-11-22). Mirrors the package's typedHostEcho().
@@ -14984,9 +15032,9 @@ async function fetchLlmsTxt(host: string, path?: string, accept?: string, sign?:
       const shown = headerText(loc);
       const locUrl = locationAsUtf8(loc);
       if (!loc) return { redirect: true, reason: "no-location", status: res.status, location: "" };
-      if (hop >= 4) return { redirect: true, reason: "too-many", status: res.status, location: cut(maskLocation(shown, hidden ? undefined : url), 120) };
+      if (hop >= 4) return { redirect: true, reason: "too-many", status: res.status, location: shownTarget(shown, hidden ? undefined : url) };
       let next;
-      try { next = new URL(locUrl, url); } catch { return { redirect: true, reason: "bad-location", status: res.status, location: cut(maskLocation(shown, hidden ? undefined : url), 120) }; }
+      try { next = new URL(locUrl, url); } catch { return { redirect: true, reason: "bad-location", status: res.status, location: shownTarget(shown, hidden ? undefined : url) }; }
       const parsedHref = next.href;
       // LV-22 (round S3, Tek-546): one trailing dot names the same host, as it does in the typed
       // address (normalizeHostInput), so a redirect to https://example.com./ is a same-site redirect.
@@ -14994,8 +15042,11 @@ async function fetchLlmsTxt(host: string, path?: string, accept?: string, sign?:
       if (next.hostname.length > 1 && next.hostname.endsWith(".")) next.hostname = next.hostname.slice(0, -1);
       const safeTarget = next.protocol === "https:" && !next.port && !next.username && !next.password && isValidPublicHost(next.hostname);
       const twin = (next.hostname.startsWith("www.") ? next.hostname.slice(4) : next.hostname) === reqApex;
-      if (!safeTarget) return { redirect: true, reason: "unsafe-target", status: res.status, location: cut(maskLocation(next.href, undefined, shown), 120) };
-      if (!twin) return { redirect: true, reason: "off-host", status: res.status, location: cut(maskLocation(next.href, undefined, shown), 120) };
+      // The origin of the request is the base here: with none, a protocol-relative Location with an edge byte after it
+      // ("//evil.example/x@trusted.example") was read from the text and shown as "//***@trusted.example", which names the
+      // wrong host (V4 of the Antigravity run, 2026-12-05).
+      if (!safeTarget) return { redirect: true, reason: "unsafe-target", status: res.status, location: shownTarget(next.href, new URL(url).origin, shown) };
+      if (!twin) return { redirect: true, reason: "off-host", status: res.status, location: shownTarget(next.href, new URL(url).origin, shown) };
       // A followed Location that reads as user information, as user_name:password@example.com resolved into
       // https://example.com/user_name:password@example.com, kept the password in the address the report showed (n1,
       // independent rerun 2026-11-22). The Location is read as written, against the address it came from, as a refused
@@ -15821,8 +15872,10 @@ function visibleText(s: string): string {
   }
   return out;
 }
+// Characters a reader does not see count as white space here: a title, a summary or a link name made only of zero-width
+// characters is empty (E5 of the Antigravity run, 2026-12-05).
 function hasVisibleText(s: string): boolean {
-  return visibleText(s).trim() !== "";
+  return stripInvisible(stripControls(stripBidi(visibleText(s)))).trim() !== "";
 }
 // A line of a block quote that carries text: after the ">" markers, nested ones included, something is left that renders
 // (S3, LV-15). ">>" and "> >" are empty quotes, "> > text" is not.
@@ -16072,9 +16125,23 @@ function blankCodeForHtml(prose: string, lineBlocks?: number[]): string {
   // A link destination in angle brackets, "[Guide](<guide (1).md>)" or "[Guide](<api>)", is no HTML tag, and the README
   // recommends the form (K15 of the Antigravity review, 2026-12-01). Only a destination that is followed by the end of
   // the link, ")" or a title, is blanked, so "](<b>bold</b>" stays a tag.
+  // It is blanked only when the "]" of the "](" closes a "[" opened earlier on the same line: "](<img src=x onerror=alert(1)>)"
+  // with no link text, and "[a] ](<img src=x onerror=alert(1)>)" where the "[" is already closed, are tags and not
+  // destinations (F3 of the Antigravity run, 2026-12-05).
   const angleDestination = /\]\([ \t]*(<[^<>\n]*>)(?=[ \t]*(?:\)|["'(]))/g;
+  // The open brackets of the current line are counted while the matches are read in order, so the scan stays linear: a "["
+  // opens one, a "]" closes one when one is open, and a line break closes all. The "]" of a match is counted on the next round.
+  let scanned = 0, open = 0;
   for (let m = angleDestination.exec(prose); m; m = angleDestination.exec(prose)) {
+    for (; scanned < m.index; scanned++) {
+      const ch = prose[scanned];
+      if (ch === "\n") open = 0;
+      else if (mask[scanned] === 1 || isEscaped(prose, scanned)) continue;
+      else if (ch === "[") open++;
+      else if (ch === "]" && open > 0) open--;
+    }
     if (mask[m.index] === 1 || isEscaped(prose, m.index)) continue;
+    if (open === 0) continue;
     const s = m.index + m[0].length - m[1].length;
     for (let k = s; k < s + m[1].length; k++) out[k] = " ";
   }
@@ -16194,7 +16261,11 @@ function baseUrlValue(line: string): string | null {
 // differential test against the old regex is in the tests of both repositories. Mirrored in the npm package.
 const HTML_TAG_OPEN = /<[a-zA-Z][a-zA-Z0-9-]*/gu;
 const HTML_TAG_END = /\s*\/?>/uy;
-const HTML_TAG_ATTR = /\s+[^\s"'<>\/=\p{L}\p{N}_]*[\p{L}\p{N}_][^\s"'<>\/=]*/uy;
+// A slash is a separator before an attribute as white space is, alone or in a run with it: "<img/src=x onerror=alert(1)>"
+// and "<img / src=x>" are tags to a browser (F5 of the Antigravity run, 2026-12-05). Named limit: an attribute written
+// straight after a quoted value, as in '<img src="x"onerror=1>', is not read, because the step would then depend on the
+// step before it and the boundary memo of hasHtmlMarkup() holds only when the text at the boundary decides alone.
+const HTML_TAG_ATTR = /[\s\/]+[^\s"'<>\/=\p{L}\p{N}_]*[\p{L}\p{N}_][^\s"'<>\/=]*/uy;
 const HTML_TAG_VALUE = /\s*=\s*(?:"[^"]*"|'[^']*'|(?!["'])[^\s<>]+)/uy;
 const HTML_CLOSE_OR_COMMENT = /<\/[a-zA-Z][a-zA-Z0-9-]*\s*>|<!--/u;
 function hasHtmlMarkup(text: string): boolean {
@@ -16235,8 +16306,8 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   // An accepted redirect is shown masked as well (round 19, K7-2). Until v3.164.0 only a refused
   // one was, so a query value or a fragment in a same-host Location reached this detail as sent. An input with redirectedFrom and no finalUrl (fetchLlmsTxt always sets both) names the address it was redirected from alone instead of ending in "to undefined" (Tek-668, NULL-2).
   // shownFinalUrl, when fetchLlmsTxt set it, stands in for finalUrl (n1, independent rerun 2026-11-22).
-  const shownFinal = f.shownFinalUrl !== undefined ? maskLocation(f.shownFinalUrl) : f.finalUrl ? maskLocation(f.finalUrl) : "";
-  add("http-status", "pass", "File exists at /llms.txt", f.redirectedFrom ? "HTTP 200, followed a redirect from " + maskLocation(f.redirectedFrom) + (shownFinal ? " to " + shownFinal : "") : "HTTP 200");
+  const shownFinal = f.shownFinalUrl !== undefined ? shownTarget(f.shownFinalUrl) : f.finalUrl ? shownTarget(f.finalUrl) : "";
+  add("http-status", "pass", "File exists at /llms.txt", f.redirectedFrom ? "HTTP 200, followed a redirect from " + shownTarget(f.redirectedFrom) + (shownFinal ? " to " + shownFinal : "") : "HTTP 200");
   // A leading byte-order mark is stripped the same way the fetch path already strips it: the
   // TextDecoder in fetchLlmsTxt removes a BOM by default, so the direct API took a different
   // document than the fetched one for the exact same bytes. V3 (Tek-526): the h1-title check saw
@@ -16505,7 +16576,9 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
     const schemeMemo = new Map<string, boolean>();
     const hasScheme = (t: string): boolean => {
       let r = schemeMemo.get(t);
-      if (r === undefined) { r = /^[a-z][a-z0-9+.-]*:/i.test(t); schemeMemo.set(t, r); }
+      // A URL parser removes tab, LF and CR from anywhere in an address and C0 controls and spaces at its ends, so
+      // "java&#10;script:" is the scheme javascript and not a relative path (F6 of the Antigravity run, 2026-12-05).
+      if (r === undefined) { r = /^[a-z][a-z0-9+.-]*:/i.test(trimEnds(t.replace(/[\t\n\r]/g, ""), isC0OrSpace)); schemeMemo.set(t, r); }
       return r;
     };
     const relativeCount = named.filter((m) => !hasScheme(m.target)).length;
@@ -17415,7 +17488,9 @@ function parseLinkHeader(header: unknown): LinkHeaderValue[] {
     if (s[i] !== "<") { i = nextLinkValue(s, i); continue; }
     const gt = s.indexOf(">", i + 1);
     if (gt === -1) break;
-    const href = s.slice(i + 1, gt).trim();
+    // Only HTTP white space is trimmed: String.trim() also takes U+00A0, and the header is a ByteString, so it ate the last
+    // byte A0 of a UTF-8 character (E4 of the Antigravity run, 2026-12-05).
+    const href = trimChars(s.slice(i + 1, gt), " \t");
     i = gt + 1;
     const params: Record<string, string> = {};
     while (i < n) {
@@ -17573,9 +17648,9 @@ function validateV2Discovery(found: LinkRelations | null, unreadReason: string =
   // was only cut (Tek-496). A relative target stays relative.
   const where = found.headCut ? "in the first 65,536 characters of the head, the part that was read, or in the Link header" : found.readCut ? "in the first 256 KiB of the home page, the part that was read, or in the Link header" : "in the head or the Link header";
   add("v2-describedby", found.describedby ? "pass" : "info", "Home page points to its llms.txt (v2)",
-    found.describedby ? 'rel="describedby" to ' + cut(maskLocation(found.describedby), 120) : 'no rel="describedby" ' + where + '; v2 recommends it so an agent finds the file without guessing');
+    found.describedby ? 'rel="describedby" to ' + shownTarget(found.describedby) : 'no rel="describedby" ' + where + '; v2 recommends it so an agent finds the file without guessing');
   add("v2-markdown-alternate", found.markdown ? "pass" : "info", "Home page points to a markdown version (v2)",
-    found.markdown ? 'rel="alternate" type="text/markdown" to ' + cut(maskLocation(found.markdown), 120) : 'no rel="alternate" type="text/markdown" ' + where + '; v2 recommends it so an agent finds the markdown form without guessing');
+    found.markdown ? 'rel="alternate" type="text/markdown" to ' + shownTarget(found.markdown) : 'no rel="alternate" type="text/markdown" ' + where + '; v2 recommends it so an agent finds the markdown form without guessing');
   return checks;
 }
 interface ValidationResult { target: string; summary: ChecksSummary; checks: LlmsCheck[]; error?: undefined }
@@ -18072,16 +18147,59 @@ function parityNestDepth(selector: string): number {
   return max;
 }
 
+// The four counted shapes of a selector as css-select will run it: the selector is parsed with css-what, the parser
+// css-select itself calls, and the counts are read from the parsed tree, so no quoting, comment or attribute trick can
+// hide a combinator from them. siblings counts the general-sibling combinators (~) in the whole tree, also inside the
+// argument of :not(), :is() and :has() and across a comma list; has counts :has() and nth the four nth pseudo-classes, by
+// the name css-what reads (lower case, escapes resolved); depth is the deepest nesting of functional pseudo-classes, 1
+// for ":is(a)" and 2 for ":is(:not(a))", and a pseudo-class whose argument is raw data (":contains(x)") adds one level and
+// nothing below it, because css-select does not run that argument as a selector. null means css-what cannot parse the
+// text, and then css-select cannot run it either. css-what's parser reads the text once, and the walk visits each parsed
+// token once. Audit 2026-12-05 (W1, turva-worker/F4): the text counters below skipped every "~" after "[a=b='" and
+// after "/*[*/", and css-select ran four and more of them, 70 s for eight on /blog in Node.js 26.
+function parityParsedShape(selector: string): { siblings: number; has: number; nth: number; depth: number } | null {
+  let parsed: CssWhatSelector[][];
+  try { parsed = cssWhatParse(selector); } catch { return null; }
+  const shape = { siblings: 0, has: 0, nth: 0, depth: 0 };
+  const walk = (list: CssWhatSelector[][], level: number) => {
+    for (const sequence of list) for (const token of sequence) {
+      if (token.type === "sibling") shape.siblings++;
+      else if (token.type === "pseudo" || token.type === "pseudo-element") {
+        if (token.name === "has") shape.has++;
+        if (/^nth-(?:last-)?(?:child|of-type)$/.test(token.name)) shape.nth++;
+        if (token.data === null || token.data === undefined) continue;
+        if (level + 1 > shape.depth) shape.depth = level + 1;
+        if (Array.isArray(token.data)) walk(token.data, level + 1);
+      }
+    }
+  };
+  walk(parsed, 0);
+  return shape;
+}
+
 // A selector the hosted check does not run: one answer with a fixed sentence, as the other two selector
 // refusals have, and the selector itself on summary.errorValue.
 function parityRefuseSelector(selector: string | undefined): ParityError | null {
   if (typeof selector !== "string") return null;
+  const siblings = () => new ParityError("selector_too_complex", 422, "The CSS selector has more than " + PARITY_MAX_SIBLING_COMBINATORS + (PARITY_MAX_SIBLING_COMBINATORS === 1 ? " general-sibling combinator (~)" : " general-sibling combinators (~)") + ". This hosted version runs at most " + PARITY_MAX_SIBLING_COMBINATORS + ". Use fewer.", "selector");
+  const has = () => new ParityError("selector_too_complex", 422, "The CSS selector uses the :has() pseudo-class, which this hosted version does not run.", "selector");
+  const nth = () => new ParityError("selector_too_complex", 422, "The CSS selector uses an :nth-child(), :nth-last-child(), :nth-of-type() or :nth-last-of-type() pseudo-class, which this hosted version does not run.", "selector");
+  const nest = () => new ParityError("selector_too_complex", 422, "The CSS selector puts a functional pseudo-class inside the argument of another one, which this hosted version does not run.", "selector");
   // The cheap counters run first and the nesting depth last: it is also one linear pass, and an nth pseudo-class is refused
   // before it, so it never has to read inside an " of " clause.
-  if (parityCountSiblingCombinators(selector) > PARITY_MAX_SIBLING_COMBINATORS) return new ParityError("selector_too_complex", 422, "The CSS selector has more than " + PARITY_MAX_SIBLING_COMBINATORS + (PARITY_MAX_SIBLING_COMBINATORS === 1 ? " general-sibling combinator (~)" : " general-sibling combinators (~)") + ". This hosted version runs at most " + PARITY_MAX_SIBLING_COMBINATORS + ". Use fewer.", "selector");
-  if (parityCountHas(selector) > PARITY_MAX_HAS) return new ParityError("selector_too_complex", 422, "The CSS selector uses the :has() pseudo-class, which this hosted version does not run.", "selector");
-  if (parityCountNth(selector) > PARITY_MAX_NTH) return new ParityError("selector_too_complex", 422, "The CSS selector uses an :nth-child(), :nth-last-child(), :nth-of-type() or :nth-last-of-type() pseudo-class, which this hosted version does not run.", "selector");
-  if (parityNestDepth(selector) > PARITY_MAX_NEST) return new ParityError("selector_too_complex", 422, "The CSS selector puts a functional pseudo-class inside the argument of another one, which this hosted version does not run.", "selector");
+  if (parityCountSiblingCombinators(selector) > PARITY_MAX_SIBLING_COMBINATORS) return siblings();
+  if (parityCountHas(selector) > PARITY_MAX_HAS) return has();
+  if (parityCountNth(selector) > PARITY_MAX_NTH) return nth();
+  if (parityNestDepth(selector) > PARITY_MAX_NEST) return nest();
+  // Then the same four limits on the tree css-select will run (parityParsedShape). The parsed counts decide; the text
+  // counters above stay so that no selector they refused before passes now (Tek-160). A selector css-what cannot parse gets
+  // the sentence the package's own parse error gets, before any page is fetched.
+  const shape = parityParsedShape(selector);
+  if (!shape) return new ParityError("selector_invalid", 422, "The CSS selector is not valid.", "selector");
+  if (shape.siblings > PARITY_MAX_SIBLING_COMBINATORS) return siblings();
+  if (shape.has > PARITY_MAX_HAS) return has();
+  if (shape.nth > PARITY_MAX_NTH) return nth();
+  if (shape.depth > PARITY_MAX_NEST) return nest();
   return null;
 }
 
@@ -18264,7 +18382,7 @@ async function parityRunCheck(input: ParityInput, env: Env): Promise<{ status: n
     // never the gap; the sentence was. The value moves to its own field and the sentence is one of
     // two fixed ones (Tek-561), chosen by the package's own error text and never built from the input.
     let selectorValue;
-    if (field === "selector" && err instanceof ParityError && err.kind === "selector_too_complex") {
+    if (field === "selector" && err instanceof ParityError && (err.kind === "selector_too_complex" || err.kind === "selector_invalid")) {
       selectorValue = typeof options.selector === "string" ? cut(options.selector, PARITY_MAX_SELECTOR_CHARS) : "";
     }
     if (field === "selector" && err instanceof MpcRunError) {
@@ -19185,13 +19303,26 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   }
 
   if (hostname === "www.turva.dev") {
+    // V6 (Antigravity security audit 2026-12-02, Tek-944): a brief address can carry its access
+    // token, so the Worker's own www hop for /brief/ is never cached or indexed, matching the
+    // apex brief page and its cleanup redirect. Live, the zone rule answers first. The test reads
+    // any run of leading slashes (audit 2026-12-05, W3: "//brief/<id>" skipped both headers), and
+    // both www answers below carry them, the case hop as well.
+    const wwwBrief = /^\/+brief\//.test(pathLower);
+    const briefHeaders = (res: Response) => {
+      if (wwwBrief) {
+        res.headers.set("Cache-Control", "private, no-store");
+        res.headers.set("X-Robots-Tag", "noindex, nofollow");
+      }
+      return res;
+    };
     // HTTP-02 (Tek-496 audit round): fold the case-normalization hop into this one when it
     // would fire on the apex anyway, so www + mixed case reaches the final page in one redirect.
     const wwwCaseTarget = caseNormalizedTarget(pathname, pathLower);
     if (wwwCaseTarget) {
       const moved = redirectTo("https://turva.dev" + wwwCaseTarget.lowerPath + url.search, 301, pathLower, wwwCaseTarget.twin ? "agent-api" : null);
       if (wwwCaseTarget.twin) moved.headers.set("access-control-allow-origin", "*");
-      return moved;
+      return briefHeaders(moved);
     }
     // A markdown twin keeps its agent policy on this redirect too (WL-21). Live, the first www hop
     // comes from a Cloudflare zone rule before the Worker (Tek-526 decision 10),
@@ -19199,14 +19330,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     const wwwTwin = isMarkdownTwinPath(pathLower);
     const wwwMoved = redirectTo("https://turva.dev" + pathname + url.search, 301, pathLower, wwwTwin ? "agent-api" : null);
     if (wwwTwin) wwwMoved.headers.set("access-control-allow-origin", "*");
-    // V6 (Antigravity security audit 2026-12-02, Tek-944): a brief address can carry its access
-    // token, so the Worker's own www hop for /brief/ is never cached or indexed, matching the
-    // apex brief page and its cleanup redirect. Live, the zone rule answers first.
-    if (pathLower.startsWith("/brief/")) {
-      wwwMoved.headers.set("Cache-Control", "private, no-store");
-      wwwMoved.headers.set("X-Robots-Tag", "noindex, nofollow");
-    }
-    return wwwMoved;
+    return briefHeaders(wwwMoved);
   }
 
   // CORS preflight answers only on the apex, after the host redirects above, so the

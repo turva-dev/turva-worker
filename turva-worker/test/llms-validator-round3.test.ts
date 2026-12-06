@@ -238,9 +238,10 @@ test("V13 D5-1: a slashless user:password@host is masked, path@2x.png is not", (
 function loadValidatorInternals() {
   let src = stripTypes(readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8"));
   const imp = /^import \{[^}]*\} from "markdown-parity-check";(\r?)$/m;
+  const cssImp = /^import \{[^}]*\} from "css-what";(\r?)$/m;
   const exp = /\nexport \{[^}]*\};?\s*$/;
-  assert.ok(imp.test(src) && exp.test(src), "worker.ts has its one import and its export list");
-  src = src.replace(imp, "$1").replace(exp, "\n");
+  assert.ok(imp.test(src) && cssImp.test(src) && exp.test(src), "worker.ts has its two imports and its export list");
+  src = src.replace(imp, "$1").replace(cssImp, "$1").replace(exp, "\n");
   return new Function('"use strict";\n' + src + "\nreturn { validateLlmsTxt, validateV2Discovery, codeSpanMask, inlineBlockReader };")();
 }
 

@@ -2,6 +2,7 @@ import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, rmSync } from "node:fs";
 import { run as mpcRun, errorReport as mpcErrorReport, renderJson, RunError as MpcRunError, maskUrl as mpcMaskUrl, TOOL_VERSION } from "markdown-parity-check";
+import { parse as cssWhatParse } from "css-what";
 import { stripTypes } from "../test-support/strip-types.ts";
 
 // The hosted Markdown parity check reads the package's error text by regex to decide which field an error belongs to
@@ -36,8 +37,9 @@ function checker(htmlBody: string, markdownBody: string): (input: Record<string,
     base: url
   });
   const parityFetchSelf = async (start: URL, accept: string) => page(accept, accept === "text/html" ? htmlBody : markdownBody, start.href);
-  const make = new Function("mpcRun", "mpcErrorReport", "MpcRunError", "mpcMaskUrl", "isValidPublicHost", "paritySelfPathAllowed", "parityFetchSelf", "parityRemote", code);
-  const parityRunCheck = make(mpcRun, mpcErrorReport, MpcRunError, mpcMaskUrl, () => true, () => true, parityFetchSelf, async () => { throw new Error("remote path is off"); }) as (i: Record<string, unknown>, e: unknown) => Promise<Check>;
+  // Since v3.284.0 the selector guard parses the selector with css-what (parityParsedShape), so the real parser is passed in too.
+  const make = new Function("mpcRun", "mpcErrorReport", "MpcRunError", "mpcMaskUrl", "isValidPublicHost", "paritySelfPathAllowed", "parityFetchSelf", "parityRemote", "cssWhatParse", code);
+  const parityRunCheck = make(mpcRun, mpcErrorReport, MpcRunError, mpcMaskUrl, () => true, () => true, parityFetchSelf, async () => { throw new Error("remote path is off"); }, cssWhatParse) as (i: Record<string, unknown>, e: unknown) => Promise<Check>;
   return (input) => parityRunCheck({ markdownUrl: undefined, selector: undefined, frontMatter: "keep", strict: false, ...input }, {});
 }
 

@@ -2197,10 +2197,11 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     // not mdOnly/hand must be rendered, and the rendered ones must keep the twin's order.
     // Extra rendered headings (index lists, hand sections) are ignored, not failed.
     try {
-      // worker.ts imports markdown-parity-check (v3.154.0) and a data: URL resolves no package, so the
-      // bare specifier is pointed at the file the worker's own node_modules resolves it to.
+      // worker.ts imports markdown-parity-check (v3.154.0) and css-what (v3.284.0), and a data: URL resolves no package, so
+      // each bare specifier is pointed at the file the worker's own node_modules resolves it to.
       const mpcEntry = pathToFileURL(createRequire(join(ROOT, 'turva-worker', 'package.json')).resolve('markdown-parity-check')).href;
-      const workerText = workerJs.replace('from "markdown-parity-check";', 'from "' + mpcEntry + '";');
+      const cssWhatEntry = pathToFileURL(createRequire(join(ROOT, 'turva-worker', 'package.json')).resolve('css-what')).href;
+      const workerText = workerJs.replace('from "markdown-parity-check";', 'from "' + mpcEntry + '";').replace('from "css-what";', 'from "' + cssWhatEntry + '";');
       const rendered = (await import('data:text/javascript;base64,' + Buffer.from(workerText).toString('base64'))).default;
       let homePriceHtml = null, servicesPriceHtml = null;
       for (const [path, cfg] of Object.entries(twConverted)) {
@@ -2436,17 +2437,22 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     // v3.164.0 added.
     const fetchLlmsTxtSrc = region('async function fetchLlmsTxt', '\nfunction collectLinks');
     const locFields = (fetchLlmsTxtSrc.match(/location: /g) || []).length;
-    const maskedFields = (fetchLlmsTxtSrc.match(/location: cut[(]maskLocation[(]/g) || []).length;
+    // Since v3.284.0 every masked detail goes through shownTarget(), which cleans, masks with maskLocation and cuts to 120;
+    // the check below pins that body, so a field counted here is still masked (K2 of the 2026-12-06 fix plan).
+    const maskedFields = (fetchLlmsTxtSrc.match(/location: shownTarget[(]/g) || []).length;
+    const shownTargetSrc = region('function shownTarget(', '\n}');
+    check(/return cut[(]maskLocation[(]cleanSiteText[(]raw[)], base, written === undefined [?] undefined : cleanSiteText[(]written[)][)], 120[)];/.test(shownTargetSrc),
+      'shownTarget cleans the site text, masks it with maskLocation and cuts it to 120');
     const emptyFields = (fetchLlmsTxtSrc.match(/location: ""/g) || []).length;
     check(locFields > 0 && maskedFields + emptyFields === locFields,
       `every redirect detail in fetchLlmsTxt is masked or empty (${maskedFields} masked, ${emptyFields} empty, ${locFields} total)`);
 
     const validateLlmsTxtSrc = region('function validateLlmsTxt', '\nfunction startsTag');
     // Since 3.260.9 the shown end of the chain is shownFinalUrl when fetchLlmsTxt set it, and finalUrl otherwise; both
-    // still go through maskLocation (n1 of the independent rerun 2026-11-22).
-    check(validateLlmsTxtSrc.includes('const shownFinal = f.shownFinalUrl !== undefined ? maskLocation(f.shownFinalUrl) : f.finalUrl ? maskLocation(f.finalUrl) : "";')
-      && validateLlmsTxtSrc.includes('f.redirectedFrom ? "HTTP 200, followed a redirect from " + maskLocation(f.redirectedFrom) + (shownFinal ? " to " + shownFinal : "")'),
-      'validateLlmsTxt masks both sides of an accepted redirect (redirectedFrom, and shownFinalUrl or finalUrl) with maskLocation');
+    // still go through maskLocation (n1 of the independent rerun 2026-11-22), since v3.284.0 inside shownTarget.
+    check(validateLlmsTxtSrc.includes('const shownFinal = f.shownFinalUrl !== undefined ? shownTarget(f.shownFinalUrl) : f.finalUrl ? shownTarget(f.finalUrl) : "";')
+      && validateLlmsTxtSrc.includes('f.redirectedFrom ? "HTTP 200, followed a redirect from " + shownTarget(f.redirectedFrom) + (shownFinal ? " to " + shownFinal : "")'),
+      'validateLlmsTxt masks both sides of an accepted redirect (redirectedFrom, and shownFinalUrl or finalUrl) with shownTarget');
 
     // V6-U1 (round 19): a validator check's detail can quote a third-party llms.txt
     // verbatim, so a bidirectional control character in that quoted text must not reach
@@ -3082,7 +3088,8 @@ try {
   // .resolve() DOES follow NODE_PATH, so the bare specifier is pointed at a real file first,
   // the same fix already applied to 5b above.
   const mpcEntry = pathToFileURL(createRequire(join(ROOT, 'turva-worker', 'package.json')).resolve('markdown-parity-check')).href;
-  const workerTextForImport = workerJs.replace('from "markdown-parity-check";', 'from "' + mpcEntry + '";');
+  const cssWhatEntry = pathToFileURL(createRequire(join(ROOT, 'turva-worker', 'package.json')).resolve('css-what')).href;
+  const workerTextForImport = workerJs.replace('from "markdown-parity-check";', 'from "' + mpcEntry + '";').replace('from "css-what";', 'from "' + cssWhatEntry + '";');
   const { default: workerModule } = await import('data:text/javascript;base64,' + Buffer.from(workerTextForImport).toString('base64'));
   for (const [p, s] of Object.entries<any>(sigsLocal.signatures)) {
     const res = await workerModule.fetch(new Request('https://turva.dev' + p), {});

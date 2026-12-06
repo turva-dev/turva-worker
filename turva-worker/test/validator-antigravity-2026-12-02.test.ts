@@ -34,16 +34,19 @@ interface Internals {
 function loadInternals(): Internals {
   let src = stripTypes(readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8"));
   const imp = /^import \{[^}]*\} from "markdown-parity-check";(\r?)$/m;
+  const cssImp = /^import \{[^}]*\} from "css-what";(\r?)$/m;
   const exp = /\nexport \{[^}]*\};?\s*$/;
-  assert.ok(imp.test(src) && exp.test(src), "worker.ts has its one import and its export list");
-  src = src.replace(imp, "$1").replace(exp, "\n");
+  assert.ok(imp.test(src) && cssImp.test(src) && exp.test(src), "worker.ts has its two imports and its export list");
+  src = src.replace(imp, "$1").replace(cssImp, "$1").replace(exp, "\n");
   return new Function('"use strict";\n' + src + "\nreturn { baseUrlValue, hasHtmlMarkup, validateLlmsTxt };")();
 }
 const internals = loadInternals();
 
 // The two forms the linear code replaced, kept here as the reference of the differential cases below.
 const OLD_BASE = /^ {0,3}Base URL:[ \t]*(.*?)[ \t]*$/;
-const OLD_HTML = /<[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^\s"'<>\/=\p{L}\p{N}_]*[\p{L}\p{N}_][^\s"'<>\/=]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|(?!["'])[^\s<>]+))?)*\s*\/?>|<\/[a-zA-Z][a-zA-Z0-9-]*\s*>|<!--/u;
+// The attribute separator is white space or a slash since 2026-12-05 (F5 of the second Antigravity run), and any run of the two
+// since the independent check of 2026-12-06: the reference takes the same.
+const OLD_HTML = /<[a-zA-Z][a-zA-Z0-9-]*(?:[\s\/]+[^\s"'<>\/=\p{L}\p{N}_]*[\p{L}\p{N}_][^\s"'<>\/=]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|(?!["'])[^\s<>]+))?)*\s*\/?>|<\/[a-zA-Z][a-zA-Z0-9-]*\s*>|<!--/u;
 
 // Growth check, inline as in test/llms-validator-round3.test.ts, because this repo's runner treats
 // every file under test/ as a test file. A ratio and not a limit in milliseconds: a fixed limit
