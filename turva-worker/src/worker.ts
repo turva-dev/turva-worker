@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.284.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.47 to 0.2.52 (2026-12-06, Tek-954), the releases that carry that package's share of the Antigravity Cloudflare security round fixes: more shapes of user information masked in report text, a link-text and link-target limit that stops the run, regular files only for the file options, a reading of raw HTML that follows a browser more closely, and a shorter element path in a finding. No page text changed.
 // turva.dev worker v3.284.0 - security fixes (2026-12-06), with the MCP server card at 1.15.16 for turva-mcp's own fixes of the same audit round: the hosted Markdown parity check counts its selector limits on the tree css-what parses, the parser css-select runs, so a quote or comment trick no longer hides a general-sibling combinator, and refuses a selector css-what cannot parse before any fetch; the two angle-bracket autolinks take no whitespace or nested angle bracket and hold each finished link until the end of renderInline; the www hop of a /brief/ address with leading extra slashes carries the no-store and noindex headers; the 404 page and the brief page link the agent registry descriptor; the llms.txt validator cleans every address from the checked site of invisible and control characters before it masks and cuts it, masks a protocol-relative or invalid-scheme address with a password after a query as //***, reads a slash as an HTML attribute separator, a tab or line break inside a scheme as part of it, and a name made only of invisible characters as empty.
 // turva.dev worker v3.283.2 - guide wording (2026-12-06): seo-vs-agent-readiness states Google's own eligibility conditions for its generative AI features instead of calling indexing and relevance the starting point, agentic-commerce-readiness says OpenAI announced the Agentic Commerce Protocol in September 2025 as the technology behind Instant Checkout and cites that announcement, and agentic-commerce-readiness and agent-commerce-discovery cite the UCP specification overview for the /.well-known/ucp profile.
 // turva.dev worker v3.283.1 - guide wording (2026-12-05): get-cited-by-ai-assistants, seo-vs-agent-readiness, measurement-led-agent-readiness and choosing-an-agent-readiness-audit name the platforms' own reports on AI answers, Bing Webmaster Tools AI Performance and the Search Console generative AI performance report, and seo-vs-agent-readiness says the Search generative AI control is on by default and has rolled out to all websites as of August 31, 2026; agentic-commerce-readiness states Shopify's conditions for agentic checkout in ChatGPT. Sources added for each.
@@ -9258,7 +9259,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.284.0",
+    "version": "3.284.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9580,7 +9581,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.284.0",
+  "version": "3.284.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"

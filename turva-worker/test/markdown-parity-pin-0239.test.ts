@@ -151,9 +151,12 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // time, CodeQL alert 8 of that repository); every verdict is the same as in 0.2.45.
 // 2026-12-02: the pin moved from 0.2.46 to 0.2.47, the package's share of the Antigravity security audit fixes
 // (Tek-944). Every page of the site still passes its own check with no finding (test/markdown-parity.test.ts).
-test("pin 0.2.47: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.47");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.47");
+// 2026-12-06: the pin moved from 0.2.47 to 0.2.52, the package's share of the Antigravity Cloudflare security round
+// fixes (Tek-954): 0.2.50 masking and limits, 0.2.51 browser-faithful HTML reading, 0.2.52 follow-ups. Every page of the
+// site still passes its own check with no finding (test/markdown-parity.test.ts).
+test("pin 0.2.52: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.52");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.52");
 });
 
 // markdown-parity-check 0.2.43 reads the text of a report like a link target, so an address with a backslash domain in a
