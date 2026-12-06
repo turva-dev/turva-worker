@@ -154,9 +154,13 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // 2026-12-06: the pin moved from 0.2.47 to 0.2.52, the package's share of the Antigravity Cloudflare security round
 // fixes (Tek-954): 0.2.50 masking and limits, 0.2.51 browser-faithful HTML reading, 0.2.52 follow-ups. Every page of the
 // site still passes its own check with no finding (test/markdown-parity.test.ts).
-test("pin 0.2.52: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.52");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.52");
+// 2026-12-06: the pin moved from 0.2.52 to 0.2.54 (Tek-961): 0.2.53 and 0.2.54 read more HTML shapes by the browser's
+// tree-building rules, and 0.2.54 stops parsing a deeply nested page once no later tag can bring it back under the depth
+// limit. Every page of the site still passes its own check
+// with no finding (test/markdown-parity.test.ts).
+test("pin 0.2.54: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.54");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.54");
 });
 
 // markdown-parity-check 0.2.43 reads the text of a report like a link target, so an address with a backslash domain in a
