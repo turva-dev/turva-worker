@@ -1,5 +1,7 @@
 name: ci
-on: [push, pull_request]
+# workflow_dispatch lets a maintainer start the run by hand: on 2026-12-07 a push run of
+# v3.286.0 ended in a GitHub-side startup failure, which offers no re-run.
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
