@@ -226,13 +226,13 @@ test("the article frame sits outside <main>: back link, frame dates and next ste
   assert.ok(gm.includes("<h1>llms.txt explained</h1>"), "the guide's main holds the article");
   for (const frame of ['class="crumb"', "Sources checked", 'class="next"']) assert.ok(!gm.includes(frame), "not inside the guide's main: " + frame);
   // 2026-11-22 (3.260.6): the guide's page head names the author before the checked date, as the blog byline does.
-  assert.match(guide, /<div class="pagehead">\n<p class="crumb"><a href="\/guides">&#8249; all guides<\/a><\/p>\n<p class="date"><a href="\/company">Erik Rekola<\/a> &middot; Sources checked <time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time><\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "back link and checked date in the page head");
+  assert.match(guide, /<div class="pagehead" role="region" aria-label="Article details">\n<p class="crumb"><a href="\/guides">&#8249; all guides<\/a><\/p>\n<p class="date"><a href="\/company">Erik Rekola<\/a> &middot; Sources checked <time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time><\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "back link and checked date in the page head");
   assert.match(guide, /<\/main>\n<div class="pagefoot"><aside class="next"><p>/, "the next step follows main");
   const post = await (await get("/blog/html-and-markdown-can-disagree")).text();
   const pm = mainOf(post);
   for (const frame of ['class="crumb"', "Erik Rekola"]) assert.ok(!pm.includes(frame), "not inside the post's main: " + frame);
   assert.match(pm, /<h1>HTML and Markdown can disagree<\/h1>\n<p class="date">2026-09-12<\/p>/, "the twin's bare date line stays under the H1 as the twin has it");
-  assert.match(post, /<div class="pagehead">\n<p class="crumb"><a href="\/blog">&#8249; all posts<\/a><\/p>\n<p class="date"><a href="\/company">Erik Rekola<\/a>(?: &middot; updated <time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time>)?<\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "the author is in the page head");
+  assert.match(post, /<div class="pagehead" role="region" aria-label="Article details">\n<p class="crumb"><a href="\/blog">&#8249; all posts<\/a><\/p>\n<p class="date"><a href="\/company">Erik Rekola<\/a>(?: &middot; updated <time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time>)?<\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "the author is in the page head");
   // Tek-805 (2026-11-11): a post closes with one next step outside main, as a guide does.
   assert.ok(!pm.includes('class="next"'), "not inside the post's main: the next step");
   assert.match(post, /<\/main>\n<div class="pagefoot"><aside class="next"><p>Need this checked on your own site\? <a class="btn-ghost" href="\/agent-readiness-audit">/, "the next step follows the post's main");

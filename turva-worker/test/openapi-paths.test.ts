@@ -114,7 +114,9 @@ test("openapi paths: both checks fail on an in-memory copy of the spec that was 
 // answers with 405 or a 5xx passed, and a templated path passed on any JSON 404. Now a 405 and a 5xx are rejected, and a
 // JSON 404 for a templated path is accepted only for the A2A task routes and the ACP checkout session routes, where a
 // task or session that does not exist is the documented answer.
-test("openapi paths (K40): check (a) also rejects a 405, a 5xx and a JSON 404 outside the documented templated routes", async () => {
+// The helper also rejects a status of 500 or more, but no case below feeds it one, so the title names only the two
+// rejections that the assertions exercise (R4/n23 of the 2026-12-07 outside read).
+test("openapi paths (K40): check (a) also rejects a 405 and a JSON 404 outside the documented templated routes", async () => {
   const invented: Spec = { paths: {
     "/v1/zzz-invented": { get: {}, post: {} },
     "/v1/zzz-invented/{id}": { get: {} }

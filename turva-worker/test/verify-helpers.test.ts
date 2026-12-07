@@ -61,8 +61,9 @@ test("WL-25: a date that appears only in the other claim's sentence is not borro
 
 const SERVICES = [{ id: "audit", name: "Audit" }, { id: "shopify", name: "Shopify agent storefront check" }];
 
-test("WL-26: the required service must be the exact service name, not any other service", () => {
-  assert.equal(homeRequiresMatches(SERVICES, "audit", "Audit"), true);
+test("WL-26 (K16): the required service must be the exact service id, not the display name or any other service", () => {
+  assert.equal(homeRequiresMatches(SERVICES, "audit", "audit"), true);
+  assert.equal(homeRequiresMatches(SERVICES, "audit", "Audit"), false);
   assert.equal(homeRequiresMatches(SERVICES, "audit", "Shopify agent storefront check"), false);
   assert.equal(homeRequiresMatches(SERVICES, "audit", "Implementation"), false);
   assert.equal(homeRequiresMatches(SERVICES, "unknown", "Audit"), false);

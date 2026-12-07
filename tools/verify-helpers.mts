@@ -41,15 +41,17 @@ export function readmeMeasurementDates(readme: string): { scannerDate: string | 
   return { scannerDate: sc ? sc[1] : null, securityDate: se ? se[2] : null, securityLine: se ? se[1] : '' };
 }
 
-// WL-26. HOME_JSON names the required service by its name ("Audit"), facts.json by its id
-// ("audit"). The id is mapped to the name through facts.services and compared exactly, so a
-// different existing service no longer passes as "a non-empty string".
+// WL-26, changed by K16 (2026-12-07, R9/n9 and R9/n10). HOME_JSON used to name the required service by its
+// name ("Audit") while facts.json, OpenAPI, the WebMCP tool and turva-mcp all use the id ("audit"), so one
+// machine-readable surface spelled the same field a second way. HOME_JSON now carries the id and the id is
+// compared exactly: the id must name an existing service, and the display name or any other service no longer
+// passes as "a non-empty string".
 export function requiredServiceName(services: { id: string; name: string }[], requiresId: string): string | undefined {
   return (services.find((s) => s.id === requiresId) || { name: undefined }).name;
 }
 export function homeRequiresMatches(services: { id: string; name: string }[], requiresId: string, got: unknown): boolean {
   const want = requiredServiceName(services, requiresId);
-  return typeof want === 'string' && got === want;
+  return typeof want === 'string' && got === requiresId;
 }
 
 // WL-27. A canonical twin must answer 200 for the Markdown and 200 with an HTML content type
@@ -135,4 +137,107 @@ export function headersFileProblems(headersFile: string, workerSource: string): 
     if (!set.has(value)) problems.push(`${name}: public/_headers says "${shown(value)}", worker.ts says ${[...set].map((v) => '"' + shown(v) + '"').join(' or ')}`);
   }
   return { compared, problems };
+}
+
+// K20 (OpenAI December 4 outside read, R9/n1 and R9/n2). facts.json `services` lists what an agent can buy on
+// its own, and an add-on with a `requires` field is the only thing that may be tied to another service. A page
+// sentence that makes one standalone service a hard prerequisite of another contradicts that list, and no gate
+// compared the two: the services page said "The audit comes first" and "I need the audit baseline" while the
+// catalog sold Implementation and Advisory on their own.
+// VOCABULARY, named so the limits are visible. Prose cannot be measured completely; this reads five forms, each
+// built from a facts.json service name N (case-insensitive, an optional article and the word turva before it):
+//   "N comes first", "I need the N", "requires the N", "only after the N", "sold|bought|available|started only
+//   with|after the N".
+// A sentence that carries a softener (recommend, usually, typically, normally, generally, often, suggest, can
+// start, may start) is a recommendation and passes. A line that mentions an add-on is exempt, because the add-on
+// is where the prerequisite is meant (the 499 euro fix list is "sold only with the audit"). A prerequisite said in
+// other words, for example "you must first buy an audit", is NOT read. Second half: every add-on with `requires`
+// must be named on the page, by one of its aliases, in a line that also names the required service in a
+// prerequisite form (only with, add-on to, requires, together with, after the report). The aliases are passed in
+// because the page says "correction add-on" for "Audit fix implementation".
+export function servicePrerequisiteProblems(
+  twin: string,
+  services: { id: string; name: string }[],
+  addOns: { id: string; name: string; requires: string }[],
+  aliases: Record<string, string[]>,
+  requireAddOnStatements: boolean,
+): { sentencesRead: number; problems: string[] } {
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const art = '(?:the |an? |your |our )?(?:turva )?';
+  const forms = (n: string) => [
+    new RegExp(`\\b${art}${esc(n)} comes first\\b`, 'i'),
+    new RegExp(`\\bI need (?:the|an?) (?:turva )?${esc(n)}\\b`, 'i'),
+    new RegExp(`\\brequires? (?:the|an?|your) (?:turva )?${esc(n)}\\b`, 'i'),
+    new RegExp(`\\bonly after (?:the|an?|your) (?:turva )?${esc(n)}\\b`, 'i'),
+    new RegExp(`\\b(?:sold|bought|available|started) only (?:with|after) ${art}${esc(n)}\\b`, 'i'),
+  ];
+  const standalone = services.map((s) => s.name.toLowerCase());
+  const softener = /\b(?:recommend\w*|usually|typically|normally|generally|often|suggest\w*|can start|may start)\b/i;
+  const problems: string[] = [];
+  let sentencesRead = 0;
+  for (const line of twin.split(/\r?\n/)) {
+    if (!line.trim() || /add-on/i.test(line)) continue;
+    for (const sentence of line.split(/(?<=[.!?])\s+/)) {
+      sentencesRead++;
+      if (softener.test(sentence)) continue;
+      for (const n of standalone) {
+        if (forms(n).some((re) => re.test(sentence))) problems.push(`"${sentence.trim().slice(0, 110)}" makes the ${n} a hard prerequisite, but facts.json sells it on its own`);
+      }
+    }
+  }
+  if (requireAddOnStatements) {
+    for (const a of addOns) {
+      const required = (services.find((s) => s.id === a.requires) || { name: a.requires }).name.toLowerCase();
+      const names = [a.name, ...(aliases[a.id] || [])].map((x) => x.toLowerCase());
+      const prereq = new RegExp(`(?:only with|add-on to|requires?|together with|after the report|follows).{0,60}\\b${esc(required)}\\b|\\b${esc(required)}\\b.{0,60}(?:only with|requires?)`, 'i');
+      const hit = twin.split(/\r?\n/).some((l) => names.some((n) => l.toLowerCase().includes(n)) && prereq.test(l));
+      if (!hit) problems.push(`add-on ${a.id} requires ${a.requires} in facts.json, but no page line names it with that prerequisite`);
+    }
+  }
+  return { sentencesRead, problems };
+}
+
+// K16 (R9/n8 and R9/n11). Two machine-readable facts that the surfaces must say the same way: the "P1D" response
+// time always travels with its business-day note (AP2 and MPP did, the registration record did not), and every
+// Audit price item that lists a unit also lists the two-week delivery counted from the agreed written kickoff
+// (AP2, MPP and the server card did, the UCP profile did not). It reads object literals written on one line as
+// `{ "name": "Audit", "price": N, "unit": "fixed"` and `"typical_response_time": "P1D"` followed by the note on
+// the next line; a surface written in another shape is not read, and `read` lets the caller fail a read that
+// found nothing.
+export function machineSurfaceProblems(workerSource: string): { auditItems: number; p1d: number; problems: string[] } {
+  const problems: string[] = [];
+  let auditItems = 0;
+  let p1d = 0;
+  const lines = workerSource.split(/\r?\n/);
+  lines.forEach((line, i) => {
+    if (/\{ "name": "Audit", "price": \d+, "unit": "fixed"/.test(line)) {
+      auditItems++;
+      if (!/"duration": "2 weeks", "duration_from": "agreed written kickoff"/.test(line)) problems.push(`worker.ts:${i + 1}: an Audit price item without the two-week delivery from the agreed written kickoff`);
+    }
+    if (/^\s*"typical_response_time": "P1D"/.test(line)) {
+      p1d++;
+      const own = /"typical_response_time_note": "One business day, Monday to Friday; not calendar days\."/;
+      if (!own.test(line) && !own.test(lines[i + 1] || '')) problems.push(`worker.ts:${i + 1}: typical_response_time P1D without its business-day note`);
+    }
+  });
+  return { auditItems, p1d, problems };
+}
+
+// K1 and K16 (same read). Every line that states the Advisory price must also carry the first-month exit, because
+// a payment link or an agent offer that names 3,000 euros and the three month minimum alone hides the term the
+// services page gives. A line counts as an Advisory price line when it holds the monthly price (3,000 or 3000,
+// at the facts.json value) and the word advisory or retainer. The check reads one line at a time, so a price in
+// a heading whose next paragraph carries the exit is not read (the services page heading is such a line and has
+// no word advisory). Pass the price from facts.json; `read` is returned so the caller can fail a read that
+// found nothing.
+export function advisoryExitProblems(workerSource: string, price: number): { read: number; problems: string[] } {
+  const figure = new RegExp(`(?<![\\d,.])(?:${Math.floor(price / 1000)},${String(price % 1000).padStart(3, '0')}|${price})(?![\\d])`);
+  const problems: string[] = [];
+  let read = 0;
+  workerSource.split(/\r?\n/).forEach((line, i) => {
+    if (!figure.test(line) || !/advisory|retainer/i.test(line)) return;
+    read++;
+    if (!/first month/i.test(line)) problems.push(`worker.ts:${i + 1}: ${line.trim().slice(0, 90)}`);
+  });
+  return { read, problems };
 }

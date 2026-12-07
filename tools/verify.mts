@@ -32,7 +32,7 @@ import * as nodeModule from 'node:module';
 import { dirname, join } from 'node:path';
 import {
   scopeListsAgree, readmeMeasurementDates, homeRequiresMatches, requiredServiceName, markdownTwinProblem,
-  htmlTwinProblem, jwkToEd25519Key, isRealIsoDate, headersFileProblems,
+  htmlTwinProblem, jwkToEd25519Key, isRealIsoDate, headersFileProblems, servicePrerequisiteProblems, advisoryExitProblems, machineSurfaceProblems,
 } from './verify-helpers.mts';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -1050,6 +1050,38 @@ console.log('\nSecurity headers copy (public/_headers)');
   check(hdr.problems.length === 0, `public/_headers agrees with applySecurityHeaders in worker.ts on every header both set${hdr.problems.length ? ' :: ' + hdr.problems.join('; ') : ''}`);
 }
 
+console.log('\nService prerequisites and the Advisory first-month exit');
+// K20 and K1 (OpenAI December 4 outside read, 2026-12-07). facts.json `services` lists what can be bought on
+// its own, so a page sentence that makes one of them a hard prerequisite of another contradicts it, and every line
+// that states the Advisory price must carry the first-month exit. The vocabulary and its limits are named in
+// verify-helpers.mts (servicePrerequisiteProblems, advisoryExitProblems). The services page and the home page are
+// read from their PAGE_MARKDOWN twins; the add-on statements are required on the services page only.
+{
+  const pmAll = src.worker.text.slice(src.worker.text.indexOf('const PAGE_MARKDOWN = {'), src.worker.text.indexOf('\nconst PRIMARY_PATHS'));
+  const keyAts = [...pmAll.matchAll(/\n  "(\/[a-z0-9/.-]*)": `/g)].map((m) => ({ key: m[1], at: m.index as number }));
+  const twinOf = (key: string) => {
+    const i = keyAts.findIndex((k) => k.key === key);
+    return i < 0 ? '' : pmAll.slice(keyAts[i].at, i + 1 < keyAts.length ? keyAts[i + 1].at : pmAll.length);
+  };
+  const aliases: Record<string, string[]> = { 'audit-fixes': ['correction add-on'], 'active-security-testing': ['active security testing'] };
+  const addOns = [...(facts.bundledImplementation || []), ...(facts.quotedAddOns || [])];
+  const svc = twinOf('/services');
+  const home = twinOf('/');
+  check(svc.length > 5000 && home.length > 1000, `the services twin and the home twin were located (${svc.length} and ${home.length} characters)`);
+  const sp = servicePrerequisiteProblems(svc, facts.services || [], addOns, aliases, true);
+  check(sp.sentencesRead > 100, `the services twin was read sentence by sentence (${sp.sentencesRead})`);
+  check(sp.problems.length === 0, `/services makes no standalone service a hard prerequisite and states every add-on's prerequisite${sp.problems.length ? ' :: ' + sp.problems.join(' | ') : ''}`);
+  const hp = servicePrerequisiteProblems(home, facts.services || [], addOns, aliases, false);
+  check(hp.sentencesRead > 20, `the home twin was read sentence by sentence (${hp.sentencesRead})`);
+  check(hp.problems.length === 0, `the home page makes no standalone service a hard prerequisite${hp.problems.length ? ' :: ' + hp.problems.join(' | ') : ''}`);
+  const ax = advisoryExitProblems(src.worker.text, facts.prices.advisory);
+  check(ax.read >= 8, `lines that state the Advisory price were read in worker.ts (${ax.read})`);
+  const ms = machineSurfaceProblems(src.worker.text);
+  check(ms.auditItems >= 3 && ms.p1d >= 3, `machine-surface items were read (${ms.auditItems} Audit price items, ${ms.p1d} P1D response times)`);
+  check(ms.problems.length === 0, `every Audit price item carries its two-week delivery and every P1D its business-day note${ms.problems.length ? ' :: ' + ms.problems.join(' | ') : ''}`);
+  check(ax.problems.length === 0, `every line that states the Advisory price also states the first-month exit, the blog post that links the payment page included${ax.problems.length ? ' :: ' + ax.problems.join(' | ') : ''}`);
+}
+
 console.log('\nPricing');
 // Fixed 2026-08-16 (round 12, finding B4-14, surface B2-07). Three keys were hardcoded here
 // while facts.json's services table names FOUR priceKey rows: shopify was never checked on
@@ -1162,7 +1194,7 @@ console.log('\nBundled implementation add-ons (Tek-317)');
     check(got.soldSeparately === false, `HOME_JSON ${x.name} says it is not sold separately (saw ${JSON.stringify(got.soldSeparately)})`);
     check(typeof got.requires === 'string' && got.requires.trim(), `HOME_JSON ${x.name} names what it requires (saw ${JSON.stringify(got.requires)})`);
     // WL-26: not only a non-empty string, exactly the name of the service facts.json says it requires.
-    check(homeRequiresMatches(facts.services || [], x.requires, got.requires), `HOME_JSON ${x.name} requires exactly ${JSON.stringify(requiredServiceName(facts.services || [], x.requires))} (saw ${JSON.stringify(got.requires)})`);
+    check(homeRequiresMatches(facts.services || [], x.requires, got.requires), `HOME_JSON ${x.name} requires exactly the service id ${JSON.stringify(x.requires)} (saw ${JSON.stringify(got.requires)})`);
     // G2-3 (round 19): scope was declared and type-checked in facts.json but never
     // compared to what HOME_JSON actually states, so the two could read differently
     // with no red check anywhere.
@@ -1203,7 +1235,7 @@ console.log('\nBundled implementation add-ons (Tek-317)');
         `HOME_JSON ${x.name} is on request and carries no numeric price (saw pricing ${JSON.stringify(got.pricing)}, price ${JSON.stringify(got.price)})`);
       check(got.soldSeparately === false, `HOME_JSON ${x.name} says it is not sold separately (saw ${JSON.stringify(got.soldSeparately)})`);
       check(homeRequiresMatches(facts.services || [], x.requires, got.requires),
-        `HOME_JSON ${x.name} requires exactly ${JSON.stringify(requiredServiceName(facts.services || [], x.requires))} (saw ${JSON.stringify(got.requires)})`);
+        `HOME_JSON ${x.name} requires exactly the service id ${JSON.stringify(x.requires)} (saw ${JSON.stringify(got.requires)})`);
       check(got.scope === x.scope, `HOME_JSON ${x.name} scope matches facts.json (facts: ${JSON.stringify(x.scope)}, saw ${JSON.stringify(got.scope)})`);
       check(got.url === x.url, `HOME_JSON ${x.name} url matches facts.json (facts: ${JSON.stringify(x.url)}, saw ${JSON.stringify(got.url)})`);
     }
@@ -4205,7 +4237,9 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
     // formality: measured 2026-08-01, a get_services call sent without the revision
     // envelope lands on the SDK compatibility lane and returns the same 2486 bytes with a
     // 200 and no resultType. A gate that only read the payload would pass while measuring
-    // a lane this server no longer claims to serve.
+    // the SDK compatibility lane. That lane is not gone: the legacy lane at the same endpoint still serves
+    // 2025-era clients, so the gate has to read the discriminator to know which lane it measured (R4/n32 of the
+    // 2026-12-07 outside read).
     // get_page is the one tool with an argument, so it is called with the path of the site's own index.
     const TOOL_ARGUMENTS: Record<string, object> = { get_page: { path: '/llms.txt' } };
     const callTool = async (name: string) => {

@@ -79,7 +79,10 @@ test("pin 0.2.39: a link target of exactly 8192 characters is compared, not refu
   assert.ok(r.report.summary.result === "pass" || r.report.summary.result === "fail", r.report.summary.result);
 });
 
-test("pin 0.2.39: an invalid selector is the branch `^Invalid selector`: field selector, the fixed sentence, the value apart", async () => {
+// `div[` is refused earlier, by the site's own selector shape parser (css-what throws on it), so this case does not
+// reach the package branch `^Invalid selector`. It pins the answer a visitor gets, which is the same either way
+// (R4/n24 of the 2026-12-07 outside read).
+test("pin 0.2.39: an unparsable selector answers 422 on the selector field with the fixed sentence and the value apart", async () => {
   const r = await checker(html("https://turva.dev/x"), md("https://turva.dev/x"))({ url: PAGE, selector: "div[" });
   assert.equal(r.status, 422);
   assert.equal(r.field, "selector");
