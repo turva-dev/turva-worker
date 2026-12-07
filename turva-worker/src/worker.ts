@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.286.0 - ten sourced guide sections from the OpenAI December 4 outside read, wave 4 (2026-12-07): the Search Console generative AI control and report (seo-vs-agent-readiness), Bing AI Performance in preview (measurement-led-agent-readiness), training and grounding preferences from Microsoft, Google, the IETF aipref drafts and TDMRep (sitemaps-and-robots-for-agents), Agent Skills Discovery with a table row (well-known-for-agents), OpenAPI operation descriptions for AI clients (agents-json), the official MCP Registry (mcp-server-card), the Payment HTTP authentication scheme with both sources' dates named (x402-agent-payments), and the OpenAI product feed, Merchant Center conversational attributes and Shopify Catalog (agentic-commerce-readiness), each with its Sources lines. Wrangler 4.171.1 in the dev tree.
 // turva.dev worker v3.285.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.54 to 0.2.56 (2026-12-07): 0.2.55 reads more HTML shapes by the browser's tree-building rules (svg, math, noscript, template and the end tags of formatting elements across Markdown list items), and 0.2.56 changes only the package's README and comments. Every page of the site still passes its own check with no finding. No page text changed.
 // turva.dev worker v3.285.0 - fixes from the fourth December outside read (2026-12-07): /services treats the audit as the usual first step instead of a prerequisite for implementation days and advisory, and advisory accepts the client's own measured baseline; every advisory price line, the commerce post, the x402 offer and the services card text state the first-month exit; the parity tool page says the hosted page runs a pinned release and names the hosted selector refusals; OpenAPI lists the parity check's 400 and 422 cases and its JSON and HTML 500 bodies and describes the stateless ACP cancel; the A2A card drops text/plain output; the article details block is a labelled region; the badge texts name isitagentready.com; wording fixes in guides, FAQs and posts with dated correction notes; the MCP server card names MCP 1.15.17, whose get_services names and deliverables now match the site. verify gains the prerequisite, first-month exit and machine-surface checks.
 // turva.dev worker v3.284.3 - the Content-Security-Policy of an HTML page narrows media-src from 'self' https: data: to 'self' (2026-12-07): no page plays audio or video, so the open https: source only widened what an injected tag could load, and internet.nl flagged it. css-what moves from 8.0.0 to 8.1.0 (Dependabot PR 7), the parser the hosted parity check's selector gate and css-select read; 8.1.0 parses nested pseudo-classes without recursion. No page text changed.
@@ -7387,6 +7388,12 @@ The draft extension specification says that a client MUST NOT treat a card's con
 
 Information with no runtime equivalent, such as extension information, falls under a separate rule. A client may rely on it for a security decision only if the card came over HTTPS from the remote's own origin, with no redirect elsewhere. Cards from another origin or inline in a catalog entry do not qualify.
 
+## Publishing to the official MCP Registry
+
+The official MCP Registry stores metadata about publicly accessible MCP servers and does not hold the servers themselves. Its [about page](https://modelcontextprotocol.io/registry/about) says the registry is in preview and that breaking changes or data resets may occur before general availability.
+
+A published \`server.json\` needs \`name\`, \`description\` and \`version\` under the [2025-12-11 schema](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json), and each package entry needs \`registryType\`, \`identifier\` and \`transport\`. Server names use a reverse DNS format, such as \`io.github.username/server\` or \`com.example/server\`, and publishers prove they own that namespace through GitHub, DNS or HTTP challenges. For npm, the [package types page](https://modelcontextprotocol.io/registry/package-types) requires \`mcpName\` in \`package.json\` to match the server name. The [remote servers page](https://modelcontextprotocol.io/registry/remote-servers) says a server with only \`remotes\` does not need a \`packages\` entry, and that the registry verifies the namespace but not that the publisher controls the remote URL. Remotes should use Streamable HTTP, and the page calls the SSE transport deprecated.
+
 ## How it fits with other discovery files
 
 A server card is discovery metadata that a well-known catalog, for example an AI Catalog, can point to. Other discovery files include an API catalog, an OpenAPI description and OAuth authorization-server metadata. Each removes a guess. The card answers which MCP server a site runs and how to reach it. The API catalog answers what endpoints exist. OAuth authorization-server metadata answers where the authorization endpoints are.
@@ -7429,6 +7436,10 @@ The isitagentready.com scanner asks for a card at /.well-known/mcp/server-card.j
 - [SEP-2127 as accepted, with Final status](https://modelcontextprotocol.io/seps/2127-mcp-server-cards)
 - [MCP architecture overview](https://modelcontextprotocol.io/docs/learn/architecture)
 - [MCP DNS discovery, individual Internet-Draft](https://datatracker.ietf.org/doc/html/draft-morrison-mcp-dns-discovery-10)
+- [MCP Registry about page](https://modelcontextprotocol.io/registry/about)
+- [MCP Registry package types](https://modelcontextprotocol.io/registry/package-types)
+- [MCP Registry remote servers](https://modelcontextprotocol.io/registry/remote-servers)
+- [server.json schema, 2025-12-11](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json)
 
 ## Related
 
@@ -7452,6 +7463,14 @@ Most sites expose actions only through a human interface, a form or a checkout f
 ## Example
 
 A minimal agents.json entry names an action, such as checking an order status, and points to the operation in an OpenAPI description that performs it. The endpoint and method, and the authentication scheme the endpoint expects, come from that description. The file describes the shape of the call. It does not perform any authorization itself and does not replace the checks the endpoint runs when the call actually arrives.
+
+## Describing operations for AI clients
+
+The [OpenAPI specification index](https://spec.openapis.org/oas/) lists version 3.2.1 as the latest release, and that version is dated 10 September 2026. In the Operation Object, \`operationId\` must be unique among all operations in the API and is case-sensitive, and tools may use it to identify an operation. The \`summary\` field is a short summary of what the operation does, and the \`description\` field is a verbose explanation of its behavior, in which CommonMark may be used.
+
+For GPT Actions, OpenAI's [getting-started page](https://developers.openai.com/api/docs/actions/getting-started) says ChatGPT uses the schema names and descriptions to understand which API action should be called and which parameter should be used. The [production page](https://developers.openai.com/api/docs/actions/production) lists limits that are subject to change: 300 characters for each endpoint description or summary and 700 characters for each parameter description. It also says descriptions should not prescribe specific triggers. OpenAI's [retirement FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq) gives 11 December 2026 as the retirement date for custom GPTs, and 28 February 2027 for FedRAMP workspaces and affected Enterprise workspaces with a qualifying, approved deferral. It says custom actions do not transfer through the migration workflow and that rebuilding the connection may require a custom MCP server.
+
+For function calling, OpenAI's [guide](https://developers.openai.com/api/docs/guides/function-calling) asks for the purpose of each function and parameter, and notes that function definitions are billed as input tokens. Anthropic's [tool definition guide](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) suggests at least 3 to 4 sentences for each tool description.
 
 ## Alternatives
 
@@ -7481,6 +7500,13 @@ No. llms.txt tells an agent what the site contains and agents.json describes the
 
 - [agents.json specification repository](https://github.com/wild-card-ai/agents-json)
 - [Well-known URIs, RFC 8615](https://www.rfc-editor.org/rfc/rfc8615.html)
+- [OpenAPI Specification v3.2.1](https://spec.openapis.org/oas/v3.2.1.html)
+- [OpenAPI specification versions](https://spec.openapis.org/oas/)
+- [OpenAI, Getting started with GPT Actions](https://developers.openai.com/api/docs/actions/getting-started)
+- [OpenAI, GPT Actions production notes](https://developers.openai.com/api/docs/actions/production)
+- [OpenAI, Custom GPT retirement and migration FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq)
+- [OpenAI, Function calling guide](https://developers.openai.com/api/docs/guides/function-calling)
+- [Anthropic, Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools)
 
 ## Related
 
@@ -7508,6 +7534,12 @@ When an agent requests a resource that requires payment, the server responds wit
 x402 belongs to a small family of agent payment standards, and its relationship to AP2 is worth stating precisely. They are separate specifications. AP2 defines the mandates that authorize a payment and the receipts that record whether it was accepted. x402 defines an HTTP 402 payment flow, and a separate extension, a2a-x402, defines a corresponding payment flow in A2A messages.
 
 As of September 2026 the AP2 project ships x402 scenarios among its own [samples](https://github.com/google-agentic-commerce/AP2/tree/main/code/samples/python/scenarios/a2a/human-present/x402), and the [a2a-x402 extension](https://github.com/google-agentic-commerce/a2a-x402) carries its own specification. A site therefore treats them as protocols it may support side by side, not as one finished stack.
+
+## The "Payment" HTTP authentication scheme
+
+The "Payment" HTTP Authentication Scheme is an individual Internet-Draft, \`draft-httpauth-payment-01\`, by authors at Tempo Labs and Stripe. The [IETF datatracker](https://datatracker.ietf.org/doc/draft-httpauth-payment/) lists it as an active individual draft that is not endorsed by the IETF and has no formal standing in the IETF standards process. It gives revision 01 a publication date of 9 September 2026 and an expiry of 13 March 2027. The copy at [paymentauth.org](https://paymentauth.org/draft-httpauth-payment-01.html) names the same revision with 4 December 2026 and 7 June 2027. Because the two sources differ, cite the one you read.
+
+In the draft, a server answers with 402 Payment Required and a \`WWW-Authenticate: Payment\` challenge, the client retries with an \`Authorization: Payment\` credential, and the server can reply with a \`Payment-Receipt\` header. The draft is payment-method agnostic and leaves specific methods to separate specifications. The [MPP documentation](https://mpp.dev/overview) describes the Machine Payments Protocol as co-authored by Tempo and Stripe and points to this draft as its normative core. It is a separate design from x402, and an Internet-Draft can be replaced at any time.
 
 ## Declaration, acceptance and settlement are different states
 
@@ -7552,6 +7584,10 @@ Checkout is one stopping point. A payment surface that the site verifies and set
 - [x402 repository](https://github.com/x402-foundation/x402)
 - [a2a-x402 extension](https://github.com/google-agentic-commerce/a2a-x402)
 - [Agent Payments Protocol (AP2) repository](https://github.com/google-agentic-commerce/AP2)
+- [The "Payment" HTTP Authentication Scheme, IETF datatracker](https://datatracker.ietf.org/doc/draft-httpauth-payment/)
+- [draft-httpauth-payment-01, IETF datatracker HTML](https://datatracker.ietf.org/doc/html/draft-httpauth-payment-01)
+- [draft-httpauth-payment-01, paymentauth.org copy](https://paymentauth.org/draft-httpauth-payment-01.html)
+- [Machine Payments Protocol overview](https://mpp.dev/overview)
 
 ## Related
 
@@ -7654,6 +7690,12 @@ Indexing and search match are the classic SEO pair, and they are the input Googl
 
 That connection does not extend to source citation from an assistant that retrieves outside a search index. On my working assumption, that depends on whether the model can read the content cleanly and confirm it elsewhere. Nor does it extend to API action, which depends on callable interfaces that classic SEO does not cover.
 
+## What the Search Console control and report show
+
+The Search generative AI control sits under Settings > Search generative AI in Search Console and covers AI Overviews, AI Mode and generative AI features in Google Discover. A property can include or exclude its links and content, or inherit the choice from its parent property. Google says an exclusion takes effect within 1 to 2 days after the control goes live, though some content may take longer because of caching and propagation. Google also says the control is not a ranking or inclusion signal for other parts of Search and does not affect AI training. To limit training of the models behind those features, it points to Google-Extended.
+
+The [generative AI performance report](https://support.google.com/webmasters/answer/16984139?hl=en) for Search covers AI Overviews and AI Mode and reports clicks, impressions and CTR by page, country, date and device. It leaves out Search Labs experiments and the Gemini app. Two results from one site in the same feature count as one impression in the chart total, and the table keeps the 1,000-row limit of the Search performance report. A property that has not received enough impressions may not see the report. Google [announced the reports on 3 June 2026](https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports?hl=en) and [added clicks and CTR on 1 December 2026](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights?hl=en).
+
 ## Where agent-readiness fits
 
 As more people ask assistants as well as typing queries, ranking is not the only question. Whether the model can read the site cleanly and is willing to cite it matters too. That depends on the discovery and content surface as well as on search relevance. A site that wants all four outcomes has to work on both sides. Keyword work does less for the agent-readiness side, source citation and API action, because that side also depends on access and callable interfaces.
@@ -7681,6 +7723,8 @@ Yes. A search engine ranks a page on relevance to a query. An agent needs to rea
 - [Search Console Help, Search generative AI control](https://support.google.com/webmasters/answer/16908024?hl=en)
 - [Search Console Help, Generative AI performance report (Search)](https://support.google.com/webmasters/answer/16984139?hl=en)
 - [Bing Webmaster Blog, Introducing AI Performance in Bing Webmaster Tools Public Preview](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/)
+- [Google Search Central Blog, Introducing Search Generative AI performance reports in Search Console](https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports?hl=en)
+- [Google Search Central Blog, Deeper insights into your Search generative AI and property group performance in Search Console](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights?hl=en)
 - [isitagentready.com](https://isitagentready.com/)
 
 ## Related
@@ -7775,6 +7819,7 @@ The /.well-known directory is a standard place at the root of a site where clien
 | /.well-known/oauth-authorization-server | Lists authorization-server endpoints and supported client authentication methods | OAuth discovery, RFC 8414 |
 | /.well-known/security.txt | States where to report a security problem | RFC 9116 |
 | /.well-known/mcp/server-card.json | Describes an MCP server and how to reach it | Convention the isitagentready.com scanner checks, not yet standardized |
+| /.well-known/agent-skills/index.json | Lists the agent skills a publisher offers, with a type, a URL and a SHA-256 digest for each | Draft in a Cloudflare GitHub repository, version 0.2.0, not yet standardized |
 | /.well-known/x402, /.well-known/mpp, /.well-known/ap2 | Payment and agent-payment manifests: how a service advertises its payment offers, while the runtime payment challenge remains the authoritative source of terms | As of November 2026, /.well-known/x402 is described in an individual IETF Internet-Draft. MPP's discovery documentation names /openapi.json with x-payment-info, not a well-known path. AP2 v0.1 declares itself in the A2A Agent Card and v0.2 no longer defines that extension. turva.dev also serves /.well-known/mpp and /.well-known/ap2. |
 
 ## What each file establishes
@@ -7788,6 +7833,10 @@ A server card describes an MCP server and how to reach it, but it is not yet set
 The Server Card extension specification, accepted in October 2026 as SEP-2127 although its repository is still labeled experimental, instead recommends the MCP endpoint URL followed by /server-card. That specification expects a client to follow the URL a site's own catalog gives rather than assume a fixed well-known path.
 
 Treat the MCP card path as a convention, not as a ratified standard on the same footing as RFC 9727 or OAuth discovery.
+
+## Where skills discovery stands
+
+Agent Skills Discovery is a draft in a Cloudflare GitHub repository. Its README labels version 0.2.0 as Draft, published on 17 January 2026 and updated on 12 March 2026. It proposes registering \`agent-skills\` as a well-known URI suffix, with a JSON index at \`/.well-known/agent-skills/index.json\` that carries a top-level \`$schema\` field. Each entry requires a name, a type of \`skill-md\` or \`archive\`, a description, a URL and a SHA-256 digest. Version 0.2.0 renamed the earlier \`/.well-known/skills/\` path, and the repository has no tags, so treat the path and field names as subject to change.
 
 ## Why lookup beats crawling
 
@@ -7824,6 +7873,7 @@ Because it turns discovery into a lookup rather than a search. A client fetches 
 - [MPP discovery extension](https://mpp.dev/extensions/discovery)
 - [AP2 v0.1 A2A extension](https://github.com/google-agentic-commerce/AP2/blob/v0.1.0/docs/a2a-extension.md)
 - [AP2 specification](https://github.com/google-agentic-commerce/AP2)
+- [Agent Skills Discovery via Well-Known URIs, Cloudflare GitHub draft](https://github.com/cloudflare/agent-skills-discovery-rfc)
 
 ## Related
 
@@ -7991,6 +8041,12 @@ Asking a named assistant a buyer's question and recording the answer is a third 
 
 Some platforms also report to the site owner how its pages appear in their AI answers. Such a report is the platform's own count. AI Performance in Bing Webmaster Tools counts how often a site's pages are displayed as sources in answers on Microsoft's AI surfaces and select partner integrations. The generative AI performance report in Google Search Console counts the impressions and clicks from AI Overviews and AI Mode. Each report covers only the AI surfaces its platform names, over a period, and shows nothing about assistants outside them.
 
+## What Bing's AI Performance report adds in preview
+
+Microsoft describes the grounding queries in AI Performance as key phrases that the AI used when retrieving cited content, and says they are a sample of overall citation activity. On 16 June 2026 Microsoft added four capabilities in preview worldwide. Intents classifies grounding queries into categories including informational, commercial and navigational. Topics groups related grounding queries into thematic clusters. Citation Share is the percentage of citations attributed to a site out of all citations shown across all sites for the same grounding query, and Microsoft says it does not expose competitor domains, represent traffic share or assign quality scores. Compare overlays a previous period, for example the prior 30 days or custom dates.
+
+On 13 October 2026 Microsoft announced Topics Portfolio as a beta, with one-, two- or three-month windows. It says topics with insufficient site presence or insufficient ecosystem activity are not shown, so smaller sites may not see the feature, and that opportunity-query citation volumes appear as ranges. Access needs a [Bing Webmaster Tools](https://blogs.bing.com/webmaster/2025/6/Start-Using-Bing-Webmaster-Tools-to-Improve-Your-Site-Visibility/) account and a verified site, and a site verified in Google Search Console can import its ownership.
+
 ## Recording the method and the date
 
 Each conclusion should say which of the three it rests on and when it was taken. This is the standard turva.dev applies to its own site. An audit reports the exact checks that pass or fail. Each failure comes with a concrete fix or the reason the gap is left open. A later scan is checked against the categories the report named.
@@ -8022,6 +8078,9 @@ A hand-filled checklist stays green after a deploy drops a header. A scan runs i
 - [isitagentready.com](https://isitagentready.com/)
 - [Bing Webmaster Blog, Introducing AI Performance in Bing Webmaster Tools Public Preview](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/)
 - [Search Console Help, Generative AI performance report (Search)](https://support.google.com/webmasters/answer/16984139?hl=en)
+- [Bing Webmaster Blog, New AI Visibility Insights in Bing Webmaster Tools: Intents, Topics, Citation Share, Compare](https://blogs.bing.com/search/2026/6/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare/)
+- [Bing Webmaster Blog, Introducing Topics Portfolio (Beta) in AI Performance](https://blogs.bing.com/webmaster/2026/10/introducing-topics-portfolio-beta-in-ai-performance/)
+- [Bing Webmaster Blog, Start Using Bing Webmaster Tools to Improve Your Site Visibility](https://blogs.bing.com/webmaster/2025/6/Start-Using-Bing-Webmaster-Tools-to-Improve-Your-Site-Visibility/)
 
 ## Related
 
@@ -8113,6 +8172,14 @@ A last-modified date is optional in the sitemaps protocol and still worth publis
 
 A Content-Signal directive is a stated preference, not an enforcement mechanism. The Content Signals documentation says some automated systems may ignore it. Publishing the directive tells a compliant client what is welcome. It does not stop a client that chooses not to read or honor it.
 
+## Training and grounding preferences
+
+Microsoft and Google now publish separate controls for AI training and for grounding, the use of a page as input when an answer is generated. Microsoft's announcement of 30 October 2026 sets training and grounding independently, and both default to Allow when a site publishes no applicable preference. AI Training can be set in robots.txt with a \`User-Agent: __usage_ai-training\` group and ordinary Allow and Disallow rules, or on a page with \`<meta name="Bingbot" content="ai-training:disallow">\` or the header \`X-Robots-Tag: Bingbot: ai-training:disallow\`. A page-level training setting overrides the robots.txt setting. AI Grounding is page-level only, with the values Allow, DisallowExtended and Disallow. DisallowExtended keeps grounding in Microsoft-operated experiences and excludes grounding services that Microsoft provides to third parties. An Allow setting does not override a robots.txt rule that blocks Bingbot. Microsoft says it starts honoring them as it crawls from 1 February 2027, and it asks sites that use NoArchive or NoCache to publish the new preferences before 1 March 2027 and, for grounding, to record a temporary preference in Bing Webmaster Tools.
+
+Google-Extended is the robots.txt token that controls training and non-Search grounding in Google generative AI products. The Search generative AI control in Search Console manages grounding in AI Overviews and AI Mode instead. On 30 October 2026 Google said that if a site opts out of training with the shared policy token and does not explicitly specify Google-Extended, it plans to treat that as Google-Extended disallowed. Google's announcement says it aims to support the shared token in 2027, and its Google-Extended page, last updated 24 November 2026, says early 2027.
+
+Google says its shared token builds on work from the IETF AI Preferences working group, whose drafts are not standards. Revision 08 of the vocabulary draft defines \`train-ai\`, \`ai-use\` and \`search\`, says an absent preference leaves the state unknown, and says its contents do not reflect working group consensus. Revision 05 of the attachment draft proposes a \`Content-Usage\` HTTP header field and robots.txt directive, for example \`Content-Usage: train-ai=n\`. A separate individual draft, revision 01, defines the \`__usage_ai-training\` token. TDMRep is a different mechanism: it reserves text and data mining rights with \`tdm-reservation\` set to 1 or 0, in \`/.well-known/tdmrep.json\`, an HTTP header or an HTML meta tag. It is a W3C Community Group final report of 2 February 2024 and is not on the W3C standards track.
+
 ## Checks to run
 
 Mistakes in these files rarely raise an error, so their cost is easy to miss. A robots.txt that blocks an AI crawler by accident stops a compliant crawler from fetching those pages and can keep them out of what it feeds. A stale sitemap hides new pages from an agent that relies on it alone. Even when the sitemap has not caught up, a page can still be found through an ordinary link.
@@ -8144,6 +8211,13 @@ Yes. robots.txt can name AI crawlers explicitly rather than treating every clien
 - [Content Signals](https://contentsignals.org/)
 - [OpenAI crawler and user-agent documentation](https://developers.openai.com/api/docs/bots)
 - [Google Search Central, Build and submit a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+- [Microsoft Bing Blog, preferences for AI training and grounding](https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/)
+- [Google Search Central Blog, supporting a shared AI training control](https://developers.google.com/search/blog/2026/10/ai-training-control)
+- [Google crawling infrastructure, Google-Extended](https://developers.google.com/crawling/docs/google-extended)
+- [IETF Internet-Draft, A Vocabulary For Expressing AI Usage Preferences, revision 08](https://datatracker.ietf.org/doc/html/draft-ietf-aipref-vocab-08)
+- [IETF Internet-Draft, Associating AI Usage Preferences with Content in HTTP, revision 05](https://datatracker.ietf.org/doc/html/draft-ietf-aipref-attach-05)
+- [IETF individual Internet-Draft, Machine-Readable Training Preference Signal, revision 01](https://datatracker.ietf.org/doc/html/draft-kelley-aipref-training-preference-signal-01)
+- [Text and Data Mining Reservation Protocol, W3C Community Group final report](https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240202/)
 
 ## Related
 
@@ -8440,6 +8514,24 @@ Checkout can use a commerce protocol alongside existing web checkout. OpenAI doc
 
 The discovery layer has a few standards, each with its own document. An A2A Agent Card describes the interface, AP2 authorizes agent payments, ACP carries the checkout, and x402 lets an agent meet a price with HTTP 402 and continue. A site needs only the ones its buyers' agents speak, declared where they look.
 
+## OpenAI's product feed for ChatGPT discovery
+
+OpenAI documents a file-upload product feed for sending catalog data to ChatGPT. The [feed reference](https://developers.openai.com/commerce/specs/file-upload/products) offers a Stable schema, which it expects to remain the supported path, and a Draft schema published for planning and feedback only. A feed has one row per purchasable item or variant, nine required fields, and the required \`target_countries\` and \`store_country\` fields. Standard uploads use \`["US"]\` regardless of the \`target_countries\` column. Checkout needs a separately enabled integration, and setting \`is_eligible_checkout\` does not complete onboarding.
+
+In Business Hub a merchant [verifies identity before uploading](https://developers.openai.com/commerce/guides/submit-product-feeds), then delivers the feed by manual upload, a hosted HTTPS URL or SFTP. [OpenAI's help page](https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt) says a successful upload confirms only that the file was received, and that connecting a feed does not guarantee a recommendation. A Shopify store connected to Business Hub needs no separate feed. The [ACP repository](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol) calls the protocol beta, and its 2026-04-17 release marks version 2026-01-30 as deprecated.
+
+## Google's conversational attributes in Merchant Center
+
+Google lists six conversational attributes: \`question_and_answer\`, \`document_link\`, \`related_product\`, \`item_group_title\`, \`variant_option\` and \`popularity_rank\`. Its [help page](https://support.google.com/merchants/answer/17085370?hl=en) calls them completely optional and designed to complement the primary product data specification, for AI-driven surfaces such as AI Mode in Search. A merchant adds them through a supplemental data source, which Google recommends, the primary data source or the Merchant API, and Google says including them does not affect the approval status of existing products.
+
+The [\`question_and_answer\` page](https://support.google.com/merchants/answer/17085211?hl=en) allows up to 30 question and answer pairs per product, each part up to 1,000 characters and 10,000 characters in total, and says the attribute can be used in all countries. The [Merchant API release notes](https://developers.google.com/merchant/api/release-notes/rest/products?hl=en) for the week of 18 May 2026 add the fields to \`ProductAttributes\` under plural names such as \`questions_and_answers\`, and say they can be sent as custom attributes until client libraries support them. Google's [20 May 2026 post](https://blog.google/products-and-platforms/products/shopping/shopping-updates-google-marketing-live/) says retailers globally can use conversational attributes.
+
+## Shopify Catalog requirements and the Global Catalog
+
+Shopify's [Catalog requirements page](https://help.shopify.com/en/manual/shopify-catalog/requirements) says the store must be on the Starter plan or higher and not in private mode, with an exception for an Agentic-plan store that has not yet published its online store to a paid plan. Products need a title, at least one product image and a price greater than 0, and cannot have Unlisted status or be hidden from search engines. A store that only serves B2B customers cannot include products, and categories such as alcohol, tobacco and event tickets are not allowed. The page also lists a store opt-out from sharing products with AI channels that is separate from the Shopify Catalog access setting in Sales channels > Agentic.
+
+Shopify's changelog of 11 May 2026 says products are automatically accessible to ChatGPT, Shop and Copilot through Shopify Catalog. On 9 October 2026 Shopify announced that the Global Catalog REST API would stop serving traffic on 2 November 2026 and pointed apps to [Global Catalog MCP](https://shopify.dev/changelog/posts/global-catalog-rest-api-stops-serving-traffic-on-november-2-2026), which provides \`search_catalog\`, \`lookup_catalog\` for up to 50 identifiers per request and \`get_product\`.
+
 ## Where the protocol draws the line
 
 UCP specifies the boundary between what an agent may finish alone and what a person has to approve. Its checkout capability is a state machine. One state, requires_escalation, means the business needs buyer input its API cannot collect or buyer review that policy, regulatory or entitlement rules require. Programmatic execution stops there. The platform resolves recoverable issues first, then hands off the required buyer step. Escalation is not failure.
@@ -8499,6 +8591,17 @@ The agent does not complain. It may stop, ask the user to take over, or move on 
 - [Shopify, The agentic commerce platform](https://www.shopify.com/news/ai-commerce-at-scale)
 - [Shopify changelog, Manage agentic checkout for ChatGPT](https://changelog.shopify.com/posts/manage-whether-ai-agents-can-buy-your-products-for-shoppers-through-chatgpt)
 - [Shopify Help Center, Selling on ChatGPT](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/chatgpt)
+- [OpenAI, Product feed specification (file upload)](https://developers.openai.com/commerce/specs/file-upload/products)
+- [OpenAI, Submit product feeds](https://developers.openai.com/commerce/guides/submit-product-feeds)
+- [OpenAI Help Center, Setting up your business on ChatGPT](https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt)
+- [Agentic Commerce Protocol repository](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol)
+- [Google Merchant Center Help, How to use conversational attributes](https://support.google.com/merchants/answer/17085370?hl=en)
+- [Google Merchant Center Help, Question and answer attribute](https://support.google.com/merchants/answer/17085211?hl=en)
+- [Google Merchant API, Products release notes](https://developers.google.com/merchant/api/release-notes/rest/products?hl=en)
+- [Google, retailer updates from Google Marketing Live, 20 May 2026](https://blog.google/products-and-platforms/products/shopping/shopping-updates-google-marketing-live/)
+- [Shopify Help Center, Shopify Catalog requirements](https://help.shopify.com/en/manual/shopify-catalog/requirements)
+- [Shopify developer changelog, A new home for Agentic Storefronts in your admin](https://shopify.dev/changelog/posts/a-new-home-for-agentic-storefronts-in-your-admin)
+- [Shopify developer changelog, Global Catalog REST API stops serving traffic on November 2, 2026](https://shopify.dev/changelog/posts/global-catalog-rest-api-stops-serving-traffic-on-november-2-2026)
 
 ## Related
 
@@ -9275,7 +9378,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.285.1",
+    "version": "3.286.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9597,7 +9700,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.285.1",
+  "version": "3.286.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"

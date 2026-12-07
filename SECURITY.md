@@ -37,9 +37,10 @@ people fork. `npm audit` finds no advisories in the runtime tree and none in
 the full tree, which adds those development packages. Checked 2026-12-02: both
 reported 0 vulnerabilities. The full tree had held one advisory, GHSA-37g9-w4hg-h9qr
 in `ws` 8.21.0, which `miniflare` pulls in
-through wrangler. The advisory covers 8.0.0 to 8.22.2 and was in the development tree only. `package.json` now
-carries an `overrides` entry forcing `ws` to `^8.23.0`, and the lockfile
-resolves 8.23.1. On 2026-10-06 the full
+through wrangler. The advisory covers 8.0.0 to 8.22.2 and was in the development tree only. Since wrangler
+4.171.1, `miniflare` 5.20261203.0-beta declares `ws` at exactly 8.23.1, so the
+`overrides` entry that had forced `ws` to `^8.23.0` was removed on 2026-12-07, and the lockfile
+still resolves 8.23.1. On 2026-10-06 the full
 tree reported three vulnerable packages: `wrangler`, `miniflare` and `sharp`.
 All three traced to `sharp` 0.35.4 and GHSA-wq5f-xc86-pv6w, a high advisory
 in the librsvg that `sharp` bundles. `miniflare` 5.20261006.0-alpha, which
@@ -55,10 +56,10 @@ GHSA-4qv8-2p9j-2685, GHSA-f72v-6w45-q472 and GHSA-xjj6-f33q-929c, all fixed in
 7.30.1, cleared on 2026-10-26, when wrangler 4.153.0 brought in `miniflare`
 5.20261023.0-beta, which pinned `undici` at exactly 7.30.1.
 Since 2026-11-21, `miniflare` pins `undici` at exactly 7.30.2; wrangler
-4.171.0 brings in `miniflare` 5.20261201.0-beta, which keeps that pin.
+4.171.1 brings in `miniflare` 5.20261203.0-beta, which keeps that pin.
 
 `esbuild` is in the toolchain only as a dependency of wrangler. Wrangler
-4.171.0 declares it at exactly `0.28.2`. The fix for GHSA-g7r4-m6w7-qqqr, an
+4.171.1 declares it at exactly `0.28.2`. The fix for GHSA-g7r4-m6w7-qqqr, an
 arbitrary file read in the esbuild development server on Windows, landed in
 `0.28.1`. `turva-worker/package-lock.json` resolves `0.28.2`, and
 `turva-worker/package.json` does not override it.
