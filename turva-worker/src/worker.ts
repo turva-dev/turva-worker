@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.285.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.54 to 0.2.56 (2026-12-07): 0.2.55 reads more HTML shapes by the browser's tree-building rules (svg, math, noscript, template and the end tags of formatting elements across Markdown list items), and 0.2.56 changes only the package's README and comments. Every page of the site still passes its own check with no finding. No page text changed.
 // turva.dev worker v3.285.0 - fixes from the fourth December outside read (2026-12-07): /services treats the audit as the usual first step instead of a prerequisite for implementation days and advisory, and advisory accepts the client's own measured baseline; every advisory price line, the commerce post, the x402 offer and the services card text state the first-month exit; the parity tool page says the hosted page runs a pinned release and names the hosted selector refusals; OpenAPI lists the parity check's 400 and 422 cases and its JSON and HTML 500 bodies and describes the stateless ACP cancel; the A2A card drops text/plain output; the article details block is a labelled region; the badge texts name isitagentready.com; wording fixes in guides, FAQs and posts with dated correction notes; the MCP server card names MCP 1.15.17, whose get_services names and deliverables now match the site. verify gains the prerequisite, first-month exit and machine-surface checks.
 // turva.dev worker v3.284.3 - the Content-Security-Policy of an HTML page narrows media-src from 'self' https: data: to 'self' (2026-12-07): no page plays audio or video, so the open https: source only widened what an injected tag could load, and internet.nl flagged it. css-what moves from 8.0.0 to 8.1.0 (Dependabot PR 7), the parser the hosted parity check's selector gate and css-select read; 8.1.0 parses nested pseudo-classes without recursion. No page text changed.
 // turva.dev worker v3.284.2 - the hosted Markdown parity check moves from markdown-parity-check 0.2.52 to 0.2.54 (2026-12-06, Tek-961): 0.2.53 and 0.2.54 read more HTML shapes by the browser's tree-building rules (table parts, active formatting elements and the adoption agency, crossing end tags, form, quirks mode, select, svg and math), and 0.2.54 stops parsing a deeply nested page once no later tag can bring it back under the depth limit. Every page of the site still passes its own check with no finding. No page text changed.
@@ -9274,7 +9275,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.285.0",
+    "version": "3.285.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9596,7 +9597,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.285.0",
+  "version": "3.285.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"

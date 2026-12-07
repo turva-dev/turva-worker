@@ -161,9 +161,13 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // tree-building rules, and 0.2.54 stops parsing a deeply nested page once no later tag can bring it back under the depth
 // limit. Every page of the site still passes its own check
 // with no finding (test/markdown-parity.test.ts).
-test("pin 0.2.54: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.54");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.54");
+// 2026-12-07: the pin moved from 0.2.54 to 0.2.56: 0.2.55 reads more HTML shapes by the browser's tree-building rules
+// (svg, math, noscript, template and the end tags of formatting elements across Markdown list items), and 0.2.56 changes
+// only the package's README and comments. Every page of the site still passes its own check with no finding
+// (test/markdown-parity.test.ts).
+test("pin 0.2.56: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.56");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.56");
 });
 
 // markdown-parity-check 0.2.43 reads the text of a report like a link target, so an address with a backslash domain in a
