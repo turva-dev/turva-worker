@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.284.3 - the Content-Security-Policy of an HTML page narrows media-src from 'self' https: data: to 'self' (2026-12-07): no page plays audio or video, so the open https: source only widened what an injected tag could load, and internet.nl flagged it. css-what moves from 8.0.0 to 8.1.0 (Dependabot PR 7), the parser the hosted parity check's selector gate and css-select read; 8.1.0 parses nested pseudo-classes without recursion. No page text changed.
 // turva.dev worker v3.284.2 - the hosted Markdown parity check moves from markdown-parity-check 0.2.52 to 0.2.54 (2026-12-06, Tek-961): 0.2.53 and 0.2.54 read more HTML shapes by the browser's tree-building rules (table parts, active formatting elements and the adoption agency, crossing end tags, form, quirks mode, select, svg and math), and 0.2.54 stops parsing a deeply nested page once no later tag can bring it back under the depth limit. Every page of the site still passes its own check with no finding. No page text changed.
 // turva.dev worker v3.284.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.47 to 0.2.52 (2026-12-06, Tek-954), the releases that carry that package's share of the Antigravity Cloudflare security round fixes: more shapes of user information masked in report text, a link-text and link-target limit that stops the run, regular files only for the file options, a reading of raw HTML that follows a browser more closely, and a shorter element path in a finding. No page text changed.
 // turva.dev worker v3.284.0 - security fixes (2026-12-06), with the MCP server card at 1.15.16 for turva-mcp's own fixes of the same audit round: the hosted Markdown parity check counts its selector limits on the tree css-what parses, the parser css-select runs, so a quote or comment trick no longer hides a general-sibling combinator, and refuses a selector css-what cannot parse before any fetch; the two angle-bracket autolinks take no whitespace or nested angle bracket and hold each finished link until the end of renderInline; the www hop of a /brief/ address with leading extra slashes carries the no-store and noindex headers; the 404 page and the brief page link the agent registry descriptor; the llms.txt validator cleans every address from the checked site of invisible and control characters before it masks and cuts it, masks a protocol-relative or invalid-scheme address with a password after a query as //***, reads a slash as an HTML attribute separator, a tab or line break inside a scheme as part of it, and a name made only of invisible characters as empty.
@@ -87,7 +88,8 @@ max_age: 604800
 
 // Images and connections reach only the site itself: no page loads an external image and the page script reads only the
 // site's own pages (test/security-audit-2026-11-14.test.ts walks every sitemap page and the two scripts to prove it), so
-// an injected tag or script has no open destination to send anything to. media-src is not narrowed with them.
+// an injected tag or script has no open destination to send anything to. media-src is 'self' too, because no page plays
+// audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
   "script-src 'self' 'sha256-Iy6ayoL2viQksHBR2zhCnW99XYPEW9FzJrINdrrQ1y8='",
@@ -95,7 +97,7 @@ const CSP_HTML = [
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "connect-src 'self'",
-  "media-src 'self' https: data:",
+  "media-src 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'none'",
@@ -9260,7 +9262,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.284.2",
+    "version": "3.284.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9582,7 +9584,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.284.2",
+  "version": "3.284.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"

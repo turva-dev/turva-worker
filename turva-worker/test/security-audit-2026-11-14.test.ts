@@ -1005,6 +1005,27 @@ test("the content security policy of an HTML page lets images and connections re
   assert.equal(directive("object-src"), "object-src 'none'");
 });
 
+// 2026-12-07: media-src is narrowed to the site itself, because no page plays audio or video. An open https: source
+// let an injected media tag load from any host, and internet.nl's CSP test flags it (its rule 9).
+test("the content security policy of an HTML page lets media reach only the site itself, and no page carries a media element", async () => {
+  const res = await worker.fetch(new Request(SITE + "/", { headers: { accept: "text/html" } }), validatorEnv());
+  const csp = res.headers.get("content-security-policy")!;
+  const directive = (name: string) => csp.split(";").map((d) => d.trim()).find((d) => d.startsWith(name + " "));
+  assert.equal(directive("media-src"), "media-src 'self'");
+  assert.ok(!/(^|\s)https:(\s|$)/.test(csp), csp);
+  const sitemap = await (await worker.fetch(new Request(SITE + "/sitemap.xml"), validatorEnv())).text();
+  const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.ok(pages.length >= 80, "the sitemap lists " + pages.length + " pages");
+  let scanned = 0;
+  for (const url of [...pages, SITE + "/no-such-page-for-this-test", SITE + "/blog", SITE + "/guides"]) {
+    const page = await worker.fetch(new Request(url, { headers: { accept: "text/html" } }), validatorEnv());
+    if (!/text\/html/.test(page.headers.get("content-type") || "")) continue;
+    scanned++;
+    assert.ok(!/<(audio|video|track)\b/i.test(await page.text()), url);
+  }
+  assert.ok(scanned >= 80, "scanned " + scanned + " HTML pages");
+});
+
 test("the head scan counts a template inside svg or math as an ordinary element, not as an HTML template", () => {
   const link = '<link rel="describedby" href="/real">';
   assert.equal(findLinkRelations("<head><template><svg><template></svg></template>" + link + "</head>", "").describedby, "/real");
