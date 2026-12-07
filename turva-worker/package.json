@@ -15,7 +15,7 @@
     "node": "^22.18.0 || >=24.11.0"
   },
   "dependencies": {
-    "css-what": "8.0.0",
+    "css-what": "8.1.0",
     "markdown-parity-check": "0.2.54"
   },
   "devDependencies": {
