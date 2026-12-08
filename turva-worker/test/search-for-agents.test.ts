@@ -22,7 +22,9 @@ test("a known query answers 200 markdown with the heading first, no Accept-Query
   assert.ok(body.includes("Markdown: https://turva.dev/guides/llms-txt.md"));
 });
 
-test("a title hit ranks above a body-only hit", async () => {
+// The scores are 10, 3 and 1 with a cap of 20 per word, so many body hits can outrank one title hit; this case asserts
+// only that the query llms.txt puts a page with the word in its title first (outside read 2026-12-07, S4).
+test("for q=llms.txt the first result carries the word in its title", async () => {
   const body = await (await get("/.well-known/search?q=llms.txt&limit=50")).text();
   const first = body.indexOf("## [");
   assert.ok(body.slice(first, first + 300).includes("llms.txt"), "the first result names the query in its title");

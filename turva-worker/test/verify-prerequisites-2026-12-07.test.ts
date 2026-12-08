@@ -94,7 +94,7 @@ const MS_OLD = [
 const MS_NEW = [
   '        { "name": "Audit", "price": 4300, "unit": "fixed", "duration": "2 weeks", "duration_from": "agreed written kickoff" },',
   '    "typical_response_time": "P1D",',
-  '    "typical_response_time_note": "One business day, Monday to Friday; not calendar days.",',
+  '    "typical_response_time_note": "One business day, Monday to Friday excluding Finnish public holidays, and not calendar days.",',
   '    "languages": ["en", "fi"],',
 ].join("\n");
 

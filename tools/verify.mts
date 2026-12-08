@@ -1080,6 +1080,11 @@ console.log('\nService prerequisites and the Advisory first-month exit');
   check(ms.auditItems >= 3 && ms.p1d >= 3, `machine-surface items were read (${ms.auditItems} Audit price items, ${ms.p1d} P1D response times)`);
   check(ms.problems.length === 0, `every Audit price item carries its two-week delivery and every P1D its business-day note${ms.problems.length ? ' :: ' + ms.problems.join(' | ') : ''}`);
   check(ax.problems.length === 0, `every line that states the Advisory price also states the first-month exit, the blog post that links the payment page included${ax.problems.length ? ' :: ' + ax.problems.join(' | ') : ''}`);
+  // Outside read 2026-12-07, U6: the share card manifest states prices too, and its services card named the
+  // Advisory price without the exit. The same line rule reads tools/og-cards.json (one entry per line group, the
+  // subhead on one line); the pixels are not read (agent-memory do-not-fix, og-cards.json).
+  const axc = advisoryExitProblems(readFileSync(join(ROOT, 'tools/og-cards.json'), 'utf8'), facts.prices.advisory);
+  check(axc.problems.length === 0, `every og-cards.json line that states the Advisory price also states the first-month exit (${axc.read} read)${axc.problems.length ? ' :: ' + axc.problems.map((p) => p.replace(/^worker\.ts/, 'og-cards.json')).join(' | ') : ''}`);
 }
 
 console.log('\nPricing');
@@ -2385,8 +2390,9 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
 
   console.log('\nx402 amounts, two constants (B1-20)');
   // The same three USDC amounts live in X402_MANIFEST and X402_ROUTES with nothing
-  // comparing them, and they encode a EUR/USDC rate that has no source and no
-  // measurement date anywhere. Consistency is checkable; the rate itself is not.
+  // comparing them, and they encode a EUR/USDC rate. Its measurement date, 2026-07-01,
+  // is in facts.json eurUsdc and in the served price note, but no file names the
+  // source the rate was read from. Consistency is checkable; the rate itself is not.
   {
     const man = region('const X402_MANIFEST', '\nconst X402_INDEX_402');
     const acc = [...man.matchAll(/"amount": "(\d+)",\s*\n\s*"resource": "https:\/\/turva\.dev(\/api\/agent\/\w+)"/g)]

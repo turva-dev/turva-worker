@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.287.0 - fixes from the ChatGPT outside read of 2026-12-07: the audit guides and the sample report give every finding a fix instruction and the reason to leave a gap open only in addition to it (Tek-317), sample finding F8 carries its fix and the reason it waits, the sample names who holds the non-implementation parts of the source total and where the acceptance script and its output are delivered, the audit guide states the validator's redirect rule and the neutral check result, the commerce FAQ loads the embedded session from the continue_url, auth.md and its JSON pathways name the same fields, every business-day note excludes Finnish public holidays as /legal does, the search limit is stated in UTF-16 code units, /guides says a section can be newer than its guide's check date, the closed token endpoint answers unsupported_grant_type for a grant type it does not list, the hosted validator keeps the late-summary line number past a heading-like line inside an HTML block, the services share card is og-services-v4.jpg with the advisory terms, and the MCP server card moves to 1.15.18.
 // turva.dev worker v3.286.0 - ten sourced guide sections from the OpenAI December 4 outside read, wave 4 (2026-12-07): the Search Console generative AI control and report (seo-vs-agent-readiness), Bing AI Performance in preview (measurement-led-agent-readiness), training and grounding preferences from Microsoft, Google, the IETF aipref drafts and TDMRep (sitemaps-and-robots-for-agents), Agent Skills Discovery with a table row (well-known-for-agents), OpenAPI operation descriptions for AI clients (agents-json), the official MCP Registry (mcp-server-card), the Payment HTTP authentication scheme with both sources' dates named (x402-agent-payments), and the OpenAI product feed, Merchant Center conversational attributes and Shopify Catalog (agentic-commerce-readiness), each with its Sources lines. Wrangler 4.171.1 in the dev tree.
 // turva.dev worker v3.285.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.54 to 0.2.56 (2026-12-07): 0.2.55 reads more HTML shapes by the browser's tree-building rules (svg, math, noscript, template and the end tags of formatting elements across Markdown list items), and 0.2.56 changes only the package's README and comments. Every page of the site still passes its own check with no finding. No page text changed.
 // turva.dev worker v3.285.0 - fixes from the fourth December outside read (2026-12-07): /services treats the audit as the usual first step instead of a prerequisite for implementation days and advisory, and advisory accepts the client's own measured baseline; every advisory price line, the commerce post, the x402 offer and the services card text state the first-month exit; the parity tool page says the hosted page runs a pinned release and names the hosted selector refusals; OpenAPI lists the parity check's 400 and 422 cases and its JSON and HTML 500 bodies and describes the stateless ACP cancel; the A2A card drops text/plain output; the article details block is a labelled region; the badge texts name isitagentready.com; wording fixes in guides, FAQs and posts with dated correction notes; the MCP server card names MCP 1.15.17, whose get_services names and deliverables now match the site. verify gains the prerequisite, first-month exit and machine-surface checks.
@@ -409,7 +410,8 @@ Registration is handled by email; https://turva.dev/agent/auth/register
 returns the same pathway as JSON. Email <mailto:info@turva.dev?subject=agent%20registration> with:
 
 - Agent identifier and software name
-- Operator name and legal entity
+- Operator name
+- Operator legal entity
 - Purpose of access (research, integration, monitoring)
 - Expected request rate (per hour)
 - Public contact for the operator
@@ -427,7 +429,8 @@ account, or a verified company email).
 
 To revoke prior correspondence or request deletion of stored
 metadata, use https://turva.dev/agent/auth/revoke
-or email <mailto:info@turva.dev?subject=agent%20revocation>.
+or email <mailto:info@turva.dev?subject=agent%20revocation> with the
+agent identifier and the reason for the request.
 Records held to meet Finnish accounting obligations (invoices)
 cannot be deleted until the statutory retention period ends,
 six years from the end of the year in which the financial year
@@ -4655,7 +4658,7 @@ For JSON, request:
 
 The response has the same checks and a no-store header.
 
-For CI, the open npm package turva-llms-txt-validator provides the llms-txt-validate command. For a completed validation its --json output matches the web tool's JSON in target, summary and checks, except for www.turva.dev. There the web tool reports https://turva.dev/llms.txt as the target and the command reports the address you typed. Errors differ:
+For CI, the open npm package turva-llms-txt-validator provides the llms-txt-validate command. For a completed validation of the same fetched text its --json output matches the web tool's JSON in target, summary and checks, except for www.turva.dev. There the web tool reports https://turva.dev/llms.txt as the target and the command reports the address you typed. Errors differ:
 
 - For an invalid domain or a fetch failure, the command returns the error, the masked target and a code when there is one.
 - For an unknown option or a missing or extra target, the command returns the error only.
@@ -5309,7 +5312,7 @@ Corrected 2026-12-04. The closing section said Mastodon's account-move feature a
 
 Northwind Fasteners Oy and all readings in this report are invented. The example shows what a client receives: the finding, its evidence, who makes the correction and how the result is checked.
 
-Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 7 December 2026.
+Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 8 December 2026.
 
 ## What to fix first
 
@@ -5328,7 +5331,7 @@ The site passes 2 of 21 scored checks and reads Level 1 of 5 on the sample's sca
 
 The first priority is a problem the scanner does not score. All 138 product pages publish a structured price of 0.00, and all of them say InStock, which the API's stock state contradicts for part of the catalog. The API also withholds prices while marking products as purchasable. One fictional AI answer in the sample calls the catalog free.
 
-There are nine findings. F2, F3, F5 and F6 address five scored checks. F7 enables DNSSEC and holds the sixth, dnsAid, until the company has an agent registry for the DNS record to point at. F1 and F4 correct information outside those checks. F8 records the company's decision not to offer agent checkout this year. F9 addresses an old address repeated in AI answers.
+There are nine findings. F2, F3, F5 and F6 address five scored checks. F7 enables DNSSEC and holds the sixth, dnsAid, until the company has an agent registry for the DNS record to point at. F1 and F4 correct information outside those checks. F8 records the company's decision not to offer agent checkout this year, with the fix it would take and the reason it waits. F9 addresses an old address repeated in AI answers.
 
 Estimated edge work is about eleven hours for F1 to F7, or eleven and a half hours including F9. Source corrections take about four hours for F1 to F7, or five hours including F9. The tables below keep the two kinds of correction apart and name who makes each. These are estimates for the sample, not a quote or a promised readiness level. The level moves with the check set the scanner runs on the day, and 22 checks were in the set on 2026-09-03.
 
@@ -5394,9 +5397,9 @@ Fix the problems affecting buyers first. The table separates a correction made a
 | 6 | F5 robots.txt | robotsTxtAiRules, contentSignals | Serve the file | Decide the preference, D2. A company decision, not implementation work | 0,5 | 0 |
 | 7 | F6 api-catalog and real 404s | apiCatalog | Serve the linkset and the 404s | None | 0,5 | 0 |
 | 8 | F7 DNSSEC, the DNS-AID record waits | None in this round. dnsAid waits for an agent registry | None. DNS is not served by the edge | Enable DNSSEC in the DNS zone and at the registrar. The _index._agents record waits until the company publishes an agent registry for it to point at | 0 | 0,5 |
-| 9 | F8 commerce | None, on purpose | None | Decision D5 | 0 | 0 |
+| 9 | F8 commerce | None in this round, on purpose | None in this round. F8 gives the fix for when D5 changes | Decision D5 | 0 | 0 |
 
-Edge total for F1 to F7 and F9: about eleven and a half hours. Source total: about five hours, of which the largest is the plugin work behind F1. Both totals are inside the fix list, and D1 decides who makes them.
+Edge total for F1 to F7 and F9: about eleven and a half hours. Source total: about five hours, of which the largest is the plugin work behind F1. Both totals are inside the fix list, and D1 decides who makes the implementation work in them. Two parts of the source total are not implementation work: the half hour for F3 is the company reading and approving the llms.txt text under D3, and the F9 hour includes the request to the directory, whose correction is the directory's own action.
 
 ## What each party delivers
 
@@ -5707,11 +5710,13 @@ The delivery is accepted when four things hold. Every price row and every availa
 
 **Why it matters.** Five scored checks, and none of them is worth flipping this year. A commerce declaration that points at a checkout an agent cannot complete is a false claim. The sample's declaration checks do not demonstrate that an agent can complete checkout.
 
-**What to change.** No change. The company said at the kickoff that agents do not buy here this year, and that is decision D5. When it changes, agent checkout is a separate engagement scoped from the payment side, and the report makes no recommendation about which of the five surfaces to declare first, because the only reason to pick one on the evidence here would be that it scores, and that is not a reason.
+**What to change.** The fix, when the company decides to sell to agents: build a checkout an agent can complete with the payment provider the store already uses, complete a purchase of a test product through it, and only then declare the one commerce surface that checkout supports. A declaration published before that is the false claim described above.
+
+**Why the gap stays open in this round.** The company said at the kickoff that agents do not buy here this year, and that is decision D5. When it changes, agent checkout is a separate engagement scoped from the payment side, and the report makes no recommendation about which of the five surfaces to declare first, because the only reason to pick one on the evidence here would be that it scores, which is no reason.
 
 **Who does it and estimated effort.** The company's management, as a decision. No hours in this round.
 
-**How to check the fix.** The five checks stay red on the next scan, on purpose, and the retest report repeats this entry so that nobody reads the red as an oversight.
+**How to check the fix.** The five checks stay red on the next scan, on purpose, and the retest report repeats this entry so that nobody reads the red as an oversight. When D5 changes and the fix is made, the declared surface is requested directly, a test purchase completes through it, and its check reads PASS on the next full scan.
 
 **Guides.** [Agent commerce discovery](/guides/agent-commerce-discovery) and [Agentic commerce readiness](/guides/agentic-commerce-readiness).
 
@@ -5824,7 +5829,7 @@ The delivered report carries every one of the 60 answers as a row of this form. 
 
 ## About this sample
 
-Every figure on this page is invented. The check names, the categories and the statuses are the scanner's real vocabulary as read on 2026-09-23, the draft name in F7 is the real IETF draft, and the four assistants in appendix B are the four the published measurement used, so that the sample shows how a real report reads. The site, the readings, the assistants' answers, the addresses and the security scores are fiction. A real report carries the raw scanner output, the request and response logs, the list of every page read for metadata and headers, the whole-catalog script and its output and the 60 AI answers with the assistant named on each. The sample covers one target. A real audit covers up to two named in the written scope.
+Every figure on this page is invented. The check names, the categories and the statuses are the scanner's real vocabulary as read on 2026-09-23, the draft name in F7 is the real IETF draft, and the four assistants in appendix B are the four the published measurement used, so that the sample shows how a real report reads. The site, the readings, the assistants' answers, the addresses and the security scores are fiction. A real report carries the raw scanner output, the request and response logs, the list of every page read for metadata and headers and the 60 AI answers with the assistant named on each. The retest report carries the output of the whole-catalog script, and the script itself is a file delivered with the fix work when turva.dev does the fixes, as F1 says. The sample covers one target. A real audit covers up to two named in the written scope.
 
 The audit is described on the [services page](/services). To start one, email [info@turva.dev](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A) with the site or API URL and what the audit should answer.
 `,
@@ -6988,7 +6993,7 @@ No. An llms.txt and a markdown surface give clients a text form of the pages in 
 
 Understand what AI clients can discover, read and use on a website or API. Start with the buying decision, improve a technical surface or explore how AI visibility is measured.
 
-I start an AI re-read of every guide here against its primary sources once a month, and nothing on the site enforces that rhythm. Specifications move, and a sentence that was true the day it shipped can stop being true without anything on this site changing. A layout change is not a technical re-check, so each guide's own check date is the one that counts.
+I start an AI re-read of every guide here against its primary sources once a month, and nothing on the site enforces that rhythm. Specifications move, and a sentence that was true the day it shipped can stop being true without anything on this site changing. A layout change is not a technical re-check, so each guide's own check date is the one that counts. A section added or corrected after that date can be newer than it, so a source version dated after a guide's check date is not an error.
 
 ## Start here
 
@@ -7207,7 +7212,7 @@ Observed AI answers are a third kind of evidence, separate from the scan and the
 
 ## Findings and verification
 
-Each scored check passes or fails. Rows the scanner's page marks optional, and commerce, are shown but not counted. A check a run leaves out is marked neutral in the raw response and does not count either. Each failure comes with a concrete fix instruction or the reason the gap is left open, and a link to this site's guide for that surface where one exists.
+Each scored check passes or fails. Rows the scanner's page marks optional, and commerce, are shown but not counted. A check a run leaves out is marked neutral in the raw response and does not count either. Each failure comes with a concrete fix instruction, with the reason to leave the gap open where that is justified, and with a link to this site's guide for that surface where one exists.
 
 turva.dev applies the same standard to its own site. Measured by an independent scanner, turva.dev reaches 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-11-29. The scanner's public link opens its start page, where anyone can run a new check but which does not keep this result.
 
@@ -7220,7 +7225,7 @@ The reading is one scan on one day against one named scanner. It does not stand 
 Run an independent scanner, request the surfaces directly, check that what the site publishes matches what it returns, and ask assistants what your buyers would ask.
 
 - Scan the site with [isitagentready.com](https://isitagentready.com/) and keep each check's result with its date, because the rule set changes.
-- Request the surfaces yourself: robots.txt, the sitemap, a page with an Accept: text/markdown header and llms.txt, which the scanner does not score. The free [llms.txt validator](/llms-txt-validator) reads that file on any public domain, without following a redirect to another host, and the open package behind the [Markdown parity check](/markdown-parity-check) compares a page with its Markdown locally.
+- Request the surfaces yourself: robots.txt, the sitemap, a page with an Accept: text/markdown header and llms.txt, which the scanner does not score. The free [llms.txt validator](/llms-txt-validator) reads that file on any public domain, following a redirect only within the same host or between its www and bare forms and never to another host, and the open package behind the [Markdown parity check](/markdown-parity-check) compares a page with its Markdown locally.
 - Follow what the site publishes: open each link in llms.txt, try any registration step and compare the structured data with the prose.
 - Put the same written questions to each assistant and record the sources it names and what it gets wrong. An answer on one date is an observation, not proof of what caused it.
 - Fix what failed, then rerun the scanner for the scored checks and repeat the direct requests for the rest.
@@ -7235,11 +7240,11 @@ An agent-readiness audit measures how well an AI agent can find and read a websi
 
 **What does an agent-readiness audit check?**
 
-It checks the surfaces an agent reaches first, covering discoverability, content accessibility, bot access control, API/auth/MCP and skill discovery, and commerce. Each check passes or fails, and only scored checks count.
+It checks the surfaces an agent reaches first, covering discoverability, content accessibility, bot access control, API/auth/MCP and skill discovery, and commerce. Each check passes or fails, or is marked neutral when a run leaves it out, and only scored checks count.
 
 **What does an agent-readiness audit produce?**
 
-A pass or fail on each scored check, and for each failure a concrete fix or the reason the gap is left open. The scanner verifies scored checks before and after, and a direct test verifies manual-review fixes.
+A pass or fail on each scored check, and for each failure a concrete fix, with the reason to leave the gap open where that is justified. The scanner verifies scored checks before and after, and a direct test verifies manual-review fixes.
 
 ## Sources
 
@@ -8049,7 +8054,7 @@ On 13 October 2026 Microsoft announced Topics Portfolio as a beta, with one-, tw
 
 ## Recording the method and the date
 
-Each conclusion should say which of the three it rests on and when it was taken. This is the standard turva.dev applies to its own site. An audit reports the exact checks that pass or fail. Each failure comes with a concrete fix or the reason the gap is left open. A later scan is checked against the categories the report named.
+Each conclusion should say which of the three it rests on and when it was taken. This is the standard turva.dev applies to its own site. An audit reports the exact checks that pass or fail. Each failure comes with a concrete fix, and with the reason to leave the gap open where that is justified. A later scan is checked against the categories the report named.
 
 Measured by an independent scanner, turva.dev reaches 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-11-29. The scanner's public link opens its start page, where anyone can run a new check. That page does not keep the result recorded here.
 
@@ -8323,7 +8328,7 @@ The discovery and content gaps often do not need a rebuild. The work can be done
 
 For discovery, a site does not have to change its structure. It has to publish what agents already look for and verify with a fresh scan.
 
-turva.dev runs this exact review and reports each gap with a concrete fix or the reason the gap is left open. For an audit, contact info@turva.dev.
+turva.dev runs this exact review and reports each gap with a concrete fix, and with the reason to leave it open where that is justified. For an audit, contact info@turva.dev.
 
 ## Frequently asked
 
@@ -8376,7 +8381,7 @@ Apart from any audit, the site owner can open the platforms' own reports for the
 
 ## Deliverables
 
-A written report lists each check, what was found, and a concrete fix for each gap it asks you to close, ordered by priority. It also lists the reason for any gap it records and leaves open. The result is verifiable. An independent scanner reads the site before and after. A rescan after a fix shows whether a scored fix passed, and a manual-review fix is verified by a direct test.
+A written report lists each check, what was found, and a concrete fix for each gap, ordered by priority. Where leaving a gap open is justified, the report gives the reason next to the fix. The result is verifiable. An independent scanner reads the site before and after. A rescan after a fix shows whether a scored fix passed, and a manual-review fix is verified by a direct test.
 
 The fixed-scope audit on the [services page](/services) is the website and API audit at €4,300 within two weeks of the agreed written kickoff. It covers up to two targets named in the written scope at one fixed price.
 
@@ -8571,7 +8576,7 @@ An offer with a price and currency it can parse, a checkout it can drive, and a 
 
 **What does requires_escalation mean in UCP?**
 
-That the business needs buyer input its API cannot collect or buyer review that policy, regulatory or entitlement rules require, so programmatic execution stops there. When the checkout enables the Embedded Checkout Protocol, the buyer can complete the blocking step in the embedded session. Otherwise the platform sends the buyer to the continue_url.
+That the business needs buyer input its API cannot collect or buyer review that policy, regulatory or entitlement rules require, so programmatic execution stops there. When the checkout enables the Embedded Checkout Protocol, the platform loads the continue_url in an embedded session and the buyer completes the blocking step there. Otherwise the platform sends the buyer to the continue_url.
 
 **Why does a failed agent purchase look like no traffic?**
 
@@ -9378,7 +9383,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.286.0",
+    "version": "3.287.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9465,12 +9470,12 @@ const OPENAPI_SPEC = JSON.stringify({
     "/agent/auth/claim": { "get": { "summary": "Agent claim instructions", "operationId": "getAgentAuthClaim", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "Agent claim instructions", "operationId": "postAgentAuthClaim", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/agent/auth/revoke": { "get": { "summary": "Agent revocation instructions", "operationId": "getAgentAuthRevoke", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "Agent revocation instructions", "operationId": "postAgentAuthRevoke", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/oauth/authorize": { "get": { "summary": "OAuth authorization endpoint, closed: a spec-valid access_denied error pointing to the agent auth flow", "operationId": "getOauthAuthorize", "responses": { "400": { "description": "access_denied, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth authorization endpoint, closed", "operationId": "postOauthAuthorize", "responses": { "400": { "description": "access_denied, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/oauth/token": { "get": { "summary": "OAuth token endpoint, closed: a spec-valid invalid_request error pointing to the agent auth flow", "operationId": "getOauthToken", "responses": { "400": { "description": "invalid_request, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth token endpoint, closed", "operationId": "postOauthToken", "responses": { "400": { "description": "invalid_request, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/oauth/token": { "get": { "summary": "OAuth token endpoint, closed: a spec-valid invalid_request error pointing to the agent auth flow", "operationId": "getOauthToken", "responses": { "400": { "description": "invalid_request, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth token endpoint, closed", "operationId": "postOauthToken", "responses": { "400": { "description": "unsupported_grant_type when the form body names a grant_type other than authorization_code, otherwise invalid_request, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/llms.txt": { "get": { "summary": "LLM summary", "operationId": "getLlmsTxt", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/llms-full.txt": { "get": { "summary": "Full concatenated content", "operationId": "getLlmsFullTxt", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/auth.md": { "get": { "summary": "Agent registration metadata", "operationId": "getAuthMd", "responses": { "200": { "description": "ok", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
     "/sitemap.xml": { "get": { "summary": "Sitemap", "operationId": "getSitemap", "responses": { "200": { "description": "ok", "content": { "application/xml": { "schema": { "type": "string" } } } } } } },
-    "/.well-known/search": { "get": { "summary": "Keyword search over turva.dev's own pages (Search for Agents), results as Markdown", "operationId": "searchSite", "parameters": [{ "name": "q", "in": "query", "required": true, "description": "The search words, at most 200 characters", "schema": { "type": "string", "maxLength": 200 } }, { "name": "limit", "in": "query", "required": false, "description": "How many results to return, 1 to 50, default 10", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } }], "responses": { "200": { "description": "A Markdown list of matching pages, best first, under the heading Search results for the query", "content": { "text/markdown": { "schema": { "type": "string" } } } }, "400": { "description": "q is missing, too long or has no searchable word", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
+    "/.well-known/search": { "get": { "summary": "Keyword search over turva.dev's own pages (Search for Agents), results as Markdown", "operationId": "searchSite", "parameters": [{ "name": "q", "in": "query", "required": true, "description": "The search words, at most 200 UTF-16 code units, which is 200 characters for text in the Basic Multilingual Plane and fewer for characters outside it", "schema": { "type": "string", "maxLength": 200 } }, { "name": "limit", "in": "query", "required": false, "description": "How many results to return, 1 to 50, default 10", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } }], "responses": { "200": { "description": "A Markdown list of matching pages, best first, under the heading Search results for the query", "content": { "text/markdown": { "schema": { "type": "string" } } } }, "400": { "description": "q is missing, too long or has no searchable word", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
     "/.well-known/ai.txt": { "get": { "summary": "AI policy", "operationId": "getAiPolicy", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/.well-known/mcp/server-card.json": { "get": { "summary": "MCP Server Card", "operationId": "getMcpCard", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/agent-skills/index.json": { "get": { "summary": "Agent Skills index", "operationId": "getSkillsIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -9521,7 +9526,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"AiNsrzvpxBNwgW93ZkrMVwp7vBCXyU8aGfkPqSLZethPl4PXJ3hGpUmvYTzChM8psYyDICwHbK_4fNpafpANDw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"M64iQuohdWsT72DY34se2T7qqoqEewu2HLOg9Ln3POlyqdVlUoW7FAK8XwsCACEM5Gzg7W4Tuakd7z3SPNfvBg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"C3dbP538aGCWoQhdwYEO9FOKWhMsFLLekHq4hVe76qmPfgowzE6pTzs3Ck0zWjoksE2QdnWf91sc6gooRD6LAQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"M64iQuohdWsT72DY34se2T7qqoqEewu2HLOg9Ln3POlyqdVlUoW7FAK8XwsCACEM5Gzg7W4Tuakd7z3SPNfvBg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9535,7 +9540,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.17",
+  "version": "1.15.18",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9544,7 +9549,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.17",
+    "version": "1.15.18",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
@@ -9669,7 +9674,7 @@ const AP2_MANIFEST = JSON.stringify({
     ],
     "languages": ["en", "fi"],
     "typical_response_time": "P1D",
-    "typical_response_time_note": "One business day, Monday to Friday; not calendar days."
+    "typical_response_time_note": "One business day, Monday to Friday excluding Finnish public holidays, and not calendar days."
   }
 }, null, 2);
 
@@ -9700,7 +9705,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.286.0",
+  "version": "3.287.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10029,7 +10034,7 @@ const MPP_MANIFEST = JSON.stringify({
       { "type": "signal", "value": "https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK" }
     ],
     "typical_response_time": "P1D",
-    "typical_response_time_note": "One business day, Monday to Friday; not calendar days.",
+    "typical_response_time_note": "One business day, Monday to Friday excluding Finnish public holidays, and not calendar days.",
     "languages": ["en", "fi"]
   },
   "pricing": {
@@ -10096,6 +10101,7 @@ function buildAgentAuthInstruction(action: string) {
     "required_fields": action === "registration" ? [
       "agent_identifier",
       "software_name",
+      "operator_name",
       "operator_legal_entity",
       "purpose",
       "expected_request_rate_per_hour",
@@ -10109,7 +10115,7 @@ function buildAgentAuthInstruction(action: string) {
     ],
     "engagement_model": "async-only",
     "typical_response_time": "P1D",
-    "typical_response_time_note": "One business day, Monday to Friday; not calendar days.",
+    "typical_response_time_note": "One business day, Monday to Friday excluding Finnish public holidays, and not calendar days.",
     "languages": ["en", "fi"],
     "note": "turva.dev is a sole-proprietorship advisory practice. Agent registration, claim and revocation are handled out-of-band via email by design (async-only engagement model). This endpoint exists so machine clients can discover the contact pathway."
   }, null, 2);
@@ -10420,7 +10426,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-07";
+const SITEMAP_LASTMOD = "2026-12-08";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -10628,12 +10634,12 @@ function searchResponse(body: string, status: number) {
   return new Response(body, { status: status, headers: headers });
 }
 function serveSiteSearch(url: URL) {
-  const usage = "Usage: GET https://turva.dev/.well-known/search?q={query}, with the search words in q (at most " + SEARCH_MAX_QUERY + " characters) and an optional limit from 1 to " + SEARCH_MAX_LIMIT + ". The answer is Markdown. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
+  const usage = "Usage: GET https://turva.dev/.well-known/search?q={query}, with the search words in q (at most " + SEARCH_MAX_QUERY + " UTF-16 code units) and an optional limit from 1 to " + SEARCH_MAX_LIMIT + ". The answer is Markdown. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
   // Control characters, C1 controls and invisible format characters (bidi controls, zero-width characters) leave
   // the query before it reaches the heading (K44).
   const q = stripInvisible((url.searchParams.get("q") || "").replace(/[\x00-\x1f\x7f-\x9f]+/g, " ")).replace(/\s+/g, " ").trim();
   if (q === "") return searchResponse("# Search query missing\n\nThe q parameter is empty or absent.\n\n" + usage, 400);
-  if (q.length > SEARCH_MAX_QUERY) return searchResponse("# Search query too long\n\nThe q parameter is longer than " + SEARCH_MAX_QUERY + " characters.\n\n" + usage, 400);
+  if (q.length > SEARCH_MAX_QUERY) return searchResponse("# Search query too long\n\nThe q parameter is longer than " + SEARCH_MAX_QUERY + " UTF-16 code units.\n\n" + usage, 400);
   const terms = searchTerms(q);
   if (terms.length === 0) return searchResponse("# Search query has no searchable word\n\nA search word has at least two letters or digits.\n\n" + usage, 400);
   const rawLimit = parseInt(url.searchParams.get("limit") || "", 10);
@@ -11270,7 +11276,7 @@ const META_BY_PATH = {
   "/services": {
     title: "Agent-readiness services and pricing · turva.dev",
     description: "Website and API audits, advisory, implementation, an MCP server security test, agent operations and MCP server design. Compare prices and deliverables.",
-    image: "/og-services-v3.jpg",
+    image: "/og-services-v4.jpg",
     imageAlt: "turva.dev services card: Audit 4,300 euros, security testing as a quoted add-on. Advisory 3,000 euros per month with a three month minimum, which can be ended by email in the first month if you are not satisfied, so only the first month is charged. Implementation 1,500 euros per day. Three more services on request."
   },
   "/agent-readiness-audit": {
@@ -11512,7 +11518,7 @@ const PRICE_VALID_UNTIL = "2027-06-30";
 const SCHEMA_SERVICE = `{"@type":"Service","@id":"https://turva.dev/#service","name":"Agent-readiness audits and advisory","provider":{"@id":"https://turva.dev/#business"},"serviceType":"Agent-readiness consulting","areaServed":{"@type":"Place","name":"Worldwide"},"availableChannel":{"@type":"ServiceChannel","serviceUrl":"https://turva.dev/services","availableLanguage":["en","fi"]},"offers":{"@type":"AggregateOffer","priceCurrency":"EUR","lowPrice":"1500","highPrice":"4300","offerCount":3,"availability":"https://schema.org/InStock","url":"https://turva.dev/services","priceValidUntil":"${PRICE_VALID_UNTIL}"},"hasOfferCatalog":{"@type":"OfferCatalog","name":"turva.dev services with a fixed price","itemListElement":[
 {"@type":"Offer","name":"Audit","description":"Fixed scope, delivered within two weeks of the agreed written kickoff. An independent scanner runs against the site or API and is recorded check by check, plus manual review of /.well-known/ manifests, JSON-LD, head metadata and whether published facts agree, and a documented question set put to selected AI assistants. Written findings with evidence, a correction plan ordered by impact with acceptance checks, one round of written follow-up questions submitted within 14 calendar days of the report and answered within five business days, and one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. The written scope agreed before kickoff sets how many questions that round covers. The audit covers up to two targets named in the written scope, at one fixed price.","url":"https://turva.dev/agent-readiness-audit","price":"4300","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"PriceSpecification","price":"4300","priceCurrency":"EUR","valueAddedTaxIncluded":false,"description":"€4,300 fixed price, delivered within two weeks of the agreed written kickoff. All prices exclude VAT. 25,5% for Finnish customers, reverse charge for business customers in another EU member state with a valid VAT ID, no Finnish VAT for customers outside the EU."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Agent-readiness audit"},"addOn":{"@type":"Offer","name":"Audit fix implementation","description":"Exactly the fixes the audit report lists. Sold only with the audit: bought with it, with its report, or after the report and before implementation starts, and only when the required access, an edge runtime in front of your origin, deployment access and any other access the listed fixes require such as DNS, is arranged in advance. If that access cannot be arranged, the add-on is not sold and the report still carries the correction instructions.","price":"499","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","availability":"https://schema.org/InStock","url":"https://turva.dev/agent-readiness-audit","priceSpecification":{"@type":"PriceSpecification","price":"499","priceCurrency":"EUR","valueAddedTaxIncluded":false},"itemOffered":{"@type":"Service","name":"Audit fix implementation"}}},
 {"@type":"Offer","name":"Advisory","description":"Monthly retainer, async-only. Monthly re-scan and score delta report, a monthly AI-visibility delta across the same assistants, written review of shipped work within one business day up to four reviews a month, roadmap input, a monthly written summary within five business days after the month ends and a quarterly summary of measured changes within five business days after every third service month. Minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged. After the minimum, the retainer runs month to month and either party can end it by email before the next month starts.","url":"https://turva.dev/services","price":"3000","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"UnitPriceSpecification","price":"3000","priceCurrency":"EUR","valueAddedTaxIncluded":false,"unitCode":"MON","unitText":"month","description":"€3,000 per month, retainer-based. Minimum three months commitment, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Agent-readiness advisory"}},
-{"@type":"Offer","name":"Implementation","description":"Hands-on work on the fixes the audit identified, or new agent-ready infrastructure. Edge workers, well-known manifests, JSON-LD generators, ai.txt and llms.txt authoring. A separately scoped day excludes DNS changes, tool declarations inside your application and agent payment flows. An MCP server is a separate engagement.","url":"https://turva.dev/services","price":"1500","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"UnitPriceSpecification","price":"1500","priceCurrency":"EUR","valueAddedTaxIncluded":false,"unitCode":"DAY","unitText":"day","description":"€1,500 per day. Scoped per task."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Implementation work"}}
+{"@type":"Offer","name":"Implementation","description":"Hands-on work on the fixes an audit identified or on a measured baseline of your own, or new agent-ready infrastructure. Edge workers, well-known manifests, JSON-LD generators, ai.txt and llms.txt authoring. A separately scoped day excludes DNS changes, tool declarations inside your application and agent payment flows. An MCP server is a separate engagement.","url":"https://turva.dev/services","price":"1500","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"UnitPriceSpecification","price":"1500","priceCurrency":"EUR","valueAddedTaxIncluded":false,"unitCode":"DAY","unitText":"day","description":"€1,500 per day. Scoped per task."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Implementation work"}}
 ]}}`;
 
 // The business's own sameAs list, one home for the home page graph and the guide and blog publisher node.
@@ -16508,11 +16514,15 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
     // A blockquote further down, before the first H2, is a summary in the wrong place and not a
     // missing one, and the detail says which (ChatGPT retest 2026-09-26, Tek-487). The status is
     // warn either way, because the format places the summary directly after the title.
+    // The lines of raw HTML blocks are masked like fences, as for the sections check below, so a heading-like line
+    // inside such a block no longer ends the scan and drops the line number (outside read 2026-12-07, S26).
     const fence = fenceMask(lines);
+    const lateHtml = htmlBlockLines(lines, readBlockInfo(lines).blocks);
+    const lateMask = fence.map((f, i) => f || lateHtml[i]);
     let late = -1;
     for (let i = h1End + 1; i < lines.length; i++) {
-      if (fence[i]) continue;
-      if (isH2At(lines, i, fence)) break;
+      if (lateMask[i]) continue;
+      if (isH2At(lines, i, lateMask)) break;
       if (/^ {0,3}>/.test(lines[i]) && quoteHasText(lines[i])) { late = i; break; }
     }
     add("summary", "warn", "Blockquote summary after the title", late === -1
@@ -19230,7 +19240,9 @@ function serveOauthClosed(kind: string) {
   // behind a token. These endpoints therefore answer with a spec-valid error
   // that points to the out-of-band agent-auth flow, instead of a 404, so the
   // discovery document never advertises a path that does not respond.
-  const error = kind === "authorize" ? "access_denied" : "invalid_request";
+  // A token request whose form body names a grant type other than authorization_code, the only one the
+  // metadata lists, gets unsupported_grant_type as RFC 6749 section 5.2 names it (outside read 2026-12-07, N2).
+  const error = kind === "authorize" ? "access_denied" : kind === "token-unsupported-grant" ? "unsupported_grant_type" : "invalid_request";
   const body = JSON.stringify({
     error: error,
     error_description: "turva.dev does not run an interactive OAuth login or issue tokens automatically. Agent access is arranged out of band. Register at https://turva.dev/agent/auth/register, read https://turva.dev/auth.md, or contact info@turva.dev.",
@@ -19546,7 +19558,18 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     return serveOauthClosed("authorize");
   }
   if (pathLower === "/oauth/token") {
-    return serveOauthClosed("token");
+    // The form body is read capped. A body that is over the cap, unreadable or without grant_type keeps
+    // invalid_request, and so does grant_type=authorization_code, which is listed but needs a code no one holds.
+    let grantType = "";
+    if (request.method === "POST") {
+      try {
+        const read = await parityReadCapped(request.body, AGENT_JSON_MAX_BYTES);
+        if (!read.over) grantType = new URLSearchParams(new TextDecoder("utf-8").decode(read.buf)).get("grant_type") || "";
+      } catch {
+        grantType = "";
+      }
+    }
+    return serveOauthClosed(grantType && grantType !== "authorization_code" ? "token-unsupported-grant" : "token");
   }
 
   if (X402_ROUTES[pathLower as keyof typeof X402_ROUTES]) {

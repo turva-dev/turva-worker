@@ -216,7 +216,8 @@ export function machineSurfaceProblems(workerSource: string): { auditItems: numb
     }
     if (/^\s*"typical_response_time": "P1D"/.test(line)) {
       p1d++;
-      const own = /"typical_response_time_note": "One business day, Monday to Friday; not calendar days\."/;
+      // Outside read 2026-12-07, N1: the note carries the /legal definition of a business day, holidays included.
+      const own = /"typical_response_time_note": "One business day, Monday to Friday excluding Finnish public holidays, and not calendar days\."/;
       if (!own.test(line) && !own.test(lines[i + 1] || '')) problems.push(`worker.ts:${i + 1}: typical_response_time P1D without its business-day note`);
     }
   });
