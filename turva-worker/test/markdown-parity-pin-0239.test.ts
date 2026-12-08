@@ -165,9 +165,13 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // (svg, math, noscript, template and the end tags of formatting elements across Markdown list items), and 0.2.56 changes
 // only the package's README and comments. Every page of the site still passes its own check with no finding
 // (test/markdown-parity.test.ts).
-test("pin 0.2.56: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.56");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.56");
+// 2026-12-08: the pin moved from 0.2.56 to 0.2.57 (Tek-969): inline HTML in a Markdown paragraph or heading shares the
+// stack of open elements with the raw HTML blocks, more foreign content, select and table shapes follow the browser's
+// tree-building rules, and deep svg and math pages read faster. Every page of the site still passes its own check with no
+// finding (test/markdown-parity.test.ts).
+test("pin 0.2.57: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.57");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.57");
 });
 
 // markdown-parity-check 0.2.43 reads the text of a report like a link target, so an address with a backslash domain in a

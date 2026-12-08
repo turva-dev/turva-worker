@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.287.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.56 to 0.2.57 (2026-12-08): inline HTML in a Markdown paragraph or heading shares the stack of open elements with the raw HTML blocks, more foreign content, select and table shapes follow the browser's tree-building rules, and deep svg and math pages read faster. Every page of the site still passes its own check with no finding. No page text changed.
 // turva.dev worker v3.287.0 - fixes from the ChatGPT outside read of 2026-12-07: the audit guides and the sample report give every finding a fix instruction and the reason to leave a gap open only in addition to it (Tek-317), sample finding F8 carries its fix and the reason it waits, the sample names who holds the non-implementation parts of the source total and where the acceptance script and its output are delivered, the audit guide states the validator's redirect rule and the neutral check result, the commerce FAQ loads the embedded session from the continue_url, auth.md and its JSON pathways name the same fields, every business-day note excludes Finnish public holidays as /legal does, the search limit is stated in UTF-16 code units, /guides says a section can be newer than its guide's check date, the closed token endpoint answers unsupported_grant_type for a grant type it does not list, the hosted validator keeps the late-summary line number past a heading-like line inside an HTML block, the services share card is og-services-v4.jpg with the advisory terms, and the MCP server card moves to 1.15.18.
 // turva.dev worker v3.286.0 - ten sourced guide sections from the OpenAI December 4 outside read, wave 4 (2026-12-07): the Search Console generative AI control and report (seo-vs-agent-readiness), Bing AI Performance in preview (measurement-led-agent-readiness), training and grounding preferences from Microsoft, Google, the IETF aipref drafts and TDMRep (sitemaps-and-robots-for-agents), Agent Skills Discovery with a table row (well-known-for-agents), OpenAPI operation descriptions for AI clients (agents-json), the official MCP Registry (mcp-server-card), the Payment HTTP authentication scheme with both sources' dates named (x402-agent-payments), and the OpenAI product feed, Merchant Center conversational attributes and Shopify Catalog (agentic-commerce-readiness), each with its Sources lines. Wrangler 4.171.1 in the dev tree.
 // turva.dev worker v3.285.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.54 to 0.2.56 (2026-12-07): 0.2.55 reads more HTML shapes by the browser's tree-building rules (svg, math, noscript, template and the end tags of formatting elements across Markdown list items), and 0.2.56 changes only the package's README and comments. Every page of the site still passes its own check with no finding. No page text changed.
@@ -9383,7 +9384,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.287.0",
+    "version": "3.287.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9705,7 +9706,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.287.0",
+  "version": "3.287.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
