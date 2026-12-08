@@ -230,7 +230,12 @@ export function machineSurfaceProblems(workerSource: string): { auditItems: numb
 // at the facts.json value) and the word advisory or retainer. The check reads one line at a time, so a price in
 // a heading whose next paragraph carries the exit is not read (the services page heading is such a line and has
 // no word advisory). Pass the price from facts.json; `read` is returned so the caller can fail a read that
-// found nothing.
+// found nothing. Outside read 2026-12-08, S52: the line must state the exit itself, an ending verb within one
+// sentence of "first month" and the condition "not satisfied", and not only the words "first month" (a line that
+// says the first month is billed up front would otherwise pass).
+const ADVISORY_END = '(?:end|ends|ended|ending|cancel\\w*|terminat\\w*)';
+const ADVISORY_EXIT = new RegExp(`\\b${ADVISORY_END}\\b[^.\\n]{0,120}\\bfirst month\\b|\\bfirst month\\b[^.\\n]{0,120}\\b${ADVISORY_END}\\b`, 'i');
+const ADVISORY_CONDITION = /\b(?:not satisfied|unsatisfied|dissatisfied)\b/i;
 export function advisoryExitProblems(workerSource: string, price: number): { read: number; problems: string[] } {
   const figure = new RegExp(`(?<![\\d,.])(?:${Math.floor(price / 1000)},${String(price % 1000).padStart(3, '0')}|${price})(?![\\d])`);
   const problems: string[] = [];
@@ -238,7 +243,7 @@ export function advisoryExitProblems(workerSource: string, price: number): { rea
   workerSource.split(/\r?\n/).forEach((line, i) => {
     if (!figure.test(line) || !/advisory|retainer/i.test(line)) return;
     read++;
-    if (!/first month/i.test(line)) problems.push(`worker.ts:${i + 1}: ${line.trim().slice(0, 90)}`);
+    if (!(ADVISORY_EXIT.test(line) && ADVISORY_CONDITION.test(line))) problems.push(`worker.ts:${i + 1}: ${line.trim().slice(0, 90)}`);
   });
   return { read, problems };
 }

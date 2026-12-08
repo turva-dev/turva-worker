@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.287.2 - fixes from the ChatGPT outside read of 2026-12-08 (Tek-973): every home of each corrected claim in the sample report says the same thing, so the eight waiting scanner checks get their fix in F6 with the reason apart, every line that names the acceptance script says it is delivered when turva.dev does the fixes or that its output goes into the retest report, the request to the business directory is sent by the implementer that D1 names, the exception products, the Sitemap line, the D4 dependency, the commerce false-claim rule and the 109 priced simple products read the same everywhere, and the scoring totals are dated; the home page, /services and the audit-choice guide give the add-on's whole purchase window; the search and token OpenAPI descriptions name the cleaning, the unit of both search limits and the 16,384 byte body cap, and the search heading escapes Markdown in the echoed query; the hosted validator names a missing Location header and a too long redirect chain, ends a section at a setext H1, ignores a list marker inside a raw HTML block, states its head limit in UTF-16 code units and names the inputs that make two results match; the services share card states the advisory exit terms; and the MCP server card moves to 1.15.19.
 // turva.dev worker v3.287.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.56 to 0.2.57 (2026-12-08): inline HTML in a Markdown paragraph or heading shares the stack of open elements with the raw HTML blocks, more foreign content, select and table shapes follow the browser's tree-building rules, and deep svg and math pages read faster. Every page of the site still passes its own check with no finding. No page text changed.
 // turva.dev worker v3.287.0 - fixes from the ChatGPT outside read of 2026-12-07: the audit guides and the sample report give every finding a fix instruction and the reason to leave a gap open only in addition to it (Tek-317), sample finding F8 carries its fix and the reason it waits, the sample names who holds the non-implementation parts of the source total and where the acceptance script and its output are delivered, the audit guide states the validator's redirect rule and the neutral check result, the commerce FAQ loads the embedded session from the continue_url, auth.md and its JSON pathways name the same fields, every business-day note excludes Finnish public holidays as /legal does, the search limit is stated in UTF-16 code units, /guides says a section can be newer than its guide's check date, the closed token endpoint answers unsupported_grant_type for a grant type it does not list, the hosted validator keeps the late-summary line number past a heading-like line inside an HTML block, the services share card is og-services-v4.jpg with the advisory terms, and the MCP server card moves to 1.15.18.
 // turva.dev worker v3.286.0 - ten sourced guide sections from the OpenAI December 4 outside read, wave 4 (2026-12-07): the Search Console generative AI control and report (seo-vs-agent-readiness), Bing AI Performance in preview (measurement-led-agent-readiness), training and grounding preferences from Microsoft, Google, the IETF aipref drafts and TDMRep (sitemaps-and-robots-for-agents), Agent Skills Discovery with a table row (well-known-for-agents), OpenAPI operation descriptions for AI clients (agents-json), the official MCP Registry (mcp-server-card), the Payment HTTP authentication scheme with both sources' dates named (x402-agent-payments), and the OpenAI product feed, Merchant Center conversational attributes and Shopify Catalog (agentic-commerce-readiness), each with its Sources lines. Wrangler 4.171.1 in the dev tree.
@@ -4659,7 +4660,7 @@ For JSON, request:
 
 The response has the same checks and a no-store header.
 
-For CI, the open npm package turva-llms-txt-validator provides the llms-txt-validate command. For a completed validation of the same fetched text its --json output matches the web tool's JSON in target, summary and checks, except for www.turva.dev. There the web tool reports https://turva.dev/llms.txt as the target and the command reports the address you typed. Errors differ:
+For CI, the open npm package turva-llms-txt-validator provides the llms-txt-validate command. For a completed validation of the same responses, meaning the same llms.txt text, HTTP status and Content-Type and the same home page status, HTML head, Link header and followed redirect, its --json output matches the web tool's JSON in target, summary and checks, except for www.turva.dev. There the web tool reports https://turva.dev/llms.txt as the target and the command reports the address you typed. Errors differ:
 
 - For an invalid domain or a fetch failure, the command returns the error, the masked target and a code when there is one.
 - For an unknown option or a missing or extra target, the command returns the error only.
@@ -4669,7 +4670,7 @@ Run:
 
     npx turva-llms-txt-validator your-domain.com --strict
 
-The two v2 discovery checks do not fail the build, since they are reported as information.
+The two v2 discovery checks read pass or info, and neither fails the build.
 
 ## Related
 
@@ -5381,26 +5382,26 @@ The company needs to make five decisions. Each row shows which work depends on i
 | D1. Who implements the fix list | The company's team from this report, or turva.dev for the fixed price on the services page | Decides who makes the edge and the source corrections in the table below, and who owns the acceptance run in the section What each party delivers | Before the work starts |
 | D2. The AI crawler preference for F5 | Allow named crawlers, disallow them, or allow search and ai-input and refuse ai-train | Decides the content of robots.txt. The report records no preference of its own | Before F5 is written |
 | D3. The text of llms.txt for F3 | Approve the draft as written, or edit it | The file is the company's own description of itself and goes live only after the company has read it | Before F3 goes live |
-| D4. The four discontinued products and the six price-on-request products, F1 | Keep them published with the right availability, or unpublish them | Decides whether 10 of 138 products stay in the catalog an agent reads | Before the F1 acceptance run |
+| D4. The four discontinued products and the six price-on-request products, F1 | Keep them published with the right availability, or unpublish them | Decides whether 10 of 138 products stay in the catalog an agent reads, and so the product count that the F1 acceptance run and the F4 sitemap check expect | Before the F1 acceptance run and the F4 sitemap check |
 | D5. Agent checkout, F8 | No agent checkout this year, as agreed at the kickoff, or a separate scoped engagement when that changes | The five commerce checks stay red on purpose until this decision changes. The report makes no recommendation on the strength of a scanner point | Whenever the company wants |
 
 ## Fixes, owners and estimated effort
 
-Fix the problems affecting buyers first. The table separates a correction made at the edge from a permanent correction at the source, because they are different pieces of work. Both columns are on this fix list. Decision D1 says who does them: the company's team from this report, or turva.dev for the fixed price on the services page, in which case the access each source row needs is arranged in writing first, as What each party delivers sets out. Two kinds of entry in the source column are not implementation work, and they are marked in the table: a decision (F3, F5, F8) belongs to the company, and a request to an outside directory (F9) belongs to the directory. The effort figures are estimates scoped to these findings, not a quote.
+Fix the problems affecting buyers first. The table separates a correction made at the edge from a permanent correction at the source, because they are different pieces of work. Both columns are on this fix list. Decision D1 says who does them: the company's team from this report, or turva.dev for the fixed price on the services page, in which case the access each source row needs is arranged in writing first, as What each party delivers sets out. Two kinds of entry in the source column are not implementation work, and they are marked in the table: a decision (F3, F5, F8) belongs to the company, and the correction of an outside directory's listing (F9) is the directory's own action. The request that asks for that correction is sent by the implementer that decision D1 names. The effort figures are estimates scoped to these findings, not a quote.
 
 | Order | Finding | Checks moved | Correction at the edge | Correction at the source | Edge hours | Source hours |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | F1 product data on all three surfaces | None, manual | Correct the JSON-LD Product node on every product page from the fields the page renders, and run the whole-catalog acceptance script | Fix the plugin mapping and the API price visibility so the origin publishes the right data itself | 4 | 2,5 |
-| 2 | F9 the old address | None, manual | Add the current address to the Organization node | Remove or update the 2022 price list PDF. Ask the directory to correct its listing, which is a third party's own action | 0,5 | 1 |
+| 1 | F1 product data on all three surfaces | None, manual | Correct the JSON-LD Product node on every product page from the fields the page renders. When turva.dev does the fixes, this includes the whole-catalog acceptance script the company keeps | Fix the plugin mapping and the API price visibility so the origin publishes the right data itself | 4 | 2,5 |
+| 2 | F9 the old address | None, manual | Add the current address to the Organization node | Remove or update the 2022 price list PDF. The implementer that D1 names asks the directory to correct its listing, and the correction is the directory's own action | 0,5 | 1 |
 | 3 | F2 markdown next to HTML | markdownNegotiation | Edge worker with the acceptance list in F2 | None | 4 | 0 |
 | 4 | F3 llms.txt, Link header, security.txt | linkHeaders | Serve llms.txt and /.well-known/security.txt, and add the describedby and alternate Link relations | Read and approve the llms.txt text, D3. A company decision, not implementation work | 1,5 | 0,5 |
-| 5 | F4 sitemap content | None, manual | Serve a sitemap index over a product sitemap generated from the API and a content sitemap, the CMS sitemap without the two template pages | Four plugin settings so the origin sitemap is right on its own | 0,5 | 0,5 |
+| 5 | F4 sitemap content | None, manual | Serve a sitemap index over a product sitemap generated from the API and a content sitemap, the CMS sitemap without the two template pages | Four plugin settings: three so the origin sitemap is right on its own, and the Sitemap line in robots.txt | 0,5 | 0,5 |
 | 6 | F5 robots.txt | robotsTxtAiRules, contentSignals | Serve the file | Decide the preference, D2. A company decision, not implementation work | 0,5 | 0 |
 | 7 | F6 api-catalog and real 404s | apiCatalog | Serve the linkset and the 404s | None | 0,5 | 0 |
 | 8 | F7 DNSSEC, the DNS-AID record waits | None in this round. dnsAid waits for an agent registry | None. DNS is not served by the edge | Enable DNSSEC in the DNS zone and at the registrar. The _index._agents record waits until the company publishes an agent registry for it to point at | 0 | 0,5 |
 | 9 | F8 commerce | None in this round, on purpose | None in this round. F8 gives the fix for when D5 changes | Decision D5 | 0 | 0 |
 
-Edge total for F1 to F7 and F9: about eleven and a half hours. Source total: about five hours, of which the largest is the plugin work behind F1. Both totals are inside the fix list, and D1 decides who makes the implementation work in them. Two parts of the source total are not implementation work: the half hour for F3 is the company reading and approving the llms.txt text under D3, and the F9 hour includes the request to the directory, whose correction is the directory's own action.
+Edge total for F1 to F7 and F9: about eleven and a half hours. Source total: about five hours, of which the largest is the plugin work behind F1. Both totals are inside the fix list, and D1 decides who makes the implementation work in them. One part of the source total is not implementation work: the half hour for F3 is the company reading and approving the llms.txt text under D3. The F9 hour includes the request to the directory, sent by the implementer that D1 names. The directory's correction of its listing is its own action and takes none of these hours.
 
 ## What each party delivers
 
@@ -5408,7 +5409,7 @@ An edge correction and a source correction are different pieces of work, and bot
 
 ### What turva.dev delivers
 
-When the company chooses the fixed price route, turva.dev makes every correction in the table above, in both columns.
+When the company chooses the fixed price route under D1, turva.dev makes every implementation correction in the table above, in both columns, and sends the F9 request to the directory. The decisions D2, D3, D4 and D5 stay the company's, and the directory's listing stays the directory's.
 
 At the edge, in one worker in front of the origin:
 
@@ -5428,7 +5429,7 @@ At the source, in the systems the company gives access to:
 - DNSSEC behind F7.
 - The removal or replacement of the 2022 price list PDF behind F9.
 
-For the acceptance, turva.dev delivers the whole-catalog acceptance script from F1 as a file the company keeps, and runs it once on the day the work is declared done.
+For the acceptance, when turva.dev does the fixes, it delivers the whole-catalog acceptance script from F1 as a file the company keeps, and runs it once on the day the work is declared done.
 
 ### What the company has in place first
 
@@ -5438,19 +5439,21 @@ The fixed price covers the whole list, and every row of it is reachable only thr
 - Administrator access to the catalog CMS and its plugin settings, which the F1 mapping, the F1 API price visibility and the F4 sitemap settings all need.
 - DNS zone access and registrar access for F7, because enabling DNSSEC means signing the zone and publishing its DS record at the registrar, and the two can sit with different providers.
 - Access to the media library or the server path for the F9 PDF.
-- The three decisions D2, D3 and D4, because F5, F3 and the F1 acceptance run each wait on one of them.
+- The three decisions D2, D3 and D4, because F5, F3, the F1 acceptance run and the F4 sitemap check each wait on one of them.
+- The exact URLs of the two template pages that F4 takes out of the sitemap.
+- The current address for the F9 Organization node, confirmed in writing.
 
-If any of that access cannot be arranged, the add-on is not sold, as the services page states, and the report still carries the instruction for every row so that the company and its agency can do the work themselves.
+If any of that access cannot be arranged, the add-on is not sold, as the services page states, and the report still carries the instruction for every row of the fix list so that the company and its agency can do the work themselves.
 
 The confirmed product record that F1 is checked against also comes from the company, whoever makes the corrections: its own list of products and variants with the price, currency, price basis and availability it stands behind.
 
 ### Why the source rows are on the list
 
-An edge correction serves the right data from the day the worker goes live, and it is a correction on the way through rather than a repair of the origin. If the origin's plugin still publishes price 0 on the day the edge worker is switched off or bypassed, the wrong data is back. The API is the clearest case. The edge cannot correct the API's empty price, because the origin is withholding data and there is nothing on the way through to correct it from, so that row is fixed in the origin's own setting or it is not fixed at all. This is why the fix list carries both columns, and why a green acceptance run on the edge column alone is not the plugin having been fixed. Once a source row has been fixed and read back on the origin, the edge correction for that row is removed and the acceptance run repeated without it, so the edge does not hide a later regression at the origin.
+An edge correction serves the right data from the day the worker goes live, and it is a correction on the way through rather than a repair of the origin. If the origin's plugin still publishes price 0 on the day the edge worker is switched off or bypassed, the wrong data is back. The API is the clearest case. The edge cannot correct the API's empty price, because the origin is withholding data and there is nothing on the way through to correct it from, so that row is fixed in the origin's own setting or it is not fixed at all. This is why the fix list carries both columns, and why a green acceptance run on the edge column alone is not the plugin having been fixed. Once a source row has been fixed and read back on the origin, the company can remove the edge correction for that row and repeat the acceptance run without it, so that a later regression at the origin still shows up in the run.
 
 ### What depends on an outside party
 
-One item on the list is an outside party's own action. The business directory in F9 is asked to correct its listing, and it corrects it or it does not. turva.dev sends the request and records it with any answer it gets, and the report counts the request as delivered and the listing as the directory's state.
+One item on the list is an outside party's own action. The business directory in F9 is asked to correct its listing, and it corrects it or it does not. The implementer that decision D1 names sends the request and records it with any answer it gets, and the report counts the request as delivered and the listing as the directory's state.
 
 ### Three states, kept apart
 
@@ -5458,13 +5461,13 @@ The report is complete on the day it is delivered, 2026-09-08. The implementatio
 
 ### When the delivery is accepted
 
-On the day turva.dev declares the work done, the acceptance tests of F1 to F7 and F9 are run and their output is delivered with the retest report. The delivery is accepted when all five of the following hold on that day.
+When turva.dev does the fixes, the acceptance tests of F1 to F7 and F9 are run on the day it declares the work done, and their output is delivered with the retest report. The delivery is accepted when all five of the following hold on that day. When the company's team does the work, each finding writes out the same tests for the team to run.
 
-- The whole-catalog script from F1 reports zero rows where the visible page, the JSON-LD, the API and the confirmed product record disagree, counted against the published product list decision D4 settles. The ten exception products are exempt from the price rules F1 writes for them, not from the run. The price basis is compared on the page, in the JSON-LD and in the record, because the API has no field for it, and F1 records that as a remaining limit.
+- The whole-catalog run from F1 reports zero rows where the visible page, the JSON-LD, the API and the confirmed product record disagree, counted against the published product list decision D4 settles. The ten exception products are exempt from the ordinary rule that every row carries the same price on every surface, not from the rules F1 writes for them and not from the run. The price basis is compared on the page, in the JSON-LD and in the record, because the API has no field for it, and F1 records that as a remaining limit.
 - The edge acceptance list in F2 is green in every line.
 - markdownNegotiation, linkHeaders, robotsTxtAiRules, contentSignals and apiCatalog read PASS on a full default-profile scan, and the internet.nl website test shows DNSSEC as passing.
 - The acceptance tests of F3, F4 and F6 pass as written, and the three tests F9 states for the site pass: the Organization node carries the current address on every page, the 2022 PDF returns 404 or the current list, and the request to the directory is recorded with the date it was sent, the recipient, the correction that was asked for and its state on the day of the check. An answer is recorded with the request when one has arrived, and a request with no answer is recorded as "No response received as of" the real date of that check. A documented request meets this delivery item whether or not the directory answers.
-- The source corrections are read on the origin itself, apart from the edge: the origin's own JSON-LD on the product pages the F1 script reads, and the origin's own sitemap from F4. The method is agreed with the company in writing, and the edge routing is not switched off and no protection is bypassed for the test. A green edge reading does not accept a source correction. Where the agreed method cannot read the origin, the source rows are recorded as not verified and stay open.
+- The source corrections are read on the origin itself, apart from the edge: the origin's own JSON-LD on the product pages the F1 run reads, and the origin's own sitemap from F4. The fourth F4 setting, the Sitemap line in robots.txt, is read at the edge, where F5 serves the file, so its source setting is recorded as not verified. The method is agreed with the company in writing, and the edge routing is not switched off and no protection is bypassed for the test. A green edge reading does not accept a source correction. Where the agreed method cannot read the origin, the source rows are recorded as not verified and stay open.
 
 ### What the acceptance does not cover
 
@@ -5483,11 +5486,11 @@ What was not measured. No code was read, no credentials were used, no penetratio
 
 ## Technical scan results
 
-These are the sample's readings from 2026-09-03. PASS and FAIL are the scanner's labels. INFO is not scored. Each row links to a fix or explains why no change is planned. The last column reads the check against what the company asked for, because a red check is not a defect when the company does not need what it measures.
+These are the sample's readings from 2026-09-03. PASS and FAIL are the scanner's labels. INFO is not scored. Each failing row links to the finding that gives its fix, and the reason where the gap stays open. The last column reads the check against what the company asked for, because a red check is not a defect when the company does not need what it measures.
 
 | Category | Check | Reading | What the scanner saw | Fix | What it means for Northwind |
 | --- | --- | --- | --- | --- | --- |
-| Discoverability | robotsTxt | PASS | /robots.txt exists and parses. One wildcard group. | F5 changes its content, the check stays green | Green because the CMS ships the file, not because it says anything useful |
+| Discoverability | robotsTxt | PASS | /robots.txt exists and parses. One wildcard group. | F5 changes its content and F4 adds its Sitemap line, the check stays green | Green because the CMS ships the file, not because it says anything useful |
 | Discoverability | sitemap | PASS | /sitemap.xml exists and parses, 14 URLs. | F4, a manual finding, the check stays green | Green with none of the 138 products in it. The check reads the file, not the catalog |
 | Discoverability | linkHeaders | FAIL | No Link header on any response. | F3 | Cheap, and it is how a page points at its own markdown twin and at llms.txt |
 | Discoverability | dnsAid | FAIL | No _index._agents record under the domain, DNSSEC not enabled. | F7 enables DNSSEC, the record waits | Needs the company's DNS and an agent registry for the record to point at. Northwind publishes none, so the check stays red after this round |
@@ -5496,21 +5499,21 @@ These are the sample's readings from 2026-09-03. PASS and FAIL are the scanner's
 | Bot access control | contentSignals | FAIL | No Content-Signal line in robots.txt. | F5 | Same file, same decision |
 | Bot access control | webBotAuth | INFO | No Web Bot Auth directory. Informational, not scored. | None | The company operates no bots that would sign requests |
 | API, Auth, MCP & A2A Discovery | apiCatalog | FAIL | /.well-known/api-catalog returns the HTML 404 page. | F6 | The catalog API already exists. Naming it is the cheapest route to an agent reading prices as data |
-| API, Auth, MCP & A2A Discovery | oauthDiscovery | FAIL | No /.well-known/oauth-authorization-server or openid-configuration. | Waits, see F6 | No agent needs to log in here. Stays red at no cost |
-| API, Auth, MCP & A2A Discovery | oauthProtectedResource | FAIL | No /.well-known/oauth-protected-resource. | Waits, see F6 | Same |
-| API, Auth, MCP & A2A Discovery | authMd | FAIL | No /auth.md and no agent_auth metadata. | Waits, see F6 | Same |
-| API, Auth, MCP & A2A Discovery | mcpServerCard | FAIL | No /.well-known/mcp/server-card.json. | Waits, see F6 | There is no MCP server to point at, and a card that points at none is a false claim |
-| API, Auth, MCP & A2A Discovery | a2aAgentCard | FAIL | No /.well-known/agent-card.json. | Waits, see F6 | Same |
-| API, Auth, MCP & A2A Discovery | agentSkills | FAIL | No /.well-known/agent-skills/index.json. | Waits, see F6 | Same |
-| API, Auth, MCP & A2A Discovery | webMcp | FAIL | No navigator.modelContext tools on the home page. | Waits, see F6 | Browser tools on a catalog page are worth a look after the data is right, not before |
-| API, Auth, MCP & A2A Discovery | ard | FAIL | No capability manifest at the well-known path. | Waits, see F6 | Same as the server card |
+| API, Auth, MCP & A2A Discovery | oauthDiscovery | FAIL | No /.well-known/oauth-authorization-server or openid-configuration. | F6 gives the fix and why it waits | No agent needs to log in here. Stays red at no cost |
+| API, Auth, MCP & A2A Discovery | oauthProtectedResource | FAIL | No /.well-known/oauth-protected-resource. | F6 gives the fix and why it waits | Same |
+| API, Auth, MCP & A2A Discovery | authMd | FAIL | No /auth.md and no agent_auth metadata. | F6 gives the fix and why it waits | Same |
+| API, Auth, MCP & A2A Discovery | mcpServerCard | FAIL | No /.well-known/mcp/server-card.json. | F6 gives the fix and why it waits | There is no MCP server to point at, and a card that points at none is a false claim |
+| API, Auth, MCP & A2A Discovery | a2aAgentCard | FAIL | No /.well-known/agent-card.json. | F6 gives the fix and why it waits | Same |
+| API, Auth, MCP & A2A Discovery | agentSkills | FAIL | No /.well-known/agent-skills/index.json. | F6 gives the fix and why it waits | Same |
+| API, Auth, MCP & A2A Discovery | webMcp | FAIL | No navigator.modelContext tools on the home page. | F6 gives the fix and why it waits | Browser tools on a catalog page are worth a look after the data is right, not before |
+| API, Auth, MCP & A2A Discovery | ard | FAIL | No capability manifest at the well-known path. | F6 gives the fix and why it waits | Same as the server card |
 | Commerce | x402 | FAIL | No 402 challenge on any route. | Stays red on purpose, F8 | No agent checkout this year, by the company's own decision |
 | Commerce | mpp | FAIL | No payment discovery document. | Stays red on purpose, F8 | Same |
 | Commerce | ucp | FAIL | No /.well-known/ucp. | Stays red on purpose, F8 | Same |
 | Commerce | acp | FAIL | No ACP discovery document. | Stays red on purpose, F8 | Same |
 | Commerce | ap2 | FAIL | No AP2 declaration. | Stays red on purpose, F8 | Same |
 
-Category totals: Discoverability 2 of 4, Content 0 of 1, Bot access control 0 of 2, API, Auth, MCP & A2A Discovery 0 of 9, Commerce 0 of 5. Overall 2 of 21 scored checks, Level 1 of 5.
+Category totals: Discoverability 2 of 4, Content 0 of 1, Bot access control 0 of 2, API, Auth, MCP & A2A Discovery 0 of 9, Commerce 0 of 5. Overall 2 of 21 scored checks, Level 1 of 5. These totals follow the scoring the scanner used on 2026-09-03, which counted the commerce category and the a2aAgentCard and ap2 checks. The scanner's page no longer scores them in the default run, and the sample keeps the figures of that day, its retest predictions included.
 
 After F2, F3, F5 and F6: Discoverability 3 of 4, Content 1 of 1, Bot access control 2 of 2, API, Auth, MCP & A2A Discovery 1 of 9, Commerce 0 of 5. Overall 7 of 21, and the report does not translate that into a level, because the level on the retest day depends on the check set the scanner runs that day.
 
@@ -5526,7 +5529,7 @@ The surfaces the scanner does not score, read by hand on 2026-09-03 and 2026-09-
 | Head metadata and Open Graph | Title and description present on all seven pages read. og:image missing on the five product pages. | Recorded, no fix in this round. The missing image changes how a shared link looks and changes no fact on the page. |
 | HTTP response headers | Content-Type correct. No Link, no RateLimit-Policy, no security headers except HSTS. | F3 adds the Link relations. Security headers are in the internet.nl reading below. |
 | /.well-known/ | Empty. Every path under it returns the HTML 404 page with status 200. | F3 and F6 populate it. The soft 404 is F6's first line. |
-| robots.txt | The CMS default. One wildcard group, Disallow: /wp-admin/, no Sitemap line, no AI crawler, no Content-Signal. | F5 |
+| robots.txt | The CMS default. One wildcard group, Disallow: /wp-admin/, no Sitemap line, no AI crawler, no Content-Signal. | F5, and F4 adds the Sitemap line |
 | sitemap.xml | 14 URLs. The front page, eleven content pages and two template pages titled Sample Page and Privacy Policy Draft. No product page. | F4 |
 | ai.txt and llms.txt | Neither exists. | F3 publishes llms.txt. ai.txt is not published: F5 states the AI preferences in the Content-Signal line of robots.txt, and ai.txt is an optional second place for them. |
 | REST API | /wp-json/wc/store/v1/products, the WooCommerce Store API v1, answers publicly, 100 products per page, two pages, X-WP-Total 138. As the Store API does by default, the listing leaves the variations out. Every row has prices.price as an empty string and is_purchasable true. The other stock fields show 90 rows in stock with no backorder, is_on_backorder true on 41 and is_in_stock false on 7. No field in the response carries a price basis. | F1 corrects the data, F6 declares the API. |
@@ -5546,8 +5549,8 @@ Every material error has a cited source on the site or off it, a follow-up in th
 
 | Error | Answers | Source cited | Follow-up | Owner | Retest |
 | --- | --- | --- | --- | --- | --- |
-| The catalog is free | 1 of 12, assistant B | The answer cited the product page URL. That page shows 0,42 EUR in its text and price 0.00 in its JSON-LD, read on 2026-09-03 in appendix A, chain 1. Nothing recorded with the answer shows which of the two it used, so tracing it to the JSON-LD is an interpretation | F1 | The implementer decision D1 names, at the edge and at the source. The company arranges the CMS and plugin access first | The three by-name questions, same conditions, recorded as an observation: whether any answer still states a price the page does not show, and which source it cites |
-| The company is at the old Tampere address | 2 of 12, assistants A and C | A cited a business directory listing that still carries the old address. C cited the 2022 price list PDF at /wp-content/uploads/2022/hinnasto-2022.pdf. The site's own Organization node has no address at all, so neither assistant could have read the current one from structured data | F9 | The implementer decision D1 names, for the Organization node, the 2022 PDF and the request sent to the directory. The company arranges the media library access and confirms the address. The listing itself stays the directory's | The three by-name questions, same conditions, recorded as an observation: whether an answer still gives the old address and where it read it. An assistant can repeat it from a copy nobody here controls, so the reading is reported next to the fix and not as a failure of the site |
+| The catalog is free | 1 of 12, assistant B | The answer cited the product page URL. That page shows 0,42 EUR in its text and price 0.00 in its JSON-LD, read on 2026-09-03 in appendix A, chain 1. Nothing recorded with the answer shows which of the two it used, so tracing it to the JSON-LD is an interpretation | F1 | The implementer that decision D1 names, at the edge and at the source. The company arranges the CMS and plugin access first | The three by-name questions, same conditions, recorded as an observation: whether any answer still states a price the page does not show, and which source it cites |
+| The company is at the old Tampere address | 2 of 12, assistants A and C | A cited a business directory listing that still carries the old address. C cited the 2022 price list PDF at /wp-content/uploads/2022/hinnasto-2022.pdf. The site's own Organization node has no address at all, so neither assistant could have read the current one from structured data | F9 | The implementer that decision D1 names, for the Organization node, the 2022 PDF and the request sent to the directory. The company arranges the media library access and confirms the address. The listing itself stays the directory's | The three by-name questions, same conditions, recorded as an observation: whether an answer still gives the old address and where it read it. An assistant can repeat it from a copy nobody here controls, so the reading is reported next to the fix and not as a failure of the site |
 
 What is recorded and is not an error. Two category answers cited a distributor's price list page as markdown. That is an observation about the distributor's site and this report draws no conclusion from it about Northwind's. One category answer named no Finnish source at all. Nothing in this run shows why any assistant chose the sources it chose, and the report does not guess.
 
@@ -5586,13 +5589,13 @@ Nine findings. Each one shows the evidence, why it matters, the correction, the 
 
 Exceptions, listed so that the acceptance test does not read them as failures. Six products are priced on request: the page says so, and they carry no price in JSON-LD or in the API, only an availability from their stock state. After the fix the API marks them is_purchasable false. Four products are discontinued and still published: they carry availability Discontinued and no price, and after the fix the API marks them is_purchasable false as well. The Store API has no discontinued state, so the confirmed product record names the four. Neither group is then presented as purchasable on any of the three surfaces. Decision D4 says whether any of the ten stays published, and the acceptance run reads the published ones against these rules and the unpublished ones against the removal list. The exception is from the price rules, not from the run.
 
-**Who does it and estimated effort.** Two corrections, and the report keeps them apart. At the source, the catalog plugin's structured data mapping and the setting that hides prices from the API for anonymous readers: about two and a half hours in the CMS and its plugin. At the edge, the JSON-LD is corrected on the way through, on every product page, from the price, unit, variant and stock elements the page itself renders, so the served node is right from the day the worker goes live: about three hours, plus one hour for the whole-catalog acceptance script the company keeps. Both are on the fix list, and D1 decides who makes them. The edge cannot correct the API, because the API's empty price is the origin withholding data and there is nothing on the way through to correct it from, so the API rows are fixed in the origin's own setting whoever holds it. The acceptance below says which rows are read on which surface.
+**Who does it and estimated effort.** Two corrections, and the report keeps them apart. At the source, the catalog plugin's structured data mapping and the setting that hides prices from the API for anonymous readers: about two and a half hours in the CMS and its plugin. At the edge, the JSON-LD is corrected on the way through, on every product page, from the price, unit, variant and stock elements the page itself renders, so the served node is right from the day the worker goes live: about three hours, plus one hour for the whole-catalog acceptance script, which the company keeps as a file when turva.dev does the fixes. Both are on the fix list, and D1 decides who makes them. The edge cannot correct the API, because the API's empty price is the origin withholding data and there is nothing on the way through to correct it from, so the API rows are fixed in the origin's own setting whoever holds it. The acceptance below says which rows are read on which surface.
 
-**How to check the fix.** A script the company keeps, delivered with the fix work when turva.dev does the fixes, and run against the live site. Every expected count comes from the product list decision D4 settles, not from a fixed number. The catalog holds 138 products on 2026-09-03, with 170 price rows, 109 simple products and 61 variants, and 180 availability rows, the same 170 rows plus the six price-on-request products and the four discontinued ones, which carry an availability and no price. Those are the counts if all ten exception products stay published, and each unpublished product takes its own rows out of them. The script prints the list it derived the counts from.
+**How to check the fix.** A script the company keeps, delivered with the fix work when turva.dev does the fixes, and run against the live site. Every expected count comes from the product list decision D4 settles, not from a fixed number. The catalog holds 138 products on 2026-09-03, with 170 price rows, 109 priced simple products and 61 variants, and 180 availability rows, the same 170 rows plus the six price-on-request products and the four discontinued ones, which carry an availability and no price. Those are the counts if all ten exception products stay published, and each unpublished product takes its own rows out of them. The script prints the list it derived the counts from.
 
 It then checks that the API total of the default listing, the variant count at type=variation, the sitemap product count and the number of product pages agree with that list, and follows every published product URL. It compares four columns row by row: the visible page, the JSON-LD, the API and the confirmed product record. The record is the company's own list of products and variants with the price, currency, price basis and availability it confirms in writing, and the other three are read against it, because three surfaces can agree with each other on the same wrong price. The API column is read on price in minor units, currency, availability and is_purchasable. The price basis is read on the page, in the JSON-LD and in the record. The API column carries no price basis because the API has no field for it, and an empty basis there is the remaining limit the price basis rule names, not a failed row. Nothing is skipped in silence: a product on neither the published list nor the agreed removal list fails the run, and so does a product the API lists twice or a page of the listing that does not come back.
 
-The delivery is accepted when four things hold. Every price row and every availability row of the published catalog agrees on the three surfaces and with the confirmed product record on every value each surface carries, and the price basis of every row agrees on the page, in the JSON-LD and with the record. Each published price-on-request product carries no price, the availability its stock state gives and is_purchasable false. Each published discontinued product reads is_purchasable false on the API and Discontinued on the page and in the JSON-LD, with no price. Every product on the removal list is gone from the page, the sitemap and the API. Any row that still differs is listed with its product URL and the surface it differs on, not hidden inside a total. The finding closes at the retest, when the four columns agree on every value each of them carries. The retest report repeats the remaining limit, that the API publishes no price basis, so a closed F1 is not read as an API that states one. The company's product owner, who signs the confirmed product record, owns that remaining limit and decides in writing whether to accept it or take it to the plugin's vendor, and the retest report records the decision. Appendix A, chain 1, shows one row of this test end to end.
+The fix is accepted when four things hold. Every price row and every availability row of the published catalog agrees on the three surfaces and with the confirmed product record on every value each surface carries, and the price basis of every row agrees on the page, in the JSON-LD and with the record. Each published price-on-request product carries no price, the availability its stock state gives and is_purchasable false. Each published discontinued product reads is_purchasable false on the API and Discontinued on the page and in the JSON-LD, with no price. Every product on the removal list is gone from the page, the sitemap and the API. Any row that still differs is listed with its product URL and the surface it differs on, not hidden inside a total. The finding closes at the retest, when the four columns agree on every value each of them carries. The retest report repeats the remaining limit, that the API publishes no price basis, so a closed F1 is not read as an API that states one. The company's product owner, who signs the confirmed product record, owns that remaining limit and decides in writing whether to accept it or take it to the plugin's vendor, and the retest report records the decision. Appendix A, chain 1, shows one row of this test end to end.
 
 **Guide.** [JSON-LD and structured data for AI clients](/guides/json-ld-structured-data).
 
@@ -5649,7 +5652,7 @@ The delivery is accepted when four things hold. Every price row and every availa
 
 **Who does it and estimated effort.** The four settings are about half an hour in the CMS. The edge sitemap is about half an hour. Both are on the fix list, and D1 decides who makes them.
 
-**How to check the fix.** Every sitemap the index references is fetched and read, not only the new product sitemap. The product sitemap lists every published product URL, and its count agrees with the published product list the F1 script derives. The content sitemap lists the front page and the eleven content pages. Neither template page appears in any file the index references, and robots.txt names the index. The origin's own sitemap is read apart from the edge by the method agreed with the company, and the source row is accepted only when it also lists the products and leaves out the template pages. The scored check stays green either way, which is why this is a manual finding.
+**How to check the fix.** Every sitemap the index references is fetched and read, not only the new product sitemap. The product sitemap lists every published product URL, and its count agrees with the published product list that decision D4 settles. The content sitemap lists the front page and the eleven content pages. Neither template page appears in any file the index references, and robots.txt names the index. In robots.txt, the Sitemap line is read at the edge, where F5 serves the file, and the source setting for it is recorded as not verified. The origin's own sitemap is read apart from the edge by the method agreed with the company, and the source row is accepted only when it also lists the products and leaves out the template pages. The scored check stays green either way, which is why this is a manual finding.
 
 **Guide.** [Sitemaps, robots.txt and agents](/guides/sitemaps-and-robots-for-agents).
 
@@ -5665,7 +5668,7 @@ The delivery is accepted when four things hold. Every price row and every availa
 
 **Who does it and estimated effort.** The company decides, the edge worker serves the file. About half an hour once the preference is decided.
 
-**How to check the fix.** robotsTxtAiRules and contentSignals read PASS on the next full scan. The file is then read by hand against decision D2. The wildcard group still carries Disallow: /wp-admin/ and Allow: /wp-admin/admin-ajax.php. The named groups are the crawlers the company chose, and each one carries the path rules the company kept for that crawler, so no named crawler reaches /wp-admin/ because a line was left out. The comment next to the Content-Signal line is in place.
+**How to check the fix.** robotsTxtAiRules and contentSignals read PASS on the next full scan. The file is then read by hand against decision D2. The wildcard group still carries Disallow: /wp-admin/ and Allow: /wp-admin/admin-ajax.php. The named groups are the crawlers the company chose, and each one carries the path rules the company kept for that crawler, so no named crawler reaches /wp-admin/ because a line was left out. The comment next to the Content-Signal line is in place. In the same file, the Sitemap line that names the sitemap index belongs to F4 and is checked there.
 
 **Guide.** [Sitemaps, robots.txt and agents](/guides/sitemaps-and-robots-for-agents).
 
@@ -5677,7 +5680,11 @@ The delivery is accepted when four things hold. Every price row and every availa
 
 **Why it matters.** One scored check now, and the cheapest step in the category. Observed: the API answers and nothing announces it, and every well-known probe gets a 200 with an HTML body. Possible and not observed: an agent that finds the API reads the catalog as data instead of scraping HTML, which is only worth anything once F1 has made the data right.
 
-**What to change.** Publish /.well-known/api-catalog, one JSON linkset that names the /wp-json/ base URL and its description, with the content type application/linkset+json. Return a real 404 with a plain text body for every path under /.well-known/ that the edge does not serve, which here is every path except this linkset and the security.txt that F3 publishes in the same directory. A path published on purpose keeps answering with its own content and its own content type. The other eight checks in the category wait, each for the reason its row in the check table above gives: no agent needs to log in here, there is no MCP server or agent for a card to describe, and browser tools are worth a look only after the data is right. A server card that points at no server is a false claim, and this report does not recommend one. If the company wants its API described in OpenAPI too, the implementer decision D1 names publishes an OpenAPI document for the Store API routes the catalog uses and adds it to the linkset as a second service-desc, and the retest reads it against live responses. It is not part of this finding's minimum, because apiCatalog passes on the REST index alone.
+**What to change.** Publish /.well-known/api-catalog, one JSON linkset that names the /wp-json/ base URL and its description, with the content type application/linkset+json. Return a real 404 with a plain text body for every path under /.well-known/ that the edge does not serve, which here is every path except this linkset and the security.txt that F3 publishes in the same directory. A path published on purpose keeps answering with its own content and its own content type. If the company wants its API described in OpenAPI too, the implementer that decision D1 names publishes an OpenAPI document for the Store API routes the catalog uses and adds it to the linkset as a second service-desc, and the retest reads it against live responses. It is not part of this finding's minimum, because apiCatalog passes on the REST index alone.
+
+The other eight checks in the category each have a fix for the day the company runs what the check looks for, and each publishes only what the company really runs. oauthDiscovery and oauthProtectedResource: when an agent has to sign in to an API the company runs, publish the authorization server metadata at /.well-known/oauth-authorization-server and the protected resource metadata at /.well-known/oauth-protected-resource, both naming that server and its real scopes. authMd: on the same day, publish /auth.md, which tells an agent how to ask for access and where. mcpServerCard and ard: when the company runs an MCP server, publish its server card at /.well-known/mcp/server-card.json and its capability manifest at the path the ard check reads, both pointing at that server and listing only the tools it serves. a2aAgentCard and agentSkills: when the company runs an agent that other agents call, publish /.well-known/agent-card.json and /.well-known/agent-skills/index.json for that agent and the skills it really has. webMcp: when a page offers an action an agent should take in the browser, register that action as a navigator.modelContext tool on the page that offers it. Each new path under /.well-known/ joins the list of published paths that the 404 rule checks against. None of the eight has hours in this round.
+
+**Why the gap stays open in this round.** Northwind runs none of what the eight checks describe today. No agent needs to sign in here, there is no MCP server or agent for a card to describe, and browser tools are worth a look only after the data is right. A server card that points at no server is a false claim, so this report does not recommend publishing one now, and the eight checks stay red until the company runs something for them to describe.
 
 **Who does it and estimated effort.** turva.dev or the company's developer, at the edge. About half an hour.
 
@@ -5709,15 +5716,15 @@ The delivery is accepted when four things hold. Every price row and every availa
 
 **What was found.** The store checks out through a browser form with a card payment page. None of the five agent commerce surfaces the scanner reads is declared: an x402 payment challenge, an MPP payment discovery document, a UCP profile, an ACP discovery document or an AP2 declaration. All five commerce checks read FAIL.
 
-**Why it matters.** Five scored checks, and none of them is worth flipping this year. A commerce declaration that points at a checkout an agent cannot complete is a false claim. The sample's declaration checks do not demonstrate that an agent can complete checkout.
+**Why it matters.** Five scored checks, and none of them is worth flipping this year. A commerce declaration that points at a checkout that does not answer, or that claims a purchase the site does not support, is a false claim. The sample's declaration checks do not demonstrate that an agent can complete checkout.
 
-**What to change.** The fix, when the company decides to sell to agents: build a checkout an agent can complete with the payment provider the store already uses, complete a purchase of a test product through it, and only then declare the one commerce surface that checkout supports. A declaration published before that is the false claim described above.
+**What to change.** The fix, when the company decides to sell to agents: build a checkout an agent can complete with the payment provider the store already uses, complete a purchase of a test product through it, and only then declare the one commerce surface that checkout supports. A declaration published before that is the false claim described above. A store that sells by written quote can instead declare a checkout whose session answers with the status not_ready_for_payment, as the agent commerce discovery guide describes, and the test then reads that answer in place of a completed purchase.
 
 **Why the gap stays open in this round.** The company said at the kickoff that agents do not buy here this year, and that is decision D5. When it changes, agent checkout is a separate engagement scoped from the payment side, and the report makes no recommendation about which of the five surfaces to declare first, because the only reason to pick one on the evidence here would be that it scores, which is no reason.
 
 **Who does it and estimated effort.** The company's management, as a decision. No hours in this round.
 
-**How to check the fix.** The five checks stay red on the next scan, on purpose, and the retest report repeats this entry so that nobody reads the red as an oversight. When D5 changes and the fix is made, the declared surface is requested directly, a test purchase completes through it, and its check reads PASS on the next full scan.
+**How to check the fix.** The five checks stay red on the next scan, on purpose, and the retest report repeats this entry so that nobody reads the red as an oversight. When D5 changes and the fix is made, the declared surface is requested directly, a test purchase completes through it or, for a sale by written quote, its session answers not_ready_for_payment, and its check reads PASS on the next full scan.
 
 **Guides.** [Agent commerce discovery](/guides/agent-commerce-discovery) and [Agentic commerce readiness](/guides/agentic-commerce-readiness).
 
@@ -5729,7 +5736,7 @@ The delivery is accepted when four things hold. Every price row and every availa
 
 **Why it matters.** No scanner points. Observed: two wrong answers in twelve. Possible and not observed: a buyer's assistant sends a visitor or a delivery to the wrong address.
 
-**What to change.** Three parts. Add a PostalAddress with the current address to the Organization node on every page, which the edge does from the text the company confirms. Remove the 2022 PDF or replace it with the current price list at the same URL, because the file is the company's own and its cover carries the old address. Ask the directory to correct its listing, and record the request with any answer it gets. The first two are corrections on the fix list. The third is a request to an outside party, and the listing itself stays that party's to change.
+**What to change.** Three parts. Add a PostalAddress with the current address to the Organization node on every page, which the edge does from the text the company confirms. Remove the 2022 PDF or replace it with the current price list at the same URL, because the file is the company's own and its cover carries the old address. Ask the directory to correct its listing, and record the request with any answer it gets. The first two are corrections on the fix list. The third is a request to an outside party, sent by the implementer that decision D1 names, and the listing itself stays that party's to change.
 
 **Who does it and estimated effort.** About half an hour at the edge and about an hour at the source, the request to the directory included. Both are on the fix list. The directory's answer is not, and no one here promises it.
 
@@ -5742,10 +5749,10 @@ The delivery is accepted when four things hold. Every price row and every availa
 Three routes, and the report is written so that any of them works.
 
 - The company's team does the work from this report. Every finding carries its change and its acceptance test, the section What each party delivers says what an accepted delivery means, and the guides linked above carry the patterns.
-- turva.dev makes every correction on the fix list, in both columns, for the fixed price on the services page, bought with the audit, with its report, or after the report and before implementation starts. That price needs the access listed under What each party delivers, arranged in writing before the work starts. Without that access the add-on is not sold, and the report still carries every instruction.
+- turva.dev makes every implementation correction on the fix list, in both columns, for the fixed price on the services page, bought with the audit, with its report, or after the report and before implementation starts. That price needs the access listed under What each party delivers, arranged in writing before the work starts. Without that access the add-on is not sold, and the report still carries every instruction.
 - Nothing is done, and the report stands as a dated record of where the site was on 2026-09-03.
 
-In every case the retest is the same, and it is included in the audit price: once within 30 days of this report, so by 2026-10-08, or within 30 days of the delivered corrections when turva.dev makes them under the second route, on the day the company names, the scanner is run again with the same profile, the whole-catalog script from F1 is run again, the 15 questions are put to the same four assistants under the same conditions, and the readings are printed next to the ones above with the versions from F7 stated. One round of written follow-up questions is open until 2026-09-22.
+In every case the retest is the same, and it is included in the audit price: once within 30 days of this report, so by 2026-10-08, or within 30 days of the delivered corrections when turva.dev makes them under the second route, on the day the company names, the scanner is run again with the same profile, the whole-catalog script from F1 is run against the live site and its output goes into the retest report, the 15 questions are put to the same four assistants under the same conditions, and the readings are printed next to the ones above with the versions from F7 stated. One round of written follow-up questions is open until 2026-09-22.
 
 ## Scope limits
 
@@ -5765,7 +5772,7 @@ Chain 1, F1, one row of the whole-catalog test.
 | Response excerpt | "prices": {"price": "", "currency_code": "EUR", "currency_minor_unit": 2}, "is_purchasable": true, "is_in_stock": true, "is_on_backorder": true |
 | Observation | Three surfaces, three answers: 0,42 EUR with a six week lead time, 0,00 EUR in stock, and no price at all but purchasable |
 | Change | JSON-LD from the page's own price and stock elements at the edge. Plugin mapping and API price visibility at the source. Availability from is_on_backorder true, so BackOrder with deliveryLeadTime 6 weeks |
-| Acceptance reading | JSON-LD \`"price": "0.42"\`, \`"availability": "https://schema.org/BackOrder"\`, \`"deliveryLeadTime"\` as a QuantitativeValue, value 6 and unitCode WEE. API \`"price": "42"\`, \`"is_on_backorder": true\`. The confirmed product record gives 0,42 EUR per piece, on backorder with a six week lead time, so the row is ALIGNED on all three surfaces and with the record, and the script's total line reads 170 of 170 price rows and 180 of 180 availability rows aligned, which are the counts of a catalog where decision D4 kept all ten exception products published. The API column reads right here because the source row of F1 was corrected as well, which is what the fix list covers. The origin's own JSON-LD for the page, read by the method agreed with the company, carries the same node, so the source correction is shown on the origin and not only at the edge |
+| Acceptance reading | JSON-LD \`"price": "0.42"\`, \`"availability": "https://schema.org/BackOrder"\`, \`"deliveryLeadTime"\` as a QuantitativeValue, value 6 and unitCode WEE. API \`"price": "42"\`, \`"is_on_backorder": true\`. The confirmed product record gives 0,42 EUR per piece, on backorder with a six week lead time, so the row is ALIGNED on all three surfaces and with the record, and the whole-catalog run's total line reads 170 of 170 price rows and 180 of 180 availability rows aligned, which are the counts of a catalog where decision D4 kept all ten exception products published. The API column reads right here because the source row of F1 was corrected as well, which is what the fix list covers. The origin's own JSON-LD for the page, read by the method agreed with the company, carries the same node, so the source correction is shown on the origin and not only at the edge |
 
 When turva.dev does the fixes, it delivers the acceptance script from F1 as a file the company keeps. Its output for the same product at the retest:
 
@@ -5962,7 +5969,7 @@ This example uses an invented business and invented readings. The sample's scann
 
 - [Website and API agent-readiness audit](/agent-readiness-audit). €4,300. Find out what automated clients can access and what selected AI assistants say about your product. I combine a technical scan, manual review and a recorded set of AI questions, and include one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. Delivered within two weeks of the agreed written kickoff, for up to two targets named in the written scope.
 - [Active security testing](/services#active-security-testing). Price agreed for the engagement. An add-on to the audit. With GLM 5.3 and Burp Suite Professional for web traffic, I test the agent surfaces the audit reads. I can also test your own AI agent or web application where the written scope says so. A test starts only after you sign a written authorization.
-- [Implementation](/services#implementation). €1,500 per day. I make your existing website readable by AI agents. Work outside an audit's fix list is scoped separately in days. The complete fix list is a fixed €499 add-on sold only with the audit.
+- [Implementation](/services#implementation). €1,500 per day. I make your existing website readable by AI agents. Work outside an audit's fix list is scoped separately in days. The complete fix list is a fixed €499 add-on sold only with the audit: bought with it, with its report, or after the report and before implementation starts.
 - [Ongoing advisory](/services#advisory). €3,000 per month. Keep track of what changes after the audit or your own baseline scan. I repeat the measurements, review relevant work your team ships and help you decide what to do next. Minimum three months. If you are not satisfied, you can end the retainer by email during the first month. Then only the first month is charged.
 - [MCP server security test](/services#mcp-server-security-test). Price agreed for the engagement. A security test of one MCP server from the outside. Before the test you fill in a table of your tools. A scripted walkthrough runs every tool that the table allows through the same list of checks. Two test runs with GLM 5.3 follow it. You can buy the test without an audit. It starts only after you sign a written authorization.
 - [Agent operations and MCP server design](/services#agent-operations). Price agreed for the engagement. Get written limits for the agent that your company already runs. I review the data and permissions an agent relies on, the decisions it can make, and when a person needs to take over. I design and build an MCP interface with agreed tools, data sources and access rules.
@@ -6095,7 +6102,7 @@ I'm Erik Rekola, and I run turva.dev as an independent consultant in Tampere, Fi
 
 - [Website and API agent-readiness audit](/agent-readiness-audit). €4,300. Find out what automated clients can access and what selected AI assistants say about your product. One re-scan within 30 days of the report, or of the delivered corrections when the correction add-on is bought. Delivered within two weeks of the agreed written kickoff, for up to two targets named in the written scope.
 - [Active security testing](/services#active-security-testing). Price agreed for the engagement. An add-on to the audit. I test the agent surfaces the audit reads, or your own AI agent or web application, after you sign a written authorization.
-- [Implementation](/services#implementation). €1,500 per day. I make your existing website readable by AI agents. Work outside an audit's fix list is scoped in days. The complete fix list is a fixed €499 add-on sold only with the audit.
+- [Implementation](/services#implementation). €1,500 per day. I make your existing website readable by AI agents. Work outside an audit's fix list is scoped in days. The complete fix list is a fixed €499 add-on sold only with the audit: bought with it, with its report, or after the report and before implementation starts.
 - [Ongoing advisory](/services#advisory). €3,000 per month. Keep track of what changes after the audit or your own baseline scan. Minimum three months. If you are not satisfied, you can end the retainer by email during the first month, so that only the first month is charged.
 - [MCP server security test](/services#mcp-server-security-test). Price agreed for the engagement. A security test of one MCP server from the outside. You can buy it without an audit.
 - [Agent operations and MCP server design](/services#agent-operations). Price agreed for the engagement. Get written limits for the agent your company runs, or an MCP interface with agreed tools and access rules.
@@ -8402,7 +8409,7 @@ turva.dev provides independent agent-readiness audits and advisory for product t
 
 **What does an agent-readiness audit cost?**
 
-An audit is a fixed €4,300 for up to two targets named in the written scope, delivered within two weeks of the agreed written kickoff. Advisory is €3,000 per month with a three month minimum. The client can end it by email in the first month if not satisfied, so only the first month is charged. Implementation is €1,500 per day, scoped per task. The audit's complete fix list is a separate add-on at a fixed price, sold only with the audit. Prices exclude VAT and are valid until 2027-06-30. The scope is written before any payment.
+An audit is a fixed €4,300 for up to two targets named in the written scope, delivered within two weeks of the agreed written kickoff. Advisory is €3,000 per month with a three month minimum. The client can end it by email in the first month if not satisfied, so only the first month is charged. Implementation is €1,500 per day, scoped per task. The audit's complete fix list is a separate add-on at a fixed price, sold only with the audit, with its report, or after the report and before implementation starts. Prices exclude VAT and are valid until 2027-06-30. The scope is written before any payment.
 
 **How long does an agent-readiness audit take?**
 
@@ -9384,7 +9391,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.287.1",
+    "version": "3.287.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9471,12 +9478,12 @@ const OPENAPI_SPEC = JSON.stringify({
     "/agent/auth/claim": { "get": { "summary": "Agent claim instructions", "operationId": "getAgentAuthClaim", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "Agent claim instructions", "operationId": "postAgentAuthClaim", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/agent/auth/revoke": { "get": { "summary": "Agent revocation instructions", "operationId": "getAgentAuthRevoke", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "Agent revocation instructions", "operationId": "postAgentAuthRevoke", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/oauth/authorize": { "get": { "summary": "OAuth authorization endpoint, closed: a spec-valid access_denied error pointing to the agent auth flow", "operationId": "getOauthAuthorize", "responses": { "400": { "description": "access_denied, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth authorization endpoint, closed", "operationId": "postOauthAuthorize", "responses": { "400": { "description": "access_denied, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/oauth/token": { "get": { "summary": "OAuth token endpoint, closed: a spec-valid invalid_request error pointing to the agent auth flow", "operationId": "getOauthToken", "responses": { "400": { "description": "invalid_request, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth token endpoint, closed", "operationId": "postOauthToken", "responses": { "400": { "description": "unsupported_grant_type when the form body names a grant_type other than authorization_code, otherwise invalid_request, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/oauth/token": { "get": { "summary": "OAuth token endpoint, closed: a spec-valid invalid_request error pointing to the agent auth flow", "operationId": "getOauthToken", "responses": { "400": { "description": "invalid_request, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth token endpoint, closed", "operationId": "postOauthToken", "responses": { "400": { "description": "unsupported_grant_type when the form body, read up to 16,384 bytes, names a grant_type other than authorization_code, and invalid_request otherwise, including a body over 16,384 bytes or a body that cannot be read, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/llms.txt": { "get": { "summary": "LLM summary", "operationId": "getLlmsTxt", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/llms-full.txt": { "get": { "summary": "Full concatenated content", "operationId": "getLlmsFullTxt", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/auth.md": { "get": { "summary": "Agent registration metadata", "operationId": "getAuthMd", "responses": { "200": { "description": "ok", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
     "/sitemap.xml": { "get": { "summary": "Sitemap", "operationId": "getSitemap", "responses": { "200": { "description": "ok", "content": { "application/xml": { "schema": { "type": "string" } } } } } } },
-    "/.well-known/search": { "get": { "summary": "Keyword search over turva.dev's own pages (Search for Agents), results as Markdown", "operationId": "searchSite", "parameters": [{ "name": "q", "in": "query", "required": true, "description": "The search words, at most 200 UTF-16 code units, which is 200 characters for text in the Basic Multilingual Plane and fewer for characters outside it", "schema": { "type": "string", "maxLength": 200 } }, { "name": "limit", "in": "query", "required": false, "description": "How many results to return, 1 to 50, default 10", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } }], "responses": { "200": { "description": "A Markdown list of matching pages, best first, under the heading Search results for the query", "content": { "text/markdown": { "schema": { "type": "string" } } } }, "400": { "description": "q is missing, too long or has no searchable word", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
+    "/.well-known/search": { "get": { "summary": "Keyword search over turva.dev's own pages (Search for Agents), results as Markdown", "operationId": "searchSite", "parameters": [{ "name": "q", "in": "query", "required": true, "description": "The search words, at most 200 UTF-16 code units, which is 200 characters for text in the Basic Multilingual Plane and fewer for characters outside it. The limit applies to the cleaned value, with control characters replaced by a space, invisible characters removed, runs of whitespace collapsed to one space and the ends trimmed. The schema maxLength of 200 approximates that limit on the raw value, so a padded query over 200 raw characters can still be accepted. A search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units.", "schema": { "type": "string", "maxLength": 200 } }, { "name": "limit", "in": "query", "required": false, "description": "How many results to return, 1 to 50, default 10", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } }], "responses": { "200": { "description": "A Markdown list of matching pages, best first, under the heading Search results for the query", "content": { "text/markdown": { "schema": { "type": "string" } } } }, "400": { "description": "q is missing, too long or has no searchable word", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
     "/.well-known/ai.txt": { "get": { "summary": "AI policy", "operationId": "getAiPolicy", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/.well-known/mcp/server-card.json": { "get": { "summary": "MCP Server Card", "operationId": "getMcpCard", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/agent-skills/index.json": { "get": { "summary": "Agent Skills index", "operationId": "getSkillsIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -9527,7 +9534,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"C3dbP538aGCWoQhdwYEO9FOKWhMsFLLekHq4hVe76qmPfgowzE6pTzs3Ck0zWjoksE2QdnWf91sc6gooRD6LAQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"M64iQuohdWsT72DY34se2T7qqoqEewu2HLOg9Ln3POlyqdVlUoW7FAK8XwsCACEM5Gzg7W4Tuakd7z3SPNfvBg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"a8pL77-LLIhPLfcB9-AO0a_mJGh-rtG7zbehS3KeR_60VcTJy8h61UEGPf5KZyxI9_drmHdjGdGq7V7doq5RDg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"M64iQuohdWsT72DY34se2T7qqoqEewu2HLOg9Ln3POlyqdVlUoW7FAK8XwsCACEM5Gzg7W4Tuakd7z3SPNfvBg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9541,7 +9548,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.18",
+  "version": "1.15.19",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9550,7 +9557,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.18",
+    "version": "1.15.19",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
@@ -9706,7 +9713,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.287.1",
+  "version": "3.287.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10635,14 +10642,14 @@ function searchResponse(body: string, status: number) {
   return new Response(body, { status: status, headers: headers });
 }
 function serveSiteSearch(url: URL) {
-  const usage = "Usage: GET https://turva.dev/.well-known/search?q={query}, with the search words in q (at most " + SEARCH_MAX_QUERY + " UTF-16 code units) and an optional limit from 1 to " + SEARCH_MAX_LIMIT + ". The answer is Markdown. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
+  const usage = "Usage: GET https://turva.dev/.well-known/search?q={query}, with the search words in q (at most " + SEARCH_MAX_QUERY + " UTF-16 code units, counted after control characters are replaced by a space, invisible characters are removed, whitespace runs are collapsed to one space and the ends are trimmed) and an optional limit from 1 to " + SEARCH_MAX_LIMIT + ". The answer is Markdown. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
   // Control characters, C1 controls and invisible format characters (bidi controls, zero-width characters) leave
   // the query before it reaches the heading (K44).
   const q = stripInvisible((url.searchParams.get("q") || "").replace(/[\x00-\x1f\x7f-\x9f]+/g, " ")).replace(/\s+/g, " ").trim();
   if (q === "") return searchResponse("# Search query missing\n\nThe q parameter is empty or absent.\n\n" + usage, 400);
   if (q.length > SEARCH_MAX_QUERY) return searchResponse("# Search query too long\n\nThe q parameter is longer than " + SEARCH_MAX_QUERY + " UTF-16 code units.\n\n" + usage, 400);
   const terms = searchTerms(q);
-  if (terms.length === 0) return searchResponse("# Search query has no searchable word\n\nA search word has at least two letters or digits.\n\n" + usage, 400);
+  if (terms.length === 0) return searchResponse("# Search query has no searchable word\n\nA search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units, where a character outside the Basic Multilingual Plane counts as two.\n\n" + usage, 400);
   const rawLimit = parseInt(url.searchParams.get("limit") || "", 10);
   const limit = isNaN(rawLimit) ? SEARCH_DEFAULT_LIMIT : Math.min(SEARCH_MAX_LIMIT, Math.max(1, rawLimit));
   const hits: { doc: SearchDoc; score: number; idx: number }[] = [];
@@ -10652,7 +10659,9 @@ function serveSiteSearch(url: URL) {
   });
   hits.sort(function(a, b) { return b.score - a.score || a.idx - b.idx; });
   const shown = hits.slice(0, limit);
-  let out = '# Search results for: "' + q.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"\n\n';
+  // The echoed query is text, so the characters that open Markdown links, code, emphasis and HTML are escaped: backslash, quote, brackets, angle brackets, backtick, asterisk and
+  // underscore are escaped, so a query holding [x](https://example.com) cannot become a working link in the heading.
+  let out = '# Search results for: "' + q.replace(/[\\"\[\]<>`*_]/g, "\\$&") + '"\n\n';
   if (hits.length === 0) {
     out += "0 results. Keyword search over turva.dev's own pages. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
     return searchResponse(out, 200);
@@ -15957,7 +15966,8 @@ function listItemHasLink(l: string, hasLink: boolean): boolean {
 // Character references in Markdown text and in a destination (S3, LV-18): a decimal reference of one to seven digits, a hex one of
 // one to six and a named one, each ended by a semicolon, the way CommonMark reads them. The HTML attribute reader
 // (decodeAttributeValue) also decodes a reference without the semicolon and one with too many digits, which a Markdown
-// destination keeps literally, and it stays the reader for a Link header and for HTML. A code point CommonMark replaces
+// destination keeps literally, and it stays the reader for the attribute values of HTML elements. A Link header is not HTML:
+// it goes through headerText and its character references stay as sent (S59). A code point CommonMark replaces
 // becomes U+FFFD, and a name that is not in the table stays as written.
 function decodeReferences(s: string): string {
   if (!s.includes("&")) return s;
@@ -16087,6 +16097,9 @@ function listItemOffset(l: string, col: number): number {
 // block ends as CommonMark says for its type. An opener of type 1 to 5 in an uncertain place may still be a block that runs on
 // over blank lines up to its end marker, so no opener is read after it until that marker has been seen, or for good when it
 // never comes.
+// A limit that follows from this, on purpose (S76 of the outside read of 2026-12-08): a raw HTML block directly under
+// a paragraph line is not read as a block, so a heading-like line inside it is not masked in the search for a late summary.
+// It ends that search, and the warning then carries no line number. The same shape after a blank line keeps the number.
 function htmlBlockLines(lines: string[], blocks: number[]): boolean[] {
   const out = new Array<boolean>(lines.length).fill(false);
   let open = false, ends: string[] | null = null;
@@ -16291,6 +16304,8 @@ function blankCodeForHtml(prose: string, lineBlocks?: number[]): string {
 // counted as a link and is still no list item (Tek-745).
 function unparsedLinkEntries(lines: string[], fenced: boolean[], linkAt: Set<number>, code: Uint8Array, defAt: Set<number>, html: boolean[]): { unparsed: number[]; marker: number[] } {
   const unparsed: number[] = [], marker: number[] = [];
+  // An underlined (setext) H1 ends the section as an ATX H1 does (S55). The sections check reads it the same way.
+  const sx = laterSetextH1(lines, fenced);
   let inH2 = false, offset = 0;
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
@@ -16298,7 +16313,7 @@ function unparsedLinkEntries(lines: string[], fenced: boolean[], linkAt: Set<num
     offset += (fenced[i] || html[i] ? 0 : l.length) + 1;
     if (fenced[i] || html[i]) continue;
     if (isH2At(lines, i, fenced)) { inH2 = true; continue; }
-    if (/^ {0,3}#(?:[ \t]|$)/.test(l)) { inH2 = false; continue; }
+    if (/^ {0,3}#(?:[ \t]|$)/.test(l) || sx.text[i]) { inH2 = false; continue; }
     if (!inH2) continue;
     const m = /^[ \t]*(?:[-*+]|\d{1,9}[.)]|[\u2013\u2014\u2022])[ \t]+\[/.exec(l);
     if (!m) continue;
@@ -16360,6 +16375,14 @@ function redirectFailDetail(f: LlmsTxtInput): string {
   if (f.reason === "unsafe-target") return "redirects to an unsupported target (" + f.location + "). Only https redirects to the same site are followed";
   if (f.reason === "too-many") return "too many redirects. The llms.txt is not served at a stable URL";
   return "got a " + f.status + " redirect without a usable Location header";
+}
+
+// What the two discovery rows say when the home page was a redirect that was not followed (S54). A redirect with no
+// Location header and a same-host chain of more than four redirects are not a move to another host, so they say what happened.
+function homeRedirectNote(f: FetchRedirect): string {
+  if (f.reason === "no-location") return "the home page answered with a redirect that has no Location header, so this was not measured";
+  if (f.reason === "too-many") return "the home page redirects more than four times, so this was not measured";
+  return "the home page redirects away from this host, so this was not measured";
 }
 interface LlmsCheck { id: string; status: CheckStatus; label: string; detail: string; value?: string }
 // The value of a "Base URL:" line, or null when the line is none (K1 of the Antigravity run, 2026-12-02). It replaces the
@@ -16611,6 +16634,9 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
       const h1 = !h2Mask[i] && (/^ {0,3}#(?:[ \t]|$)/.test(l) || sx.text[i]);
       if (misplaced === -1 && i > firstIdx && h1) misplaced = i;
       if (h1) { inSection = false; itemOpen = false; continue; }
+      // A line inside a raw HTML block holds no list item: a marker line there opens no list state, and the block ends any
+      // open item (S57). Before this, such a marker line followed by an indented link paragraph passed this check.
+      if (htmlLine[i]) { itemOpen = false; afterFence = false; continue; }
       // A link on a line that continues an open list item counts as that item's link (Tek-560):
       // a marker alone on its line, a link on the next line, or a lazy continuation line. A blank
       // line keeps the item open only for a line indented to the item's content column after it. A
@@ -17778,7 +17804,7 @@ function validateV2Discovery(found: LinkRelations | null, unreadReason: string =
   // A target is shown through maskLocation, as a redirect target is, so a user name, a password,
   // a query value or a fragment in a published link stays out of the report; until 2026-09-27 it
   // was only cut (Tek-496). A relative target stays relative.
-  const where = found.headCut ? "in the first 65,536 characters of the head, the part that was read, or in the Link header" : found.readCut ? "in the first 256 KiB of the home page, the part that was read, or in the Link header" : "in the head or the Link header";
+  const where = found.headCut ? "in the first 65,536 UTF-16 code units of the head, the part that was read, or in the Link header" : found.readCut ? "in the first 256 KiB of the home page, the part that was read, or in the Link header" : "in the head or the Link header";
   add("v2-describedby", found.describedby ? "pass" : "info", "Home page points to its llms.txt (v2)",
     found.describedby ? 'rel="describedby" to ' + shownTarget(found.describedby) : 'no rel="describedby" ' + where + '; v2 recommends it so an agent finds the file without guessing');
   add("v2-markdown-alternate", found.markdown ? "pass" : "info", "Home page points to a markdown version (v2)",
@@ -17847,7 +17873,7 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
         try {
           const home = await fetchLlmsTxt(host, "/", "text/html, */*;q=0.1", wbaSign);
           discovery = home.redirect
-            ? validateV2Discovery(null, "the home page redirects away from this host, so this was not measured")
+            ? validateV2Discovery(null, homeRedirectNote(home))
             : home.status !== 200
               ? validateV2Discovery(null, "the home page returned HTTP " + home.status + ", so this was not measured")
               : validateV2Discovery(findLinkRelations(home.text, home.linkHeader, home.truncated, [home.finalUrl, "https://" + host + "/"]));

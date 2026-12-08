@@ -24,10 +24,14 @@ test("a known query answers 200 markdown with the heading first, no Accept-Query
 
 // The scores are 10, 3 and 1 with a cap of 20 per word, so many body hits can outrank one title hit; this case asserts
 // only that the query llms.txt puts a page with the word in its title first (outside read 2026-12-07, S4).
+// Outside read 2026-12-08, S7: the check reads the title line of the first result only ("## [Title](URL)"), not a
+// 300 character window that the snippet could satisfy. The URL says llms-txt, so the literal word is in the title.
 test("for q=llms.txt the first result carries the word in its title", async () => {
   const body = await (await get("/.well-known/search?q=llms.txt&limit=50")).text();
   const first = body.indexOf("## [");
-  assert.ok(body.slice(first, first + 300).includes("llms.txt"), "the first result names the query in its title");
+  assert.ok(first >= 0, "there is a first result");
+  const titleLine = body.slice(first, body.indexOf("\n", first));
+  assert.ok(titleLine.includes("llms.txt"), "the first result names the query in its title: " + titleLine);
 });
 
 test("an empty, missing or too long q answers 400 markdown that is not an HTML page", async () => {

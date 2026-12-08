@@ -167,10 +167,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-07 (site 3.285.0, Tek-965): the card moved to MCP 1.15.17 after turva-mcp aligned its get_services names and deliverables with the site and corrected two output descriptions, which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes; the stored signature must be renewed by the resign script before the ship.
 // 2026-12-06 (site 3.284.0, Tek-955, Tek-956): the card moved to MCP 1.15.16 after turva-mcp refused params with more than 1000 object keys, answered a classifier exception with its own refusal and corrected its nested-bracket link count, which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes; the stored signature must be renewed by the resign script before the ship.
 // 2026-12-08 (site 3.287.0, Tek-967): the card moved to MCP 1.15.18 after turva-mcp's audit deliverable gave every finding a fix instruction with the reason to leave a gap open only in addition to it, which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes; the stored signature must be renewed by the resign script before the ship.
+// 2026-12-08 (site 3.287.2, Tek-973): the card moved to MCP 1.15.19 after turva-mcp's get_services gave the security test, agent operations and server design the deliverables /services lists, which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes; the stored signature must be renewed by the resign script before the ship.
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5281);
-  assert.equal(await sha256Hex(b), "e78722c9d92af688d989ef776d4d1e5be836765691d93cf4d7d6e9a8b8153991");
+  assert.equal(await sha256Hex(b), "e36b98a28d4bf6adf2dc272fa8d278ff0754a6f2a0ee0dcde872f854638c47af");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -304,7 +305,8 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-11-29: the head metadata row now says the missing image changes no fact on the page (outside read F15).
 // 2026-12-07 (site 3.285.0, Tek-965): the sample report names who delivers the acceptance script (with the fix work) and is revised 7 December 2026.
 // 2026-12-08 (site 3.287.0, Tek-967): finding F8 carries its fix and the reason it waits, the source total names its non-implementation parts, and About this sample says where the script and its output are delivered; revised 8 December 2026.
-const SAMPLE_REPORT_PIN = { digest: "6c786812e8f13a773889e29a97e97232d9a164385164cf42f6eecbeb7bfc8d34", revised: "8 December 2026" };
+// 2026-12-08 (site 3.287.2, Tek-973): the eight waiting checks get their fix in F6 with the reason apart, every home of the script, the directory request, the exception products, the Sitemap line and the D4 dependency says the same thing, and the totals are dated; still revised 8 December 2026.
+const SAMPLE_REPORT_PIN = { digest: "5531b5452781631458f47a4917d10bba5c0dbc560cf72ebd5c6b7f8e0aff99eb", revised: "8 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");

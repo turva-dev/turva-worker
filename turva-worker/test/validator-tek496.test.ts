@@ -198,7 +198,7 @@ test("Tek-496, discovery: a relation past the 65,536 character cap is reported a
   const long = "<html><head><meta name=\"pad\" content=\"" + "x".repeat(65536) + "\">" + links + "</head><body></body></html>";
   const body = await check(base, { home: long });
   assert.equal(status(body, "v2-describedby"), "info");
-  assert.match(body.checks.find((c: { id: string }) => c.id === "v2-describedby").detail, /first 65,536 characters of the head/);
+  assert.match(body.checks.find((c: { id: string }) => c.id === "v2-describedby").detail, /first 65,536 UTF-16 code units of the head/);
   const short = await check(base, { home: "<head>" + links + "</head>" });
   assert.equal(status(short, "v2-describedby"), "pass");
 });
@@ -223,7 +223,7 @@ test("Tek-745 K10b: a home page cut by the 256 KiB read limit reports the part t
   }
   // a head that is itself over the 65,536 character cap keeps its own text, cut by the read limit or not
   const longHead = await check(base, { home: "<html><head>" + "<meta name=\"a\" content=\"b\">".repeat(12000) + links + "</head></html>" });
-  assert.match(detailOf(longHead, "v2-describedby"), /^no rel="describedby" in the first 65,536 characters of the head, the part that was read, or in the Link header;/);
+  assert.match(detailOf(longHead, "v2-describedby"), /^no rel="describedby" in the first 65,536 UTF-16 code units of the head, the part that was read, or in the Link header;/);
   // a page under the limit, and a relation before the cut, keep their old wording and result
   const small = await check(base, { home: "<head><title>t</title></head>" });
   assert.match(detailOf(small, "v2-describedby"), /^no rel="describedby" in the head or the Link header;/);

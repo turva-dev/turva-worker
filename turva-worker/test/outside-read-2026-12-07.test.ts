@@ -42,7 +42,8 @@ test("SK2: the sample says the script file comes with the fix work and its outpu
 
 test("SK3: the source total names the parts that are not implementation work", async () => {
   const md = await text("/samples/audit-report.md");
-  assert.match(md, /D1 decides who makes the implementation work in them\. Two parts of the source total are not implementation work/);
+  // 2026-12-08 (SL3): the request to the directory is the implementer's work, so one part is left (outside-read-2026-12-08.test.ts).
+  assert.match(md, /D1 decides who makes the implementation work in them\. One part of the source total is not implementation work/);
 });
 
 test("SK4 and SK5: the audit guide states the redirect rule and the neutral result", async () => {

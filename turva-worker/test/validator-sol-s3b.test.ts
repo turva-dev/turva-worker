@@ -303,7 +303,7 @@ test("LV-30: an anchored markdown alternate is not used and an unanchored one is
 test("LV-29: white space inside the head still counts against the cap", async () => {
   const r = await rel("<head>" + " ".repeat(65536) + "<link rel=describedby href=/llms.txt></head>");
   assert.equal(r.describedby, null);
-  assert.match(r.detail, /in the first 65,536 characters of the head/);
+  assert.match(r.detail, /in the first 65,536 UTF-16 code units of the head/);
 });
 
 // ---- scan cost on hostile home pages ----

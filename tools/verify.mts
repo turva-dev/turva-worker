@@ -3785,7 +3785,7 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       // checks are what hold it to that.
       const wsc = answers.search_content || {};
       check(!!byName.search_content, 'WebMCP registers search_content');
-      check(wsc && Array.isArray(wsc.results) && typeof wsc.error === 'string',
+      check(wsc && Array.isArray(wsc.results) && wsc.results.length === 0 && typeof wsc.error === 'string',
         `WebMCP search_content with no query returns an error and no results (saw ${JSON.stringify(wsc.error)})`);
       if (byName.search_content) {
         const hit = await deadline<{ count: number; results: { url?: unknown }[] }>(byName.search_content.execute({ query: 'llms' }), 10000, 'search_content');
@@ -3893,8 +3893,10 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
   // alone passes a list with one name twice and another absent. See /blog/my-gate-could-not-see-a-sixth.
   //
   // These are catalogues and not payable-rail lists, which is why all five belong here. The
-  // payable-rail lists, /openapi.json, /.well-known/x402 and the x402 challenge, enumerate what an
-  // agent can actually pay for and are read by their own blocks, so they are not listed here.
+  // payable-rail lists, /openapi.json, /.well-known/x402 and the x402 challenge, enumerate the published
+  // offer and the challenge's discoverability, and are read by their own blocks, so they are not listed here.
+  // None of them verifies that a payment settles: the x402 manifest says so itself and the resource answers
+  // 402 regardless (the reads above stop at what is declared and discoverable).
   const priceList = (label: string, found: string[]) => {
     const want = PRICED.map((s) => s.name);
     const seen = new Set(), dupes = [];

@@ -70,9 +70,9 @@ const ADV_OLD = [
   '    imageAlt: "services card: Advisory 3,000 euros per month, implementation 1,500 euros per day."',
 ].join("\n");
 const ADV_NEW = [
-  "- [Monthly advisory, €3,000, minimum three months](https://buy.stripe.com/x). You can end the retainer by email during the first month.",
-  '      "description": "Monthly advisory (€3,000 / 3421 USDC), minimum three months, which can be ended by email during the first month",',
-  '    imageAlt: "services card: Advisory 3,000 euros per month, which can be ended in the first month."',
+  "- [Monthly advisory, €3,000, minimum three months](https://buy.stripe.com/x). You can end the retainer by email during the first month if you are not satisfied.",
+  '      "description": "Monthly advisory (€3,000 / 3421 USDC), minimum three months, which can be ended by email during the first month if you are not satisfied",',
+  '    imageAlt: "services card: Advisory 3,000 euros per month, which can be ended in the first month if you are not satisfied."',
 ].join("\n");
 
 test("K1: three lines of 3.284.0 that state the Advisory price without the first-month exit are red", () => {
@@ -84,6 +84,17 @@ test("K1: three lines of 3.284.0 that state the Advisory price without the first
 test("K1: the fixed lines are green, and a line without the advisory word or another figure is not read", () => {
   assert.equal(advisoryExitProblems(ADV_NEW, FACTS.prices.advisory).problems.length, 0);
   assert.equal(advisoryExitProblems("**€3,000. Per month. Minimum three months.**\nAdvisory for €13,000 a month.", FACTS.prices.advisory).read, 0);
+});
+
+// Outside read 2026-12-08, S52: the gate reads the exit and its condition, not the words "first month" alone.
+test("S52: a line that names the first month without an exit, or an exit without the condition, is red", () => {
+  const billed = "Advisory 3,000 euros per month. The first month is billed up front.";
+  const noCondition = "Advisory 3,000 euros per month, which can be ended by email in the first month.";
+  const r = advisoryExitProblems(billed + "\n" + noCondition, FACTS.prices.advisory);
+  assert.equal(r.read, 2);
+  assert.equal(r.problems.length, 2);
+  const card = "Advisory 3,000 euros per month, three month minimum. End it by email in the first month if not satisfied and only the first month is charged.";
+  assert.equal(advisoryExitProblems(card, FACTS.prices.advisory).problems.length, 0);
 });
 
 const MS_OLD = [
