@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.287.4 - the /company page names the reason for the 2021 to early 2026 career break, an accident in which Erik lost his ability to speak, and says that this is why there are no calls or meetings; the front page line "We work in writing." gets a Why? link to that section.
 // turva.dev worker v3.287.3 - measurement day 2026-12-08: the scanner (isitagentready.com, two API runs with the check list its page sends by default), Internet.nl (website and mail), Hardenize and the npm advisories were measured again and every reading stayed the same, so the front page, the two audit guides, HOME_JSON and the security sentence carry the new date and link a new unedited raw response /evidence/isitagentready-turva-dev-2026-12-08.json; the MCP server card moves to 1.15.20.
 // turva.dev worker v3.287.2 - fixes from the ChatGPT outside read of 2026-12-08 (Tek-973): every home of each corrected claim in the sample report says the same thing, so the eight waiting scanner checks get their fix in F6 with the reason apart, every line that names the acceptance script says it is delivered when turva.dev does the fixes or that its output goes into the retest report, the request to the business directory is sent by the implementer that D1 names, the exception products, the Sitemap line, the D4 dependency, the commerce false-claim rule and the 109 priced simple products read the same everywhere, and the scoring totals are dated; the home page, /services and the audit-choice guide give the add-on's whole purchase window; the search and token OpenAPI descriptions name the cleaning, the unit of both search limits and the 16,384 byte body cap, and the search heading escapes Markdown in the echoed query; the hosted validator names a missing Location header and a too long redirect chain, ends a section at a setext H1, ignores a list marker inside a raw HTML block, states its head limit in UTF-16 code units and names the inputs that make two results match; the services share card states the advisory exit terms; and the MCP server card moves to 1.15.19.
 // turva.dev worker v3.287.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.56 to 0.2.57 (2026-12-08): inline HTML in a Markdown paragraph or heading shares the stack of open elements with the raw HTML blocks, more foreign content, select and table shapes follow the browser's tree-building rules, and deep svg and math pages read faster. Every page of the site still passes its own check with no finding. No page text changed.
@@ -5944,7 +5945,7 @@ I'm Erik. I compare what your web page, its structured data and your API say abo
 
 [Request an audit](/contact)
 
-We work in writing. I send a first reply within one business day by email or Signal. [Scope and pricing](/services).
+We work in writing. [Why?](/company#how-i-work) I send a first reply within one business day by email or Signal. [Scope and pricing](/services).
 
 Technical agent-readiness of turva.dev: 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-12-08. Business ID 3600281-7, registered in Finland, based in Tampere and run by Erik Rekola.
 
@@ -6542,7 +6543,7 @@ From 2015 to 2021, I worked hands-on with industrial and laboratory equipment:
 
 Those roles involved reliable machine data and defined limits.
 
-After a career break from 2021 to early 2026, I built turva.dev around technical checks, reviews and implementation. You can inspect my current work through [public source code](https://github.com/turva-dev), [dated research](/blog) and a labeled [sample report](/samples/audit-report). The sample report describes a fictional business.
+I took a career break from 2021 to early 2026 because of an accident in which I lost my ability to speak. After the break, I built turva.dev around technical checks, reviews and implementation. You can inspect my current work through [public source code](https://github.com/turva-dev), [dated research](/blog) and a labeled [sample report](/samples/audit-report). The sample report describes a fictional business.
 
 ## Why I do this work
 
@@ -6552,7 +6553,7 @@ I check what the client can reach, what it receives and what needs correcting. I
 
 ## How we work
 
-I work remotely and in writing. There are no calls, calendar bookings or on-site engagements.
+Since I cannot speak, there are no calls or meetings. I work remotely and in writing, and I do not take calendar bookings or on-site engagements.
 
 turva.dev is one person. If I fall ill or am otherwise unable to work, delivery moves. You can then cancel the part not yet delivered, and anything you paid for that part is refunded in full.
 
@@ -9392,7 +9393,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.287.3",
+    "version": "3.287.4",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9714,7 +9715,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.287.3",
+  "version": "3.287.4",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
