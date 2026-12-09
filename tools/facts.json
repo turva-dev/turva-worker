@@ -3,15 +3,15 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.287.5",
-    "mcp": "1.15.20"
+    "site": "3.287.6",
+    "mcp": "1.15.21"
   },
   "mtaSts": {
     "txtId": "20260910202321",
     "policySha256": "b056f5c25f57f294adb9e26a6b65f3734fa37ef965d3aa9b3095685f60e54199"
   },
   "released": {
-    "site": "2026-12-08"
+    "site": "2026-12-09"
   },
   "prices": {
     "audit": 4300,
@@ -31,7 +31,8 @@
       "name": "Audit fix implementation",
       "price": 499,
       "requires": "audit",
-      "scope": "Exactly the fixes the audit report lists."
+      "scope": "Exactly the fixes the audit report lists.",
+      "purchaseWindow": "Bought together with the audit, with its report, or after the report and before implementation starts."
     }
   ],
   "_quotedAddOnsComment": "Added 2026-11-08 (Tek-784). Add-ons to the audit that carry no list price: the price is quoted for each written scope, so the machine value is the string on request and never a number. They are deliberately NOT in services and NOT in bundledImplementation: services lists what an agent can buy on its own, and bundledImplementation lists fixed-price add-ons whose amounts verify.mts compares with the checkout surfaces. A quoted add-on cannot be bought on its own, so it is declared on the catalog surfaces (HOME_JSON, A2A services, the MCP server card, the get_services answers of turva-mcp and WebMCP) with its requires field, and it is absent from the checkout surfaces (ACP_SERVICES, x402, AP2/MPP/UCP, the openapi purchase paths), from the schema.org OfferCatalog and from the llms.txt Pricing list on purpose. verify.mts reads this list, so it is the only copy.",

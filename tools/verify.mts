@@ -644,7 +644,11 @@ for (const k of Object.keys(src)) {
 console.log('\nPublished docs that state a fact (SECURITY.md, docs/agent-readiness.md)');
 check(containsAny(doc.readiness.text, slashVariants(iar.score)), `${doc.readiness.rel} shows ${iar.score}`);
 check(doc.readiness.text.includes(lvl), `${doc.readiness.rel} shows "${lvl}"`);
-check(doc.readiness.text.includes(ar), `${doc.readiness.rel} carries ${ar}`);
+// The date is read from the sentence that carries the measurement ("Measured on `https://turva.dev` on <date>"),
+// not from anywhere in the file: the "Checked <date>" sentence or a row date equal to `ar` must not hide a stale
+// measurement line. The status paragraph's own dates (checked, last read directly) are not read here.
+const arDocDates = [...doc.readiness.text.matchAll(/Measured on `https:\/\/turva\.dev` on (\d{4}-\d{2}-\d{2})/g)].map((m) => m[1]);
+check(arDocDates.length === 1 && arDocDates[0] === ar, `${doc.readiness.rel} measurement sentence carries ${ar} (saw ${arDocDates.join(', ') || 'none'})`);
 {
   const checkedAt = facts.security.advisoriesCheckedAt;
   check(typeof checkedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(checkedAt),
@@ -1084,7 +1088,9 @@ console.log('\nService prerequisites and the Advisory first-month exit');
   // Advisory price without the exit. The same line rule reads tools/og-cards.json (one entry per line group, the
   // subhead on one line); the pixels are not read (agent-memory do-not-fix, og-cards.json).
   const axc = advisoryExitProblems(readFileSync(join(ROOT, 'tools/og-cards.json'), 'utf8'), facts.prices.advisory);
-  check(axc.problems.length === 0, `every og-cards.json line that states the Advisory price also states the first-month exit (${axc.read} read)${axc.problems.length ? ' :: ' + axc.problems.map((p) => p.replace(/^worker\.ts/, 'og-cards.json')).join(' | ') : ''}`);
+  // A read count of 0 means the detector matched nothing (the word Advisory renamed, the price written "3 000"
+  // or the card deleted), which would pass the line rule silently, so at least one line must be read.
+  check(axc.read >= 1 && axc.problems.length === 0, `every og-cards.json line that states the Advisory price also states the first-month exit (${axc.read} read, at least 1 required)${axc.problems.length ? ' :: ' + axc.problems.map((p) => p.replace(/^worker\.ts/, 'og-cards.json')).join(' | ') : ''}`);
 }
 
 console.log('\nPricing');
@@ -1204,6 +1210,12 @@ console.log('\nBundled implementation add-ons (Tek-317)');
     // compared to what HOME_JSON actually states, so the two could read differently
     // with no red check anywhere.
     check(got.scope === x.scope, `HOME_JSON ${x.name} scope matches facts.json (facts: ${JSON.stringify(x.scope)}, saw ${JSON.stringify(got.scope)})`);
+    // Outside read 2026-12-08 (R6): the purchase window sentence. It is read only once facts.json declares it,
+    // so the check is a no-op until the field exists and exact afterwards.
+    if (typeof (x as { purchaseWindow?: unknown }).purchaseWindow === 'string') {
+      check((got as { purchaseWindow?: unknown }).purchaseWindow === (x as { purchaseWindow?: string }).purchaseWindow,
+        `HOME_JSON ${x.name} purchaseWindow matches facts.json (saw ${JSON.stringify((got as { purchaseWindow?: unknown }).purchaseWindow)})`);
+    }
   }
 
   console.log('');
@@ -2621,6 +2633,11 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
       check(cardBundled.includes(`"name": "${x.name}"`) && cardBundled.includes(`"price": ${x.price},`)
           && cardBundled.includes(`"requires": "${x.requires}"`) && cardBundled.includes('"soldSeparately": false'),
         `MCP server card bundledImplementation states ${x.name}, price ${x.price}, requires ${x.requires}, soldSeparately false`);
+      const pw = (x as { purchaseWindow?: unknown }).purchaseWindow;
+      if (typeof pw === 'string') {
+        check(cardBundled.includes(`"purchaseWindow": ${JSON.stringify(pw)}`),
+          `MCP server card bundledImplementation ${x.name} carries purchaseWindow from facts.json`);
+      }
     }
   }
 

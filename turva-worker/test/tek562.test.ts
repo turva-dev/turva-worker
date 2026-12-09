@@ -169,10 +169,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-08 (site 3.287.0, Tek-967): the card moved to MCP 1.15.18 after turva-mcp's audit deliverable gave every finding a fix instruction with the reason to leave a gap open only in addition to it, which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes; the stored signature must be renewed by the resign script before the ship.
 // 2026-12-08 (site 3.287.2, Tek-973): the card moved to MCP 1.15.19 after turva-mcp's get_services gave the security test, agent operations and server design the deliverables /services lists, which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes; the stored signature must be renewed by the resign script before the ship.
 // 2026-12-08 (site 3.287.3, measurement day): the card moved to MCP 1.15.20 after the measured_at dates of the agent-readiness and security data of turva-mcp moved to 2026-12-08, which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes; the stored signature must be renewed by the resign script before the ship.
+// 2026-12-09 (site 3.287.6): the card moved to MCP 1.15.21 and its description now names the audit fix implementation add-on; the add-on carries a purchaseWindow, so the length and digest moved.
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
-  assert.equal(b.length, 5281);
-  assert.equal(await sha256Hex(b), "0e64b6c6b73491dad37e05b8189562a59608111e277925834661ff7226751089");
+  assert.equal(b.length, 5563);
+  assert.equal(await sha256Hex(b), "3b60f14514eba8f0258d65364a9af1ad2f1e4ada9def370e4740e23bcf8616d8");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -307,7 +308,8 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-12-07 (site 3.285.0, Tek-965): the sample report names who delivers the acceptance script (with the fix work) and is revised 7 December 2026.
 // 2026-12-08 (site 3.287.0, Tek-967): finding F8 carries its fix and the reason it waits, the source total names its non-implementation parts, and About this sample says where the script and its output are delivered; revised 8 December 2026.
 // 2026-12-08 (site 3.287.2, Tek-973): the eight waiting checks get their fix in F6 with the reason apart, every home of the script, the directory request, the exception products, the Sitemap line and the D4 dependency says the same thing, and the totals are dated; still revised 8 December 2026.
-const SAMPLE_REPORT_PIN = { digest: "5531b5452781631458f47a4917d10bba5c0dbc560cf72ebd5c6b7f8e0aff99eb", revised: "8 December 2026" };
+// 2026-12-09 (site 3.287.6): each FAIL cell of the findings table links to its finding F1 to F9, F3 is worded more plainly, and the page is revised 9 December 2026.
+const SAMPLE_REPORT_PIN = { digest: "aa31320ef17f12d41babdc97793868a67d9e379537a9f5f6931886fc358b8717", revised: "9 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");

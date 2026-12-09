@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.287.6 - the sample audit report links each FAIL cell to its finding F1 to F9 and words F3 more plainly; the selection guide states the re-scan window; the audit fix implementation add-on carries a purchaseWindow in the MCP server card (1.15.21), the home JSON and the WebMCP get_services tool, and is named in four descriptions; the x402 guide notes that it is a draft.
 // turva.dev worker v3.287.5 - the front page Why? link after "We work in writing." points to the /company section My background, which names the accident, instead of How we work.
 // turva.dev worker v3.287.4 - the /company page names the reason for the 2021 to early 2026 career break, an accident in which Erik lost his ability to speak, and says that this is why there are no calls or meetings; the front page line "We work in writing." gets a Why? link to that section.
 // turva.dev worker v3.287.3 - measurement day 2026-12-08: the scanner (isitagentready.com, two API runs with the check list its page sends by default), Internet.nl (website and mail), Hardenize and the npm advisories were measured again and every reading stayed the same, so the front page, the two audit guides, HOME_JSON and the security sentence carry the new date and link a new unedited raw response /evidence/isitagentready-turva-dev-2026-12-08.json; the MCP server card moves to 1.15.20.
@@ -101,7 +102,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-Iy6ayoL2viQksHBR2zhCnW99XYPEW9FzJrINdrrQ1y8='",
+  "script-src 'self' 'sha256-Hft+OWiGobEiSAesJSHEXQpoMeFTuRq3/qh658/dVys='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -5317,7 +5318,7 @@ Corrected 2026-12-04. The closing section said Mastodon's account-move feature a
 
 Northwind Fasteners Oy and all readings in this report are invented. The example shows what a client receives: the finding, its evidence, who makes the correction and how the result is checked.
 
-Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 8 December 2026.
+Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 9 December 2026.
 
 ## What to fix first
 
@@ -5495,26 +5496,26 @@ These are the sample's readings from 2026-09-03. PASS and FAIL are the scanner's
 | --- | --- | --- | --- | --- | --- |
 | Discoverability | robotsTxt | PASS | /robots.txt exists and parses. One wildcard group. | F5 changes its content and F4 adds its Sitemap line, the check stays green | Green because the CMS ships the file, not because it says anything useful |
 | Discoverability | sitemap | PASS | /sitemap.xml exists and parses, 14 URLs. | F4, a manual finding, the check stays green | Green with none of the 138 products in it. The check reads the file, not the catalog |
-| Discoverability | linkHeaders | FAIL | No Link header on any response. | F3 | Cheap, and it is how a page points at its own markdown twin and at llms.txt |
-| Discoverability | dnsAid | FAIL | No _index._agents record under the domain, DNSSEC not enabled. | F7 enables DNSSEC, the record waits | Needs the company's DNS and an agent registry for the record to point at. Northwind publishes none, so the check stays red after this round |
-| Content | markdownNegotiation | FAIL | Accept: text/markdown returns text/html, 217 kB on the home page. | F2 | A buyer's assistant reads the catalog and the delivery terms, and today each page weighs between 188 kB and 340 kB of markup |
-| Bot access control | robotsTxtAiRules | FAIL | No AI crawler named in robots.txt. | F5 | A stated preference the company has not stated. Decision D2 |
-| Bot access control | contentSignals | FAIL | No Content-Signal line in robots.txt. | F5 | Same file, same decision |
+| Discoverability | linkHeaders | FAIL | No Link header on any response. | [F3](#f3) | Cheap, and it is how a page points at its own markdown twin and at llms.txt |
+| Discoverability | dnsAid | FAIL | No _index._agents record under the domain, DNSSEC not enabled. | [F7](#f7) enables DNSSEC, the record waits | Needs the company's DNS and an agent registry for the record to point at. Northwind publishes none, so the check stays red after this round |
+| Content | markdownNegotiation | FAIL | Accept: text/markdown returns text/html, 217 kB on the home page. | [F2](#f2) | A buyer's assistant reads the catalog and the delivery terms, and today each page weighs between 188 kB and 340 kB of markup |
+| Bot access control | robotsTxtAiRules | FAIL | No AI crawler named in robots.txt. | [F5](#f5) | A stated preference the company has not stated. Decision D2 |
+| Bot access control | contentSignals | FAIL | No Content-Signal line in robots.txt. | [F5](#f5) | Same file, same decision |
 | Bot access control | webBotAuth | INFO | No Web Bot Auth directory. Informational, not scored. | None | The company operates no bots that would sign requests |
-| API, Auth, MCP & A2A Discovery | apiCatalog | FAIL | /.well-known/api-catalog returns the HTML 404 page. | F6 | The catalog API already exists. Naming it is the cheapest route to an agent reading prices as data |
-| API, Auth, MCP & A2A Discovery | oauthDiscovery | FAIL | No /.well-known/oauth-authorization-server or openid-configuration. | F6 gives the fix and why it waits | No agent needs to log in here. Stays red at no cost |
-| API, Auth, MCP & A2A Discovery | oauthProtectedResource | FAIL | No /.well-known/oauth-protected-resource. | F6 gives the fix and why it waits | Same |
-| API, Auth, MCP & A2A Discovery | authMd | FAIL | No /auth.md and no agent_auth metadata. | F6 gives the fix and why it waits | Same |
-| API, Auth, MCP & A2A Discovery | mcpServerCard | FAIL | No /.well-known/mcp/server-card.json. | F6 gives the fix and why it waits | There is no MCP server to point at, and a card that points at none is a false claim |
-| API, Auth, MCP & A2A Discovery | a2aAgentCard | FAIL | No /.well-known/agent-card.json. | F6 gives the fix and why it waits | Same |
-| API, Auth, MCP & A2A Discovery | agentSkills | FAIL | No /.well-known/agent-skills/index.json. | F6 gives the fix and why it waits | Same |
-| API, Auth, MCP & A2A Discovery | webMcp | FAIL | No navigator.modelContext tools on the home page. | F6 gives the fix and why it waits | Browser tools on a catalog page are worth a look after the data is right, not before |
-| API, Auth, MCP & A2A Discovery | ard | FAIL | No capability manifest at the well-known path. | F6 gives the fix and why it waits | Same as the server card |
-| Commerce | x402 | FAIL | No 402 challenge on any route. | Stays red on purpose, F8 | No agent checkout this year, by the company's own decision |
-| Commerce | mpp | FAIL | No payment discovery document. | Stays red on purpose, F8 | Same |
-| Commerce | ucp | FAIL | No /.well-known/ucp. | Stays red on purpose, F8 | Same |
-| Commerce | acp | FAIL | No ACP discovery document. | Stays red on purpose, F8 | Same |
-| Commerce | ap2 | FAIL | No AP2 declaration. | Stays red on purpose, F8 | Same |
+| API, Auth, MCP & A2A Discovery | apiCatalog | FAIL | /.well-known/api-catalog returns the HTML 404 page. | [F6](#f6) | The catalog API already exists. Naming it is the cheapest route to an agent reading prices as data |
+| API, Auth, MCP & A2A Discovery | oauthDiscovery | FAIL | No /.well-known/oauth-authorization-server or openid-configuration. | [F6](#f6) gives the fix and why it waits | No agent needs to log in here. Stays red at no cost |
+| API, Auth, MCP & A2A Discovery | oauthProtectedResource | FAIL | No /.well-known/oauth-protected-resource. | [F6](#f6) gives the fix and why it waits | Same |
+| API, Auth, MCP & A2A Discovery | authMd | FAIL | No /auth.md and no agent_auth metadata. | [F6](#f6) gives the fix and why it waits | Same |
+| API, Auth, MCP & A2A Discovery | mcpServerCard | FAIL | No /.well-known/mcp/server-card.json. | [F6](#f6) gives the fix and why it waits | There is no MCP server to point at, and a card that points at none is a false claim |
+| API, Auth, MCP & A2A Discovery | a2aAgentCard | FAIL | No /.well-known/agent-card.json. | [F6](#f6) gives the fix and why it waits | Same |
+| API, Auth, MCP & A2A Discovery | agentSkills | FAIL | No /.well-known/agent-skills/index.json. | [F6](#f6) gives the fix and why it waits | Same |
+| API, Auth, MCP & A2A Discovery | webMcp | FAIL | No navigator.modelContext tools on the home page. | [F6](#f6) gives the fix and why it waits | Browser tools on a catalog page are worth a look after the data is right, not before |
+| API, Auth, MCP & A2A Discovery | ard | FAIL | No capability manifest at the well-known path. | [F6](#f6) gives the fix and why it waits | Same as the server card |
+| Commerce | x402 | FAIL | No 402 challenge on any route. | Stays red on purpose, [F8](#f8) | No agent checkout this year, by the company's own decision |
+| Commerce | mpp | FAIL | No payment discovery document. | Stays red on purpose, [F8](#f8) | Same |
+| Commerce | ucp | FAIL | No /.well-known/ucp. | Stays red on purpose, [F8](#f8) | Same |
+| Commerce | acp | FAIL | No ACP discovery document. | Stays red on purpose, [F8](#f8) | Same |
+| Commerce | ap2 | FAIL | No AP2 declaration. | Stays red on purpose, [F8](#f8) | Same |
 
 Category totals: Discoverability 2 of 4, Content 0 of 1, Bot access control 0 of 2, API, Auth, MCP & A2A Discovery 0 of 9, Commerce 0 of 5. Overall 2 of 21 scored checks, Level 1 of 5. These totals follow the scoring the scanner used on 2026-09-03, which counted the commerce category and the a2aAgentCard and ap2 checks. The scanner's page no longer scores them in the default run, and the sample keeps the figures of that day, its retest predictions included.
 
@@ -5639,7 +5640,7 @@ The fix is accepted when four things hold. Every price row and every availabilit
 
 **Who does it and estimated effort.** turva.dev or the company's developer, at the edge. About 90 minutes. The text of llms.txt is decision D3: it goes live after the company has read it, because it is the company's own description of itself.
 
-**How to check the fix.** linkHeaders reads PASS on the next full scan. The free validator at [turva.dev/llms-txt-validator](/llms-txt-validator) reads the file's structure as valid, which is a reading of the file's own shape and of the two home page links, and it fetches nothing that the file points at. Every link in llms.txt is then requested once by hand, and the result is recorded per link as the URL, the HTTP status and either the expected content or the redirect that was followed and where it ended. A link resolves when it answers 200 with the page it names, or redirects inside the same host to a page that does. GET /.well-known/security.txt returns status 200 with a text/plain content type in UTF-8, at least one Contact line whose value is a mailto: or https: URI, and an Expires date in the future. The two Link relations are then read apart on two kinds of address: an ordinary content page carries describedby and an alternate pointing at its own .md twin, and /cart/, /checkout/, /my-account/, /wp-admin/, /wp-login.php and a /wp-json/ route come back byte for byte as the origin served them, with no describedby and no alternate added.
+**How to check the fix.** linkHeaders reads PASS on the next full scan. The free validator at [turva.dev/llms-txt-validator](/llms-txt-validator) reads the file's structure as valid and, separately, reports two home page links as information. It fetches nothing that the file points at. Every link in llms.txt is then requested once by hand, and the result is recorded per link as the URL, the HTTP status and either the expected content or the redirect that was followed and where it ended. A link resolves when it answers 200 with the page it names, or redirects inside the same host to a page that does. GET /.well-known/security.txt returns status 200 with a text/plain content type in UTF-8, at least one Contact line whose value is a mailto: or https: URI, and an Expires date in the future. The two Link relations are then read apart on two kinds of address: an ordinary content page carries describedby and an alternate pointing at its own .md twin, and /cart/, /checkout/, /my-account/, /wp-admin/, /wp-login.php and a /wp-json/ route come back byte for byte as the origin served them, with no describedby and no alternate added.
 
 **Guides.** [llms.txt explained](/guides/llms-txt) and [Response headers for AI clients](/guides/response-headers-for-agents).
 
@@ -7553,7 +7554,7 @@ As of September 2026 the AP2 project ships x402 scenarios among its own [samples
 
 ## The "Payment" HTTP authentication scheme
 
-The "Payment" HTTP Authentication Scheme is an individual Internet-Draft, \`draft-httpauth-payment-01\`, by authors at Tempo Labs and Stripe. The [IETF datatracker](https://datatracker.ietf.org/doc/draft-httpauth-payment/) lists it as an active individual draft that is not endorsed by the IETF and has no formal standing in the IETF standards process. It gives revision 01 a publication date of 9 September 2026 and an expiry of 13 March 2027. The copy at [paymentauth.org](https://paymentauth.org/draft-httpauth-payment-01.html) names the same revision with 4 December 2026 and 7 June 2027. Because the two sources differ, cite the one you read.
+The "Payment" HTTP Authentication Scheme is an individual Internet-Draft, \`draft-httpauth-payment-01\`, by authors at Tempo Labs and Stripe. The [IETF datatracker](https://datatracker.ietf.org/doc/draft-httpauth-payment/) lists it as an active individual draft that is not endorsed by the IETF and has no formal standing in the IETF standards process. It gives revision 01 a publication date of 9 September 2026 and an expiry of 13 March 2027. The copy at [paymentauth.org](https://paymentauth.org/draft-httpauth-payment-01.html) names the same revision with 4 December 2026 and 7 June 2027. Because the two sources differ, cite the one you read. The paymentauth.org copy is a draft of 4 December 2026, which is later than the sources-checked date of this guide, 2026-12-02, so this section quotes a draft dated after that check.
 
 In the draft, a server answers with 402 Payment Required and a \`WWW-Authenticate: Payment\` challenge, the client retries with an \`Authorization: Payment\` credential, and the server can reply with a \`Payment-Receipt\` header. The draft is payment-method agnostic and leaves specific methods to separate specifications. The [MPP documentation](https://mpp.dev/overview) describes the Machine Payments Protocol as co-authored by Tempo and Stripe and points to this draft as its normative core. It is a separate design from x402, and an Internet-Draft can be replaced at any time.
 
@@ -8402,7 +8403,7 @@ The [sample audit report](/samples/audit-report) shows the deliverable for an in
 
 ## Follow-up checks
 
-The audit includes one re-scan after the fixes, within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. Beyond a stated retest window, a rescan is a new measurement rather than a continuation of the first one.
+The audit includes one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. Beyond a stated retest window, a rescan is a new measurement rather than a continuation of the first one.
 
 ## Frequently asked
 
@@ -9394,7 +9395,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.287.5",
+    "version": "3.287.6",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9537,7 +9538,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"beuPvUqZL8vkFM8zNROB91fZxSVPRtFRCsuywBqHpqMvgpT9vv9JhItMRkMsAesgWLz2lprKLJDVdNmB1wVHAw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"M64iQuohdWsT72DY34se2T7qqoqEewu2HLOg9Ln3POlyqdVlUoW7FAK8XwsCACEM5Gzg7W4Tuakd7z3SPNfvBg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"O60JNYTgCQbe-hR3X6-E6iY2t5sINYUIdqGs2SrtR_3Ji6LH_XvKfTuimlkqfrpN59gQqHENDtZR_rZS92OdCQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"M64iQuohdWsT72DY34se2T7qqoqEewu2HLOg9Ln3POlyqdVlUoW7FAK8XwsCACEM5Gzg7W4Tuakd7z3SPNfvBg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9551,7 +9552,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.20",
+  "version": "1.15.21",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9560,8 +9561,8 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.20",
-    "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
+    "version": "1.15.21",
+    "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the fixed €499 audit fix implementation add-on sold only with the audit, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
     "type": "streamable-http",
@@ -9580,7 +9581,7 @@ const MCP_SERVER_CARD = JSON.stringify({
     "tools": { "listChanged": false }
   },
   "tools": [
-    { "name": "get_services", "description": "Service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design), the active security testing add-on to the audit quoted on request, the engagement model, the contract terms, the sample report, and pricing." },
+    { "name": "get_services", "description": "Service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design), the fixed €499 audit fix implementation add-on sold only with the audit, the active security testing add-on to the audit quoted on request, the engagement model, the contract terms, the sample report, and pricing." },
     { "name": "get_agent_readiness", "description": "turva.dev's own agent-readiness score from an independent public scanner (isitagentready.com), with category sub-scores, measurement date, and a link to the scanner start page." },
     { "name": "get_security_evidence", "description": "Latest public web-security scan results for turva.dev's own domain (Hardenize, Internet.nl site and mail), each with its scan date." },
     { "name": "get_principles", "description": "Engagement principles: async-only, least access, each fix checked with a scanner or a direct test, open and verifiable." },
@@ -9608,7 +9609,7 @@ const MCP_SERVER_CARD = JSON.stringify({
       "implementation": { "price": 1500, "unit": "day" }
     },
     "bundledImplementation": [
-      { "name": "Audit fix implementation", "price": 499, "currency": "EUR", "unit": "fixed", "requires": "audit", "soldSeparately": false, "access": "An edge runtime in front of your origin, deployment access and any other access the listed fixes require such as DNS, arranged in advance.", "ifAccessMissing": "The add-on is not sold and the report still carries the correction instructions." }
+      { "name": "Audit fix implementation", "price": 499, "currency": "EUR", "unit": "fixed", "requires": "audit", "soldSeparately": false, "purchaseWindow": "Bought together with the audit, with its report, or after the report and before implementation starts.", "access": "An edge runtime in front of your origin, deployment access and any other access the listed fixes require such as DNS, arranged in advance.", "ifAccessMissing": "The add-on is not sold and the report still carries the correction instructions." }
     ],
     "quotedAddOns": [
       { "name": "Active security testing", "price": "on request", "requires": "audit", "soldSeparately": false, "url": "https://turva.dev/services#active-security-testing", "scope": "Tests the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so, with GLM 5.3 and Burp Suite Professional for web traffic, and starts only after you sign a written authorization." }
@@ -9716,7 +9717,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.287.5",
+  "version": "3.287.6",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -9763,7 +9764,7 @@ const A2A_AGENT_CARD = JSON.stringify({
     {
       "id": "services",
       "name": "Service catalog",
-      "description": "List the service offerings of turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) and the active security testing add-on to the audit, quoted on request. Fixed prices in EUR for the audit, advisory and implementation.",
+      "description": "List the service offerings of turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design), the fixed €499 audit fix implementation add-on sold only with the audit, and the active security testing add-on to the audit, which is quoted on request. Fixed prices in EUR for the audit, advisory and implementation.",
       "tags": [
         "services",
         "pricing",
@@ -10300,12 +10301,12 @@ const WEBMCP_SCRIPT = `<script>
  },
  {
  name: 'get_services',
- description: 'Return the services offered by turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) as the full services page in markdown, together with fixed prices in EUR for the three priced services and the active security testing add-on to the audit, quoted on request.',
+ description: 'Return the services offered by turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) as the full services page in markdown, together with fixed prices in EUR for the three priced services, the fixed €499 audit fix implementation add-on sold only with the audit, and the active security testing add-on to the audit, which is quoted on request.',
  inputSchema: { type: 'object', properties: {} },
  outputSchema: { type: 'object', properties: { markdown: { type: 'string' }, pricing: { type: 'object', properties: { currency: { type: 'string' }, vatIncluded: { type: 'boolean' }, audit: { type: 'object' }, advisory: { type: 'object', properties: { price: { type: 'number' }, unit: { type: 'string' }, minimumCommitmentMonths: { type: 'number' }, firstMonthOptOut: { type: 'string' } }, required: ['price', 'unit', 'minimumCommitmentMonths', 'firstMonthOptOut'] }, implementation: { type: 'object' } }, required: ['currency', 'vatIncluded', 'audit', 'advisory', 'implementation'] }, bundledImplementation: { type: 'array', items: { type: 'object' } }, quotedAddOns: { type: 'array', items: { type: 'object' } }, error: { type: 'string' }, status: { type: 'number' } }, required: ['pricing'] },
  execute: async function() {
  var pricing = { currency: 'EUR', vatIncluded: false, audit: { price: 4300, unit: 'fixed' }, advisory: { price: 3000, unit: 'month', minimumCommitmentMonths: 3, firstMonthOptOut: 'The retainer can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged.' }, implementation: { price: 1500, unit: 'day' } };
- var bundled = [{ name: 'Audit fix implementation', price: 499, currency: 'EUR', unit: 'fixed', requires: 'audit', soldSeparately: false }];
+ var bundled = [{ name: 'Audit fix implementation', price: 499, currency: 'EUR', unit: 'fixed', requires: 'audit', soldSeparately: false, purchaseWindow: 'Bought together with the audit, with its report, or after the report and before implementation starts.' }];
  var quoted = [{ name: 'Active security testing', price: 'on request', requires: 'audit', soldSeparately: false, url: 'https://turva.dev/services#active-security-testing' }];
  var got = await readOwn('/services', 'text/markdown');
  if (got.error) return { error: got.error, status: got.status, pricing: pricing, bundledImplementation: bundled, quotedAddOns: quoted };
@@ -10437,7 +10438,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-08";
+const SITEMAP_LASTMOD = "2026-12-09";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -11995,7 +11996,7 @@ function serveMtaStsPolicy() {
   return new Response(MTA_STS_POLICY, { status: 200, headers });
 }
 
-const HOME_JSON = JSON.stringify({ "name": "turva.dev", "url": "https://turva.dev/", "description": "Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.", "founder": "Erik Rekola", "location": { "city": "Tampere", "country": "FI" }, "businessId": "3600281-7", "email": "info@turva.dev", "signal": "https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK", "sameAs": ["https://www.wikidata.org/wiki/Q140276251", "https://www.linkedin.com/in/erikrekola/", "https://github.com/turva-dev", "https://tietopalvelu.ytj.fi/yritys/3600281-7"], "services": [{ "name": "Audit", "price": 4300, "currency": "EUR", "unit": "fixed", "duration": "2 weeks", "durationFrom": "agreed written kickoff", "vatIncluded": false }, { "name": "Advisory", "price": 3000, "currency": "EUR", "unit": "month", "minimumCommitment": "3 months", "firstMonthOptOut": "The retainer can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged.", "vatIncluded": false }, { "name": "Implementation", "price": 1500, "currency": "EUR", "unit": "day", "vatIncluded": false }, { "name": "MCP server security test", "pricing": "on request" }, { "name": "Agent operations", "pricing": "on request" }, { "name": "MCP server design", "pricing": "on request" }], "bundledImplementation": [{ "name": "Audit fix implementation", "price": 499, "currency": "EUR", "unit": "fixed", "vatIncluded": false, "requires": "audit", "scope": "Exactly the fixes the audit report lists.", "soldSeparately": false }], "quotedAddOns": [{ "name": "Active security testing", "pricing": "on request", "requires": "audit", "scope": "Tests the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so, with GLM 5.3 and Burp Suite Professional for web traffic, and starts only after you sign a written authorization.", "soldSeparately": false, "url": "https://turva.dev/services#active-security-testing" }], "engagement": "Async only. No calls, no calendar links. First reply within one business day by email or Signal. LinkedIn has no set reply time. Fixed scope written before payment.", "useCases": ["Reading a product catalog and completing a checkout for a buyer", "Watching an API and acting when a threshold is crossed", "Guiding a field technician from the same data an expert would use", "Triaging incoming requests and resolving the routine ones", "Operating a remote system over an unreliable link", "Reconciling records across systems and flagging mismatches", "Making a time-critical decision locally when no human can respond in time"], "resources": { "guides": "https://turva.dev/guides", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "openapi": "https://turva.dev/openapi.json", "mcp": "https://mcp.turva.dev/mcp", "apiCatalog": "https://turva.dev/.well-known/api-catalog" }, "lastVerified": "2026-12-08" }, null, 2);
+const HOME_JSON = JSON.stringify({ "name": "turva.dev", "url": "https://turva.dev/", "description": "Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.", "founder": "Erik Rekola", "location": { "city": "Tampere", "country": "FI" }, "businessId": "3600281-7", "email": "info@turva.dev", "signal": "https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK", "sameAs": ["https://www.wikidata.org/wiki/Q140276251", "https://www.linkedin.com/in/erikrekola/", "https://github.com/turva-dev", "https://tietopalvelu.ytj.fi/yritys/3600281-7"], "services": [{ "name": "Audit", "price": 4300, "currency": "EUR", "unit": "fixed", "duration": "2 weeks", "durationFrom": "agreed written kickoff", "vatIncluded": false }, { "name": "Advisory", "price": 3000, "currency": "EUR", "unit": "month", "minimumCommitment": "3 months", "firstMonthOptOut": "The retainer can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged.", "vatIncluded": false }, { "name": "Implementation", "price": 1500, "currency": "EUR", "unit": "day", "vatIncluded": false }, { "name": "MCP server security test", "pricing": "on request" }, { "name": "Agent operations", "pricing": "on request" }, { "name": "MCP server design", "pricing": "on request" }], "bundledImplementation": [{ "name": "Audit fix implementation", "price": 499, "currency": "EUR", "unit": "fixed", "vatIncluded": false, "requires": "audit", "scope": "Exactly the fixes the audit report lists.", "soldSeparately": false, "purchaseWindow": "Bought together with the audit, with its report, or after the report and before implementation starts." }], "quotedAddOns": [{ "name": "Active security testing", "pricing": "on request", "requires": "audit", "scope": "Tests the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so, with GLM 5.3 and Burp Suite Professional for web traffic, and starts only after you sign a written authorization.", "soldSeparately": false, "url": "https://turva.dev/services#active-security-testing" }], "engagement": "Async only. No calls, no calendar links. First reply within one business day by email or Signal. LinkedIn has no set reply time. Fixed scope written before payment.", "useCases": ["Reading a product catalog and completing a checkout for a buyer", "Watching an API and acting when a threshold is crossed", "Guiding a field technician from the same data an expert would use", "Triaging incoming requests and resolving the routine ones", "Operating a remote system over an unreliable link", "Reconciling records across systems and flagging mismatches", "Making a time-critical decision locally when no human can respond in time"], "resources": { "guides": "https://turva.dev/guides", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "openapi": "https://turva.dev/openapi.json", "mcp": "https://mcp.turva.dev/mcp", "apiCatalog": "https://turva.dev/.well-known/api-catalog" }, "lastVerified": "2026-12-08" }, null, 2);
 const API_INDEX_JSON = JSON.stringify({ "service": "turva.dev", "version": "v1", "description": "Agent endpoint index for turva.dev. The machine-readable surfaces an AI agent can read and call.", "endpoints": { "a2aMessageSend": "https://turva.dev/v1/message:send", "agentCard": "https://turva.dev/.well-known/agent-card.json", "openapi": "https://turva.dev/openapi.json", "apiCatalog": "https://turva.dev/.well-known/api-catalog", "mcp": "https://mcp.turva.dev/mcp", "mcpServerCard": "https://turva.dev/.well-known/mcp/server-card.json", "aiPlugin": "https://turva.dev/.well-known/ai-plugin.json", "agentJson": "https://turva.dev/.well-known/agent.json", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "signatures": "https://turva.dev/.well-known/signatures.json", "jwks": "https://turva.dev/.well-known/jwks.json" }, "homepage": "https://turva.dev/", "contact": "info@turva.dev" }, null, 2);
 
 // RFC 9110 12.5.1: a q-value is a preference and q=0 is a refusal. Splitting on ";"
@@ -13182,14 +13183,14 @@ const GUIDE_ANCHOR_ALIASES = {
   // Decision id of the Shopify sample (withdrawn in 3.218.0) after its heading became The first decision; the audit sample keeps its alias.
   "/samples/audit-report": {
     "f1-product-prices-and-availability-disagree-across-the-page-structured-data-and-api": ["f1", "f1-every-product-publishes-a-price-of-0-and-an-availability-of-instock-on-all-three-surfaces"],
-    "f2-offer-markdown-alongside-html": ["f2-serve-markdown-next-to-html"],
-    "f3-publish-llms-txt-and-link-to-it-in-response-headers": ["f3-publish-llms-txt-and-announce-it-in-the-link-header"],
-    "f4-add-the-product-catalog-to-the-sitemap": ["f4-the-sitemap-lists-two-template-pages-and-misses-the-catalog"],
-    "f5-state-the-company-s-ai-crawler-preferences-in-robots-txt": ["f5-name-the-ai-crawlers-and-declare-content-signals-in-robots-txt"],
-    "f6-make-the-existing-rest-api-discoverable": ["f6-tell-agents-that-the-rest-api-exists"],
-    "f7-enable-dnssec-now-and-hold-the-dns-discovery-record": ["f7-add-the-dns-discovery-record-after-the-files-are-live", "f7-publish-a-dns-aid-record-once-the-discovery-files-exist"],
-    "f8-keep-agent-checkout-undeclared-until-it-is-supported": ["f8-declare-no-agent-commerce-surface-until-a-checkout-can-back-it"],
-    "f9-correct-the-published-address": ["f9-the-old-address-is-still-published-in-two-places-and-the-current-one-in-none-an-agent-reads"],
+    "f2-offer-markdown-alongside-html": ["f2", "f2-serve-markdown-next-to-html"],
+    "f3-publish-llms-txt-and-link-to-it-in-response-headers": ["f3", "f3-publish-llms-txt-and-announce-it-in-the-link-header"],
+    "f4-add-the-product-catalog-to-the-sitemap": ["f4", "f4-the-sitemap-lists-two-template-pages-and-misses-the-catalog"],
+    "f5-state-the-company-s-ai-crawler-preferences-in-robots-txt": ["f5", "f5-name-the-ai-crawlers-and-declare-content-signals-in-robots-txt"],
+    "f6-make-the-existing-rest-api-discoverable": ["f6", "f6-tell-agents-that-the-rest-api-exists"],
+    "f7-enable-dnssec-now-and-hold-the-dns-discovery-record": ["f7", "f7-add-the-dns-discovery-record-after-the-files-are-live", "f7-publish-a-dns-aid-record-once-the-discovery-files-exist"],
+    "f8-keep-agent-checkout-undeclared-until-it-is-supported": ["f8", "f8-declare-no-agent-commerce-surface-until-a-checkout-can-back-it"],
+    "f9-correct-the-published-address": ["f9", "f9-the-old-address-is-still-published-in-two-places-and-the-current-one-in-none-an-agent-reads"],
     "what-to-fix-first": ["the-first-decision"],
     "the-main-findings": ["summary"],
     "the-agreed-work": ["engagement-record"],
@@ -16385,6 +16386,7 @@ function redirectFailDetail(f: LlmsTxtInput): string {
 function homeRedirectNote(f: FetchRedirect): string {
   if (f.reason === "no-location") return "the home page answered with a redirect that has no Location header, so this was not measured";
   if (f.reason === "too-many") return "the home page redirects more than four times, so this was not measured";
+
   return "the home page redirects away from this host, so this was not measured";
 }
 interface LlmsCheck { id: string; status: CheckStatus; label: string; detail: string; value?: string }
