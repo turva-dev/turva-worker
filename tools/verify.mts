@@ -2359,6 +2359,29 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
       `every dateModified assignment reads the modified field first (saw ${dm.length}: [${dm.join(' | ')}])`);
   }
 
+  console.log('\nCorrection lines link their outside sources (Tek-977)');
+  // A dated correction line that cites an outside source has to let the reader open it:
+  // audit round 33 found 43 lines from 4 to 7 December 2026 that named documentation, a
+  // specification or release notes without a link. The test is a word list, so it sees a
+  // line that names its source with one of these words and nothing else: a line that names
+  // a source only by its owner ("Microsoft says") passes unread. Lines dated before
+  // 2026-12-04 are left as they are.
+  {
+    const SOURCE_WORD = /\b(documentation|docs|specification|RFC \d|release notes|changelog|announcement|model card|Internet-Draft|draft|register|press release|blog post|paper|README|repository|datatracker)\b/i;
+    const miss = [];
+    let seen = 0;
+    for (const m of w.slice(w.indexOf('const META_BY_PATH')).matchAll(/\n  "(\/(?:blog|guides)\/[a-z0-9-]+)": \{/g)) {
+      const md = (twMdTwin(m[1]) || '').replace(/\r\n/g, '\n');
+      for (const x of md.matchAll(/^(Corrected|Updated) (\d{4}-\d{2}-\d{2})\..*$/gm)) {
+        if (x[2] < '2026-12-04') continue;
+        seen++;
+        const word = x[0].match(SOURCE_WORD);
+        if (word && !/\]\(https?:\/\//.test(x[0])) miss.push(`${m[1]} ${x[1]} ${x[2]} names "${word[0]}" without a link`);
+      }
+    }
+    check(seen > 0 && miss.length === 0, `every correction line dated 2026-12-04 or later that names an outside source links it (${seen} lines read)${miss.length ? ' :: ' + miss.join(' | ') : ''}`);
+  }
+
   console.log('\nSitemap / CANONICAL_PATHS / META_BY_PATH path sets (K3-P1)');
   // K3-P1 (round 19): three hand-maintained lists describe the same HTML page set, and
   // until now nothing compared them, so a new or removed page could land in one and be

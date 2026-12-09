@@ -81,7 +81,9 @@ test("K5: the four descriptions name the fixed 499 euro audit fix add-on sold on
 
 test("K14: the x402 guide body says its section quotes a draft dated after the sources-checked date", async () => {
   const md = await text("/guides/x402-agent-payments.md");
-  assert.match(md, /a draft of 4 December 2026, which is later than the sources-checked date of this guide, 2026-12-02/);
+  // Audit round 33 K1 (2026-12-09): paymentauth.org reissued the copy at the same address, now
+  // dated 8 December 2026 with expiry 11 June 2027, and the guide follows the copy.
+  assert.match(md, /a draft of 8 December 2026, which is later than the sources-checked date of this guide, 2026-12-02/);
   assert.ok(md.includes('"Payment" HTTP Authentication Scheme'), "the section is the Payment scheme section");
   assert.ok(!md.includes("—") && !md.includes("–"), "no dash characters");
 });
