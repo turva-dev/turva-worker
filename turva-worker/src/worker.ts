@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.288.1 - every Open Graph card (the page cards and og.jpg) is redrawn on the 2026-12-09 design: Inter headline and subhead, the new home page card as og.jpg, and a new base for the page cards. Images only, no page text changed.
 // turva.dev worker v3.288.0 - the hosted llms.txt validator reads links, headings and raw HTML blocks with one CommonMark 0.31.2 block reader (2026-12-09, the Antigravity series ltv-cm2, Tek-976): inline and definition titles in parentheses, with escaped quotes or over several lines count; full references, definitions and labels over several lines resolve; block quotes and list items are containers; a top-level H1 or H2 is read from the block reader, so a paragraph of several lines underlined with = or - is a heading; the no-html check reads inline HTML and email autolinks as CommonMark does; and a raw HTML block of types 1 to 6 interrupts a paragraph (section 4.6). Where commonmark.js 0.31.2 and micromark 4.0.3 disagree, the earlier reading stays. The package turva-llms-txt-validator 0.10.0 carries the same logic. No page text changed.
 // turva.dev worker v3.287.7 - /legal names the purpose for which a backup is restored and ties the restore point of overlapping engagements to the 16-week backup rule (mirrored in the MCP legal text, 1.15.22); the sample audit report says turva.dev runs its own copy of the whole-catalog script at the retest on every route and against the confirmed product register.
 // turva.dev worker v3.287.6 - the sample audit report links each FAIL cell to its finding F1 to F9 and words F3 more plainly; the selection guide states the re-scan window; the audit fix implementation add-on carries a purchaseWindow in the MCP server card (1.15.21), the home JSON and the WebMCP get_services tool, and is named in four descriptions; the x402 guide notes that it is a draft.
@@ -9397,7 +9398,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.288.0",
+    "version": "3.288.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9719,7 +9720,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.288.0",
+  "version": "3.288.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
