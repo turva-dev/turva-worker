@@ -264,9 +264,9 @@ test("hosted validator: what stays out of H2", async () => {
   // A thematic break under a thematic break.
   s = await sections(head + "---\n---\n\n" + link);
   assert.equal(s.detail, noH2);
-  // Text that continues a paragraph: the line before is not blank.
+  // Under CommonMark 4.3 a paragraph of several lines underlined with hyphens is a setext H2 (Tek-976).
   s = await sections(head + "intro\nLinks\n---\n\n" + link);
-  assert.equal(s.detail, noH2);
+  assert.match(s.detail, /^1 section, 1 carrying a file list/);
   // Inside a fence.
   s = await sections(head + "```\nLinks\n---\n```\n\n" + link);
   assert.equal(s.detail, noH2);
@@ -286,9 +286,10 @@ test("hosted validator: what stays out of H2", async () => {
   assert.equal(s.detail, noH2);
 });
 
-test("hosted validator: #Project with === is still not an H1, and a setext H2 ends the summary scan", async () => {
+test("hosted validator: #Project with === is a setext H1 under CommonMark, and a setext H2 ends the summary scan", async () => {
+  // "#Project" without a space is paragraph text, so "===" under it makes an H1 (CommonMark 4.3, Tek-976).
   const r = await check("#Project\n===\n\n> Summary\n\n## Docs\n\n" + link);
-  assert.equal(r.checks.find((c: { id: string }) => c.id === "h1-title").status, "fail");
+  assert.equal(r.checks.find((c: { id: string }) => c.id === "h1-title").status, "pass");
   // A blockquote after a setext H2 is not read as a late summary of the title.
   const late = await check("# Test\n\nDocs\n----\n\n> not a summary\n\n" + link);
   const sum = late.checks.find((c: { id: string }) => c.id === "summary");

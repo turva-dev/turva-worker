@@ -46,7 +46,12 @@ const internals = loadInternals();
 const OLD_BASE = /^ {0,3}Base URL:[ \t]*(.*?)[ \t]*$/;
 // The attribute separator is white space or a slash since 2026-12-05 (F5 of the second Antigravity run), and any run of the two
 // since the independent check of 2026-12-06: the reference takes the same.
-const OLD_HTML = /<[a-zA-Z][a-zA-Z0-9-]*(?:[\s\/]+[^\s"'<>\/=\p{L}\p{N}_]*[\p{L}\p{N}_][^\s"'<>\/=]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|(?!["'])[^\s<>]+))?)*\s*\/?>|<\/[a-zA-Z][a-zA-Z0-9-]*\s*>|<!--/u;
+// Updated for CommonMark 0.31.2 sections 6.5 and 6.6 (Tek-976): an inline HTML comment must close ("<!-->", "<!--->" or
+// "<!--...-->"), and a valid email autolink (such as "<br/xhref@click>") is an autolink and not a tag. The no-html check
+// reads both at the level of the document, so the differential cases below go through validateLlmsTxt.
+const OLD_HTML = /<[a-zA-Z][a-zA-Z0-9-]*(?:[\s\/]+[^\s"'<>\/=\p{L}\p{N}_]*[\p{L}\p{N}_][^\s"'<>\/=]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|(?!["'])[^\s<>]+))?)*\s*\/?>|<\/[a-zA-Z][a-zA-Z0-9-]*\s*>|<!-->|<!--->|<!--[\s\S]*?-->/u;
+const K2_EMAIL_AUTOLINK = /<[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*>/g;
+const noHtmlWarns = (s: string): boolean => internals.validateLlmsTxt(file(head + "\n" + s + "\n")).find((c: { id: string }) => c.id === "no-html")!.status === "warn";
 
 // Growth check, inline as in test/llms-validator-round3.test.ts, because this repo's runner treats
 // every file under test/ as a test file. A ratio and not a limit in milliseconds: a fixed limit
@@ -152,16 +157,19 @@ test("K2: the no-html scan gives the verdicts of the regex it replaced, on a gen
   let seed = 20261202;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   let cases = 0;
-  for (let i = 0; i < 20000; i++) {
-    let s = "";
-    const len = 1 + Math.floor(rnd() * 24);
-    for (let k = 0; k < len; k++) s += toks[Math.floor(rnd() * toks.length)];
+  // The corpus of the package (turva-llms-txt-validator, test/antigravity-2026-12-02.test.ts): each case starts with "x" and
+  // holds no line break, backtick or tab, so the regex reference and the document reading meet on one paragraph line.
+  const pkgToks = ["<a", "<b", "<", ">", "/>", "/", "=", "\"", "'", " ", "href", "x", "y=", "<a ", "<a href=\"", "<a href='", "<br/", "</a>", "</a", "</", "<!--", "_", "@click", "1", "-", "+", "a", "x=y/", "x=>", "a=\"<a b='"];
+  for (let i = 0; i < 3000; i++) {
+    let s = "x";
+    const len = 1 + Math.floor(rnd() * 20);
+    for (let k = 0; k < len; k++) s += pkgToks[Math.floor(rnd() * pkgToks.length)];
     cases++;
-    assert.equal(internals.hasHtmlMarkup(s), OLD_HTML.test(s), JSON.stringify(s));
+    assert.equal(noHtmlWarns(s), OLD_HTML.test(s.replace(K2_EMAIL_AUTOLINK, " ")), JSON.stringify(s));
   }
-  assert.equal(cases, 20000);
-  for (const s of ["<div>x</div>", "<a href=\"/x\">x</a>", "<br/>", "<img src=x alt='y'>", "text <!-- c --> text", "<a @click=go>", "<a data-x=\"<a b='\" c=x>", "a <b + c > d", "<div class=\"x\"", "<a href=\"x\"", "1 < 2 and 3 > 2", "<a b=\"<a c='\" d=e'", ""]) {
-    assert.equal(internals.hasHtmlMarkup(s), OLD_HTML.test(s), JSON.stringify(s));
+  assert.equal(cases, 3000);
+  for (const s of ["<div>x</div>", "<a href=\"/x\">x</a>", "<br/>", "<img src=x alt='y'>", "text <!-- c --> text", "<a @click=go>", "<a data-x=\"<a b='\" c=x>", "a <b + c > d", "<div class=\"x\"", "<a href=\"x\"", "1 < 2 and 3 > 2", "<a b=\"<a c='\" d=e'"]) {
+    assert.equal(noHtmlWarns(s), OLD_HTML.test(s), JSON.stringify(s));
   }
 });
 

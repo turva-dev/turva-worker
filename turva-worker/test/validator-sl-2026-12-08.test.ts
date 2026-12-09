@@ -7,7 +7,8 @@ import { validatorEnv } from "../test-support/validator-env.ts";
 // Location header, or with a same-host redirect chain that is too long, said "redirects away from this host". S55 and S57 are two
 // section-state bugs (Tek-160 decisions, both directions of the result): the link-entry warning now ends its section at an
 // underlined (setext) H1 as it ends at an ATX H1, and a list marker inside a raw HTML block no longer opens list state for the
-// sections check. U56: the head limit counts UTF-16 code units and the message says so. S76 is a limit that stays on purpose. The
+// sections check. U56: the head limit counts UTF-16 code units and the message says so. S76 was a limit that stayed on
+// purpose until Tek-976 (2026-12-09), which masks a raw HTML block under a paragraph as CommonMark 4.6 reads it. The
 // package turva-llms-txt-validator carries the same cases in test/sl-2026-12-08.test.ts.
 
 interface Check { id: string; status: string; detail: string }
@@ -110,15 +111,15 @@ test("S57 control: a list item before the HTML block and a link item after it st
   assert.equal((await sections("- [x](https://example.com/a)\n\n<div>\n- note\n</div>\n")).status, "pass");
 });
 
-// ---- S76: a limit that stays on purpose ----
+// ---- S76: a raw HTML block directly under a paragraph (CommonMark 4.6, Tek-976) ----
 
 const lateTail = "\n\n## Docs\n\n- [A](https://example.com/a): x\n";
 
-test("S76: a raw HTML block directly under a paragraph is not masked, so the late summary warning has no line number; after a blank line it has one", async () => {
+test("S76: a raw HTML block directly under a paragraph is masked under CommonMark 4.6, so the late summary warning keeps its line number", async () => {
   const summary = async (text: string) => byId((await route(text)).checks, "summary");
   const underParagraph = await summary("# Site\n\nIntro text.\n<div>\n## Docs\n</div>\n\n> late summary" + lateTail);
   assert.equal(underParagraph.status, "warn");
-  assert.equal(underParagraph.detail, "recommended by the format (> short summary), not required");
+  assert.match(underParagraph.detail, /the blockquote at line 8 comes after other text/);
   const afterBlank = await summary("# Site\n\n<div>\n## Docs\n</div>\n\n> late summary" + lateTail);
   assert.equal(afterBlank.status, "warn");
   assert.match(afterBlank.detail, /the blockquote at line 7 comes after other text/);

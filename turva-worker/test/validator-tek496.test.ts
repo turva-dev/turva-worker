@@ -292,8 +292,15 @@ test("Tek-564: a setext second H1 ends the section before it, like an ATX one", 
   assert.match((await sectionsOf(noList)).detail, /but no file list under any of them/);
 });
 
-test("Tek-564: the limits stay, a multi-line setext heading and setext text that starts with # are not an H1", async () => {
-  for (const extra of ["Line one\nSecond title\n============\n", "#Second title\n============\n", "- item\nSecond title\n============\n", "> quote\nSecond title\n============\n"]) {
+test("Tek-564: CommonMark multi-line and leading-hash setext H1s warn while list and quote continuations stay non-H1", async () => {
+  // Since Tek-976 (2026-12-09) the block reader follows CommonMark 4.3: a paragraph of several lines, or "#Second" without a
+  // space, underlined with "=" is a second H1 and out of place.
+  for (const extra of ["Line one\nSecond title\n============\n", "#Second title\n============\n"]) {
+    const s = await sectionsOf(base + "\n" + extra);
+    assert.equal(s.status, "warn", extra);
+    assert.match(s.detail, /out of place/, extra);
+  }
+  for (const extra of ["- item\nSecond title\n============\n", "> quote\nSecond title\n============\n"]) {
     const s = await sectionsOf(base + "\n" + extra);
     assert.equal(s.status, "pass", extra);
     assert.ok(!/out of place/.test(s.detail), extra);
@@ -345,24 +352,28 @@ test("Tek-565: a second H1 after an indented code line warns like the ATX form, 
   }
 });
 
-test("Tek-565: a four-space line inside a paragraph or a list item is not indented code", async () => {
-  // Paragraph continuation: the accepted Tek-564 limit stays.
+test("Tek-565: a four-space line inside a paragraph continues a CommonMark multi-line setext H1, while list, quote, and HTML blocks stay non-H1", async () => {
+  // Paragraph continuation: under CommonMark 4.3 a four-space line continues the paragraph and "===" turns the whole
+  // three-line paragraph (starting at line 5) into a second H1 (Tek-976).
   const para = "# Site\n\n> Summary\n\nPara text\n    continued\nTitle\n===\n\n## Docs\n- [Doc](https://turva.dev)\n";
   const s = await sectionsOf(para);
-  assert.equal(s.status, "pass");
-  assert.ok(!/out of place/.test(s.detail));
-  assert.equal((await check(para)).summary, "valid");
+  assert.equal(s.status, "warn");
+  assert.match(s.detail, /heading at line 5 is out of place/);
+  assert.equal((await check(para)).summary, "valid with warnings");
   // A list item keeps its blank and indented lines, so "    code" there is a continuation paragraph.
   const l = await sectionsOf(base + "\n    code\nTitle\n===\n");
   assert.equal(l.status, "pass");
   assert.ok(!/out of place/.test(l.detail));
-  // Inside a block quote (lazy continuation), an HTML block or after a link reference definition an
-  // indented line continues the block, so the old reading stays until the next blank line.
-  for (const extra of ["> quote\nTitle\n===\n    code\nTitle\n===", "> quote\nTitle\n===\n\tcode\nTitle\n===", "> quote\nTitle\n===\n    - sub\nTitle\n===", "<div>\n---\n\tcode\nTitle\n===", "[a]: https://example.com/x\n===\n    code\nTitle\n==="]) {
+  // Inside a block quote (lazy continuation) or an HTML block, "===" is not a top-level setext H1.
+  for (const extra of ["> quote\nTitle\n===\n    code\nTitle\n===", "> quote\nTitle\n===\n\tcode\nTitle\n===", "> quote\nTitle\n===\n    - sub\nTitle\n===", "<div>\n---\n\tcode\nTitle\n==="]) {
     const q = (await sectionsOf(base + "\n" + extra));
     assert.equal(q.status, "pass", extra);
     assert.ok(!/out of place/.test(q.detail), extra);
   }
+  // After a link reference definition, "===" starts a new paragraph whose continuation lines become a CommonMark setext H1.
+  const afterDef = await sectionsOf(base + "\n[a]: https://example.com/x\n===\n    code\nTitle\n===");
+  assert.equal(afterDef.status, "warn");
+  assert.match(afterDef.detail, /out of place/);
   // An HTML block of type 1 to 5 runs past blank lines to its end marker.
   for (const extra of ["# T\n\n## Docs\n- [Doc](https://turva.dev)\n\n<!-- a\n\n    b\nTitle\n===\n-->\n", "# T\n\n## Docs\n- [Doc](https://turva.dev)\n\n<pre>\n\n    x\nTitle\n===\n</pre>\n"]) {
     const q = (await sectionsOf(extra));

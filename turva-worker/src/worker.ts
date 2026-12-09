@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.288.0 - the hosted llms.txt validator reads links, headings and raw HTML blocks with one CommonMark 0.31.2 block reader (2026-12-09, the Antigravity series ltv-cm2, Tek-976): inline and definition titles in parentheses, with escaped quotes or over several lines count; full references, definitions and labels over several lines resolve; block quotes and list items are containers; a top-level H1 or H2 is read from the block reader, so a paragraph of several lines underlined with = or - is a heading; the no-html check reads inline HTML and email autolinks as CommonMark does; and a raw HTML block of types 1 to 6 interrupts a paragraph (section 4.6). Where commonmark.js 0.31.2 and micromark 4.0.3 disagree, the earlier reading stays. The package turva-llms-txt-validator 0.10.0 carries the same logic. No page text changed.
 // turva.dev worker v3.287.7 - /legal names the purpose for which a backup is restored and ties the restore point of overlapping engagements to the 16-week backup rule (mirrored in the MCP legal text, 1.15.22); the sample audit report says turva.dev runs its own copy of the whole-catalog script at the retest on every route and against the confirmed product register.
 // turva.dev worker v3.287.6 - the sample audit report links each FAIL cell to its finding F1 to F9 and words F3 more plainly; the selection guide states the re-scan window; the audit fix implementation add-on carries a purchaseWindow in the MCP server card (1.15.21), the home JSON and the WebMCP get_services tool, and is named in four descriptions; the x402 guide notes that it is a draft.
 // turva.dev worker v3.287.5 - the front page Why? link after "We work in writing." points to the /company section My background, which names the accident, instead of How we work.
@@ -9396,7 +9397,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.287.7",
+    "version": "3.288.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9718,7 +9719,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.287.7",
+  "version": "3.288.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -15304,40 +15305,44 @@ function codeSpanMask(text: string, lineBlocks: number[] = readBlocks(text.split
   return mask;
 }
 
-// Which inline block each line belongs to, read once per line in document order, because two
-// backtick runs pair only inside one block. Measured against commonmark.js 0.31.2, Tek-747. A
-// blank line, an ATX heading, a thematic break and a setext underline end a paragraph, and the
-// next line starts a new block, so a backtick on a heading line never pairs with the next line. A
-// list marker starts a new block, with the exception CommonMark sets: a line that would continue
-// an open paragraph cannot open a list with an empty item or with a number other than 1. The
-// number is compared as a number, so "01." counts as 1. That exception holds only while the
-// paragraph is the innermost open container. A line indented less than an open item's content
-// column closes that item, so "2." there is the list's next item, which is why the reader keeps
-// the content column of every open item. An empty item followed by a blank line is closed. An
-// indented line continues an open paragraph, and a run of indented lines with no paragraph open is
-// one block, so backticks in it still pair. For every line of a fence the reader returns -1. The reader
-// runs over the raw lines only: readBlocks gives the numbers, fenceMask blanks
-// the lines marked -1 and codeSpanMask pairs by the same numbers, because reading the blanked text a
-// second time could disagree with the first reading and hide a real link (found by the independent
-// checks of Tek-749). A fence holds whatever comes before its closer, in either character, and it
-// ends when an open item it sits in closes. An opening backtick fence may
-// not carry a backtick in its info string, while a tilde fence may. A later round will read the
-// consequence as a bug and it is not: in ```js `x` the info string holds a backtick, so that line is
-// prose, and a bare ``` after it OPENS a block instead of closing one. CommonMark reads the same
-// input the same way, measured against the spec 2026-09-10. A block quote line (a ">" marker) ends a paragraph and starts a
-// quote paragraph of its own, which the next quote lines and the lazy lines after them extend, so a code span pairs inside one
-// quote and never across its edge (S3, LV-13); the content of a quote is not read further, and HTML blocks are not read here
-// (htmlBlockLines reads them). The reader also says, per line, whether it took the line as indented code (readBlockInfo,
-// WL-11). Every pattern runs at
-// a fixed position, the thematic break test and the closing fence test run once per line, and the
-// walk over the open items stops at the line's own width, so the reader stays linear however deep
-// the items nest.
+// CommonMark 0.31.2 block structure parser (Sections 2.2, 4.1-4.8, 5.1-5.2, Appendix A).
+// Reads container blocks (blockquotes and list items, nested arbitrarily) and leaf blocks (thematic
+// breaks, ATX and setext headings, indented and fenced code blocks, raw HTML blocks of types 1-7,
+// paragraphs, and link reference definitions) in a single linear pass. Tab columns follow section 2.2
+// (stops every 4 columns, with partial tab padding when a marker consumes part of a tab). Blank
+// lines match open list items in O(1) amortized time via the blockquote index stack, so deeply
+// nested lists with many blank lines stay linear.
 const INLINE_HEADING = /#{1,6}(?:[ \t]|$)/y;
 const INLINE_UNDERLINE = /(?:=+|-+)[ \t]*$/y;
-const INLINE_THEMATIC = /([-*_])(?:[ \t]*\1){2,}[ \t]*$/y;
 const INLINE_MARKER = /(?:[-*+]|(\d{1,9})[.)])(?=[ \t]|$)/y;
 const INLINE_FENCE = /(`{3,})[^`]*$|(~{3,})/y;
-const INLINE_QUOTE = />/y;
+// HTML blocks of CommonMark 0.31.2 section 4.6: types 1 to 5 end at a plain case-insensitive
+// substring (CodeQL js/bad-tag-filter safe: type 2 ends at "-->" only, never "--!>"), while types
+// 6 and 7 end at a blank line. Types 1-6 can interrupt a paragraph; type 7 cannot.
+function hasRawEnd(s: string, ends: string[]): boolean { const t = s.toLowerCase(); return ends.some((e) => t.includes(e)); }
+const HTML_BLOCK_NAMES = "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h1|h2|h3|h4|h5|h6|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul";
+// Each entry: [startAtContent, endMarkers, startHtmlKind, contHtmlKind]
+// htmlKind: 0 = none, 1 = tag/comment block line (types 1, 2 continuation, 6, 7), 2 = type 2 comment opener, 3 = PI/decl/CDATA (types 3-5).
+const HTML_BLOCK_1_TO_5: [RegExp, string[], number, number][] = [
+  [/^<(?:pre|script|style|textarea)(?:[ \t>]|$)/i, ["</pre>", "</script>", "</style>", "</textarea>"], 1, 1],
+  [/^<!--/, ["-->"], 2, 1],
+  [/^<\?/, ["?>"], 3, 3],
+  [/^<!\[CDATA\[/, ["]]>"], 3, 3],
+  [/^<![A-Za-z]/, [">"], 3, 3],
+];
+const HTML_BLOCK_TYPE6 = new RegExp("^</?(?:" + HTML_BLOCK_NAMES + ")(?:[ \\t]|/?>|$)", "i");
+// Checked after type 1, so <pre>/<script>/<style>/<textarea> open tags match type 1 while
+// self-closing <pre/> or closing </pre> match type 7 (matching CommonMark 0.31.2 section 4.6).
+const HTML_BLOCK_TYPE7 = /^(?:<[A-Za-z][A-Za-z0-9-]*(?:[ \t]+[A-Za-z_:][A-Za-z0-9_.:-]*(?:[ \t]*=[ \t]*(?:[^ \t"'=<>`]+|'[^']*'|"[^"]*"))?)*[ \t]*\/?>|<\/[A-Za-z][A-Za-z0-9-]*[ \t]*>)[ \t]*$/i;
+// Keep top-level anchored forms for collectLinks paragraph-end detection.
+const RAW_HTML_BLOCKS: [RegExp, string[]][] = [
+  [/^ {0,3}<(?:pre|script|style|textarea)(?:[ \t>]|$)/i, ["</pre>", "</script>", "</style>", "</textarea>"]],
+  [/^ {0,3}<!--/, ["-->"]],
+  [/^ {0,3}<\?/, ["?>"]],
+  [/^ {0,3}<!\[CDATA\[/, ["]]>"]],
+  [/^ {0,3}<![A-Za-z]/, [">"]],
+];
+const HTML_TYPE6 = new RegExp("^ {0,3}</?(?:" + HTML_BLOCK_NAMES + ")(?:[ \\t]|/?>|$)", "i");
 // A Markdown blank line holds spaces and tabs only. trim() also removes no-break and ideographic spaces and other Unicode
 // white space, and each of those is text in CommonMark (S3, LV-16): every structure decision asks this instead.
 function isMdBlank(l: string): boolean {
@@ -15347,111 +15352,60 @@ function matchAt(re: RegExp, s: string, at: number): RegExpExecArray | null {
   re.lastIndex = at;
   return re.exec(s);
 }
-function readBlocks(lines: string[]): number[] {
-  return readBlockInfo(lines).blocks;
+interface LineCursor { line: string; p: number; col: number; pad: number; }
+function peekIndent(cur: LineCursor): { cols: number; nextP: number; blank: boolean } {
+  let cols = cur.pad, c = cur.col + cur.pad, p = cur.p;
+  while (p < cur.line.length) {
+    const ch = cur.line[p];
+    if (ch === " ") { cols++; c++; p++; }
+    else if (ch === "\t") { const adv = 4 - (c % 4); cols += adv; c += adv; p++; }
+    else break;
+  }
+  return { cols, nextP: p, blank: p === cur.line.length };
 }
-function readBlockInfo(lines: string[]): { blocks: number[]; code: boolean[] } {
-  const code: boolean[] = [];
-  const blockOf = inlineBlockReader(code);
-  return { blocks: lines.map((l) => blockOf(l)), code };
+function advanceCols(cur: LineCursor, n: number): void {
+  let rem = n;
+  if (cur.pad > 0) {
+    const take = Math.min(cur.pad, rem);
+    cur.pad -= take; cur.col += take; rem -= take;
+  }
+  while (rem > 0 && cur.p < cur.line.length) {
+    const ch = cur.line[cur.p];
+    if (ch === " ") { cur.p++; cur.col++; rem--; }
+    else if (ch === "\t") {
+      const adv = 4 - (cur.col % 4);
+      cur.p++;
+      if (adv <= rem) { cur.col += adv; rem -= adv; }
+      else { cur.col += rem; cur.pad = adv - rem; rem = 0; }
+    } else break;
+  }
 }
-function inlineBlockReader(codeOut?: boolean[]): (line: string) => number {
-  let block = 0, para = false, code = false, emptyItem = false, quote = false, lineCode = false;
-  let fenceChar = "", fenceLen = 0, fenceDepth = 0;
-  const items: number[] = [];
-  const readLine = (line: string): number => {
-    let p = 0, col = 0;
-    const wasQuote = quote;
-    quote = false;
-    const skipBlanks = () => {
-      for (; p < line.length; p++) {
-        if (line[p] === " ") col++;
-        else if (line[p] === "\t") col += 4 - (col % 4);
-        else break;
-      }
-    };
-    skipBlanks();
-    if (p === line.length) {
-      if (fenceChar !== "") return -1;
-      if (emptyItem) items.pop();
-      emptyItem = false;
-      para = false;
-      code = false;
-      return ++block;
-    }
-    emptyItem = false;
-    let depth = 0;
-    while (depth < items.length && col >= items[depth]) depth++;
-    if (fenceChar !== "") {
-      if (depth >= fenceDepth) {
-        if (col - (fenceDepth > 0 ? items[fenceDepth - 1] : 0) < 4) {
-          let end = p;
-          while (line[end] === fenceChar) end++;
-          if (end - p >= fenceLen && isMdBlank(line.slice(end))) fenceChar = "";
-        }
-        return -1;
-      }
-      fenceChar = "";
-    }
-    let inParagraph = para && depth === items.length;
-    let thematicRead = false;
-    for (;;) {
-      if (col - (depth > 0 ? items[depth - 1] : 0) >= 4) {
-        if (para) return block;
-        items.length = depth;
-        lineCode = true;
-        if (code) return block;
-        code = true;
-        return ++block;
-      }
-      code = false;
-      if (matchAt(INLINE_HEADING, line, p)) { items.length = depth; para = false; return ++block; }
-      if (matchAt(INLINE_QUOTE, line, p)) {
-        // An empty quote line ends the quote paragraph the way a blank line does; any other quote line starts one, or goes on with
-        // the one the line before it opened.
-        items.length = depth;
-        quote = true;
-        if (/^>(?:[ \t]*>)*[ \t]*$/.test(line.slice(p))) { para = false; return ++block; }
-        if (wasQuote && para) return block;
-        para = true;
-        return ++block;
-      }
-      const fence = matchAt(INLINE_FENCE, line, p);
-      if (fence) {
-        items.length = depth;
-        para = false;
-        fenceChar = line[p];
-        fenceLen = (fence[1] || fence[2]).length;
-        fenceDepth = depth;
-        return -1;
-      }
-      if (inParagraph && matchAt(INLINE_UNDERLINE, line, p)) { para = false; return block; }
-      if (!thematicRead && matchAt(INLINE_THEMATIC, line, p)) { items.length = depth; para = false; return ++block; }
-      thematicRead = true;
-      const marker = matchAt(INLINE_MARKER, line, p);
-      if (!marker) break;
-      p += marker[0].length;
-      col += marker[0].length;
-      const afterMarker = col;
-      skipBlanks();
-      const empty = p === line.length;
-      if (inParagraph && (empty || (marker[1] !== undefined && Number(marker[1]) !== 1))) break;
-      items.length = depth;
-      items.push(empty || col - afterMarker >= 5 ? afterMarker + 1 : col);
-      depth = items.length;
-      para = false;
-      inParagraph = false;
-      if (empty) { emptyItem = true; return block; }
-    }
-    if (!para) { items.length = depth; para = true; block++; }
-    return block;
-  };
-  return (line) => {
-    lineCode = false;
-    const b = readLine(line);
-    if (codeOut) codeOut.push(lineCode);
-    return b;
-  };
+function restString(cur: LineCursor): string {
+  return (cur.pad > 0 ? " ".repeat(cur.pad) : "") + cur.line.slice(cur.p);
+}
+
+interface ParsedHeading {
+  level: 1 | 2;
+  startLine: number;
+  endLine: number;
+  underLine: number;
+  atx: boolean;
+  topLevel: boolean;
+  textLines: string[];
+}
+interface ParsedBlocks {
+  blocks: number[];
+  code: boolean[];
+  fenced: boolean[];
+  htmlLines: boolean[];
+  htmlKinds: Uint8Array;
+  htmlIds: Int32Array;
+  hasHtml: boolean;
+  quotePrefixLen: number[];
+  headings: ParsedHeading[];
+  defs: Map<string, string>;
+  defAt: Set<number>;
+  defLines: boolean[];
 }
 
 // A CommonMark link reference label is matched without regard to case or the exact run of
@@ -15479,90 +15433,736 @@ function balancedDestination(s: string): boolean {
   }
   return depth === 0;
 }
-// The quote markers at the start of a line and, once, a list marker after them, as a definition may sit in a quote or open a
-// list item. quoteEnd is the index after the last ">" (and the one space it may carry), at the end of the markers.
-const DEF_QUOTE = / {0,3}>[ ]?/y;
-const DEF_ITEM = / {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]/y;
-const DEF_HEAD = /^(?: {0,3}>)*[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?$/;
-function quoteMarkers(line: string): { quote: number; at: number } {
-  let at = 0, quote = 0;
-  for (;;) {
-    DEF_QUOTE.lastIndex = at;
-    const m = DEF_QUOTE.exec(line);
-    if (!m) return { quote, at };
-    at += m[0].length;
-    quote++;
+
+// The definition parser and the block reader below follow CommonMark 0.31.2 (the Antigravity series ltv-cm2, Tek-976,
+// 2026-12-09, mirrored into the package turva-llms-txt-validator 0.10.0). Where commonmark.js 0.31.2 and micromark 4.0.3
+// read a shape differently, a comment names the class of that disagreement (Class 1 to 8 of the run) and the earlier
+// reading is kept.
+function bufHasSameLineTab(s: string, a: number, b: number): boolean {
+  for (let i = a; i < b; i++) {
+    const c = s[i];
+    if (c === "\n") return false;
+    if (c === "\t") return true;
   }
+  return false;
 }
-// Link reference definitions, "[label]: target", read once per document so a reference link
-// such as "[text][label]" can resolve against one written anywhere else in the same file,
-// before or after its use, the way CommonMark allows. A definition opens a paragraph and cannot interrupt
-// one, so a line is read as one only where a block starts (S3, LV-10): its block number differs from the line before it, it
-// follows another definition, or it opens a quote or a list item of its own. The reader of blocks (readBlocks) does not read
-// quotes, so the lines of a quote are judged against the line above with the quote markers taken off, and a list item marker
-// is taken off before the line is read. Until S3 the line above had to be blank, a heading, a list item or a definition, which
-// refused a definition after "---" or after an empty quote and accepted one that continued a list item. A "definition"
-// written inside an inline code span is the span's own literal text (VREG1, round 3 Tek-542). A title after the
-// target counts only in quotes or parentheses on the same line; anything else trailing the target, such as a bare word,
-// makes the whole line not a definition, matching CommonMark. A destination without angle brackets must have balanced
-// parentheses (S3, LV-09). Only the first definition of a given label counts, per spec. A destination wrapped in angle brackets
-// has them stripped. defAt, when given, receives the index of the "[" of every definition line.
-// A label holds no unescaped bracket and may hold an escaped one ("[\]]"), and a destination in angle brackets may hold an
-// escaped ">" but no unescaped "<" or ">", so "[[]:" is no definition and "[x]:<>a" is none either: a destination that starts
-// with "<" is read in the angle form only, as CommonMark reads it (Codex differential run K11, 2026-12-04).
-function collectLinkDefinitions(text: string, lineBlocks?: number[], defAt?: Set<number>): Map<string, string> {
-  const defs = new Map<string, string>();
-  const lines = text.split("\n");
-  const blocks = lineBlocks || readBlocks(lines);
-  const code = codeSpanMask(text, lineBlocks);
-  const starts: number[] = [];
-  { let offset = 0; for (const l of lines) { starts.push(offset); offset += l.length + 1; } }
-  let prevDef = false, prevQuote = 0, prevInner = "", titleLine = -1;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const qm = quoteMarkers(line);
-    const inner = line.slice(qm.at);
-    let rest = inner;
-    DEF_ITEM.lastIndex = 0;
-    const item = DEF_ITEM.exec(inner);
-    if (item) rest = inner.slice(item[0].length);
-    const wasDef = prevDef, before = prevQuote, beforeInner = prevInner;
-    prevDef = false;
-    prevQuote = qm.quote;
-    prevInner = inner;
-    // The title of the definition above, written alone on this line, belongs to that definition, so the line after it still
-    // opens a definition (K18a of the Antigravity review, 2026-12-01).
-    if (i === titleLine) { prevDef = true; continue; }
-    let opens: boolean;
-    if (i === 0 || wasDef || qm.quote > before) opens = true;
-    else if (qm.quote === 0 && before === 0) opens = blocks[i] !== blocks[i - 1];
-    else opens = isMdBlank(beforeInner) || /^ {0,3}(?:#{1,6}(?:[ \t]|$)|([-*_])(?:[ \t]*\1){2,}[ \t]*$)/.test(beforeInner);
-    if (!opens) continue;
-    const m = /^ {0,3}\[((?:[^\\\[\]\n]|\\[^\n])+)\]:[ \t]*(<(?:[^<>\n\\]|\\[^\n])*>|[^\x00-\x20\x7f<][^\x00-\x20\x7f]*)([ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\)))?[ \t]*$/.exec(rest);
-    if (!m) continue;
-    const bracketAt = starts[i] + line.indexOf("[");
-    if (code[bracketAt]) continue;
-    let dest = m[2];
-    if (dest[0] === "<" && dest[dest.length - 1] === ">") dest = dest.slice(1, -1);
-    else if (!balancedDestination(dest)) continue;
-    const label = normalizeLinkLabel(m[1]);
-    if (!label) continue;
-    prevDef = true;
-    if (!m[3] && i + 1 < lines.length) {
-      const nextLine = lines[i + 1];
-      if (/^[ \t]*(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\))[ \t]*$/.test(nextLine.slice(quoteMarkers(nextLine).at)) && quoteMarkers(nextLine).quote === qm.quote) titleLine = i + 1;
+
+// Parse one link reference definition starting at offset start in paragraph buffer buf
+// (CommonMark 0.31.2, section 4.7). Returns null if no definition starts there; otherwise returns
+// the normalized label, raw destination, and the index of the line end (or buf.length) consumed.
+function parseOneLinkDef(buf: string, start: number): { label: string; dest: string; consumedEnd: number } | null {
+  let p = start;
+  while (p < buf.length && (buf[p] === " " || buf[p] === "\t")) p++;
+  if (buf[p] !== "[") return null;
+  // Link label: 1..999 chars, no unescaped '[' or ']', at least one non-whitespace char (section 4.7).
+  const labelStart = p + 1;
+  const maxLabelEnd = Math.min(buf.length, labelStart + 999);
+  let labelEnd = -1;
+  for (let q = labelStart; q <= maxLabelEnd && q < buf.length; q++) {
+    const ch = buf[q];
+    if (ch === "]") { labelEnd = q; break; }
+    if (q === maxLabelEnd || ch === "[") return null;
+    if (ch === "\\") {
+      if (q + 1 < maxLabelEnd && buf[q + 1] !== "\n") { q++; continue; }
+      if (q + 1 < buf.length && buf[q + 1] === "]") return null;
     }
-    if (defAt) defAt.add(bracketAt);
-    if (defs.has(label)) continue;
-    defs.set(label, dest);
   }
-  return defs;
+  if (labelEnd === -1 || buf[labelEnd + 1] !== ":") return null;
+  const label = normalizeLinkLabel(buf.slice(labelStart, labelEnd));
+  if (!label) return null;
+  const labelNl = buf.indexOf("\n", labelStart);
+  const labelMultiLine = labelNl !== -1 && labelNl < labelEnd;
+  const hasEdgeNonAsciiWs = /^\s|\s$/u.test(label);
+  // Optional spaces/tabs and at most one line ending between ":" and destination (section 4.7).
+  const colonStart = labelEnd + 2;
+  p = colonStart;
+  while (p < buf.length && (buf[p] === " " || buf[p] === "\t")) p++;
+  const destOnNextLine = buf[p] === "\n";
+  if (destOnNextLine) {
+    p++;
+    while (p < buf.length && (buf[p] === " " || buf[p] === "\t")) p++;
+  }
+  if (p >= buf.length || buf[p] === "\n") return null;
+  // Where commonmark.js 0.31.2 and micromark 4.0.3 disagree (Class 1: same-line tab; Class 3:
+  // non-ASCII whitespace at label edges), keep the earlier reading (site 3.287.7, package 0.9.11) for the new definition shapes.
+  const colonTab = bufHasSameLineTab(buf, colonStart, p);
+  const isNewBaseDef = labelMultiLine || destOnNextLine;
+  if (isNewBaseDef && (colonTab || hasEdgeNonAsciiWs)) return null;
+  // Destination: either <...> or non-empty balanced-parenthesis run (sections 4.7 and 6.3).
+  let dest = "";
+  let afterDest = p;
+  if (buf[p] === "<") {
+    let q = p + 1;
+    let foundGt = -1;
+    while (q < buf.length && buf[q] !== "\n") {
+      if (buf[q] === "\\" && q + 1 < buf.length && buf[q + 1] !== "\n") { q += 2; continue; }
+      if (buf[q] === "<") return null;
+      if (buf[q] === ">") { foundGt = q; break; }
+      q++;
+    }
+    if (foundGt === -1) return null;
+    dest = buf.slice(p + 1, foundGt);
+    afterDest = foundGt + 1;
+  } else {
+    let q = p;
+    let depth = 0;
+    while (q < buf.length && !isDestinationEnd(buf[q])) {
+      const ch = buf[q];
+      if (ch === "\\" && q + 1 < buf.length && /[!-\/:-@\[-`{-~]/.test(buf[q + 1])) { q += 2; continue; }
+      if (ch === "(") depth++;
+      else if (ch === ")" && --depth < 0) return null;
+      q++;
+    }
+    if (q === p || depth !== 0) return null;
+    dest = buf.slice(p, q);
+    afterDest = q;
+  }
+  const destNl = buf.indexOf("\n", afterDest);
+  const destLineEnd = destNl === -1 ? buf.length : destNl;
+  let tailPos = afterDest;
+  while (tailPos < destLineEnd && (buf[tailPos] === " " || buf[tailPos] === "\t")) tailPos++;
+  const destTailBlank = tailPos === destLineEnd;
+  const destTailTab = bufHasSameLineTab(buf, afterDest, destLineEnd);
+  // Optional title: separated by spaces/tabs and at most one line ending; must end its line.
+  // If a title starting on a new line fails, the definition still succeeds without a title (section 4.7).
+  let t = tailPos;
+  let titleOnNextLine = false;
+  if (t === destLineEnd && destLineEnd < buf.length) {
+    titleOnNextLine = true;
+    t = destLineEnd + 1;
+    while (t < buf.length && (buf[t] === " " || buf[t] === "\t")) t++;
+  }
+  const open = buf[t];
+  if (t > afterDest && (open === '"' || open === "'" || open === "(")) {
+    const closeChar = open === "(" ? ")" : open;
+    let q = t + 1;
+    let titleEnd = -1;
+    while (q < buf.length) {
+      const ch = buf[q];
+      if (ch === "\\" && q + 1 < buf.length && buf[q + 1] !== "\n") { q += 2; continue; }
+      if (open === "(" && ch === "(") break;
+      if (ch === closeChar) { titleEnd = q; break; }
+      q++;
+    }
+    if (titleEnd !== -1) {
+      const titleNl = buf.indexOf("\n", titleEnd + 1);
+      const titleLineEnd = titleNl === -1 ? buf.length : titleNl;
+      let k = titleEnd + 1;
+      while (k < titleLineEnd && (buf[k] === " " || buf[k] === "\t")) k++;
+      if (k === titleLineEnd) {
+        const titleBodyNl = buf.indexOf("\n", t + 1);
+        const firstClose = buf.indexOf(closeChar, t + 1);
+        const firstOpen = open === "(" ? buf.indexOf("(", t + 1) : -1;
+        const isNewTitle =
+          (titleBodyNl !== -1 && titleBodyNl < titleEnd) ||
+          (firstClose !== -1 && firstClose < titleEnd) ||
+          (firstOpen !== -1 && firstOpen < titleEnd);
+        const beforeTitleTab = titleOnNextLine ? destTailTab : bufHasSameLineTab(buf, afterDest, t);
+        const afterTitleTab = bufHasSameLineTab(buf, titleEnd + 1, titleLineEnd);
+        const badTab = (isNewBaseDef || isNewTitle) && (colonTab || beforeTitleTab || afterTitleTab);
+        const badWs = (isNewBaseDef || isNewTitle) && hasEdgeNonAsciiWs;
+        if (!badTab && !badWs) return { label, dest, consumedEnd: titleLineEnd };
+      }
+    }
+    if (titleOnNextLine) {
+      return isNewBaseDef && destTailTab ? null : { label, dest, consumedEnd: destLineEnd };
+    }
+    return null;
+  }
+  if (!destTailBlank) return null;
+  if (isNewBaseDef && destTailTab) return null;
+  return { label, dest, consumedEnd: destLineEnd };
+}
+
+type BlockContainer =
+  | { kind: "blockquote" }
+  | { kind: "list_item"; indent: number; empty: boolean; afterIndented?: 1 | 2 };
+interface ParaLine { idx: number; content: string; bracketOffset: number; }
+type BlockLeaf =
+  | { kind: "paragraph"; id: number; containerDepth: number; lines: ParaLine[]; lazyType7?: number }
+  | { kind: "fenced"; char: string; len: number; containerDepth: number }
+  | { kind: "indented"; id: number; containerDepth: number }
+  | { kind: "html"; ends: string[] | null; contKind: number; htmlId: number; containerDepth: number };
+
+function createBlockReader(htmlBlocks = false): { feed: (line: string) => number; finish: () => ParsedBlocks } {
+  const blocks: number[] = [];
+  const code: boolean[] = [];
+  const fenced: boolean[] = [];
+  const htmlLines: boolean[] = [];
+  const htmlKindsList: number[] = [];
+  const htmlIdsList: number[] = [];
+  let hasHtml = false;
+  let nextHtmlId = 0;
+  const quotePrefixLen: number[] = [];
+  const defLines: boolean[] = [];
+  const headings: ParsedHeading[] = [];
+  const defs = new Map<string, string>();
+  const defAt = new Set<number>();
+
+  // Line start offsets in the blanked linkText (where fenced and htmlLines have length 0),
+  // updated as each line finishes so defAt offsets match linkText exactly.
+  const lineStarts: number[] = [];
+  let linkOff = 0;
+
+  const containers: BlockContainer[] = [];
+  // Ascending indices of blockquote and empty list-item entries in containers, enabling O(1) amortized
+  // blank-line matching and empty-item updates even on deeply nested blockquotes or lists.
+  const quoteIndices: number[] = [];
+  const emptyItems: number[] = [];
+  let leaf: BlockLeaf | null = null;
+  // Container depth of an indented code block just closed, kept across blank lines and deeper
+  // blockquotes until another non-blockquote block opens or an enclosing container closes (Class 5).
+  let indentedCodeDepth = -1;
+  let nextId = 0;
+
+  const truncateContainers = (len: number): void => {
+    containers.length = len;
+    if (len < indentedCodeDepth) indentedCodeDepth = -1;
+    while (quoteIndices.length > 0 && quoteIndices[quoteIndices.length - 1] >= len) quoteIndices.pop();
+    while (emptyItems.length > 0 && emptyItems[emptyItems.length - 1] >= len) emptyItems.pop();
+  };
+  const markItemsNonEmpty = (): void => {
+    while (emptyItems.length > 0) {
+      const idx = emptyItems.pop()!;
+      const c = containers[idx];
+      if (c.kind === "list_item") c.empty = false;
+    }
+  };
+  // Extract leading link reference definitions from a paragraph buffer (CommonMark 0.31.2, section 4.7).
+  // Returns the remaining non-definition lines in the paragraph.
+  const extractDefs = (para: { lines: ParaLine[] }): ParaLine[] => {
+    const pl = para.lines;
+    if (pl.length === 0) return pl;
+    // Fast check: only build buffer if first line's trimmed content starts with '['.
+    const first = pl[0].content;
+    let fp = 0;
+    while (fp < first.length && (first[fp] === " " || first[fp] === "\t")) fp++;
+    if (first[fp] !== "[") return pl;
+    const parts: string[] = [];
+    const offsets: number[] = [];
+    let bufLen = 0;
+    for (let k = 0; k < pl.length; k++) {
+      offsets.push(bufLen);
+      const s = pl[k].content;
+      parts.push(s);
+      bufLen += s.length + 1;
+    }
+    const buf = parts.join("\n");
+    let pos = 0;
+    while (pos < pl.length) {
+      const parsed = parseOneLinkDef(buf, offsets[pos]);
+      if (!parsed) break;
+      let endPos = pos;
+      while (endPos + 1 < pl.length && offsets[endPos + 1] <= parsed.consumedEnd) endPos++;
+      const entry = pl[pos];
+      if (entry.bracketOffset >= 0) defAt.add(lineStarts[entry.idx] + entry.bracketOffset);
+      for (let k = pos; k <= endPos; k++) defLines[pl[k].idx] = true;
+      if (!defs.has(parsed.label)) defs.set(parsed.label, parsed.dest);
+      pos = endPos + 1;
+    }
+    return pos === 0 ? pl : pl.slice(pos);
+  };
+  const closeLeaf = (): void => {
+    if (leaf && leaf.kind === "paragraph") extractDefs(leaf);
+    else if (leaf && leaf.kind === "indented") indentedCodeDepth = leaf.containerDepth;
+    leaf = null;
+  };
+
+  const feed = (line: string): number => {
+    const i = blocks.length;
+    blocks.push(0);
+    code.push(false);
+    fenced.push(false);
+    htmlLines.push(false);
+    htmlKindsList.push(0);
+    htmlIdsList.push(0);
+    quotePrefixLen.push(0);
+    defLines.push(false);
+    lineStarts.push(linkOff);
+    const cur: LineCursor = { line, p: 0, col: 0, pad: 0 };
+    let lastQuoteEndP = 0;
+
+    // Step 1: match open containers (CommonMark 0.31.2, Appendix A).
+    let matched = 0;
+    let qi = 0;
+    for (let k = 0; k < containers.length; k++) {
+      const ind = peekIndent(cur);
+      if (ind.blank) {
+        // Blank line fails at the first remaining blockquote; non-empty list items before it stay open,
+        // while trailing empty list items close (CommonMark 5.2).
+        const nextQ = qi < quoteIndices.length ? quoteIndices[qi] : containers.length;
+        matched = nextQ;
+        while (matched > k) {
+          const top = containers[matched - 1];
+          if (top.kind === "list_item" && top.empty) matched--;
+          else break;
+        }
+        break;
+      }
+      const c = containers[k];
+      if (c.kind === "blockquote") {
+        if (ind.cols <= 3 && line[ind.nextP] === ">") {
+          cur.col += ind.cols + 1;
+          cur.pad = 0;
+          cur.p = ind.nextP + 1;
+          if (line[cur.p] === " " || line[cur.p] === "\t") advanceCols(cur, 1);
+          lastQuoteEndP = cur.p;
+          qi++;
+          matched = k + 1;
+        } else {
+          break;
+        }
+      } else {
+        if (ind.cols >= c.indent) {
+          advanceCols(cur, c.indent);
+          matched = k + 1;
+        } else {
+          break;
+        }
+      }
+    }
+
+    let allMatched = matched === containers.length;
+    let ind = peekIndent(cur);
+
+    // Step 2A: blank line after matched containers.
+    if (ind.blank) {
+      if (leaf && leaf.kind === "fenced" && matched >= leaf.containerDepth) {
+        fenced[i] = true;
+        blocks[i] = -1;
+        linkOff += 1;
+        return -1;
+      }
+      if (leaf && leaf.kind === "html" && leaf.ends !== null && matched >= leaf.containerDepth) {
+        htmlLines[i] = true;
+        htmlKindsList[i] = leaf.contKind;
+        htmlIdsList[i] = leaf.htmlId;
+        if (lastQuoteEndP > 0) quotePrefixLen[i] = lastQuoteEndP;
+        blocks[i] = -1;
+        linkOff += 1;
+        return -1;
+      }
+      closeLeaf();
+      truncateContainers(matched);
+      blocks[i] = ++nextId;
+      linkOff += line.length + 1;
+      return blocks[i];
+    }
+
+    // Step 2B: open fenced code block (CommonMark 4.5).
+    if (leaf && leaf.kind === "fenced") {
+      if (matched >= leaf.containerDepth) {
+        if (ind.cols <= 3) {
+          let end = ind.nextP;
+          while (line[end] === leaf.char) end++;
+          if (end - ind.nextP >= leaf.len && isMdBlank(line.slice(end))) {
+            leaf = null;
+          }
+        }
+        fenced[i] = true;
+        blocks[i] = -1;
+        linkOff += 1;
+        return -1;
+      }
+      leaf = null;
+    }
+
+    // Step 2B2: open raw HTML block (CommonMark 4.6). Closing an enclosing container closes the HTML block.
+    if (leaf && leaf.kind === "html") {
+      if (matched >= leaf.containerDepth) {
+        htmlLines[i] = true;
+        htmlKindsList[i] = leaf.contKind;
+        htmlIdsList[i] = leaf.htmlId;
+        if (lastQuoteEndP > 0) quotePrefixLen[i] = lastQuoteEndP;
+        blocks[i] = -1;
+        markItemsNonEmpty();
+        if (leaf.ends !== null && hasRawEnd(line.slice(cur.p), leaf.ends)) {
+          leaf = null;
+        }
+        linkOff += 1;
+        return -1;
+      }
+      leaf = null;
+    }
+
+    // Step 2C: open indented code block (CommonMark 4.4).
+    if (leaf && leaf.kind === "indented") {
+      if (matched >= leaf.containerDepth && ind.cols >= 4) {
+        code[i] = true;
+        blocks[i] = leaf.id;
+        if (lastQuoteEndP > 0) quotePrefixLen[i] = lastQuoteEndP;
+        markItemsNonEmpty();
+        linkOff += line.length + 1;
+        return blocks[i];
+      }
+      if (matched >= leaf.containerDepth) indentedCodeDepth = leaf.containerDepth;
+      leaf = null;
+    }
+
+    // Step 2D: open new containers and/or leaf blocks.
+    // Remember the furthest failed thematic-break scan on this line so nested markers like "- - - ... x"
+    // inspect each character at most once while still recognizing "- * * *" (CommonMark 4.1).
+    let thematicFailChar = "";
+    let thematicFailAt = -1;
+    const isThematicAt = (pos: number): boolean => {
+      const ch = line[pos];
+      if (ch !== "-" && ch !== "*" && ch !== "_") return false;
+      if (pos < thematicFailAt && ch === thematicFailChar) return false;
+      let count = 0;
+      let q = pos;
+      while (q < line.length) {
+        const c = line[q];
+        if (c === ch) { count++; q++; }
+        else if (c === " " || c === "\t") q++;
+        else { thematicFailChar = ch; thematicFailAt = q; return false; }
+      }
+      if (count >= 3) return true;
+      thematicFailChar = ch;
+      thematicFailAt = line.length;
+      return false;
+    };
+
+    let handled = false;
+    let pushedContainer = false;
+    let quoteInterruptedPara = false;
+    const isAfterIndentedTop = (): boolean =>
+      containers.length === 1 && containers[0].kind === "list_item" && !!containers[0].afterIndented;
+    for (;;) {
+      ind = peekIndent(cur);
+      if (ind.blank) break;
+      if (ind.cols >= 4) {
+        if (leaf && leaf.kind === "paragraph") break;
+        indentedCodeDepth = -1;
+        truncateContainers(matched);
+        const id = ++nextId;
+        leaf = { kind: "indented", id, containerDepth: containers.length };
+        code[i] = true;
+        blocks[i] = id;
+        if (lastQuoteEndP > 0) quotePrefixLen[i] = lastQuoteEndP;
+        markItemsNonEmpty();
+        handled = true;
+        break;
+      }
+      const p = ind.nextP;
+      // Blockquote opener (CommonMark 5.1).
+      if (line[p] === ">") {
+        if (leaf && leaf.kind === "paragraph") quoteInterruptedPara = true;
+        closeLeaf();
+        truncateContainers(matched);
+        cur.col += ind.cols + 1;
+        cur.pad = 0;
+        cur.p = p + 1;
+        if (line[cur.p] === " " || line[cur.p] === "\t") advanceCols(cur, 1);
+        lastQuoteEndP = cur.p;
+        markItemsNonEmpty();
+        quoteIndices.push(containers.length);
+        containers.push({ kind: "blockquote" });
+        matched = containers.length;
+        allMatched = true;
+        pushedContainer = true;
+        continue;
+      }
+      // ATX heading (CommonMark 4.2).
+      const atx = matchAt(INLINE_HEADING, line, p);
+      if (atx) {
+        closeLeaf();
+        indentedCodeDepth = -1;
+        truncateContainers(matched);
+        let hashes = 0;
+        while (line[p + hashes] === "#") hashes++;
+        if (hashes === 1 || hashes === 2) {
+          headings.push({
+            level: hashes,
+            startLine: i,
+            endLine: i,
+            underLine: -1,
+            atx: true,
+            topLevel: containers.length === 0 || (isAfterIndentedTop() && cur.col + ind.cols <= 3),
+            textLines: [line.slice(p)],
+          });
+        }
+        blocks[i] = ++nextId;
+        if (lastQuoteEndP > 0) quotePrefixLen[i] = lastQuoteEndP;
+        markItemsNonEmpty();
+        handled = true;
+        break;
+      }
+      // Fenced code block opener (CommonMark 4.5).
+      const fence = matchAt(INLINE_FENCE, line, p);
+      if (fence) {
+        closeLeaf();
+        indentedCodeDepth = -1;
+        truncateContainers(matched);
+        leaf = {
+          kind: "fenced",
+          char: line[p],
+          len: (fence[1] || fence[2])!.length,
+          containerDepth: isAfterIndentedTop() && cur.col + ind.cols <= 3 ? 0 : containers.length,
+        };
+        fenced[i] = true;
+        blocks[i] = -1;
+        markItemsNonEmpty();
+        handled = true;
+        break;
+      }
+      // Raw HTML block opener (CommonMark 4.6): types 1-6 can interrupt a paragraph; type 7 cannot.
+      if (htmlBlocks && line[p] === "<") {
+        const rest = line.slice(p);
+        let startKind = 0;
+        let contKind = 1;
+        let ends: string[] | null = null;
+        let opened = false;
+        for (let r = 0; r < HTML_BLOCK_1_TO_5.length; r++) {
+          const [re, endList, sk, ck] = HTML_BLOCK_1_TO_5[r];
+          if (re.test(rest)) {
+            startKind = sk;
+            contKind = ck;
+            ends = endList;
+            opened = true;
+            break;
+          }
+        }
+        if (!opened && HTML_BLOCK_TYPE6.test(rest)) {
+          startKind = 1;
+          contKind = 1;
+          ends = null;
+          opened = true;
+        }
+        if (!opened && !(leaf && leaf.kind === "paragraph") && HTML_BLOCK_TYPE7.test(rest)) {
+          startKind = 1;
+          contKind = 1;
+          ends = null;
+          opened = true;
+        }
+        if (opened) {
+          // Where commonmark.js 0.31.2 and micromark 4.0.3 disagree (Class 7: a type 1-5 opener
+          // after two lazy type-7 lines under an open container paragraph), micromark opened a
+          // blank-line-terminated type 7 block on the second lazy line so the type 1-5 opener ends
+          // at the next blank line, matching the earlier reading (site 3.287.7, package 0.9.11).
+          if (ends !== null && !hasRawEnd(rest, ends) && leaf && leaf.kind === "paragraph" && (leaf.lazyType7 ?? 0) >= 2 && matched < containers.length) {
+            ends = null;
+          }
+          closeLeaf();
+          indentedCodeDepth = -1;
+          truncateContainers(matched);
+          const hid = ++nextHtmlId;
+          htmlLines[i] = true;
+          htmlKindsList[i] = startKind;
+          htmlIdsList[i] = hid;
+          hasHtml = true;
+          if (lastQuoteEndP > 0) quotePrefixLen[i] = lastQuoteEndP;
+          blocks[i] = -1;
+          markItemsNonEmpty();
+          if (ends === null || !hasRawEnd(rest, ends)) {
+            leaf = { kind: "html", ends, contKind, htmlId: hid, containerDepth: containers.length };
+          }
+          handled = true;
+          break;
+        }
+      }
+      // Setext heading underline (CommonMark 4.3): only when a paragraph is open at the exact same container depth.
+      const afterIndSetextH1 =
+        leaf && leaf.kind === "paragraph" && !allMatched && matched === 0 &&
+        leaf.containerDepth === 1 && containers[0].kind === "list_item" && containers[0].afterIndented === 2 &&
+        cur.col + ind.cols <= 3 && matchAt(INLINE_UNDERLINE, line, p) && line[p] === "=";
+      if ((leaf && leaf.kind === "paragraph" && allMatched && matchAt(INLINE_UNDERLINE, line, p)) || afterIndSetextH1) {
+        const remaining = extractDefs(leaf!);
+        if (remaining.length > 0) {
+          const level: 1 | 2 = line[p] === "=" ? 1 : 2;
+          headings.push({
+            level,
+            startLine: remaining[0].idx,
+            endLine: remaining[remaining.length - 1].idx,
+            underLine: i,
+            atx: false,
+            topLevel: leaf!.containerDepth === 0 || !!afterIndSetextH1,
+            textLines: remaining.map((pl) => pl.content),
+          });
+          if (afterIndSetextH1) truncateContainers(0);
+          leaf = null;
+          indentedCodeDepth = -1;
+          blocks[i] = ++nextId;
+          markItemsNonEmpty();
+          handled = true;
+          break;
+        }
+        // All lines above were link reference definitions: keep leaf as an empty open paragraph so
+        // "---" falls through to thematic break while "-" stays paragraph text rather than opening an
+        // empty list item (CommonMark 0.31.2, sections 4.3, 4.7, 5.2).
+        if (!afterIndSetextH1) leaf!.lines = [];
+      }
+      // Thematic break (CommonMark 4.1).
+      if (isThematicAt(p)) {
+        closeLeaf();
+        indentedCodeDepth = -1;
+        truncateContainers(matched);
+        blocks[i] = ++nextId;
+        markItemsNonEmpty();
+        handled = true;
+        break;
+      }
+      // List item marker (CommonMark 5.2).
+      const marker = matchAt(INLINE_MARKER, line, p);
+      if (marker) {
+        const markerLen = marker[0].length;
+        const afterMarkerP = p + markerLen;
+        let gapCols = 0, gc = cur.col + ind.cols + markerLen, gp = afterMarkerP;
+        while (gp < line.length) {
+          if (line[gp] === " ") { gapCols++; gc++; gp++; }
+          else if (line[gp] === "\t") { const adv = 4 - (gc % 4); gapCols += adv; gc += adv; gp++; }
+          else break;
+        }
+        const itemEmpty = gp === line.length;
+        const ordNum = marker[1] !== undefined ? Number(marker[1]) : 1;
+        const isSpecialMarker = itemEmpty || (marker[1] !== undefined && ordNum !== 1);
+        const blockedQuoteEmpty =
+          itemEmpty &&
+          (quoteInterruptedPara ||
+            (indentedCodeDepth >= 1 && matched >= indentedCodeDepth &&
+              containers.length > 0 && containers[containers.length - 1].kind === "blockquote"));
+        // Empty list items and ordered items not starting at 1 cannot interrupt a paragraph in the
+        // same container (CommonMark 5.2). Where commonmark.js and micromark disagree (Class 5:
+        // empty/non-1 list marker after indented code; Class 8: empty marker on a blockquote opener
+        // line interrupting a paragraph), keep the earlier reading (site 3.287.7, package 0.9.11).
+        if (
+          (leaf && leaf.kind === "paragraph" && allMatched && isSpecialMarker) ||
+          blockedQuoteEmpty
+        ) {
+          if (blockedQuoteEmpty) {
+            closeLeaf();
+            truncateContainers(matched);
+          }
+          break;
+        }
+        const prevEmptyAfterInd =
+          matched === 0 && containers.length > 0 &&
+          containers[0].kind === "list_item" && !!containers[0].afterIndented && containers[0].empty;
+        const afterIndKind: 1 | 2 | undefined =
+          matched === 0 && isSpecialMarker && (indentedCodeDepth === 0 || prevEmptyAfterInd)
+            ? (itemEmpty ? 2 : 1)
+            : undefined;
+        closeLeaf();
+        indentedCodeDepth = -1;
+        truncateContainers(matched);
+        markItemsNonEmpty();
+        const itemIndent = ind.cols + markerLen + (itemEmpty || gapCols >= 5 ? 1 : gapCols);
+        cur.col += ind.cols + markerLen;
+        cur.pad = 0;
+        cur.p = afterMarkerP;
+        if (itemEmpty) {
+          cur.p = line.length;
+        } else {
+          advanceCols(cur, gapCols >= 5 ? 1 : gapCols);
+        }
+        if (itemEmpty) emptyItems.push(containers.length);
+        containers.push({ kind: "list_item", indent: itemIndent, empty: itemEmpty, ...(afterIndKind ? { afterIndented: afterIndKind } : {}) });
+        matched = containers.length;
+        allMatched = true;
+        pushedContainer = true;
+        continue;
+      }
+      break;
+    }
+
+    if (handled) {
+      linkOff += (fenced[i] || htmlLines[i] ? 0 : line.length) + 1;
+      return blocks[i];
+    }
+
+    ind = peekIndent(cur);
+    if (ind.blank) {
+      // Opened container(s) with no trailing content on this line (e.g. bare ">" or "-").
+      if (!pushedContainer) {
+        closeLeaf();
+        truncateContainers(matched);
+      }
+      blocks[i] = ++nextId;
+      linkOff += line.length + 1;
+      return blocks[i];
+    }
+
+    // Paragraph text (either starting a new paragraph or continuing/lazily continuing an open paragraph).
+    const content = restString(cur);
+    const bracketOffset = line.indexOf("[", cur.p);
+    if (leaf && leaf.kind === "paragraph") {
+      if (htmlBlocks && matched < containers.length) {
+        const lt7 = leaf.lazyType7 ?? 0;
+        if (lt7 < 2) {
+          const trimmed = line.slice(ind.nextP);
+          leaf.lazyType7 = ind.cols <= 3 && trimmed[0] === "<" && HTML_BLOCK_TYPE7.test(trimmed) ? lt7 + 1 : 0;
+        }
+      } else if (leaf.lazyType7) {
+        leaf.lazyType7 = 0;
+      }
+      // Leading spaces/tabs on paragraph continuation lines are stripped per CommonMark 4.8.
+      leaf.lines.push({ idx: i, content: content.replace(/^[ \t]+/, ""), bracketOffset });
+      blocks[i] = leaf.id;
+      if (lastQuoteEndP > 0) quotePrefixLen[i] = lastQuoteEndP;
+      markItemsNonEmpty();
+    } else {
+      indentedCodeDepth = -1;
+      truncateContainers(matched);
+      const id = ++nextId;
+      leaf = { kind: "paragraph", id, containerDepth: containers.length, lines: [{ idx: i, content, bracketOffset }] };
+      blocks[i] = id;
+      if (lastQuoteEndP > 0) quotePrefixLen[i] = lastQuoteEndP;
+      markItemsNonEmpty();
+    }
+    linkOff += line.length + 1;
+    return blocks[i];
+  };
+
+  return {
+    feed,
+    finish: () => {
+      closeLeaf();
+      return {
+        blocks,
+        code,
+        fenced,
+        htmlLines,
+        htmlKinds: new Uint8Array(htmlKindsList),
+        htmlIds: new Int32Array(htmlIdsList),
+        hasHtml,
+        quotePrefixLen,
+        headings,
+        defs,
+        defAt,
+        defLines,
+      };
+    },
+  };
+}
+
+function parseBlocks(lines: string[], htmlBlocks = false): ParsedBlocks {
+  const reader = createBlockReader(htmlBlocks);
+  for (let i = 0; i < lines.length; i++) reader.feed(lines[i]);
+  return reader.finish();
+}
+
+function inlineBlockReader(): (line: string) => number {
+  const reader = createBlockReader(false);
+  return (line) => reader.feed(line);
+}
+
+function readBlocks(lines: string[]): number[] {
+  return parseBlocks(lines, false).blocks;
+}
+
+// Link reference definitions, "[label]: target", extracted through the CommonMark 0.31.2 block
+// parser (section 4.7). Kept as a thin wrapper for callers that pass raw text directly.
+function collectLinkDefinitions(text: string, _lineBlocks?: number[], defAt?: Set<number>, defLines?: boolean[]): Map<string, string> {
+  const lines = text.split("\n");
+  const parsed = parseBlocks(lines, true);
+  if (defAt) for (const at of parsed.defAt) defAt.add(at);
+  if (defLines) for (let i = 0; i < parsed.defLines.length; i++) if (parsed.defLines[i]) defLines[i] = true;
+  return parsed.defs;
 }
 interface MdLink { name: string; target: string; at: number }
 // Every markdown link in the prose, scanned once from left to right. A "[" inside a code span,
 // an escaped "\[" and the "![" of an image open no link, because none of them is a hyperlink
 // (all three counted until the outside audit of 2026-09-26, Tek-496), and the brackets inside a code span neither close a label
-// nor break one (S3, LV-05). A target may be written in angle brackets and may carry a title in quotes, as CommonMark allows;
+// nor break one (S3, LV-05). A target may be written in angle brackets and may carry a title in quotes or parentheses, as CommonMark allows;
 // a plain target keeps balanced parentheses ("a_(b)") and an unbalanced one is no link (S3, WL-12); an empty target is a link
 // with an empty target (S3, LV-07). An image nested in the link text, such as "[a ![i](x)](y)", is link content and is skipped
 // whole, and the alt text of an image holds no link (S3, LV-08). The text of a link may hold balanced brackets and escaped ones, and it ends at the "]" that
@@ -15575,18 +16175,33 @@ interface MdLink { name: string; target: string; at: number }
 // ">", quote, "]" and line end are looked up in a list of every position of that character, built on its first use and
 // searched by bisection, so a look-up costs the same in whatever order the queries come, and the parenthesis pairs of a
 // plain target are built once, so a file that repeats "[a](", "![" or "[a](x \"" stays linear.
-// The line of a link reference definition is the definition and holds no link, so "[a]: [b]" defines a and does not use b;
-// defAt names the "[" of every definition line, as collectLinkDefinitions fills it (Codex differential run K11, 2026-12-04).
-function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: number[], defAt?: Set<number>): MdLink[] {
+// Every line belonging to a link reference definition is skipped via defLines so multi-line definitions hold no link.
+function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: number[], defAt?: Set<number>, defLines?: boolean[], targetSpans?: [number, number][]): MdLink[] {
   const out: MdLink[] = [];
   // Every link found, those inside the alt text of an image included, which are dropped from out: a link text that holds one
   // is no link (CommonMark 0.31.2, section 6.3).
   let found = 0;
   const add = (entry: MdLink): void => { out.push(entry); found++; };
-  const code = codeSpanMask(text, lineBlocks);
+  const lines = text.split("\n");
+  const blocks = lineBlocks || readBlocks(lines);
   const defStarts = defAt ?? new Set<number>();
-  const refs: Map<string, string> = defs || collectLinkDefinitions(text, lineBlocks, defStarts);
-  if (defs && !defAt) collectLinkDefinitions(text, lineBlocks, defStarts);
+  const defLineMask = defLines ?? new Array<boolean>(lines.length).fill(false);
+  const refs: Map<string, string> = defs || collectLinkDefinitions(text, blocks, defStarts, defLineMask);
+  if (defs && !defLines) collectLinkDefinitions(text, blocks, defStarts, defLineMask);
+  let hasDefLines = false;
+  for (let ln = 0; ln < defLineMask.length; ln++) { if (defLineMask[ln]) { hasDefLines = true; break; } }
+  const blocksForCode = hasDefLines ? blocks.map((b, ln) => (defLineMask[ln] ? -1 : b)) : blocks;
+  const code = codeSpanMask(text, blocksForCode);
+  let defCharMask: Uint8Array | null = null;
+  if (hasDefLines) {
+    defCharMask = new Uint8Array(text.length);
+    let off = 0;
+    for (let ln = 0; ln < lines.length; ln++) {
+      const len = lines[ln].length;
+      if (defLineMask[ln]) defCharMask.fill(1, off, off + len);
+      off += len + 1;
+    }
+  }
   // The index of the first c at or after from, or -1. A cache of the last answer only helped queries that move
   // forward; a query that moves back made the next one scan from the start again, which is quadratic on a text of
   // "![" openers whose labels and targets are looked up from the inside out.
@@ -15607,7 +16222,6 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
   // starts another block (S3, LV-06): a heading, a quote, a list item, a fence, a thematic break or a setext underline. The
   // block numbers of the reader say where that is, so the label is cut exactly where the paragraph ends. True when the line
   // break at p is followed by a blank line, by the end, or by a line of another block.
-  const blocks = lineBlocks || readBlocks(text.split("\n"));
   let lineStarts: number[] | null = null;
   const lineAt = (p: number): number => {
     if (!lineStarts) {
@@ -15624,26 +16238,81 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
     while (q < text.length && isBlank(text[q])) q++;
     if (q >= text.length || text[q] === "\n") return true;
     const line = lineAt(p);
-    return blocks[line + 1] !== blocks[line];
+    return blocks[line + 1] !== blocks[line] || !!defLineMask[line + 1];
+  };
+  // Line endings that end a block (blank line, EOF, or next line in a different block), built once
+  // lazily so multi-line title and reference-label scans stay linear (CommonMark 0.31.2, section 6.3).
+  let blockEnds: number[] | null = null;
+  const nextBlockEnd = (from: number): number => {
+    if (!blockEnds) {
+      blockEnds = [];
+      let line = 0;
+      for (let k = text.indexOf("\n"); k !== -1; k = text.indexOf("\n", k + 1), line++) {
+        let q = k + 1;
+        while (q < text.length && isBlank(text[q])) q++;
+        if (q >= text.length || text[q] === "\n" || blocks[line + 1] !== blocks[line] || defLineMask[line + 1]) blockEnds.push(k);
+      }
+    }
+    let lo = 0, hi = blockEnds.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (blockEnds[mid] < from) lo = mid + 1; else hi = mid; }
+    return lo < blockEnds.length ? blockEnds[lo] : text.length;
   };
   // Spaces, tabs and at most one line ending may stand around the destination and the title, as
-  // CommonMark allows; "[a](  b  )" and a ")" on the next line were missed until the review of
-  // 2026-09-27. A blank line still ends the link.
+  // CommonMark 0.31.2 section 6.3 allows; "[a](  b  )" and a ")" on the next line were missed until
+  // the review of 2026-09-27. A blank line or block boundary still ends the link.
   const skipSpace = (p: number): number => {
     while (p < text.length && isBlank(text[p])) p++;
-    if (text[p] === "\n") { p++; while (p < text.length && isBlank(text[p])) p++; }
+    if (text[p] === "\n" && !blankAt(p)) { p++; while (p < text.length && isBlank(text[p])) p++; }
     return p;
   };
-  const afterTarget = (target: string, p: number): { target: string; end: number } | null => {
+  // The first c at or after from and before limit that no backslash escapes, or -1. Cached per
+  // character so repeated lookups over long runs of escaped quotes stay O(log n) (CommonMark 2.4).
+  const unescapedPos: Record<string, number[]> = Object.create(null);
+  const nextUnescaped = (c: string, from: number, limit: number): number => {
+    let p = unescapedPos[c];
+    if (!p) {
+      p = [];
+      for (let k = text.indexOf(c); k !== -1; k = text.indexOf(c, k + 1)) {
+        if (!isEscaped(text, k)) p.push(k);
+      }
+      unescapedPos[c] = p;
+    }
+    let lo = 0, hi = p.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (p[mid] < from) lo = mid + 1; else hi = mid; }
+    return lo < p.length && p[lo] < limit ? p[lo] : -1;
+  };
+  // True when text[a..b) holds a horizontal tab before the first line ending (if any).
+  // commonmark.js 0.31.2 rejects a same-line tab around link destinations or titles while
+  // micromark 4.0.3 accepts it; where they disagree, keep the earlier reading (site 3.287.7, package 0.9.11).
+  const hasSameLineTab = (a: number, b: number): boolean => {
+    for (let i = a; i < b; i++) {
+      const c = text[i];
+      if (c === "\n") return false;
+      if (c === "\t") return true;
+    }
+    return false;
+  };
+  // CommonMark 0.31.2, section 6.3: link titles are delimited by "...", '...', or (...), may
+  // contain backslash-escaped delimiters and line endings (no blank line or block boundary), and a
+  // parenthesized title may not contain an unescaped "(".
+  const afterTarget = (target: string, p: number, preTab = false): { target: string; end: number } | null => {
     const q = skipSpace(p);
     if (text[q] === ")") return { target, end: q };
-    const quote = text[q];
-    if (q > p && (quote === '"' || quote === "'")) {
-      const close = nextIdx(quote, q + 1);
-      const nl = nextIdx("\n", q + 1);
-      if (close === -1 || (nl !== -1 && nl < close)) return null;
+    const open = text[q];
+    if (q > p && (open === '"' || open === "'" || open === "(")) {
+      const closeChar = open === "(" ? ")" : open;
+      const limit = nextBlockEnd(q + 1);
+      const close = nextUnescaped(closeChar, q + 1, limit);
+      if (close === -1) return null;
+      if (open === "(" && nextUnescaped("(", q + 1, close) !== -1) return null;
       const r = skipSpace(close + 1);
-      if (text[r] === ")") return { target, end: r };
+      if (text[r] === ")") {
+        const nl = nextIdx("\n", q + 1);
+        const firstClose = nextIdx(closeChar, q + 1);
+        const isNewTitle = open === "(" || (nl !== -1 && nl < close) || (firstClose !== -1 && firstClose < close);
+        if (isNewTitle && (preTab || hasSameLineTab(p, q) || hasSameLineTab(close + 1, r))) return null;
+        return { target, end: r };
+      }
     }
     return null;
   };
@@ -15666,14 +16335,10 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
     pairs = m;
     return m;
   };
-  // The first c at or after from and before limit that no backslash escapes, or -1.
-  const nextUnescaped = (c: string, from: number, limit: number): number => {
-    let p = nextIdx(c, from);
-    while (p !== -1 && p < limit && isEscaped(text, p)) p = nextIdx(c, p + 1);
-    return p !== -1 && p < limit ? p : -1;
-  };
   const readTarget = (k: number): { target: string; end: number } | null => {
+    const start = k;
     k = skipSpace(k);
+    const preTab = hasSameLineTab(start, k);
     if (text[k] === "<") {
       // An escaped "<" or ">" is part of the destination: "[a](<\>>)" points to ">", and "[](<\>)" is no link, because its
       // ">" is escaped and nothing closes the brackets (Codex differential run K11, 2026-12-04). The search for the closing
@@ -15683,7 +16348,7 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
       const lt = nextUnescaped("<", k + 1, lineEnd);
       const gt = nextUnescaped(">", k + 1, lt === -1 ? lineEnd : lt);
       if (gt === -1) return null;
-      return afterTarget(text.slice(k + 1, gt), gt + 1);
+      return afterTarget(text.slice(k + 1, gt), gt + 1, preTab);
     }
     const m = pairOf();
     let e = k;
@@ -15701,7 +16366,7 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
     // An empty destination, "[a]()", is a link with an empty target (S3, LV-07).
     if (e === k) return text[e] === ")" ? { target: "", end: e } : null;
     if (text[e] === ")") return { target: text.slice(k, e), end: e };
-    return e < text.length ? afterTarget(text.slice(k, e), e) : null;
+    return e < text.length ? afterTarget(text.slice(k, e), e, preTab) : null;
   };
 
   // A definition is decoded once, however many references use it: a long destination used by many labels would otherwise be
@@ -15712,6 +16377,18 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
     if (d === undefined) { d = decodeDestination(dest); decoded.set(label, d); }
     return d;
   };
+  // Read a reference label "[label]" starting at open (CommonMark 0.31.2, sections 4.7 and 6.5):
+  // no unescaped "[", may span lines inside one block, and uses cached unescaped lookup so
+  // repeated unclosed labels stay linear. Returns index of closing "]" or -1.
+  const readRefLabel = (open: number): number => {
+    const limit = nextBlockEnd(open + 1);
+    const close = nextUnescaped("]", open + 1, limit);
+    if (close === -1) return -1;
+    if (nextUnescaped("[", open + 1, close) !== -1) return -1;
+    const nl = nextIdx("\n", open + 1);
+    if (nl !== -1 && nl < close && /^\s|\s$/u.test(normalizeLinkLabel(text.slice(open + 1, close)))) return -1;
+    return close;
+  };
   // The "]" that closes every "[", paired with a stack once for the whole text: a bracket inside a code span or after a
   // backslash does not count, and the stack is emptied where the paragraph ends. An image asks for the partner of its own "["
   // in one step, which keeps a text of "![![![" linear (S3, LV-08).
@@ -15721,7 +16398,7 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
     const pairs = new Int32Array(text.length).fill(-1);
     const stack: number[] = [];
     for (let k = 0; k < text.length; k++) {
-      if (code[k] || inline[k]) continue;
+      if (code[k] || inline[k] || (defCharMask && defCharMask[k])) continue;
       const c = text[k];
       if (c === "\\" && text[k + 1] !== "\n") k++;
       else if (c === "[") stack.push(k);
@@ -15762,35 +16439,18 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
     if (m < 0) return null;
     if (text[m + 1] === "(") {
       const t = readTarget(m + 2);
+      if (t && targetSpans) targetSpans.push([m + 1, t.end + 1]);
       return t ? t.end + 1 : null;
     }
     if (text[m + 1] === "[") {
-      let n = m + 2;
-      while (n < text.length && text[n] !== "]" && text[n] !== "[" && text[n] !== "\n") n += text[n] === "\\" ? 2 : 1;
-      if (n >= text.length || text[n] !== "]") return null;
+      const n = readRefLabel(m + 1);
+      if (n === -1) return null;
       const raw = text.slice(m + 2, n);
       const label = normalizeLinkLabel(raw === "" ? imageLabelText(k, m) : raw);
       return label && refs.has(label) ? n + 1 : null;
     }
     const own = normalizeLinkLabel(imageLabelText(k, m));
     return own && refs.has(own) ? m + 1 : null;
-  };
-  // True when the "[" at i sits where a link reference definition would start its line: only quote markers and a list marker
-  // before it. There a "[label]:" is the definition itself and does not resolve against itself (VN2, round 3 Tek-542); further
-  // along a line it is a shortcut reference followed by a colon (S3, LV-11). The head is read only when it is short.
-  let lineStart = 0, nextBreak = nextIdx("\n", 0);
-  const atDefinitionStart = (i: number): boolean => {
-    while (nextBreak !== -1 && nextBreak < i) { lineStart = nextBreak + 1; nextBreak = text.indexOf("\n", lineStart); }
-    return i - lineStart <= 64 && DEF_HEAD.test(text.slice(lineStart, i));
-  };
-  // True when only spaces and tabs follow p on its line and the next line holds text: a "[label]:" there may continue as a
-  // definition on the next line.
-  const openDefinitionHead = (p: number): boolean => {
-    let q = p;
-    while (q < text.length && isBlank(text[q])) q++;
-    if (q < text.length && text[q] !== "\n") return false;
-    if (q >= text.length || blankAt(q)) return false;
-    return true;
   };
   // Raw inline HTML and autolinks, marked per character: a bracket inside "<a title=']'>" or "<x:]()>" is no bracket of a
   // link text, because CommonMark reads a tag and an autolink before the brackets (Codex differential run K11, 2026-12-04).
@@ -15821,14 +16481,17 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
   const closeLink = (i: number, j: number, plain: boolean): number => {
     if (text[j + 1] === "(") {
       const t = readTarget(j + 2);
-      if (t) { add({ name: text.slice(i + 1, j), target: decodeDestination(t.target), at: i }); return t.end; }
+      if (t) {
+        if (targetSpans) targetSpans.push([j + 1, t.end + 1]);
+        add({ name: text.slice(i + 1, j), target: decodeDestination(t.target), at: i });
+        return t.end;
+      }
       // A target that does not parse leaves "[text]" to be read as a shortcut reference below (S3, LV-11).
     }
     if (text[j + 1] === "[") {
-      // A label holds no unescaped "[", so "[t][x[]" names no label.
-      let m = j + 2;
-      while (m < text.length && text[m] !== "]" && text[m] !== "[" && text[m] !== "\n") m += text[m] === "\\" ? 2 : 1;
-      if (m < text.length && text[m] === "]") {
+      // Full or collapsed reference link (CommonMark 0.31.2, section 6.5): label may span lines within one block.
+      const m = readRefLabel(j + 1);
+      if (m !== -1) {
         const rawLabel = text.slice(j + 2, m);
         if (rawLabel !== "" || plain) {
           const label = normalizeLinkLabel(rawLabel === "" ? text.slice(i + 1, j) : rawLabel);
@@ -15840,14 +16503,9 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
         }
       }
     } else if (plain) {
-      // A shortcut reference, "[text]" alone with neither "(" nor "[" right after it, resolves
-      // against a definition using the link text itself as the label (VN2, round 3 Tek-542).
-      // Checked last, and only here, so it never overrides the full or collapsed reference
-      // forms above. A definition line never gets here, because the scan skips it. Not tried either when a ":" and nothing
-      // else follow at the start of a line whose next line has text: that may be a definition whose destination stands on the
-      // next line, which collectLinkDefinitions does not read. "[a]:" with nothing after it is a use of the label, as is
-      // "[a]: x y", which is no definition (Codex differential run K11, 2026-12-04).
-      const label = text[j + 1] === ":" && atDefinitionStart(i) && openDefinitionHead(j + 2) ? "" : normalizeLinkLabel(text.slice(i + 1, j));
+      // Shortcut reference link (CommonMark 0.31.2, section 6.5): every valid definition line is already masked by defCharMask,
+      // so any remaining "[label]:" that failed to parse as a definition resolves normally against an earlier definition.
+      const label = normalizeLinkLabel(text.slice(i + 1, j));
       const dest = label ? refs.get(label) : undefined;
       if (dest !== undefined) {
         add({ name: text.slice(i + 1, j), target: decodeRef(label, dest), at: i });
@@ -15870,7 +16528,7 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
       if (found === p.found) i = closeLink(p.open, i, !p.child);
       continue;
     }
-    if (text[i] !== "[" || code[i] || inline[i] || isEscaped(text, i)) continue;
+    if (text[i] !== "[" || code[i] || inline[i] || (defCharMask && defCharMask[i]) || isEscaped(text, i)) continue;
     if (defStarts.has(i)) {
       // A definition line: its label and destination are no link.
       const nl = nextIdx("\n", i);
@@ -15948,17 +16606,6 @@ function inlineHtmlMask(text: string, code: Uint8Array, paragraphEnds: number[])
   return mask;
 }
 
-// CommonMark fenced code blocks, marked line by line. A "## " or a link inside a fence is
-// example text and not the file's own structure, but until 2026-09-10 both counted, so a
-// file whose only section and only link lived inside ``` or ~~~ was reported valid. The fence
-// itself is read by inlineBlockReader, so the validator has one reading of a fence, inside a list
-// item too (Tek-749). Until 2026-11-04 this function read lines at 0 to 3 columns on its own, so
-// it did not see a fence opened on a list marker line or indented further, and that fence's
-// closing line at 0 to 3 columns opened a new fence that hid the lines up to the next fence. The package turva-llms-txt-validator mirrors this from 0.6.1.
-// Returns one boolean per line: true for a fence line and for everything inside it.
-function fenceMask(lines: string[]): boolean[] {
-  return readBlocks(lines).map((block) => block < 0);
-}
 // A markdown list item that carries a link. A bullet or an ordered marker (1. or 1)) followed by
 // a space or a tab opens the item; an ordered list and a tab after the marker were not read as
 // list items until 2026-09-27 (Tek-496). The link is found by collectLinks, so code, escapes
@@ -16032,264 +16679,31 @@ function quoteHasText(line: string): boolean {
   }
 }
 
-// A setext H1: one text line indented at most three spaces whose next line is a run of "=" (also
-// indented at most three spaces, trailing spaces allowed). Returns true for the pair. A line that
-// starts a block of its own (heading, blockquote, list item, fence) is not paragraph text, so it
-// never becomes a setext title. Only a one-line title is read; a title over several lines is not
-// (Tek-560).
-function isSetextText(line: string): boolean {
-  if (!/^ {0,3}\S/.test(line)) return false;
-  return !/^ {0,3}(?:#|>|[-*+](?:[ \t]|$)|\d{1,9}[.)](?:[ \t]|$)|`{3,}|~{3,})/.test(line);
-}
-function isSetextH1(line: string, next: string | undefined): boolean {
-  if (typeof next !== "string" || !/^ {0,3}=+[ \t]*$/.test(next)) return false;
-  return isSetextText(line);
-}
-
-// Lines that open a block of their own in CommonMark, so they are never setext text after the
-// title: a thematic break, the start of an HTML block (an autolink such as <https://...> is not
-// one, it stays paragraph text) and a link reference definition. Only the later-H1 reading skips
-// them; the title reading keeps its Tek-560 predicate. QA 2 of Tek-564 measured "---", "<div>" and
-// "[a]: url" over a run of "=" warning as a second H1 although 0.3.18 passed them.
-const HTML_BLOCK_START = /^ {0,3}<(?:[A-Za-z][A-Za-z0-9-]*(?:[\s\/>]|$)|\/[A-Za-z][A-Za-z0-9-]*(?:[\s>]|$)|!--|\?|![A-Za-z]|!\[CDATA\[)/;
-const LINK_REF_DEF = /^ {0,3}\[[^\]]+\]:/;
-// HTML blocks of CommonMark types 1 to 5 end at a marker, not at a blank line. The end markers are plain substrings matched case-insensitively, as CommonMark defines them, and not a tag regexp (CodeQL js/bad-tag-filter): type 2 ends at "-->" only, never at "--!>".
-// Entry is [start, ends]: </pre>, </script>, </style>, </textarea> after <pre> and kin, "-->" after "<!--", "?>" after "<?", "]]>" after "<![CDATA[", ">" after "<!X"; the marker is looked for on the whole opener line, as CommonMark does, so "<!-->", "<!--->" and "<?>" open and close on that line.
-function hasRawEnd(s: string, ends: string[]): boolean { const t = s.toLowerCase(); return ends.some((e) => t.includes(e)); }
-const RAW_HTML_BLOCKS: [RegExp, string[]][] = [
-  [/^ {0,3}<(?:pre|script|style|textarea)(?:[ \t>]|$)/i, ['</pre>', '</script>', '</style>', '</textarea>']],
-  [/^ {0,3}<!--/, ['-->']],
-  [/^ {0,3}<\?/, ['?>']],
-  [/^ {0,3}<!\[CDATA\[/, [']]>']],
-  [/^ {0,3}<![A-Za-z]/, ['>']]
-];
-// The lines of raw HTML blocks, by the start conditions of CommonMark: types 1 to 5 end at their marker (RAW_HTML_BLOCKS), type
-// 6 (a block-level tag name) and type 7 (a complete tag alone on a line, which cannot interrupt a paragraph) end at a blank line.
-// The lines of a block hold no Markdown (S3, LV-19), so the links and definitions are read from a text where they are blank,
-// while the no-html check still reads them. A block is read only where its start is certain (see htmlBlockLines).
-const HTML_BLOCK_NAMES = "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h1|h2|h3|h4|h5|h6|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul";
-const HTML_TYPE6 = new RegExp("^ {0,3}</?(?:" + HTML_BLOCK_NAMES + ")(?:[ \\t]|/?>|$)", "i");
-const HTML_TYPE7 = /^ {0,3}(?:<(?!(?:pre|script|style|textarea)(?![A-Za-z0-9-]))[A-Za-z][A-Za-z0-9-]*(?:[ \t]+[A-Za-z_:][A-Za-z0-9_.:-]*(?:[ \t]*=[ \t]*(?:[^ \t"'=<>`]+|'[^']*'|"[^"]*"))?)*[ \t]*\/?>|<\/(?!(?:pre|script|style|textarea)(?![A-Za-z0-9-]))[A-Za-z][A-Za-z0-9-]*[ \t]*>)[ \t]*$/i;
-// The columns a line is indented by, a tab going to the next multiple of four.
-function indentColumns(l: string): number {
-  let col = 0;
-  for (let p = 0; p < l.length; p++) {
-    if (l[p] === " ") col++;
-    else if (l[p] === "\t") col += 4 - (col % 4);
-    else break;
-  }
-  return col;
-}
-// The content offset (in columns) of the list item that a line opens, or 0 when it opens none: a bullet or an ordinary number
-// marker followed by a space, a tab or the end of the line, and not a thematic break. One to four spaces after the marker
-// belong to the offset, and five or more, or none, leave it at marker width plus one.
-function listItemOffset(l: string, col: number): number {
-  const m = /^[ \t]*([-*+]|\d{1,9}[.)])([ \t]*)/.exec(l);
-  if (!m) return 0;
-  const after = l.slice(m[0].length);
-  if (m[2] === "" && after !== "") return 0;
-  if (/^[ \t]*([-*_])(?:[ \t]*\1){2,}[ \t]*$/.test(l)) return 0;
-  const gap = m[2].replace(/\t/g, "    ").length;
-  return col + m[1].length + (after === "" || gap > 4 ? 1 : gap);
-}
-// A raw HTML block is read only where its start is certain. The opener line is the first line, or follows a blank line or an
-// ATX heading that itself stood at such a place, is indented at most three columns and is outside every open list item.
-// Directly under a paragraph line, a quote line, a list item line or another HTML line a CommonMark reader may take the line
-// as a lazy continuation, as part of an item or as the start of a block, and the answer depends on rules that are not followed
-// here, so nothing is masked there and the lines keep the reading they have without this function. An item counts as open from
-// its marker line until a line after a blank line is indented less than its content offset; a line that follows text and is
-// indented less may be a lazy continuation, so it drops nothing and the item stays on the list, which only ever hides less. A
-// block ends as CommonMark says for its type. An opener of type 1 to 5 in an uncertain place may still be a block that runs on
-// over blank lines up to its end marker, so no opener is read after it until that marker has been seen, or for good when it
-// never comes.
-// A limit that follows from this, on purpose (S76 of the outside read of 2026-12-08): a raw HTML block directly under
-// a paragraph line is not read as a block, so a heading-like line inside it is not masked in the search for a late summary.
-// It ends that search, and the warning then carries no line number. The same shape after a blank line keeps the number.
-function htmlBlockLines(lines: string[], blocks: number[]): boolean[] {
-  const out = new Array<boolean>(lines.length).fill(false);
-  let open = false, ends: string[] | null = null;
-  // The end markers of an opener that was left unread, while its end has not been seen.
-  let pending: string[] | null = null;
-  // The content offsets of the list items that may be open above the line.
-  const items: number[] = [];
-  // True when a block can start at the line for certain: at the start, after a blank line, after such a heading.
-  let clean: boolean = true;
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i];
-    const here: boolean = clean;
-    clean = false;
-    if (open) {
-      if (ends === null) { if (isMdBlank(l)) { open = false; clean = true; } else out[i] = true; continue; }
-      out[i] = true;
-      if (hasRawEnd(l, ends)) open = false;
-      continue;
-    }
-    if (blocks[i] < 0) continue;
-    if (isMdBlank(l)) { clean = true; continue; }
-    const col = indentColumns(l);
-    if (here) while (items.length > 0 && col < items[items.length - 1]) items.pop();
-    const offset = listItemOffset(l, col);
-    if (offset > 0) items.push(offset);
-    if (pending !== null) { if (hasRawEnd(l, pending)) pending = null; continue; }
-    if (offset > 0) continue;
-    clean = here && /^ {0,3}#{1,6}(?:[ \t]|$)/.test(l);
-    const certain = here && items.length === 0;
-    let matched = false;
-    for (const [start, end] of RAW_HTML_BLOCKS) {
-      const m = start.exec(l);
-      if (!m) continue;
-      matched = true;
-      const closed = hasRawEnd(l, end);
-      if (certain) { out[i] = true; if (!closed) { open = true; ends = end; } }
-      else if (!closed) pending = end;
-      break;
-    }
-    if (matched) continue;
-    if (certain && (HTML_TYPE6.test(l) || HTML_TYPE7.test(l))) {
-      out[i] = true;
-      open = true;
-      ends = null;
-    }
-  }
-  return out;
-}
-// The block numbers once the HTML blocks are taken out: a line of a block is marked -1 (no code span pairs there) and the
-// first line after one starts a block of its own, because a raw HTML block ends the paragraph it interrupted.
-function blocksAroundHtml(blocks: number[], html: boolean[]): number[] {
-  const out: number[] = [];
-  let shift = 0;
-  for (let i = 0; i < blocks.length; i++) {
-    if (html[i]) { out.push(-1); continue; }
-    if (i > 0 && html[i - 1]) shift += blocks.length + 1;
-    out.push(blocks[i] < 0 ? blocks[i] : blocks[i] + shift);
-  }
-  return out;
-}
-function startsOtherBlock(line: string): boolean {
-  return /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/.test(line)
-    || HTML_BLOCK_START.test(line)
-    || LINK_REF_DEF.test(line);
-}
-
-// Setext H1 lines after the title (Tek-564). A second H1 written as one text line over a run of "="
-// is out of place exactly like "# Second title" is, and ends the section before it the same way.
-// The text line is read by isSetextH1, the predicate the first-title reading uses. It must start
-// a paragraph: a line that follows other paragraph text, a list item or a blockquote without a
-// blank line is a continuation line, so a title over several lines is not read as a heading, and
-// text that starts with "#" is not an H1 (isSetextText). The underline is returned separately
-// because it is not a heading and not content.
-// An indented code block is not a paragraph (Tek-565, outside review W46): a line indented four
-// columns or more that does not continue a paragraph is code, so the text after it starts a new
-// paragraph and "Title" over "===" there is a second H1. A four-space line right after paragraph
-// text stays a continuation line (the accepted Tek-564 limit). The exception is a list item: its
-// blank lines and indented lines belong to the item as continuation paragraphs, not as code, so
-// while a list item is open (listCtx) an indented line is read as before. The list context ends at
-// a thematic break or an ATX heading, or at a line with no indent after a blank line. When unsure
-// the function stays in the list context, which is the 0.3.19 reading. A block quote, an HTML block
-// and a link reference definition keep the old reading too, until the next blank line, and an HTML
-// block of type 1 to 5 (<pre>, a comment, <?, <!X, CDATA) until its end marker: an indented line
-// there continues the quote paragraph or the HTML block, or follows a "=" line that is itself
-// paragraph text, and is not code.
-function laterSetextH1(lines: string[], fenced: boolean[]): { text: boolean[]; under: boolean[] } {
-  const text = new Array<boolean>(lines.length).fill(false);
-  const under = new Array<boolean>(lines.length).fill(false);
-  let open = false;
-  let listCtx = false;
-  let blankBefore = false;
-  let quoteCtx = false;
-  let htmlCtx = false;
-  let rawEnd: string[] | null = null;
-  let rawDone = false;
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i];
-    if (rawDone) { htmlCtx = false; rawDone = false; }
-    if (fenced[i]) { open = false; continue; }
-    if (isMdBlank(l)) { open = false; blankBefore = true; quoteCtx = false; if (!rawEnd) htmlCtx = false; continue; }
-    const indented = /^(?: {4}| {0,3}\t)/.test(l);
-    if (/^ ?#{1,6}(?:[ \t]|$)/.test(l) || /^ ?([-*_])(?:[ \t]*\1){2,}[ \t]*$/.test(l)) listCtx = false;
-    else if (/^ {0,3}(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/.test(l)) listCtx = true;
-    else if (blankBefore && /^ ?[^ \t]/.test(l)) listCtx = false;
-    blankBefore = false;
-    if (/^ {0,3}>/.test(l)) quoteCtx = true;
-    if (rawEnd) {
-      if (hasRawEnd(l, rawEnd)) { rawEnd = null; rawDone = true; }
-    } else {
-      if (HTML_BLOCK_START.test(l) || LINK_REF_DEF.test(l)) htmlCtx = true;
-      for (const [start, end] of RAW_HTML_BLOCKS) {
-        const m = start.exec(l);
-        if (m) { if (!hasRawEnd(l, end)) rawEnd = end; break; }
-      }
-    }
-    if (!open && !listCtx && !quoteCtx && !htmlCtx && indented) continue;
-    if (!open && !fenced[i + 1] && !startsOtherBlock(l) && isSetextH1(l, lines[i + 1])) { text[i] = true; under[i + 1] = true; i++; continue; }
-    if (open && /^ {0,3}=+[ \t]*$/.test(l)) { open = false; continue; }
-    open = !(/^ {0,3}#{1,6}(?:[ \t]|$)/.test(l) || /^ {0,3}(?:-+|([-*_])(?: *\1){2,})[ \t]*$/.test(l));
-  }
-  return { text, under };
-}
-
-// The one predicate for "is this line an H2" (Tek-562). An ATX H2 is "##" followed by a space or
-// a tab. A setext H2 is one line of paragraph text, with the line before it blank or the start of
-// the file, underlined by a run of hyphens on the next line. The text line follows the setext H1
-// rule (isSetextText) and is also not a thematic break. The underline belongs to the heading, so
-// a line that follows non-blank text, or a thematic break written with hyphens, asterisks
-// or underscores, is not an H2. A line inside a fence,
-// or an underline inside one, is never a heading, which the mask says.
-function isAtxH2(line: string): boolean {
-  return /^ {0,3}##[ \t]/.test(line);
-}
-function isSetextH2(lines: string[], i: number, mask?: boolean[]): boolean {
-  if (i + 1 >= lines.length || (mask && (mask[i] || mask[i + 1]))) return false;
-  if (!/^ {0,3}-+[ \t]*$/.test(lines[i + 1])) return false;
-  if (i > 0 && !isMdBlank(lines[i - 1])) return false;
-  if (/^ {0,3}([-*_])(?: *\1){2,} *$/.test(lines[i])) return false;
-  return isSetextText(lines[i]);
-}
-// The npm package turva-llms-txt-validator reads the same H2 shape once per file in h2Lines
-// (src/index.ts); a differential run on 2026-12-04 over 1 611 366 generated inputs found no
-// difference from this function.
-function isH2At(lines: string[], i: number, mask?: boolean[]): boolean {
-  return !(mask && mask[i]) && (isAtxH2(lines[i]) || isSetextH2(lines, i, mask));
-}
-
 // Code is not markup (Tek-730, 2026-10-31). Before the HTML check reads the file, every character
-// of an inline code span and every backslash-escaped angle bracket is blanked, so
-// `https://fal.ai/models/<endpoint-id>/llms.txt`, `submit_<form>_form` and an escaped
-// \<node-name\> no longer read as tags. The text it receives is the prose the links check also
-// reads, with fenced lines already blanked, so fenced code is not markup either. Line breaks stay,
-// so a tag split over two lines keeps its shape. The span rule is codeSpanMask's, which is
-// CommonMark's: an unclosed backtick run, or a pair that crosses a block boundary, is literal text.
-// A real tag, a closing tag or a comment start in prose still warns, and an autolink is still not
-// a tag. The package turva-llms-txt-validator mirrors this from 0.5.0.
-function blankCodeForHtml(prose: string, lineBlocks?: number[]): string {
-  const mask = codeSpanMask(prose, lineBlocks);
-  const out: string[] = [];
+// of an inline code span, every backslash-escaped angle bracket outside raw HTML blocks, every line
+// of a parsed link reference definition (CommonMark 4.7), and every destination/title span of a
+// parsed inline link or image (CommonMark 6.3) is blanked. Line breaks stay, so a tag split over
+// two lines keeps its shape. Code span pairing runs on proseText with baseBlocks so a backtick pair
+// across a raw HTML block stays a code span for no-html.
+function blankCodeForHtml(prose: string, lineBlocks: number[], defLines: boolean[], proseTargetSpans: [number, number][], htmlIds: Int32Array): string {
+  const codeBlocks = defLines.some(Boolean) ? lineBlocks.map((b, ln) => (defLines[ln] ? -1 : b)) : lineBlocks;
+  const mask = codeSpanMask(prose, codeBlocks);
+  const out: string[] = new Array(prose.length);
+  let ln = 0;
   for (let i = 0; i < prose.length; i++) {
     const c = prose[i];
-    out.push(c !== "\n" && (mask[i] === 1 || ((c === "<" || c === ">") && isEscaped(prose, i))) ? " " : c);
-  }
-  // A link destination in angle brackets, "[Guide](<guide (1).md>)" or "[Guide](<api>)", is no HTML tag, and the README
-  // recommends the form (K15 of the Antigravity review, 2026-12-01). Only a destination that is followed by the end of
-  // the link, ")" or a title, is blanked, so "](<b>bold</b>" stays a tag.
-  // It is blanked only when the "]" of the "](" closes a "[" opened earlier on the same line: "](<img src=x onerror=alert(1)>)"
-  // with no link text, and "[a] ](<img src=x onerror=alert(1)>)" where the "[" is already closed, are tags and not
-  // destinations (F3 of the Antigravity run, 2026-12-05).
-  const angleDestination = /\]\([ \t]*(<[^<>\n]*>)(?=[ \t]*(?:\)|["'(]))/g;
-  // The open brackets of the current line are counted while the matches are read in order, so the scan stays linear: a "["
-  // opens one, a "]" closes one when one is open, and a line break closes all. The "]" of a match is counted on the next round.
-  let scanned = 0, open = 0;
-  for (let m = angleDestination.exec(prose); m; m = angleDestination.exec(prose)) {
-    for (; scanned < m.index; scanned++) {
-      const ch = prose[scanned];
-      if (ch === "\n") open = 0;
-      else if (mask[scanned] === 1 || isEscaped(prose, scanned)) continue;
-      else if (ch === "[") open++;
-      else if (ch === "]" && open > 0) open--;
+    if (c === "\n") { out[i] = "\n"; ln++; continue; }
+    if (mask[i] === 1 || defLines[ln] || (htmlIds[ln] === 0 && (c === "<" || c === ">") && isEscaped(prose, i))) {
+      out[i] = " ";
+    } else {
+      out[i] = c;
     }
-    if (mask[m.index] === 1 || isEscaped(prose, m.index)) continue;
-    if (open === 0) continue;
-    const s = m.index + m[0].length - m[1].length;
-    for (let k = s; k < s + m[1].length; k++) out[k] = " ";
+  }
+  for (const [start, end] of proseTargetSpans) {
+    const lim = Math.min(end, out.length);
+    for (let k = start; k < lim; k++) {
+      if (out[k] !== "\n") out[k] = " ";
+    }
   }
   return out.join("");
 }
@@ -16307,19 +16721,20 @@ function blankCodeForHtml(prose: string, lineBlocks?: number[]): string {
 // list box such as "- [x] done" is not an entry. Returns the one-based line numbers by kind,
 // because the two kinds need different words: a look-alike marker with a link that parses is
 // counted as a link and is still no list item (Tek-745).
-function unparsedLinkEntries(lines: string[], fenced: boolean[], linkAt: Set<number>, code: Uint8Array, defAt: Set<number>, html: boolean[]): { unparsed: number[]; marker: number[] } {
+function unparsedLinkEntries(lines: string[], fenced: boolean[], linkAt: Set<number>, code: Uint8Array, defAt: Set<number>, html: boolean[], defLines: boolean[], h2Start: boolean[], h1Start: boolean[], headingSkip: boolean[]): { unparsed: number[]; marker: number[] } {
   const unparsed: number[] = [], marker: number[] = [];
-  // An underlined (setext) H1 ends the section as an ATX H1 does (S55). The sections check reads it the same way.
-  const sx = laterSetextH1(lines, fenced);
   let inH2 = false, offset = 0;
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
     const start = offset;
     offset += (fenced[i] || html[i] ? 0 : l.length) + 1;
     if (fenced[i] || html[i]) continue;
-    if (isH2At(lines, i, fenced)) { inH2 = true; continue; }
-    if (/^ {0,3}#(?:[ \t]|$)/.test(l) || sx.text[i]) { inH2 = false; continue; }
+    if (h2Start[i]) { inH2 = true; continue; }
+    // Both ATX and underlined (setext) top-level H1s end the section (S55, site 3.287.7).
+    if (h1Start[i]) { inH2 = false; continue; }
+    if (headingSkip[i]) continue;
     if (!inH2) continue;
+    if (defLines[i]) continue;
     const m = /^[ \t]*(?:[-*+]|\d{1,9}[.)]|[\u2013\u2014\u2022])[ \t]+\[/.exec(l);
     if (!m) continue;
     const alt = /^[ \t]*[\u2013\u2014\u2022]/.test(l);
@@ -16409,43 +16824,94 @@ function baseUrlValue(line: string): string | null {
   while (b > a && (line.charCodeAt(b - 1) === 0x20 || line.charCodeAt(b - 1) === 0x09)) b--;
   return line.slice(a, b);
 }
-// The no-html tag test in linear time (K2 of the Antigravity run, 2026-12-02). It replaces one regex that started again at
-// every "<a" and read each quoted attribute value to its end, so a text of many "<a" starts with quoted values took time
-// with the square of its length. The tag grammar is the same: after the tag name the reader stands at a boundary, where it
-// either meets the end of the tag or takes one attribute (white space, a name that holds a letter, a digit or an underscore,
-// then an optional value). Every step is decided by the text at the boundary alone, so a boundary that led to no tag is
-// remembered and no later start reads it again. A closing tag and a comment start have a regex of their own. The
-// differential test against the old regex is in the tests of both repositories. Mirrored in the npm package.
-const HTML_TAG_OPEN = /<[a-zA-Z][a-zA-Z0-9-]*/gu;
+// The no-html tag test in linear time (K2 of the Antigravity run, 2026-12-02; aligned with CommonMark
+// 0.31.2 sections 6.5 and 6.6). Scans one block-contiguous segment from left to right:
+// - Closed HTML comments ("<!-->", "<!--->", or "<!--...-->" within the segment) warn; unclosed
+//   inline "<!--" does not (block-start type 2 comments are handled by the caller via htmlKinds).
+// - Outside raw HTML blocks, CommonMark URI and email autolinks ("<a/b@example.org>") are skipped
+//   in linear time so they do not warn.
+// - Closing tags ("</tag>") and opening tags ("<tag ...>") keep \s around tag ends, attributes,
+//   and "=" (matching the earlier reading and commonmark.js 0.31.2 where micromark 4.0.3 disagrees on Class 6
+//   NBSP/form-feed/vertical-tab whitespace), while unquoted values accept non-ASCII whitespace
+//   (such as "<span id=\u00a0>" where both references agree) and reject bare ASCII whitespace.
+//   Deliberate attribute-name (Unicode letter/digit/"_") and "/" separator rules (F5, 2026-12-05)
+//   stay unchanged. Failed attribute boundaries are memoized in one Uint8Array.
+const HTML_TAG_OPEN_AT = /<[a-zA-Z][a-zA-Z0-9-]*/uy;
 const HTML_TAG_END = /\s*\/?>/uy;
 // A slash is a separator before an attribute as white space is, alone or in a run with it: "<img/src=x onerror=alert(1)>"
-// and "<img / src=x>" are tags to a browser (F5 of the Antigravity run, 2026-12-05). Named limit: an attribute written
-// straight after a quoted value, as in '<img src="x"onerror=1>', is not read, because the step would then depend on the
-// step before it and the boundary memo of hasHtmlMarkup() holds only when the text at the boundary decides alone.
+// and "<img / src=x>" are tags to a browser (F5 of the Antigravity run, 2026-12-05).
 const HTML_TAG_ATTR = /[\s\/]+[^\s"'<>\/=\p{L}\p{N}_]*[\p{L}\p{N}_][^\s"'<>\/=]*/uy;
+const STRICT_ATTR_FULL = /^[ \t\n]+[a-zA-Z_:][a-zA-Z0-9_.:-]*$/;
 const HTML_TAG_VALUE = /\s*=\s*(?:"[^"]*"|'[^']*'|(?!["'])[^\s<>]+)/uy;
-const HTML_CLOSE_OR_COMMENT = /<\/[a-zA-Z][a-zA-Z0-9-]*\s*>|<!--/u;
-function hasHtmlMarkup(text: string): boolean {
-  if (HTML_CLOSE_OR_COMMENT.test(text)) return true;
+const STRICT_VALUE_FULL = /^[ \t\n]*=[ \t\n]*(?:"[^"]*"|'[^']*'|[^ \t\n\r\f\v"'=<>`]+)$/;
+const HTML_TAG_VALUE_STRICT = /[ \t\n]*=[ \t\n]*(?:[^ \t\n\r\f\v"'=<>`]+)/uy;
+const HTML_CLOSE_TAG_AT = /<\/[a-zA-Z][a-zA-Z0-9-]*\s*>/uy;
+const HTML_TYPE6_NON_ASCII_WS = new RegExp("^ {0,3}</?(?:" + HTML_BLOCK_NAMES + ")[\\f\\v\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]", "i");
+function hasHtmlMarkup(text: string, isRawHtmlBlock = false, onlyStarts?: number[]): boolean {
+  if (!text.includes("<")) return false;
   let failed: Uint8Array | null = null;
-  HTML_TAG_OPEN.lastIndex = 0;
-  for (let m = HTML_TAG_OPEN.exec(text); m !== null; m = HTML_TAG_OPEN.exec(text)) {
+  let lastCommentClose = -2;
+  const checkAt = (p: number): number => {
+    if (text.startsWith("<!--", p)) {
+      if (text.startsWith("<!-->", p) || text.startsWith("<!--->", p)) return -2;
+      if (lastCommentClose === -2) lastCommentClose = text.lastIndexOf("-->");
+      if (lastCommentClose >= p + 4) return -2;
+      return p;
+    }
+    if (!isRawHtmlBlock && !onlyStarts) {
+      INLINE_AUTOLINK.lastIndex = p;
+      const ma = INLINE_AUTOLINK.exec(text);
+      if (ma) return p + ma[0].length - 1;
+      INLINE_EMAIL.lastIndex = p;
+      const me = INLINE_EMAIL.exec(text);
+      if (me) return p + me[0].length - 1;
+    }
+    HTML_CLOSE_TAG_AT.lastIndex = p;
+    if (HTML_CLOSE_TAG_AT.test(text)) return -2;
+    HTML_TAG_OPEN_AT.lastIndex = p;
+    const mo = HTML_TAG_OPEN_AT.exec(text);
+    if (!mo) return p;
     if (failed === null) failed = new Uint8Array(text.length + 1);
-    const path: number[] = [];
-    let p = m.index + m[0].length;
-    while (!failed[p]) {
-      HTML_TAG_END.lastIndex = p;
-      if (HTML_TAG_END.test(text)) return true;
-      path.push(p);
-      HTML_TAG_ATTR.lastIndex = p;
+    const pathPos: number[] = [];
+    const pathBit: number[] = [];
+    let q = p + mo[0].length;
+    let strictCm = true;
+    for (;;) {
+      const bit = strictCm ? 2 : 1;
+      if (failed[q] & bit) break;
+      HTML_TAG_END.lastIndex = q;
+      if (HTML_TAG_END.test(text)) return -2;
+      pathPos.push(q);
+      pathBit.push(bit);
+      HTML_TAG_ATTR.lastIndex = q;
       const attr = HTML_TAG_ATTR.exec(text);
       if (attr === null) break;
-      p += attr[0].length;
-      HTML_TAG_VALUE.lastIndex = p;
-      const value = HTML_TAG_VALUE.exec(text);
-      if (value !== null) p += value[0].length;
+      if (strictCm && !STRICT_ATTR_FULL.test(attr[0])) strictCm = false;
+      q += attr[0].length;
+      HTML_TAG_VALUE.lastIndex = q;
+      let value = HTML_TAG_VALUE.exec(text);
+      if (value !== null) {
+        if (strictCm && !STRICT_VALUE_FULL.test(value[0])) strictCm = false;
+        q += value[0].length;
+      } else if (strictCm) {
+        HTML_TAG_VALUE_STRICT.lastIndex = q;
+        value = HTML_TAG_VALUE_STRICT.exec(text);
+        if (value !== null) q += value[0].length;
+      }
     }
-    for (const x of path) failed[x] = 1;
+    for (let k = 0; k < pathPos.length; k++) failed[pathPos[k]!] |= pathBit[k];
+    return p;
+  };
+  if (onlyStarts) {
+    for (const p of onlyStarts) {
+      if (checkAt(p) === -2) return true;
+    }
+    return false;
+  }
+  for (let p = text.indexOf("<"); p !== -1; p = text.indexOf("<", p + 1)) {
+    const next = checkAt(p);
+    if (next === -2) return true;
+    p = next;
   }
   return false;
 }
@@ -16490,27 +16956,59 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
     add("content-type", "warn", "Response is plain text", "content-type is " + cut(ct.split(";")[0] || "missing", 120) + ", text/plain or text/markdown is the convention");
   }
   const lines = text.split("\n");
+  // Parse CommonMark 0.31.2 block structure (including section 4.6 raw HTML blocks) once.
+  // When raw HTML blocks are present, also compute baseBlocks without HTML blocks so a backtick
+  // pair across a raw HTML block stays a code span for no-html (deliberate reading).
+  const linkParsed = parseBlocks(lines, true);
+  const htmlLine = linkParsed.htmlLines;
+  const htmlKinds = linkParsed.htmlKinds;
+  const htmlIds = linkParsed.htmlIds;
+  const hasHtml = linkParsed.hasHtml;
+  const baseBlocks = hasHtml ? parseBlocks(lines, false) : linkParsed;
+  const lineBlocks = baseBlocks.blocks;
+  const codeLine = linkParsed.code;
+  const linkFenced = linkParsed.fenced;
+  const h2Mask = linkFenced.map((f, i) => f || htmlLine[i]);
+
+  // Top-level headings from the CommonMark block parser (Sections 4.2-4.3).
+  // Deliberate reading preserved: a bare ATX "##" (no space or tab after it) is not counted as an H2.
+  const topH1s: ParsedHeading[] = [];
+  const topH2s: ParsedHeading[] = [];
+  const h1Start = new Array<boolean>(lines.length).fill(false);
+  const h2Start = new Array<boolean>(lines.length).fill(false);
+  const headingSkip = new Array<boolean>(lines.length).fill(false);
+  for (const h of linkParsed.headings) {
+    if (!h.topLevel) continue;
+    if (h.level === 1) {
+      topH1s.push(h);
+      h1Start[h.startLine] = true;
+      if (h.underLine >= 0) {
+        for (let k = h.startLine + 1; k <= h.underLine; k++) headingSkip[k] = true;
+      }
+    } else if (!h.atx || /^ {0,3}##[ \t]/.test(lines[h.startLine])) {
+      topH2s.push(h);
+      h2Start[h.startLine] = true;
+      if (h.underLine >= 0) {
+        for (let k = h.startLine + 1; k <= h.underLine; k++) headingSkip[k] = true;
+      }
+    }
+  }
+
   const firstIdx = lines.findIndex((l) => !isMdBlank(l));
   const firstRaw = firstIdx === -1 ? "" : lines[firstIdx];
   const first = firstRaw.trim();
-  // The line is read as markdown and not trimmed first. Four spaces or a tab make it an
-  // indented code block rather than a heading, and trimming erased that difference, so
-  // "    # Site" passed as the H1 until 2026-08-29. CommonMark allows three spaces.
-  // h1Title reads the heading the way CommonMark does, its closing run included (Tek-496).
-  const title = h1Title(firstRaw);
-  // A setext H1 (a text line, then a line of "=") is an H1 as well (Tek-560). The summary and the
-  // later scans start after its underline.
-  const setext = title === null && firstIdx !== -1 && !startsOtherBlock(firstRaw) && isSetextH1(firstRaw, lines[firstIdx + 1]);
-  const h1End = setext ? firstIdx + 1 : firstIdx;
-  // A title that renders no text, "# &#32;" or a code span of spaces, is an empty H1 as well (S3, LV-15).
-  const titleBlank = title !== null && !hasVisibleText(title);
-  // A setext title whose text renders nothing is an empty H1 as well (P14, the K2 reading of 2026-11-22): "&#32;" or a
-  // code span of one space over a line of "=" passed until 0.8.3 while the same text after "# " failed. A line of nothing
-  // but spaces is no first line at all, so it never gets here.
-  const setextBlank = setext && !hasVisibleText(firstRaw.trim());
-  if ((title && !titleBlank) || (setext && !setextBlank)) {
+  // First non-empty line must open a top-level H1 (ATX or single/multi-line setext, CommonMark 4.2-4.3).
+  // A leading link reference definition consumes firstIdx so startLine > firstIdx and h1-title fails.
+  const titleHeading = firstIdx !== -1 && topH1s.length > 0 && topH1s[0].startLine === firstIdx ? topH1s[0] : null;
+  const h1End = titleHeading ? (titleHeading.underLine >= 0 ? titleHeading.underLine : firstIdx) : firstIdx;
+  const titleText = titleHeading
+    ? (titleHeading.atx ? (h1Title(firstRaw) ?? "") : titleHeading.textLines.map((l) => l.trim()).join("\n"))
+    : null;
+  // A title that renders no text, "# &#32;" or a code span of spaces, is an empty H1 (S3, LV-15).
+  const titleBlank = titleText !== null && !hasVisibleText(titleText);
+  if (titleHeading && !titleBlank) {
     add("h1-title", "pass", "Starts with an H1 title", JSON.stringify(cut(first, 80)));
-  } else if (titleBlank || setextBlank) {
+  } else if (titleBlank) {
     add("h1-title", "fail", "Starts with an H1 title", "the H1 has no text. The format requires the project name there");
   } else {
     add("h1-title", "fail", "Starts with an H1 title", "the first non-empty line should be a markdown H1 (# Site name, or one line of text underlined with =)");
@@ -16518,10 +17016,8 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   let afterIdx = lines.findIndex((l, i) => i > h1End && !isMdBlank(l));
   // A file whose first line opens a code fence or a raw HTML block has no title, and what stands inside that block is no
   // summary: the lines of the block are skipped (K17 of the Antigravity review, 2026-12-01).
-  if (firstIdx !== -1 && title === null && !setext) {
-    const startBlocks = readBlocks(lines);
-    const startHtml = htmlBlockLines(lines, startBlocks);
-    if (startBlocks[h1End] < 0 || startHtml[h1End]) afterIdx = lines.findIndex((l, i) => i > h1End && !isMdBlank(l) && startBlocks[i] >= 0 && !startHtml[i]);
+  if (firstIdx !== -1 && !titleHeading) {
+    if (linkFenced[h1End] || htmlLine[h1End]) afterIdx = lines.findIndex((l, i) => i > h1End && !isMdBlank(l) && !linkFenced[i] && !htmlLine[i]);
   }
   const afterH1 = afterIdx === -1 ? "" : lines[afterIdx];
   // A blockquote marker is 0-3 leading spaces plus ">", optionally followed by one space that
@@ -16542,47 +17038,44 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
     add("summary", "pass", "Blockquote summary after the title", JSON.stringify(cut(summaryLine.trim(), 80)));
   } else {
     // A blockquote further down, before the first H2, is a summary in the wrong place and not a
-    // missing one, and the detail says which (ChatGPT retest 2026-09-26, Tek-487). The status is
-    // warn either way, because the format places the summary directly after the title.
-    // The lines of raw HTML blocks are masked like fences, as for the sections check below, so a heading-like line
-    // inside such a block no longer ends the scan and drops the line number (outside read 2026-12-07, S26).
-    const fence = fenceMask(lines);
-    const lateHtml = htmlBlockLines(lines, readBlockInfo(lines).blocks);
-    const lateMask = fence.map((f, i) => f || lateHtml[i]);
+    // missing one, and the detail says which (ChatGPT retest 2026-09-26, Tek-487). The status is warn either way, because the format places the summary directly
+    // after the title.
+    // The lines of raw HTML blocks are masked like fences, as for the sections check below, so a heading-like
+    // line inside such a block no longer ends the scan and drops the line number (outside read 2026-12-07, S26).
     let late = -1;
     for (let i = h1End + 1; i < lines.length; i++) {
-      if (lateMask[i]) continue;
-      if (isH2At(lines, i, lateMask)) break;
+      if (h2Mask[i]) continue;
+      if (h2Start[i]) break;
       if (/^ {0,3}>/.test(lines[i]) && quoteHasText(lines[i])) { late = i; break; }
     }
     add("summary", "warn", "Blockquote summary after the title", late === -1
       ? "recommended by the format (> short summary), not required"
       : "the blockquote at line " + (late + 1) + " comes after other text, and the format places the summary directly after the title");
   }
-  // Headings are read outside fences only, and with the same indentation the H1 check and
-  // listItemHasLink have allowed since 2026-08-29. Until 2026-09-10 this one line still
-  // demanded column zero, so a correct file indented by one to three spaces was reported as
-  // having no sections at all while its list under the same indentation counted fine.
-  const blockInfo = readBlockInfo(lines);
-  const lineBlocks = blockInfo.blocks;
-  const codeLine = blockInfo.code;
-  const fenced = lineBlocks.map((block) => block < 0);
-  // Computed once for both the section-list scan below and the links check further down, so a
-  // reference link definition written anywhere in the prose resolves the same way for each. V2
-  // (Tek-526): "[text][label]" used to be recognized in the whole-document links check but not
-  // in the per-line section scan, which only ever saw one list item line.
-  // Fenced lines are blanked rather than removed (VREG1, round 3 Tek-542): deleting them and
-  // joining the survivors let a link's own target span straight across a fenced code block, as
-  // if the fence had never separated the two halves.
-  const proseText = lines.map((l, i) => (fenced[i] ? "" : l)).join("\n");
-  // Links and definitions are read from the text where the lines of raw HTML blocks are blank too (S3, LV-19); the HTML check
-  // below keeps reading proseText, so a tag in such a block still warns.
-  const htmlLine = htmlBlockLines(lines, lineBlocks);
-  const linkText = lines.map((l, i) => (fenced[i] || htmlLine[i] ? "" : l)).join("\n");
-  const linkBlocks = blocksAroundHtml(lineBlocks, htmlLine);
-  const defAt = new Set<number>();
-  const linkDefs = collectLinkDefinitions(linkText, linkBlocks, defAt);
-  const proseLinks = collectLinks(linkText, linkDefs, linkBlocks, defAt);
+  // Lines seen by no-html: fenced code and indented code outside raw HTML blocks (CommonMark 4.4)
+  // are blanked; blockquote markers are replaced with equal-length spaces so split tags stay intact
+  // and quote ">" never acts as a closing ">". PI/declaration/CDATA blocks (types 3-5) stay visible
+  // so embedded tags still warn while plain "<?...?>"/"<!DOCTYPE ...>"/"<![CDATA[text]]>" pass.
+  const proseLines = lines.map((l, i) => {
+    if (linkFenced[i] || (codeLine[i] && !htmlLine[i])) return "";
+    const q = linkParsed.quotePrefixLen[i];
+    return q > 0 ? " ".repeat(q) + l.slice(q) : l;
+  });
+  const proseText = proseLines.join("\n");
+  // Strip blockquote markers (replaced with equal-length spaces to preserve 1:1 character offsets)
+  // so multi-line links, titles, and reference labels inside blockquotes parse per CommonMark 5.1.
+  const linkLines = lines.map((l, i) => {
+    if (linkFenced[i] || htmlLine[i]) return "";
+    const q = linkParsed.quotePrefixLen[i];
+    return q > 0 ? " ".repeat(q) + l.slice(q) : l;
+  });
+  const linkText = linkLines.join("\n");
+  const linkBlocks = linkParsed.blocks;
+  const defAt = linkParsed.defAt;
+  const defLines = linkParsed.defLines;
+  const linkDefs = linkParsed.defs;
+  const targetSpans: [number, number][] = [];
+  const proseLinks = collectLinks(linkText, linkDefs, linkBlocks, defAt, defLines, targetSpans);
   // Which original line each recognized link starts on, so the section scan below can ask "does
   // this line carry a link" against the same whole-document result the links check itself uses,
   // instead of re-finding links one isolated line at a time. V2 (Tek-526). proseLinks is already
@@ -16603,19 +17096,16 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
       linkedLineIdx.add(idx);
     }
   }
-  // A line inside a raw HTML block is no heading either: CommonMark reads "<?x", "## Docs", "?>" as one block of type 3
-  // and ends it at the "?>", not at the heading, so the lines of the blocks that htmlBlockLines finds are masked like fences.
-  const h2Mask = fenced.map((f, i) => f || htmlLine[i]);
-  const h2Count = lines.filter((l, i) => isH2At(lines, i, h2Mask)).length;
-  const sx = laterSetextH1(lines, fenced);
+  const h2Count = topH2s.length;
   // A section counts when it carries a file list. An H2 followed by a paragraph satisfied
   // this check until 2026-08-29, and the format puts each section's links in a list.
-  // A second H1 anywhere is out of place, because the format has one H1. Since llms.txt v2.1
+  // A second top-level H1 anywhere is out of place, because the format has one H1. Since llms.txt v2.1
   // (decision P1, 2026-11-30) an H3 or deeper heading in the top section, before the first H2, is allowed,
   // so only an H1 is named. A second H1 passed until 2026-09-27 (Tek-496).
-  let sectionsWithList = 0, misplaced = -1;
+  let sectionsWithList = 0;
+  const misplaced = topH1s.length >= 2 ? topH1s[1].startLine : -1;
   {
-    let inSection = false, counted = false, seenH2 = false, itemOpen = false, itemGap = false, itemEmpty = false, emptyOuter = false, afterFence = false;
+    let inSection = false, counted = false, itemOpen = false, itemGap = false, itemEmpty = false, emptyOuter = false, afterFence = false;
     // The content column of the outermost open list item. A line after a blank line or a fence stays in
     // the list when it reaches this column, so in a nested list it can be the outer item's (Tek-749).
     let outerCol = 0;
@@ -16628,18 +17118,14 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
       // "- item" and 4 for "-   item". A fence indented to that column is inside the item and keeps
       // it open, as in CommonMark, but the line after it then counts only when it is indented to
       // that column too, because a lazy continuation cannot follow a fence.
-      if (fenced[i]) {
+      if (linkFenced[i]) {
         if (!isMdBlank(l) && indentWidth(l) < outerCol) itemOpen = false;
         if (itemOpen) { afterFence = true; itemEmpty = false; }
         continue;
       }
-      if (sx.under[i]) continue;
-      if (isH2At(lines, i, h2Mask)) { inSection = true; counted = false; seenH2 = true; itemOpen = false; if (!isAtxH2(l)) i++; continue; }
-      // A line inside a raw HTML block is no heading for these checks either (h2Mask also holds the fenced lines,
-      // which were skipped above, so here it only adds the HTML block lines).
-      const h1 = !h2Mask[i] && (/^ {0,3}#(?:[ \t]|$)/.test(l) || sx.text[i]);
-      if (misplaced === -1 && i > firstIdx && h1) misplaced = i;
-      if (h1) { inSection = false; itemOpen = false; continue; }
+      if (headingSkip[i]) continue;
+      if (h2Start[i]) { inSection = true; counted = false; itemOpen = false; continue; }
+      if (h1Start[i]) { inSection = false; itemOpen = false; continue; }
       // A line inside a raw HTML block holds no list item: a marker line there opens no list state, and the block ends any
       // open item (S57). Before this, such a marker line followed by an indented link paragraph passed this check.
       if (htmlLine[i]) { itemOpen = false; afterFence = false; continue; }
@@ -16719,7 +17205,7 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   // blocks counts. A value that is not an absolute http or https URL is a warn; relative links are no longer one.
   let baseValue: string | null = null, baseLine = -1;
   {
-    const firstH2 = lines.findIndex((l, i) => isH2At(lines, i, h2Mask));
+    const firstH2 = h2Start.findIndex(Boolean);
     const stop = firstH2 === -1 ? lines.length : firstH2;
     for (let i = 0; i < stop; i++) {
       if (h2Mask[i]) continue;
@@ -16761,7 +17247,7 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
     bl.detail += ". The Base URL line at line " + baseLine + " is not an absolute http or https URL";
   }
   // A list line that looks like a link entry but is not one (Tek-730) turns the links check to a warn.
-  const lookalikes = unparsedLinkEntries(lines, fenced, new Set(proseLinks.map((m) => m.at)), codeSpanMask(linkText, linkBlocks), defAt, htmlLine);
+  const lookalikes = unparsedLinkEntries(lines, linkFenced, new Set(proseLinks.map((m) => m.at)), codeSpanMask(linkText, linkBlocks.map((b, ln) => (defLines[ln] ? -1 : b))), defAt, htmlLine, defLines, h2Start, h1Start, headingSkip);
   // A truncated read can end inside a list line, so that last line is left out of this check:
   // calling a line malformed when the read cut it is unsupported (Codex K3 104, 2026-11-28).
   if (f.truncated) {
@@ -16781,17 +17267,107 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   } else {
     add("size", "warn", "Small enough to be cheap to read", f.bytes + " bytes. Consider moving detail to llms-full.txt");
   }
-  // A tag needs its closing ">" (Tek-560): an opening tag with well formed attributes, a closing tag
-  // or a comment start. "a <b + c" is prose and no longer warns. An attribute name is any run of
-  // characters other than white space, quotes, "<", ">", "/" and "=" that holds a Unicode letter,
-  // a Unicode digit or an underscore, so "@click", "*ngIf", ":class" and "ä" count, while a bare
-  // operator such as the "+" in "a <b + c > d" does not. The tag name itself is ASCII. An unquoted
-  // value may not start with a quote, which keeps the quoted and the unquoted form from matching
-  // the same text, so the scan stays linear. A tag still open at the end of the file, as in
-  // '<div class="x"', has no closing ">" and does not warn. Code is blanked first (Tek-730): a tag-like
-  // string inside an inline code span, a fenced block or after a backslash is not markup.
-  const htmlScan = blankCodeForHtml(proseText, lineBlocks);
-  if (hasHtmlMarkup(htmlScan)) {
+  // Translate parsed inline link/image destination+title spans from linkText offsets to proseText
+  // offsets so angle-bracket destinations, multi-line labels, and link titles do not trigger no-html.
+  const proseTargetSpans: [number, number][] = [];
+  if (targetSpans.length > 0) {
+    const linkStarts = new Array<number>(lines.length);
+    const proseStarts = new Array<number>(lines.length);
+    let lo = 0, po = 0;
+    for (let i = 0; i < lines.length; i++) {
+      linkStarts[i] = lo;
+      proseStarts[i] = po;
+      lo += linkLines[i].length + 1;
+      po += proseLines[i].length + 1;
+    }
+    const lineOfLink = (pos: number): number => {
+      let a = 0, b = lines.length - 1;
+      while (a < b) {
+        const mid = (a + b + 1) >> 1;
+        if (linkStarts[mid] <= pos) a = mid; else b = mid - 1;
+      }
+      return a;
+    };
+    for (const [s, e] of targetSpans) {
+      const sl = lineOfLink(s);
+      if (proseLines[sl] === "") continue;
+      const el = lineOfLink(Math.max(s, e - 1));
+      if (proseLines[el] === "") continue;
+      proseTargetSpans.push([
+        proseStarts[sl] + (s - linkStarts[sl]),
+        proseStarts[el] + (e - linkStarts[el]),
+      ]);
+    }
+  }
+  const htmlScan = blankCodeForHtml(proseText, lineBlocks, defLines, proseTargetSpans, htmlIds);
+  const scanLines = htmlScan.split("\n");
+  let lastNonBlankLine = lines.length - 1;
+  while (lastNonBlankLine >= 0 && isMdBlank(lines[lastNonBlankLine])) lastNonBlankLine--;
+  let foundHtml = false;
+  for (let i = 0; i < scanLines.length; ) {
+    if (proseLines[i] === "") { i++; continue; }
+    const hid = htmlIds[i];
+    const key = hid > 0 ? -hid : linkBlocks[i];
+    let j = i + 1;
+    while (j < scanLines.length && proseLines[j] !== "") {
+      const jhid = htmlIds[j];
+      const jkey = jhid > 0 ? -jhid : linkBlocks[j];
+      if (jkey !== key) break;
+      j++;
+    }
+    // CommonMark 0.31.2, section 4.6: an HTML block of type 2 ("<!--") is raw HTML even if
+    // unclosed at EOF, and a type 1/6/7 opener whose "<" was not masked by a code span warns
+    // unless it is still open at EOF with no ">" anywhere in its raw lines (deliberate Tek-560/K2
+    // reading for an incomplete tag at EOF such as '<div class="x"').
+    if (htmlKinds[i] === 2 && scanLines[i].includes("<!--")) {
+      foundHtml = true;
+      break;
+    }
+    if (htmlKinds[i] === 1 && (i === 0 || htmlIds[i - 1] !== hid)) {
+      const openLt = proseLines[i].indexOf("<");
+      if (openLt !== -1 && scanLines[i][openLt] === "<") {
+        const atEof = j - 1 >= lastNonBlankLine;
+        let hasGt = lines[i].indexOf(">", openLt + 1) !== -1;
+        if (!hasGt) {
+          for (let k = i + 1; k < j; k++) {
+            if (lines[k].includes(">")) { hasGt = true; break; }
+          }
+        }
+        if (!atEof || hasGt) {
+          foundHtml = true;
+          break;
+        }
+      }
+    }
+    const seg = j === i + 1 ? scanLines[i] : scanLines.slice(i, j).join("\n");
+    if (hasHtmlMarkup(seg, hid > 0)) {
+      foundHtml = true;
+      break;
+    }
+    i = j;
+  }
+  if (!foundHtml) {
+    // Class 6: commonmark.js opens a type-6 HTML block on non-ASCII/form-feed whitespace after a
+    // block tag name (e.g. "<div\u00a0..."), whereas micromark does not; keep the earlier reading (site 3.287.7, package 0.9.11).
+    const starts: number[] = [];
+    let off = 0;
+    for (let k = 0; k < scanLines.length; k++) {
+      const sl = scanLines[k];
+      if (proseLines[k] !== "" && HTML_TYPE6_NON_ASCII_WS.test(sl)) {
+        const lt = sl.indexOf("<");
+        if (lt !== -1) starts.push(off + lt);
+      }
+      off += sl.length + 1;
+    }
+    if (starts.length > 0) {
+      const rawScan = scanLines.map((sl, k) => {
+        const q = linkParsed.quotePrefixLen[k];
+        return q > 0 && proseLines[k] !== "" ? lines[k].slice(0, q) + sl.slice(q) : sl;
+      }).join("\n");
+      foundHtml = hasHtmlMarkup(rawScan, false, starts);
+    }
+  }
+  if (foundHtml) {
     add("no-html", "warn", "No HTML markup in the file", "HTML tags found. llms.txt should be plain markdown");
   } else {
     add("no-html", "pass", "No HTML markup in the file", "plain markdown");

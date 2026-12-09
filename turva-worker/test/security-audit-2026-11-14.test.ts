@@ -765,13 +765,13 @@ test("a raw HTML block opener inside a list item does not hide the column-0 head
     "-   item\n\n   <!-- c\n## Docs\n\n-->\n\n- [z](https://e.com/z)\n",
   ];
   for (const body of outside) assert.match(await sections(body), /^no H2 sections found/, JSON.stringify(body));
-  // Directly under a paragraph line, a list item line or another block the structure is not certain, so the opener masks
-  // nothing and the heading is read as before.
-  const uncertain = [
+  // Under CommonMark 0.31.2 section 4.6 a type 2 HTML block interrupts a paragraph and closes a list item whose content
+  // column (4) is past the opener's indent (3), so both hide "## Docs" (commonmark.js 0.31.2 and micromark 4.0.3, Tek-976).
+  const interrupting = [
     "-   item\n   <!-- c\n## Docs\n\n-->\n\n- [z](https://e.com/z)\n",
     "text\n   <!-- c\n## Docs\n-->\n\n- [z](https://e.com/z)\n",
   ];
-  for (const body of uncertain) assert.match(await sections(body), /^1 section/, JSON.stringify(body));
+  for (const body of interrupting) assert.match(await sections(body), /^no H2 sections found/, JSON.stringify(body));
 });
 
 test("the head scan reads past <!--> and <!---> inside a script, as the HTML tokenizer does", () => {
