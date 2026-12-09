@@ -25,8 +25,10 @@ runtime tree to 69 packages, both of them included.
 An advisory against a package in that tree can reach production, and it is
 handled as a production issue: the pin moves to a fixed version and the Worker
 is redeployed. The hosted check parses only turva.dev pages that the Worker
-renders itself and answers 403 for any other host. That narrows what input
-reaches the parsers. It does not make such an advisory irrelevant.
+renders itself. It answers 403 for a well-formed public address on another
+host, and 400 or 422 for an address it refuses as malformed or not public.
+That narrows what input reaches the parsers. It does not make such an
+advisory irrelevant.
 
 `devDependencies` holds `wrangler` and, since 2026-10-20, the type checker
 `typescript` with the type packages `@cloudflare/workers-types` and

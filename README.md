@@ -102,7 +102,7 @@ Three mechanisms let someone outside turva.dev check a claim against evidence in
 `/markdown-parity-check` runs the comparison from the npm package [markdown-parity-check](https://github.com/turva-dev/markdown-parity-check). The Worker imports the package's library entry, which Wrangler bundles at deploy time. [turva-worker/package.json](turva-worker/package.json) and its lockfile pin the version, and the command-line tool runs the same comparison code. Fetching and limits belong to this route:
 
 - It checks turva.dev's own published pages only. The Worker renders the page and its Markdown version through its own request handler, so a check sends no request over the network. The two tool pages are not accepted as targets.
-- An address on another host is refused with HTTP 403 and a pointer to `npx --yes markdown-parity-check`. Forwarding other hosts to a separate Worker is switched off in [wrangler.jsonc](turva-worker/wrangler.jsonc).
+- A well-formed public address on another host is refused with HTTP 403 and a pointer to `npx --yes markdown-parity-check`. An address that is not https, carries a user name, a password or a port, or puts a turva.dev Markdown address in the url field answers 400. Localhost, an IP address or a Markdown address on another site answers 422. Forwarding other hosts to a separate Worker is switched off in [wrangler.jsonc](turva-worker/wrangler.jsonc).
 - Its limits are lower than the command-line defaults: HTML up to 512 KiB, Markdown up to 128 KiB and at most 250 000 block pairs.
 - The `PARITY_LIMITER` binding allows about 10 checks per minute per client IP at each Cloudflare location, where an IPv6 client is counted by its /64 prefix. Without the binding the route answers 503 and runs nothing.
 - Every response to a check carries `Cache-Control: no-store`, and the route does not write the target address or the report to its logs.
@@ -130,6 +130,7 @@ The pinned release can be older than the latest npm release, and the report's `t
 | `/api`, `/x402`, `/api/agent/*` | Payment-required responses and quote-on-request service routes |
 | `/llms-txt-validator` | Structure checker with HTML and JSON responses |
 | `/markdown-parity-check` | HTML and Markdown comparison of this site's pages, as a form and a JSON POST |
+| `/markdown-parity-check.js` | Busy state, example button and the copy and save of the JSON report for the parity check. The form works without it |
 | `/agent-readiness-audit` | Product page, with the service comparison at `/services` |
 | `/samples/audit-report` | Sample report using an invented site |
 | `/blog-filter.js` | Search and kind filter for the blog index. Every post remains listed without it |
@@ -160,7 +161,7 @@ Commerce is shown for information and passes. Individual check counts are omitte
 
 </details>
 
-A Commerce pass means the scanner detected the payment discovery surfaces. The payment routes return x402 challenges and publish Stripe payment links. x402 settlement is quote-on-request and confirmed out of band. This Worker does not verify an incoming x402 payment and automatically release a paid service. Scope is agreed in writing before payment.
+A Commerce pass means the scanner detected the payment discovery surfaces. The payment routes return x402 challenges, and the OpenAPI description carries the Stripe card checkout links in the `x-payment-info` field of the three service routes. x402 settlement is quote-on-request and confirmed out of band. This Worker does not verify an incoming x402 payment and automatically release a paid service. Scope is agreed in writing before payment.
 
 ## Web security
 
@@ -174,11 +175,11 @@ Use the linked reports for current results. [tools/facts.json](tools/facts.json)
 
 Requires Node.js, npm and a Cloudflare account. Wrangler is a development dependency in the nested project. The repository contains turva.dev's production configuration. Before deploying a fork:
 
-1. Replace the page content, business identity, canonical URLs, service data, payment links and discovery metadata in [the Worker source](turva-worker/src/worker.ts) with your own.
+1. Replace the page content, business identity, canonical URLs, service data, payment links and discovery metadata in [the Worker source](turva-worker/src/worker.ts) with your own. Replace the x402 wallet `X402_PAY_TO` first. Every x402 challenge and the x402 manifest name it as the address that receives payment, so a fork that keeps it advertises turva.dev's wallet. The MTA-STS policy `MTA_STS_POLICY` also belongs to turva.dev. So do the OpenPGP keys and the Web Key Directory hash, which are `PGP_PUBLIC_KEY`, `PGP_PUBLIC_KEY_V6` and `PGP_WKD_HASH`, and the MCP registry key `MCP_REGISTRY_AUTH`.
 2. Set your Worker name, domain routes and `zone_name` in [wrangler.jsonc](turva-worker/wrangler.jsonc). Both `workers_dev` and preview URLs are disabled, so configure routes and proxied DNS for the hostnames you intend to serve.
 3. Use your own `RATE_LIMITER`, `PARITY_LIMITER`, `VALIDATOR_LIMITER`, `VALIDATOR_HOST_LIMITER` and `BRIEFIT` bindings. The Markdown parity check and the hosted llms.txt validator fail closed: they answer 503 when their limiter bindings (`PARITY_LIMITER`, or `VALIDATOR_LIMITER` and `VALIDATOR_HOST_LIMITER`) are missing. `BRIEFIT` is a KV namespace that stores separately managed client briefs, and those records are not included in this repository. Remove the corresponding functionality if your site does not need it.
 4. Replace the IndexNow key and scheduled submission configuration, or remove the scheduled task if you do not use it.
-5. Publish your own verification key and regenerate the detached signatures for your response bytes. Modified manifests need new signatures. Keep the private signing key outside the repository and publish only the public key and signatures.
+5. Publish your own verification key and regenerate the detached signatures for your response bytes. This repository has no signing tool, because `tools/verify.mts` only checks signatures, so you need a script of your own to create them. Modified manifests need new signatures. Keep the private signing key outside the repository and publish only the public key and signatures.
 6. The hosted llms.txt validator signs the requests it sends with Web Bot Auth. Set the Worker secret `WBA_SIGNING_KEY` to your own Ed25519 private key, as a JWK in JSON. `WBA_AGENT_URL` and `WBA_PUBLIC_JWK` in [the Worker source](turva-worker/src/worker.ts) name turva.dev, so replace both. Without a usable key the validator sends unsigned requests, and the key directory route answers 503.
 
 The manifest signatures need no runtime secret. They are prepared ahead of deployment and stored with the public content. The validator's signing key is the only Worker secret, and it is optional. You still need your own Cloudflare bindings and deployment credentials.
@@ -208,4 +209,4 @@ For supported versions and private vulnerability reporting, see [SECURITY.md](SE
 
 ## License
 
-The Worker source is [MIT licensed](LICENSE). The live turva.dev Agent API and its data are proprietary, see the [service terms](https://turva.dev/legal).
+The Worker source is [MIT licensed](LICENSE). Third-party components bundled into the Worker, with their licenses, are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The live turva.dev Agent API and its data are proprietary, see the [service terms](https://turva.dev/legal).

@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.288.3 - fixes from the documentation read of 2026-12-09: the FAQ of the post HTML and Markdown can disagree says that the hosted parity check answers 403 for a well-formed public address on another host and 400 or 422 for an address it refuses as malformed or not public, with a dated correction line and the post's modified date; six code comments now point the right way or no longer name a script outside this repository. No signed surface changed.
 // turva.dev worker v3.288.2 - audit round 33 fixes: the x402 guide gives the dates the paymentauth.org copy now shows (8 December 2026 and 11 June 2027) and sources Solana to the batch settlement scheme page; the agent-readiness gaps guide marks the CMS reading as mine; the audit guide rejoins one sentence to its paragraph; nine card alt texts and one sentence lose a serial comma; the same-models description is scoped to anyone with an account (llms.txt re-signed); the llms.txt study post says that validator 0.9.0 no longer warns on relative links; the AI patch surge post cites GitHub's May 2026 post and calls MDASH Microsoft's own system; 35 dated correction lines from 4 to 7 December link the outside source they name, and verify checks that rule (Tek-977).
 // turva.dev worker v3.288.1 - every Open Graph card (the page cards and og.jpg) is redrawn on the 2026-12-09 design: Inter headline and subhead, the new home page card as og.jpg, and a new base for the page cards. Images only, no page text changed.
 // turva.dev worker v3.288.0 - the hosted llms.txt validator reads links, headings and raw HTML blocks with one CommonMark 0.31.2 block reader (2026-12-09, the Antigravity series ltv-cm2, Tek-976): inline and definition titles in parentheses, with escaped quotes or over several lines count; full references, definitions and labels over several lines resolve; block quotes and list items are containers; a top-level H1 or H2 is read from the block reader, so a paragraph of several lines underlined with = or - is a heading; the no-html check reads inline HTML and email autolinks as CommonMark does; and a raw HTML block of types 1 to 6 interrupts a paragraph (section 4.6). Where commonmark.js 0.31.2 and micromark 4.0.3 disagree, the earlier reading stays. The package turva-llms-txt-validator 0.10.0 carries the same logic. No page text changed.
@@ -2967,7 +2968,7 @@ No. It means the implemented checks found nothing to reject in the blocks that w
 
 **Can I run it against a site I do not own?**
 
-Yes, from the command line. The package takes any public address with --url and compares what that address returns for Accept: text/html and for Accept: text/markdown. The hosted page on this site is the exception. It checks turva.dev pages only and answers 403 for any other host.
+Yes, from the command line. The package takes any public address with --url and compares what that address returns for Accept: text/html and for Accept: text/markdown. The hosted page on this site is the exception. It checks turva.dev pages only. It answers 403 for a well-formed public address on another host, 400 for an address that is not https or that carries a user name, a password or a port, and 422 for localhost or an IP address.
 
 **What should I fix first when the report is long?**
 
@@ -2986,6 +2987,8 @@ Corrected a fourth time 2026-09-26. The same run now passes 67 of the 71 pages a
 Corrected 2026-09-27, a fifth time. Two more releases on 2026-09-26 took the same run to 71 of 71 pages with no errors and no warnings, and [My own site is my proof of work](/blog/my-own-site-is-my-proof-of-work) tells how. Since then every page in the sitemap that the hosted check accepts has to pass it with no error and no warning before my site can ship.
 
 Corrected 2026-10-31. The line above said every page in the sitemap. The hosted check refuses the two tool pages by design and does not take /auth.md, which is a Markdown file and not an HTML page, so the rule covers the pages it accepts.
+
+Corrected 2026-12-09. The answer to Can I run it against a site I do not own? said that the hosted page answers 403 for any other host. It answers 403 for a well-formed public address on another host, and 400 or 422 for an address it refuses as malformed or not public.
 
 ## Related
 
@@ -9402,7 +9405,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.288.2",
+    "version": "3.288.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9724,7 +9727,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.288.2",
+  "version": "3.288.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10956,7 +10959,7 @@ const META_BY_PATH = {
     description: "A Markdown version can leave out part of a page or send a reader to a different link. I built markdown-parity-check to compare what the two versions contain.",
     date: "2026-09-12",
     kind: "Build notes",
-    modified: "2026-10-31",
+    modified: "2026-12-09",
     image: "/og-html-and-markdown-can-disagree.jpg",
     imageAlt: "turva.dev blog card: HTML and Markdown can disagree, the parity check that compares what the two versions of a page actually contain.",
   },
@@ -11642,7 +11645,9 @@ function isMarkdownTwinPath(pathLower: string) {
 // The method gate for the two special hosts' resources (WL-02): GET (HEAD arrives as GET) serves,
 // OPTIONS answers 204 with Allow, any other method answers 405, exactly as on the apex. It runs
 // only where a resource is about to be served, so the redirect of every other path to turva.dev
-// stays as it was. Returns null when the request may go on.
+// stays as it was. Returns null when the request may go on. The 204 takes the "default" security
+// header set, while the openpgpkey GET answers are served with "agent-api" (EGM read 2026-12-09).
+// The 204 has no body; aligning the two would be a code change with a test of its own.
 function hostMethodGate(request: Request, pathLower: string): Response | null {
   if (request.method === "GET") return null;
   if (request.method === "OPTIONS") {
@@ -14981,7 +14986,8 @@ const VALIDATOR_CLIENT_IP = "2a06:98c0:3600::103";
 // did before, and the directory route answers 503. Signing is Worker-only by design: the npm package
 // turva-llms-txt-validator runs on users' machines and never signs, so this block has no mirror there.
 const WBA_AGENT_URL = "https://turva.dev";
-// The public half, filled from the output of tools/wba-avain.mjs and checked by verify --live against the
+// The public half, filled from the output of a key generation script that is not part of this repository,
+// and checked by verify --live against the
 // live directory. The runtime signs with the secret and serves the directory from it, never from this constant.
 const WBA_PUBLIC_JWK = { kty: "OKP", crv: "Ed25519", x: "lj6dRqhjXD0V9h5SNip7vX_5N_FcCxZiv8BxRMy_I6U", kid: "3CTZqv7-4QRq7sHyGLhI0VLal6qhyzd7PN8TQvpWTGY" };
 interface WbaKey { key: CryptoKey; x: string; kid: string }
@@ -18900,7 +18906,7 @@ function parityNestDepth(selector: string): number {
 // for ":is(a)" and 2 for ":is(:not(a))", and a pseudo-class whose argument is raw data (":contains(x)") adds one level and
 // nothing below it, because css-select does not run that argument as a selector. null means css-what cannot parse the
 // text, and then css-select cannot run it either. css-what's parser reads the text once, and the walk visits each parsed
-// token once. Audit 2026-12-05 (W1, turva-worker/F4): the text counters below skipped every "~" after "[a=b='" and
+// token once. Audit 2026-12-05 (W1, turva-worker/F4): the text counters above skipped every "~" after "[a=b='" and
 // after "/*[*/", and css-select ran four and more of them, 70 s for eight on /blog in Node.js 26.
 function parityParsedShape(selector: string): { siblings: number; has: number; nth: number; depth: number } | null {
   let parsed: CssWhatSelector[][];
@@ -20235,7 +20241,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     }
     const strippedLower = strippedPath.toLowerCase();
     if (X402_ROUTES[strippedLower as keyof typeof X402_ROUTES] || strippedLower === "/x402") {
-      // 308, not 301, like /v1/message:send/ above: the payable paths take a POST, and under 301 a
+      // 308, not 301, like /v1/message:send/ below: the payable paths take a POST, and under 301 a
       // client that follows the redirect switches to GET and loses the body (outside repo read 2026-12-01, P4).
       return redirectTo("https://turva.dev" + strippedLower + url.search, 308, pathLower);
     }
@@ -20379,7 +20385,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   }
   if (pathLower === "/.well-known/mcp/server-card.json" || pathLower === "/.well-known/mcp.json") {
     // The card is fetched cross-origin with a conditional request, so a browser client needs to read
-    // the ETag (expose) and send If-None-Match (the preflight below). The body is signed and unchanged.
+    // the ETag (expose) and send If-None-Match (the preflight branch above). The body is signed and unchanged.
     const cardRes = serveStatic(MCP_SERVER_CARD, "application/json; charset=utf-8", "agent-api");
     cardRes.headers.set("access-control-expose-headers", "ETag");
     cardRes.headers.set("access-control-allow-methods", "GET");
@@ -20406,7 +20412,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   }
   if (pathLower === "/v1/message:send") {
     if (request.method === "OPTIONS") {
-      // /v1 was the one agent-API surface the preflight branch below did not cover, so a
+      // /v1 was the one agent-API surface the preflight branch above did not cover, so a
       // browser-based agent could not send the application/json POST this endpoint requires.
       const a2aPreflight = new Headers({
         "access-control-allow-origin": "*",
