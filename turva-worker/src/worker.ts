@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.289.0 - new Research post /blog/microsofts-flagged-cves, part 3 of the Microsoft security update series (2026-12-09): Microsoft-assigned CVEs at ten times the old monthly level while the set Microsoft marks as exploited, publicly disclosed or Exploitation More Likely is three times, and the December .NET Framework CVE that CISA listed as exploited still read Exploited:No in Microsoft's document. New PAGE_MARKDOWN key, /blog row and count 55, META_BY_PATH entry, CANONICAL_PATHS, SITEMAP_ENTRIES, LLMS_TXT line, GUIDE_PAGE_FAQ entry and OG card og-microsofts-flagged-cves.jpg. LLMS_TXT changed, so llms.txt is re-signed.
 // turva.dev worker v3.288.3 - fixes from the documentation read of 2026-12-09: the FAQ of the post HTML and Markdown can disagree says that the hosted parity check answers 403 for a well-formed public address on another host and 400 or 422 for an address it refuses as malformed or not public, with a dated correction line and the post's modified date; six code comments now point the right way or no longer name a script outside this repository. No signed surface changed.
 // turva.dev worker v3.288.2 - audit round 33 fixes: the x402 guide gives the dates the paymentauth.org copy now shows (8 December 2026 and 11 June 2027) and sources Solana to the batch settlement scheme page; the agent-readiness gaps guide marks the CMS reading as mine; the audit guide rejoins one sentence to its paragraph; nine card alt texts and one sentence lose a serial comma; the same-models description is scoped to anyone with an account (llms.txt re-signed); the llms.txt study post says that validator 0.9.0 no longer warns on relative links; the AI patch surge post cites GitHub's May 2026 post and calls MDASH Microsoft's own system; 35 dated correction lines from 4 to 7 December link the outside source they name, and verify checks that rule (Tek-977).
 // turva.dev worker v3.288.1 - every Open Graph card (the page cards and og.jpg) is redrawn on the 2026-12-09 design: Inter headline and subhead, the new home page card as og.jpg, and a new base for the page cards. Images only, no page text changed.
@@ -260,6 +261,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 
 ## Blog
 - [Blog](https://turva.dev/blog.md): Dated studies and technical notes on website agent-readiness, AI answers and implementation. Each study states its method and its limits.
+- [Microsoft's own December CVE count was ten times the old level. Its warning list was three times.](https://turva.dev/blog/microsofts-flagged-cves.md): In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.
 - [My audit report kept eight folders it flagged](https://turva.dev/blog/my-audit-report-kept-eight-folders.md): An audit by 92 Sonnet subagents flagged 32 folders for archiving, and its own appendix kept eight in place because my script read it as a reference.
 - [97 of 278 llms.txt files changed in four days](https://turva.dev/blog/llms-txt-files-changed-in-four-days.md): Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.
 - [Four more outside reads of my TLA+ models](https://turva.dev/blog/four-more-outside-reads-of-my-tla-plus-models.md): Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.
@@ -499,6 +501,116 @@ Corrected 2026-09-28. The engagement principles said no tracking, no analytics, 
 `;
 
 const PAGE_MARKDOWN = {
+  "/blog/microsofts-flagged-cves": `# Microsoft's own December CVE count was ten times the old level. Its warning list was three times.
+
+2026-12-09
+
+Microsoft's December 2026 security update lists 1329 CVEs that Microsoft assigned itself, 10,2 times the monthly baseline of 130 from [the second part of this series](/blog/microsofts-own-cve-count). Microsoft also gives all but 2 of them an exploitability rating. Only 47 of the 1329 carry one of its warning marks: exploited, publicly disclosed or "Exploitation More Likely". In the eight baseline months that marked set averaged 15 a month. The full count is ten times the old level. The marked set is three times.
+
+On my own Windows machine December's update already came, and I always install right away. For anyone deciding what to patch first across Microsoft's products, the difference is between a list of 1329 and a list of 47. December also showed that Microsoft's exploited flag and CISA's catalog can disagree. One December CVE, CVE-2026-142748 in .NET Framework, rated CVSS 9,8, was added to CISA's Known Exploited Vulnerabilities catalog on 9 December. When Microsoft's own document was pulled at 20:04 UTC that evening, its entry still said "Exploited:No". It was in the set of 47 only because Microsoft had rated it "Exploitation More Likely". A filter on Microsoft's exploited flag alone would have passed over it.
+
+## Three months above 1000
+
+The baseline row is the average of the eight sample months used in part 2, taken between July 2024 and March 2026. "Marked" counts the CVEs Microsoft lists as exploited, publicly disclosed, "Exploitation More Likely" or "Exploitation Detected".
+
+| Month | Microsoft-assigned CVEs | Marked by Microsoft | Exploited |
+| --- | --- | --- | --- |
+| Baseline average | 130 | 15,1 | 2,1 |
+| 2026-07 | 663 | 48 | 3 |
+| 2026-08 | 457 | 36 | 1 |
+| 2026-09 | 998 | 59 | 2 |
+| 2026-10 | 1475 | 106 | 1 |
+| 2026-11 | 1115 | 43 | 1 |
+| 2026-12 | 1329 | 47 | 2 |
+
+October is still the record month. In the baseline 11,6 % of Microsoft's CVEs were marked, and in December 3,5 %. The number of CVEs that Microsoft marks as exploited stayed where it was: about two a month before the surge, and between one and three a month since July.
+
+The rise against last year is larger than against the baseline, because November and December 2025 were small months:
+
+- December 2025 had 65 Microsoft-assigned CVEs, so December 2026 is 20,4 times the same month a year earlier.
+- November 2025 had 71, against 1115 in November 2026.
+
+Over the whole year the ratio is smaller than in these two months. 2025 had 1243 Microsoft-assigned CVEs, and 2026 has 6882, 5,5 times as many.
+
+Windows is still the bulk of it. In December 807 of the 1329 CVEs name at least one Windows product, 60,7 %.
+
+## CISA listed one that Microsoft had not marked exploited
+
+In part 2 I wrote that the one exploited October CVE was easy to find in the list, because it was flagged. December went differently. Here is what each source said about CVE-2026-142748, or about the new Patch Tuesday fixes as a whole where the source named no CVE.
+
+| Time, UTC | Source | What it said |
+| --- | --- | --- |
+| 8 December | Microsoft | Published as Critical, CVSS 9,8. The document pulled on 9 December reads "Exploited:No" and "Exploitation More Likely" |
+| 8 December, 18:58 | SecurityWeek | Of the new Patch Tuesday fixes, with no CVE named: "none of the new vulnerabilities resolved this Patch Tuesday appears to have been exploited in the wild" |
+| 9 December | Microsoft | Entry revised to remove incorrectly added rows, an informational change by Microsoft's own note |
+| 9 December, by 17:20 | CISA | KEV catalog version 2026.12.09, released at 17:20, lists it, due date 12 December |
+| 9 December, 20:04 | Microsoft | Document pulled, entry still "Exploited:No" |
+| 9 December, read 20:07 | Tenable | Its page still said that watchTowr was observing exploitation attempts and that the CVE was not in KEV |
+
+My reaction was wtf.
+
+CISA describes it as code injection in the ASP.NET dynamic compilation pipeline, reachable by an unauthenticated attacker through a crafted HTTP request path. I cannot show a mistake on Microsoft's part. Two sources disagreed that evening, on evidence I cannot see. What I can say is narrower: on the evening of 9 December, a triage script reading only Microsoft's exploited flag would have put this CVE in the same bucket as 1326 others.
+
+The two CVEs that Microsoft did mark exploited in December reached its document before Patch Tuesday, and for neither does installing an update finish the job.
+
+- Microsoft published CVE-2026-139934 in Azure API Management on 3 December, and CISA added it to KEV on 4 December. CISA's entry says full remediation includes rotating affected credentials and secrets.
+- Microsoft published CVE-2026-145693 in Exchange Server on 6 December, and CISA added it to KEV on 7 December. CISA's entry says to apply Microsoft's mitigations and the permanent update "as soon as it becomes available".
+
+## Microsoft's own count moves too
+
+Part 2 showed that a monthly document keeps growing after Patch Tuesday, mostly with CVEs other authorities assigned. Microsoft's own number moves as well. On 14 October the October document held 1417 Microsoft-assigned CVEs, and on 9 December it held 1475. All 58 new entries were added after Patch Tuesday, 33 of them on 15 October, and none was removed. Most were Word, 23 of them, and Edge, 15. By first revision date, November gained 20 after its release, 15 of them on 19 November.
+
+So the narrower count needs a pull time too. The December figure of 1329 is one day old and may move.
+
+## Severity in December
+
+December's median CVSS base score for Microsoft-assigned CVEs was 7,0, the lowest in the series, where the baseline months ranged from 7,3 to 7,8. Of the 1326 with a score, 66,6 % scored 7,0 or above. Critical-rated CVEs were 107, second only to September's 132. Microsoft rated 1180 of the 1329 "Exploitation Less Likely" and 103 "Exploitation Unlikely". The marks and the scores measure different things. In December the marked share was the lowest in the table above and the median score the lowest in the series.
+
+## What the December data supports
+
+- Start triage from Microsoft's marked set, not the full count. In December that was 47 entries.
+- Read CISA's KEV feed beside Microsoft's marks, and keep the pull time of each.
+- Read both again after Patch Tuesday. In December CISA listed CVE-2026-142748 the day after.
+- Check the required action, not only the update. CISA's catalog asks for forensic triage on all three December CVEs it lists, and its notes for two of them add rotating credentials and secrets, or mitigations until a permanent update is available.
+
+An agent or a script can do every one of these steps, if someone has written down which feeds it reads and how often. Without that, it works from whatever list it happened to fetch.
+
+## Check it yourself
+
+    https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/2026-Dec
+
+Send an Accept: application/json header. In each Vulnerability entry, the note with Type 8 names the assigning authority, and the Threats entry with Type 1 carries the exploit status and Microsoft's exploitability rating. CISA publishes the KEV catalog as [JSON](https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json).
+
+## Method and limits
+
+- The 25 monthly documents were pulled from the MSRC CVRF API on 9 December 2026 between 20:03 and 20:08 UTC, and the CISA KEV feed the same evening, catalog version 2026.12.09. A script counted them. The counts for the baseline months match the ones recorded on 14 October. August has gained one CVE since then and October 58.
+- Microsoft-assigned means the note with Type 8 reads Microsoft. "Marked" means the Type 1 threat entry says Exploited:Yes or Publicly Disclosed:Yes, or rates the CVE "Exploitation More Likely" or "Exploitation Detected". Every Microsoft-assigned CVE in the table months has exactly one such entry.
+- The median uses the highest CVSS base score among a CVE's score sets. A Windows CVE is one whose product list includes a product whose name starts with Windows.
+- News counts do not all match these. Tenable gives 1323 for December and says it left out 2 CVEs already fixed through servicing. The Register gives 1329.
+- KEV lists what CISA has evidence for, not every exploited CVE. Microsoft's marks are Microsoft's assessment at the time of the pull, and the December document may say something else by the time you read it.
+- These counts do not show why the volume rose. Part 2 covers what Microsoft has and has not said about the cause.
+
+## Frequently asked
+
+**How many vulnerabilities did Microsoft fix in December 2026?**
+
+Microsoft's December CVRF document listed 1329 CVEs that Microsoft assigned itself when pulled on 9 December 2026. News counts are not all the same: Tenable gives 1323 and The Register 1329.
+
+**How many December CVEs did Microsoft mark with a warning?**
+
+47 of the 1329 were marked exploited, publicly disclosed or "Exploitation More Likely". In the eight baseline months of part 2, that set averaged 15 a month.
+
+**Was CVE-2026-142748 exploited?**
+
+CISA added it to its Known Exploited Vulnerabilities catalog on 9 December 2026, with a due date of 12 December. Microsoft's own document, read at 20:04 UTC the same day, still listed it as not exploited and rated it "Exploitation More Likely".
+
+## Related
+
+- [Microsoft's own CVE count is up nearly eightfold in a year](/blog/microsofts-own-cve-count)
+- [Microsoft said the patches would get bigger. I measured how much bigger.](/blog/measuring-the-ai-patch-surge)
+- [Define what an agent may do with your data](/guides/letting-agents-act-on-data)
+`,
+
   "/blog/my-audit-report-kept-eight-folders": `# My audit report kept eight folders it flagged
 
 2026-12-05
@@ -4885,8 +4997,9 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 
 ## Browse all articles
 
-54 articles.
+55 articles.
 
+- [Microsoft's own December CVE count was ten times the old level. Its warning list was three times.](/blog/microsofts-flagged-cves) 2026-12-09. Research. In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.
 - [My audit report kept eight folders it flagged](/blog/my-audit-report-kept-eight-folders). 2026-12-05. Lab notes. An audit by 92 Sonnet subagents flagged 32 folders for archiving, and its own appendix kept eight in place because my script read it as a reference.
 - [97 of 278 llms.txt files changed in four days](/blog/llms-txt-files-changed-in-four-days). 2026-12-04. Research. Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.
 - [Four more outside reads of my TLA+ models](/blog/four-more-outside-reads-of-my-tla-plus-models). 2026-11-29. Lab notes. Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.
@@ -9405,7 +9518,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.288.3",
+    "version": "3.289.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9548,7 +9661,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"qOjoIC7KNY5b-5cYTwAPvl7JsQ2Qiga92JccWo2XnUfPmRCHVoWZld5LOLLimPp4mbnrf15gIOvtA4owLZ04Ag\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Ec223HvUoeBFumiC5CjbLU5m9Ptf4U1j1b_oHc9LJ9v2tmaqmFe5PlJH8PY_cf9moz6CWNbpm5H9HV8MMpnDBA\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"qOjoIC7KNY5b-5cYTwAPvl7JsQ2Qiga92JccWo2XnUfPmRCHVoWZld5LOLLimPp4mbnrf15gIOvtA4owLZ04Ag\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1rbMHY65tYl8O9pncjlZ2_Qxgif8qLathadH-OiNwvNAoJecu3t_l_tfbG_onQTm-OIMleBYUaw9rjZ-XSuGCw\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9727,7 +9840,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.288.3",
+  "version": "3.289.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10488,6 +10601,7 @@ const SITEMAP_ENTRIES = [
   ["/guides/letting-agents-act-on-data", "monthly", "0.7"],
   ["/guides/ai-agent-use-cases", "monthly", "0.7"],
   ["/blog", "weekly", "0.7"],
+  ["/blog/microsofts-flagged-cves", "monthly", "0.6"],
   ["/blog/my-audit-report-kept-eight-folders", "monthly", "0.6"],
   ["/blog/llms-txt-files-changed-in-four-days", "monthly", "0.6"],
   ["/blog/four-more-outside-reads-of-my-tla-plus-models", "monthly", "0.6"],
@@ -10736,7 +10850,7 @@ function getBlogFeedXml() {
   return _blogFeedCache;
 }
 
-const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
+const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/microsofts-flagged-cves", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
 
 function getCanonicalForPath(pathname: string) {
   if (CANONICAL_PATHS.has(pathname)) {
@@ -10746,6 +10860,15 @@ function getCanonicalForPath(pathname: string) {
 }
 
 const META_BY_PATH = {
+  "/blog/microsofts-flagged-cves": {
+    title: "Microsoft's own December CVE count was ten times the old level. Its warning list was three times. · turva.dev",
+    titleTag: "December: Microsoft's own CVEs tenfold, warnings threefold · turva.dev",
+    description: "In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.",
+    date: "2026-12-09",
+    kind: "Research",
+    image: "/og-microsofts-flagged-cves.jpg",
+    imageAlt: "Microsoft's own December CVE count was ten times the old level and its warning list three times, a turva.dev research post on Microsoft's security updates.",
+  },
   "/blog/my-audit-report-kept-eight-folders": {
     title: "My audit report kept eight folders it flagged | turva.dev",
     description: "An audit by 92 Sonnet subagents flagged 32 folders for archiving, and its own appendix kept eight in place because my script read it as a reference.",
@@ -12939,6 +13062,7 @@ ${json}
 // (the homepage and /guides do not go through here), against the twins that carry a
 // Frequently asked section. A page in the twins and in neither list fails the run.
 const GUIDE_PAGE_FAQ = {
+  "/blog/microsofts-flagged-cves": mdFaqBlocks("/blog/microsofts-flagged-cves", "Frequently asked").pairs,
   "/blog/my-audit-report-kept-eight-folders": mdFaqBlocks("/blog/my-audit-report-kept-eight-folders", "Frequently asked").pairs,
   "/blog/llms-txt-files-changed-in-four-days": mdFaqBlocks("/blog/llms-txt-files-changed-in-four-days", "Frequently asked").pairs,
   "/blog/four-more-outside-reads-of-my-tla-plus-models": mdFaqBlocks("/blog/four-more-outside-reads-of-my-tla-plus-models", "Frequently asked").pairs,

@@ -353,6 +353,12 @@
     "subhead": "Twelve months of MSRC data: the July package is 3,0 times the sampled baseline, and the CVE mix moved the severity figures.",
     "white": "Microsoft said the patches would get bigger."
   },
+  "og-microsofts-flagged-cves.jpg": {
+    "green": "Its warning list was three times.",
+    "kicker": "Blog",
+    "subhead": "December had 1329 Microsoft-assigned CVEs, and Microsoft gave 47 of them a warning mark.",
+    "white": "Microsoft's own December CVE count was ten times the old level."
+  },
   "og-microsofts-own-cve-count.jpg": {
     "green": "up nearly eightfold in a year",
     "kicker": "Blog",
