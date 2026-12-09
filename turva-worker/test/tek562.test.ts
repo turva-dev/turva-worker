@@ -170,10 +170,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-08 (site 3.287.2, Tek-973): the card moved to MCP 1.15.19 after turva-mcp's get_services gave the security test, agent operations and server design the deliverables /services lists, which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes; the stored signature must be renewed by the resign script before the ship.
 // 2026-12-08 (site 3.287.3, measurement day): the card moved to MCP 1.15.20 after the measured_at dates of the agent-readiness and security data of turva-mcp moved to 2026-12-08, which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes; the stored signature must be renewed by the resign script before the ship.
 // 2026-12-09 (site 3.287.6): the card moved to MCP 1.15.21 and its description now names the audit fix implementation add-on; the add-on carries a purchaseWindow, so the length and digest moved.
+// 2026-12-09 (site 3.287.7): the card moved to MCP 1.15.22 after turva-mcp's /legal text named the backup restore purpose and the 16-week rule for the restore point of overlapping engagements, which the card does not carry; only the two version fields changed, the length stays 5563 and the digest changes; the stored signature must be renewed by the resign script before the ship.
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5563);
-  assert.equal(await sha256Hex(b), "3b60f14514eba8f0258d65364a9af1ad2f1e4ada9def370e4740e23bcf8616d8");
+  assert.equal(await sha256Hex(b), "ac7a7e8306651fcf244412dedfb939f148e7babf64d730e253efc9412d0db28b");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -309,7 +310,8 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-12-08 (site 3.287.0, Tek-967): finding F8 carries its fix and the reason it waits, the source total names its non-implementation parts, and About this sample says where the script and its output are delivered; revised 8 December 2026.
 // 2026-12-08 (site 3.287.2, Tek-973): the eight waiting checks get their fix in F6 with the reason apart, every home of the script, the directory request, the exception products, the Sitemap line and the D4 dependency says the same thing, and the totals are dated; still revised 8 December 2026.
 // 2026-12-09 (site 3.287.6): each FAIL cell of the findings table links to its finding F1 to F9, F3 is worded more plainly, and the page is revised 9 December 2026.
-const SAMPLE_REPORT_PIN = { digest: "aa31320ef17f12d41babdc97793868a67d9e379537a9f5f6931886fc358b8717", revised: "9 December 2026" };
+// 2026-12-09 (site 3.287.7): the sample says turva.dev runs its own copy of the whole-catalog script at the retest on every route and against the confirmed product register; still revised 9 December 2026 (same day).
+const SAMPLE_REPORT_PIN = { digest: "86e7330e8e5c97faca32a96ded0158f9cb6b3cb537474a75416f1e2c64366b9f", revised: "9 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");

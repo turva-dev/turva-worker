@@ -37,7 +37,8 @@ test("SK2: the sample says the script file comes with the fix work and its outpu
   const md = await text("/samples/audit-report.md");
   const about = md.slice(md.indexOf("## About this sample"));
   assert.doesNotMatch(about, /the whole-catalog script and its output/);
-  assert.match(about, /The retest report carries the output of the whole-catalog script, and the script itself is a file delivered with the fix work/);
+  // 2026-12-09 (K6): the retest script is turva.dev's own copy on every route, so the sentence says that before the delivery clause.
+  assert.match(about, /The retest report carries the output of the whole-catalog script, which turva\.dev runs from its own copy on every route, and the script itself is a file delivered with the fix work/);
 });
 
 test("SK3: the source total names the parts that are not implementation work", async () => {

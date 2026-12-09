@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.287.7 - /legal names the purpose for which a backup is restored and ties the restore point of overlapping engagements to the 16-week backup rule (mirrored in the MCP legal text, 1.15.22); the sample audit report says turva.dev runs its own copy of the whole-catalog script at the retest on every route and against the confirmed product register.
 // turva.dev worker v3.287.6 - the sample audit report links each FAIL cell to its finding F1 to F9 and words F3 more plainly; the selection guide states the re-scan window; the audit fix implementation add-on carries a purchaseWindow in the MCP server card (1.15.21), the home JSON and the WebMCP get_services tool, and is named in four descriptions; the x402 guide notes that it is a draft.
 // turva.dev worker v3.287.5 - the front page Why? link after "We work in writing." points to the /company section My background, which names the accident, instead of How we work.
 // turva.dev worker v3.287.4 - the /company page names the reason for the 2021 to early 2026 career break, an accident in which Erik lost his ability to speak, and says that this is why there are no calls or meetings; the front page line "We work in writing." gets a Why? link to that section.
@@ -5756,7 +5757,7 @@ Three routes, and the report is written so that any of them works.
 - turva.dev makes every implementation correction on the fix list, in both columns, for the fixed price on the services page, bought with the audit, with its report, or after the report and before implementation starts. That price needs the access listed under What each party delivers, arranged in writing before the work starts. Without that access the add-on is not sold, and the report still carries every instruction.
 - Nothing is done, and the report stands as a dated record of where the site was on 2026-09-03.
 
-In every case the retest is the same, and it is included in the audit price: once within 30 days of this report, so by 2026-10-08, or within 30 days of the delivered corrections when turva.dev makes them under the second route, on the day the company names, the scanner is run again with the same profile, the whole-catalog script from F1 is run against the live site and its output goes into the retest report, the 15 questions are put to the same four assistants under the same conditions, and the readings are printed next to the ones above with the versions from F7 stated. One round of written follow-up questions is open until 2026-09-22.
+In every case the retest is the same, and it is included in the audit price: once within 30 days of this report, so by 2026-10-08, or within 30 days of the delivered corrections when turva.dev makes them under the second route, on the day the company names, the scanner is run again with the same profile, turva.dev runs its own copy of the whole-catalog script from F1 against the live site and the product register that the company has confirmed, and its output goes into the retest report, the 15 questions are put to the same four assistants under the same conditions, and the readings are printed next to the ones above with the versions from F7 stated. One round of written follow-up questions is open until 2026-09-22.
 
 ## Scope limits
 
@@ -5778,7 +5779,7 @@ Chain 1, F1, one row of the whole-catalog test.
 | Change | JSON-LD from the page's own price and stock elements at the edge. Plugin mapping and API price visibility at the source. Availability from is_on_backorder true, so BackOrder with deliveryLeadTime 6 weeks |
 | Acceptance reading | JSON-LD \`"price": "0.42"\`, \`"availability": "https://schema.org/BackOrder"\`, \`"deliveryLeadTime"\` as a QuantitativeValue, value 6 and unitCode WEE. API \`"price": "42"\`, \`"is_on_backorder": true\`. The confirmed product record gives 0,42 EUR per piece, on backorder with a six week lead time, so the row is ALIGNED on all three surfaces and with the record, and the whole-catalog run's total line reads 170 of 170 price rows and 180 of 180 availability rows aligned, which are the counts of a catalog where decision D4 kept all ten exception products published. The API column reads right here because the source row of F1 was corrected as well, which is what the fix list covers. The origin's own JSON-LD for the page, read by the method agreed with the company, carries the same node, so the source correction is shown on the origin and not only at the edge |
 
-When turva.dev does the fixes, it delivers the acceptance script from F1 as a file the company keeps. Its output for the same product at the retest:
+When turva.dev does the fixes, it delivers the acceptance script from F1 as a file the company keeps. On every route turva.dev also runs its own copy of the script at the retest. Its output for the same product at the retest:
 
 | Surface | Price | Availability | Lead time | Result |
 | --- | --- | --- | --- | --- |
@@ -5841,7 +5842,7 @@ The delivered report carries every one of the 60 answers as a row of this form. 
 
 ## About this sample
 
-Every figure on this page is invented. The check names, the categories and the statuses are the scanner's real vocabulary as read on 2026-09-23, the draft name in F7 is the real IETF draft, and the four assistants in appendix B are the four the published measurement used, so that the sample shows how a real report reads. The site, the readings, the assistants' answers, the addresses and the security scores are fiction. A real report carries the raw scanner output, the request and response logs, the list of every page read for metadata and headers and the 60 AI answers with the assistant named on each. The retest report carries the output of the whole-catalog script, and the script itself is a file delivered with the fix work when turva.dev does the fixes, as F1 says. The sample covers one target. A real audit covers up to two named in the written scope.
+Every figure on this page is invented. The check names, the categories and the statuses are the scanner's real vocabulary as read on 2026-09-23, the draft name in F7 is the real IETF draft, and the four assistants in appendix B are the four the published measurement used, so that the sample shows how a real report reads. The site, the readings, the assistants' answers, the addresses and the security scores are fiction. A real report carries the raw scanner output, the request and response logs, the list of every page read for metadata and headers and the 60 AI answers with the assistant named on each. The retest report carries the output of the whole-catalog script, which turva.dev runs from its own copy on every route, and the script itself is a file delivered with the fix work when turva.dev does the fixes, as F1 says. The sample covers one target. A real audit covers up to two named in the written scope.
 
 The audit is described on the [services page](/services). To start one, email [info@turva.dev](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A) with the site or API URL and what the audit should answer.
 `,
@@ -6368,7 +6369,7 @@ Client material is kept only on systems needed for the work and deleted within t
 
 **Which copies can outlast the thirty days?**
 
-Four kinds of copy follow their own rules. Accounting vouchers are kept for six years from the end of the year in which the financial year ended. AI model providers retain data under their own terms. A backup copy stays until its rotation replaces it, and earlier versions of files exist only inside backups. Deleted client material has left every backup within 16 weeks of its deletion at most. If two engagements overlap in the virtual machine, the earlier client's folder also stays in the later one's restore point until that engagement closes.
+Four kinds of copy follow their own rules. Accounting vouchers are kept for six years from the end of the year in which the financial year ended. AI model providers retain data under their own terms. A backup copy stays until its rotation replaces it, and earlier versions of files exist only inside backups. Deleted client material has left every backup within 16 weeks of its deletion at most. If two engagements overlap in the virtual machine, the earlier client's folder also stays in the later one's restore point until that engagement closes, and the folder's backups are removed within 16 weeks of the day that copy is removed.
 
 **Do you use AI tools?**
 
@@ -6831,7 +6832,7 @@ An engagement canceled before its agreed written kickoff, or after kickoff and b
 
 The file backups on turva.dev's own network storage keep earlier versions of a file for up to 30 days and snapshots for up to 11 weeks. The encrypted cloud backup of that storage keeps its versions for up to 11 weeks. Disk images of the workstation, which include the virtual machine's disk file, are kept for up to 14 weeks, plus up to 14 days in the snapshots of the storage that holds them.
 
-One encrypted disk kept off site holds only turva.dev's own keys and passwords, never client material, and is not part of this rotation. Every other backup, version history included, is removed within 16 weeks. A backup is never restored for any other purpose. Deleted client material has left every backup within 16 weeks of its deletion at most.
+One encrypted disk kept off site holds only turva.dev's own keys and passwords, never client material, and is not part of this rotation. Every other backup, version history included, is removed within 16 weeks. A backup is restored only to recover material that was lost or damaged during the engagement, and never for any other purpose. Deleted client material has left every backup within 16 weeks of its deletion at most.
 
 Client material is not committed to the private GitHub repository that keeps the version history of turva.dev's own notes. Earlier versions of client files exist only inside the backups and leave with them when the rotation replaces them.
 
@@ -6887,7 +6888,7 @@ The virtual machine isolates execution. Code that is run, packages that are inst
 
 The AI tool's record of each working session is kept both in the virtual machine and on the workstation. Within thirty days of the engagement closing, the client's folder and its session records are deleted from the virtual machine. The tool's shared prompt history there, which can also name the client, is deleted by hand. On the workstation, the delivered copy and the session records are deleted, and the restore point taken at kickoff is removed. The client's sessions are removed from the AI tool's list of past sessions by hand.
 
-Engagements do not overlap in the virtual machine by default. If they do, the restore point taken for the later engagement also holds the earlier client's folder. That copy is removed only when the later engagement closes, which can be more than thirty days after the earlier one closed.
+Engagements do not overlap in the virtual machine by default. If they do, the restore point taken for the later engagement also holds the earlier client's folder. That copy is removed only when the later engagement closes, which can be more than thirty days after the earlier one closed. Its backups follow the 16-week rule from the day that copy is removed, so in that case the earlier client's material can stay in backups longer than the example above shows.
 
 Deletion removes the files and does not overwrite the freed disk space. Backups, including the virtual machine's disk images, follow the rotation in the Client material section.
 
@@ -9395,7 +9396,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.287.6",
+    "version": "3.287.7",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9538,7 +9539,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"O60JNYTgCQbe-hR3X6-E6iY2t5sINYUIdqGs2SrtR_3Ji6LH_XvKfTuimlkqfrpN59gQqHENDtZR_rZS92OdCQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"M64iQuohdWsT72DY34se2T7qqoqEewu2HLOg9Ln3POlyqdVlUoW7FAK8XwsCACEM5Gzg7W4Tuakd7z3SPNfvBg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"qOjoIC7KNY5b-5cYTwAPvl7JsQ2Qiga92JccWo2XnUfPmRCHVoWZld5LOLLimPp4mbnrf15gIOvtA4owLZ04Ag\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"M64iQuohdWsT72DY34se2T7qqoqEewu2HLOg9Ln3POlyqdVlUoW7FAK8XwsCACEM5Gzg7W4Tuakd7z3SPNfvBg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9552,7 +9553,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.21",
+  "version": "1.15.22",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9561,7 +9562,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.21",
+    "version": "1.15.22",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the fixed €499 audit fix implementation add-on sold only with the audit, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
   },
   "transport": {
@@ -9717,7 +9718,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.287.6",
+  "version": "3.287.7",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
