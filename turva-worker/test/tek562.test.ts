@@ -171,10 +171,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-08 (site 3.287.3, measurement day): the card moved to MCP 1.15.20 after the measured_at dates of the agent-readiness and security data of turva-mcp moved to 2026-12-08, which the card does not carry; only the two version fields changed, the length stays 5281 and the digest changes; the stored signature must be renewed by the resign script before the ship.
 // 2026-12-09 (site 3.287.6): the card moved to MCP 1.15.21 and its description now names the audit fix implementation add-on; the add-on carries a purchaseWindow, so the length and digest moved.
 // 2026-12-09 (site 3.287.7): the card moved to MCP 1.15.22 after turva-mcp's /legal text named the backup restore purpose and the 16-week rule for the restore point of overlapping engagements, which the card does not carry; only the two version fields changed, the length stays 5563 and the digest changes; the stored signature must be renewed by the resign script before the ship.
+// 2026-12-10 (site 3.289.1, Tek-980): the card moved to MCP 1.15.23 after the documentation read of 2026-12-09 to turva-mcp; its serverInfo description now says prices or quote-on-request terms, that prices exclude VAT and web and email security scan evidence for its own domain, and the get_security_evidence entry says web and email security, so the length moved from 5563 to 5637 and the digest changes; the stored signature must be renewed by the resign script before the ship.
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
-  assert.equal(b.length, 5563);
-  assert.equal(await sha256Hex(b), "ac7a7e8306651fcf244412dedfb939f148e7babf64d730e253efc9412d0db28b");
+  assert.equal(b.length, 5637);
+  assert.equal(await sha256Hex(b), "fcaeb5e965d4ee565fc9afe5bb91b05423a9e17fcbe3310904cbc311f2d20fa8");
 });
 
 // ---------------------------------------------------------------- PGP v6 key

@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.289.1 - the MCP server card moves to turva-mcp 1.15.23 after the documentation read of 2026-12-09 to turva-mcp: its serverInfo description says the catalog carries prices or quote-on-request terms and that prices exclude VAT, and it and the get_security_evidence entry name web and email security scan evidence; the A2A agent card says prices or quote-on-request terms.
 // turva.dev worker v3.289.0 - new Research post /blog/microsofts-flagged-cves, part 3 of the Microsoft security update series (2026-12-09): Microsoft-assigned CVEs at ten times the old monthly level while the set Microsoft marks as exploited, publicly disclosed or Exploitation More Likely is three times, and the December .NET Framework CVE that CISA listed as exploited still read Exploited:No in Microsoft's document. New PAGE_MARKDOWN key, /blog row and count 55, META_BY_PATH entry, CANONICAL_PATHS, SITEMAP_ENTRIES, LLMS_TXT line, GUIDE_PAGE_FAQ entry and OG card og-microsofts-flagged-cves.jpg. LLMS_TXT changed, so llms.txt is re-signed.
 // turva.dev worker v3.288.3 - fixes from the documentation read of 2026-12-09: the FAQ of the post HTML and Markdown can disagree says that the hosted parity check answers 403 for a well-formed public address on another host and 400 or 422 for an address it refuses as malformed or not public, with a dated correction line and the post's modified date; six code comments now point the right way or no longer name a script outside this repository. No signed surface changed.
 // turva.dev worker v3.288.2 - audit round 33 fixes: the x402 guide gives the dates the paymentauth.org copy now shows (8 December 2026 and 11 June 2027) and sources Solana to the batch settlement scheme page; the agent-readiness gaps guide marks the CMS reading as mine; the audit guide rejoins one sentence to its paragraph; nine card alt texts and one sentence lose a serial comma; the same-models description is scoped to anyone with an account (llms.txt re-signed); the llms.txt study post says that validator 0.9.0 no longer warns on relative links; the AI patch surge post cites GitHub's May 2026 post and calls MDASH Microsoft's own system; 35 dated correction lines from 4 to 7 December link the outside source they name, and verify checks that rule (Tek-977).
@@ -9518,7 +9519,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.289.0",
+    "version": "3.289.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9661,7 +9662,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"qOjoIC7KNY5b-5cYTwAPvl7JsQ2Qiga92JccWo2XnUfPmRCHVoWZld5LOLLimPp4mbnrf15gIOvtA4owLZ04Ag\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1rbMHY65tYl8O9pncjlZ2_Qxgif8qLathadH-OiNwvNAoJecu3t_l_tfbG_onQTm-OIMleBYUaw9rjZ-XSuGCw\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"c-Ez0fq_5O5dgAcaWnR7pVurbZer3OIdyTebU3a4l30r0PP-XJ0FsSwVRBO2cKB8RapViW5AxxUHSPEOaS6MBQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1rbMHY65tYl8O9pncjlZ2_Qxgif8qLathadH-OiNwvNAoJecu3t_l_tfbG_onQTm-OIMleBYUaw9rjZ-XSuGCw\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9675,7 +9676,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.22",
+  "version": "1.15.23",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9684,8 +9685,8 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.22",
-    "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices, the fixed €499 audit fix implementation add-on sold only with the audit, the active security testing add-on to the audit quoted on request, own-domain agent-readiness and web-security scan evidence, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. No authentication, no write operations."
+    "version": "1.15.23",
+    "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 audit fix implementation add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
     "type": "streamable-http",
@@ -9706,7 +9707,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "tools": [
     { "name": "get_services", "description": "Service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design), the fixed €499 audit fix implementation add-on sold only with the audit, the active security testing add-on to the audit quoted on request, the engagement model, the contract terms, the sample report, and pricing." },
     { "name": "get_agent_readiness", "description": "turva.dev's own agent-readiness score from an independent public scanner (isitagentready.com), with category sub-scores, measurement date, and a link to the scanner start page." },
-    { "name": "get_security_evidence", "description": "Latest public web-security scan results for turva.dev's own domain (Hardenize, Internet.nl site and mail), each with its scan date." },
+    { "name": "get_security_evidence", "description": "Latest public web and email security scan results for turva.dev's own domain (Hardenize, Internet.nl site and mail), each with its scan date." },
     { "name": "get_principles", "description": "Engagement principles: async-only, least access, each fix checked with a scanner or a direct test, open and verifiable." },
     { "name": "get_contact", "description": "Who runs turva.dev, its business details and legal page, the official contact channels, the first-reply time, what access an audit needs, and how personal data is handled." },
     { "name": "get_page_index", "description": "The pages of turva.dev by section, each with its title and a path, read from the site's index when called. Every path works in get_page." },
@@ -9837,10 +9838,10 @@ const ACP_MANIFEST = JSON.stringify({
 const A2A_AGENT_CARD = JSON.stringify({
   "protocolVersion": "0.3.0",
   "name": "turva.dev",
-  "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices, contact channels, and company information over HTTP+JSON. No authentication and no write operations.",
+  "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.289.0",
+  "version": "3.289.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
