@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.289.3 - the llms.txt validator's block reader measures a line's indent once per line instead of once per open container, so a deeply nested list no longer costs time that grows with the square of its depth; the /brief/ trailing punctuation cleanup strips its run with a loop instead of a regex; the parity result page escapes its confidence word; and the Worker's outgoing fetches go out as a public visitor's would (global_fetch_strictly_public) (2026-12-10), after the Antigravity run of Cloudflare's security-audit skill.
 // turva.dev worker v3.289.2 - the hosted Markdown parity check moves to markdown-parity-check 0.2.59, and the llms.txt validator page names the body prefix that makes its plain-text check read a file as an HTML page (2026-12-10), after the documentation reads of 2026-12-10 to markdown-parity-check and turva-llms-txt-validator. The isMdBlank comment of the validator mirror names the no-HTML block-opener scan as its exception.
 // turva.dev worker v3.289.1 - the MCP server card moves to turva-mcp 1.15.23 after the documentation read of 2026-12-09 to turva-mcp: its serverInfo description says the catalog carries prices or quote-on-request terms and that prices exclude VAT, and it and the get_security_evidence entry name web and email security scan evidence; the A2A agent card says prices or quote-on-request terms.
 // turva.dev worker v3.289.0 - new Research post /blog/microsofts-flagged-cves, part 3 of the Microsoft security update series (2026-12-09): Microsoft-assigned CVEs at ten times the old monthly level while the set Microsoft marks as exploited, publicly disclosed or Exploitation More Likely is three times, and the December .NET Framework CVE that CISA listed as exploited still read Exploited:No in Microsoft's document. New PAGE_MARKDOWN key, /blog row and count 55, META_BY_PATH entry, CANONICAL_PATHS, SITEMAP_ENTRIES, LLMS_TXT line, GUIDE_PAGE_FAQ entry and OG card og-microsofts-flagged-cves.jpg. LLMS_TXT changed, so llms.txt is re-signed.
@@ -9520,7 +9521,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.289.2",
+    "version": "3.289.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9842,7 +9843,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.289.2",
+  "version": "3.289.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -14329,12 +14330,17 @@ function briefRoute(pathname: string) {
 // The redirect carries noindex like every other response on this path, because the redirect's
 // TARGET is a private page and it must not be the line that reveals the path to a search engine.
 // A trailing slash joined the set in round 19 (K6-P1): /brief/<id>/ answered 404.
-const BRIEF_TRAILING_PUNCTUATION = /[.,;:!?)\]\/]+$/;
+// The run is stripped with one backward loop and not with the regex /[.,;:!?)\]\/]+$/, which tries again from every
+// position inside a long run that does not reach the end, so its time grew with the square of the run (Antigravity
+// security audit 2026-12-10, finding X-12031c5e1c; trimEnds already reads such a run with loops). The result is the same string.
+const BRIEF_TRAILING_PUNCTUATION = ".,;:!?)]/";
 
 function briefCleanupTarget(pathname: string) {
   if (!pathname.startsWith("/brief/")) return null;
-  if (!BRIEF_TRAILING_PUNCTUATION.test(pathname)) return null;
-  const cleaned = pathname.replace(BRIEF_TRAILING_PUNCTUATION, "");
+  let end = pathname.length;
+  while (end > 0 && BRIEF_TRAILING_PUNCTUATION.includes(pathname[end - 1])) end--;
+  if (end === pathname.length) return null;
+  const cleaned = pathname.slice(0, end);
   if (!briefRoute(cleaned)) return null;
   return cleaned;
 }
@@ -15820,10 +15826,18 @@ function createBlockReader(htmlBlocks = false): { feed: (line: string) => number
     let lastQuoteEndP = 0;
 
     // Step 1: match open containers (CommonMark 0.31.2, Appendix A).
+    // The remaining indent is measured once and then kept up to date, because calling peekIndent for every open
+    // container rescanned the whole indent each time, and a line under N nested list items cost about N squared
+    // steps (Antigravity security audit 2026-12-10, finding F-a7256a373d: 256 KB of input took about 7 s per pass).
+    // A matched list item consumes exactly c.indent columns of a run that holds rest.cols >= c.indent, and columns
+    // are absolute, so the run still ends at rest.nextP with rest.cols - c.indent columns left, a partial tab's
+    // cur.pad included. A matched blockquote moves the cursor past ">" and may take part of a tab, so the indent
+    // is measured again after it; each rescan starts after a different ">", so the line is read at most once more.
     let matched = 0;
     let qi = 0;
+    let rest = peekIndent(cur);
     for (let k = 0; k < containers.length; k++) {
-      const ind = peekIndent(cur);
+      const ind = rest;
       if (ind.blank) {
         // Blank line fails at the first remaining blockquote; non-empty list items before it stay open,
         // while trailing empty list items close (CommonMark 5.2).
@@ -15846,12 +15860,14 @@ function createBlockReader(htmlBlocks = false): { feed: (line: string) => number
           lastQuoteEndP = cur.p;
           qi++;
           matched = k + 1;
+          rest = peekIndent(cur);
         } else {
           break;
         }
       } else {
         if (ind.cols >= c.indent) {
           advanceCols(cur, c.indent);
+          rest = { cols: ind.cols - c.indent, nextP: ind.nextP, blank: ind.blank };
           matched = k + 1;
         } else {
           break;
@@ -19388,7 +19404,7 @@ function parityResultHtml(input: ParityReport, status: number | undefined) {
   out += src("HTML", r.sources.html) + src("Markdown", r.sources.markdown);
   if (r.extraction) {
     const e = r.extraction;
-    out += `<p>HTML content from ${escapeHtml(e.html.strategy)}, ${e.html.confidence} confidence, ${e.html.blockCount} blocks. Markdown ${e.markdown.blockCount} blocks.</p>`;
+    out += `<p>HTML content from ${escapeHtml(e.html.strategy)}, ${escapeHtml(e.html.confidence)} confidence, ${e.html.blockCount} blocks. Markdown ${e.markdown.blockCount} blocks.</p>`;
     const notes = [...e.html.notes, ...e.markdown.notes];
     if (notes.length) out += `<ul>${notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}</ul>`;
   } else if (s.result === "fail") {
