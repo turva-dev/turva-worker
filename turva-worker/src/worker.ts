@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.289.2 - the hosted Markdown parity check moves to markdown-parity-check 0.2.59, and the llms.txt validator page names the body prefix that makes its plain-text check read a file as an HTML page (2026-12-10), after the documentation reads of 2026-12-10 to markdown-parity-check and turva-llms-txt-validator. The isMdBlank comment of the validator mirror names the no-HTML block-opener scan as its exception.
 // turva.dev worker v3.289.1 - the MCP server card moves to turva-mcp 1.15.23 after the documentation read of 2026-12-09 to turva-mcp: its serverInfo description says the catalog carries prices or quote-on-request terms and that prices exclude VAT, and it and the get_security_evidence entry name web and email security scan evidence; the A2A agent card says prices or quote-on-request terms.
 // turva.dev worker v3.289.0 - new Research post /blog/microsofts-flagged-cves, part 3 of the Microsoft security update series (2026-12-09): Microsoft-assigned CVEs at ten times the old monthly level while the set Microsoft marks as exploited, publicly disclosed or Exploitation More Likely is three times, and the December .NET Framework CVE that CISA listed as exploited still read Exploited:No in Microsoft's document. New PAGE_MARKDOWN key, /blog row and count 55, META_BY_PATH entry, CANONICAL_PATHS, SITEMAP_ENTRIES, LLMS_TXT line, GUIDE_PAGE_FAQ entry and OG card og-microsofts-flagged-cves.jpg. LLMS_TXT changed, so llms.txt is re-signed.
 // turva.dev worker v3.288.3 - fixes from the documentation read of 2026-12-09: the FAQ of the post HTML and Markdown can disagree says that the hosted parity check answers 403 for a well-formed public address on another host and 400 or 422 for an address it refuses as malformed or not public, with a dated correction line and the post's modified date; six code comments now point the right way or no longer name a script outside this repository. No signed surface changed.
@@ -4740,7 +4741,7 @@ The browser page and the JSON response run the same checks, listed below.
 Eight checks examine the file. The [package README](https://github.com/turva-dev/llms-txt-validator#how-links-headings-and-list-items-are-read) lists which forms of Markdown links, headings and list items the checks read and which they do not.
 
 - It exists at /llms.txt and returns HTTP 200.
-- It is plain text, not an HTML error page.
+- It is plain text, not an HTML error page. A body that starts with \`<!doctype\`, \`<html\`, \`<head\` or \`<body\` after any leading white space counts as an HTML page, in any letter case and also when the name goes on, as in \`<header>\`.
 - It starts with an H1 title.
 - It includes the recommended blockquote summary directly after the title. One that comes later but before the first H2 gets the same warning with its line number.
 - H2 headings group the content. A second H1 turns this check into a warning. H3 or deeper headings before the first H2 do not, because llms.txt v2.1 allows them.
@@ -9519,7 +9520,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.289.1",
+    "version": "3.289.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9841,7 +9842,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.289.1",
+  "version": "3.289.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10562,7 +10563,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-09";
+const SITEMAP_LASTMOD = "2026-12-10";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -15480,7 +15481,7 @@ const RAW_HTML_BLOCKS: [RegExp, string[]][] = [
 ];
 const HTML_TYPE6 = new RegExp("^ {0,3}</?(?:" + HTML_BLOCK_NAMES + ")(?:[ \\t]|/?>|$)", "i");
 // A Markdown blank line holds spaces and tabs only. trim() also removes no-break and ideographic spaces and other Unicode
-// white space, and each of those is text in CommonMark (S3, LV-16): every structure decision asks this instead.
+// white space, and each of those is text in CommonMark (S3, LV-16): the structure decisions ask this, except the no-HTML block-opener scan.
 function isMdBlank(l: string): boolean {
   return /^[ \t]*$/.test(l);
 }
@@ -16561,7 +16562,7 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
   // and no link. Returns the index after the image, or null for a malformed one (no closing "]", no target, a label without a
   // definition), which the callers treat as an ordinary bracket, the way CommonMark reads it.
   // The text between an image's "[" at k and its "]" at m, as a reference label, or "" when it cannot be one. A
-  // definition label holds no "]" (collectLinkDefinitions reads it with a class that excludes the closing
+  // definition label holds no unescaped "]" (collectLinkDefinitions reads it with a class that excludes the closing
   // bracket), so a text that holds one names no definition and is not worth normalizing. With nested openers, as
   // many "![" and then "]", every level would otherwise normalize everything inside it, which is quadratic. The
   // first "]" after the opener comes from the position list, and the texts that are normalized end at
@@ -17268,7 +17269,7 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
       // A link on a line that continues an open list item counts as that item's link (Tek-560):
       // a marker alone on its line, a link on the next line, or a lazy continuation line. A blank
       // line keeps the item open only for a line indented to the item's content column after it. A
-      // heading, a blockquote or a thematic break ends the item. An empty marker takes no lazy
+      // heading, a blockquote or a thematic break ends the item, except "- - -" or "* * *", read as a marker first. An empty marker takes no lazy
       // continuation (CommonMark): the next line counts only when indented to the content column,
       // and a blank line right after the empty marker closes the item.
       if (isMdBlank(l)) { if (itemEmpty) { if (emptyOuter) itemOpen = false; itemEmpty = false; } itemGap = itemOpen; continue; }

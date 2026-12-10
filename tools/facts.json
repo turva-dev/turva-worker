@@ -3,7 +3,7 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.289.1",
+    "site": "3.289.2",
     "mcp": "1.15.23"
   },
   "mtaSts": {
@@ -11,7 +11,7 @@
     "policySha256": "b056f5c25f57f294adb9e26a6b65f3734fa37ef965d3aa9b3095685f60e54199"
   },
   "released": {
-    "site": "2026-12-09"
+    "site": "2026-12-10"
   },
   "prices": {
     "audit": 4300,

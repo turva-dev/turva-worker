@@ -169,9 +169,13 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // stack of open elements with the raw HTML blocks, more foreign content, select and table shapes follow the browser's
 // tree-building rules, and deep svg and math pages read faster. Every page of the site still passes its own check with no
 // finding (test/markdown-parity.test.ts).
-test("pin 0.2.57: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.57");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.57");
+// 2026-12-10: the pin moved from 0.2.57 to 0.2.59 (Tek-981 to Tek-983): 0.2.58 is a documentation release, and 0.2.59
+// masks more shapes of user information in report text and corrects the documentation after an outside documentation
+// read; the comparison is unchanged. Every page of the site still passes its own check with no finding
+// (test/markdown-parity.test.ts).
+test("pin 0.2.59: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.59");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.59");
 });
 
 // markdown-parity-check 0.2.43 reads the text of a report like a link target, so an address with a backslash domain in a
