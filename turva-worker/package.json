@@ -1,6 +1,6 @@
 {
   "name": "turva-worker",
-  "version": "3.289.4",
+  "version": "3.289.5",
   "license": "MIT",
   "private": true,
   "type": "module",

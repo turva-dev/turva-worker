@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.289.5 - /legal no longer names Amazon Bedrock as a possible route: at the client's request, GLM 5.3 through Melious AI GmbH can process all client material of an engagement (Tek-989), so llms.txt, the audit page and the services FAQ now call Claude the default AI tool and name that option, and the MCP server card moves to turva-mcp 1.15.25, whose get_services mirrors the same /legal paragraphs; only the two version fields of the card changed.
 // turva.dev worker v3.289.4 - the MCP server card moves to turva-mcp 1.15.24 after the security audit of 2026-12-10 to turva-mcp: the Worker bounds params of bodies that are not a well-formed request and result and error of every body, and CI installs without dependency scripts; only the two version fields of the card changed.
 // turva.dev worker v3.289.3 - the llms.txt validator's block reader measures a line's indent once per line instead of once per open container, so a deeply nested list no longer costs time that grows with the square of its depth; the /brief/ trailing punctuation cleanup strips its run with a loop instead of a regex; the parity result page escapes its confidence word; and the Worker's outgoing fetches go out as a public visitor's would (global_fetch_strictly_public) (2026-12-10), after the Antigravity run of Cloudflare's security-audit skill.
 // turva.dev worker v3.289.2 - the hosted Markdown parity check moves to markdown-parity-check 0.2.59, and the llms.txt validator page names the body prefix that makes its plain-text check read a file as an HTML page (2026-12-10), after the documentation reads of 2026-12-10 to markdown-parity-check and turva-llms-txt-validator. The isMdBlank comment of the validator mirror names the no-HTML block-opener scan as its exception.
@@ -229,7 +230,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 - Email for longer messages, Signal for short questions.
 - Existing production passwords are not requested. Correction add-ons and implementation need delegated access agreed in writing in advance: deployment access or DNS access when a fix requires it.
 - Write access to repositories is scoped per task.
-- Active security testing is an add-on to an audit, quoted per written scope. The MCP server security test covers one MCP server and is bought without an audit. Each starts only after a signed written authorization and a check that the client controls every target. Both tests, and an audit's internet.nl tests, published security scans and security headers, including the writing and checking of their reports, run with GLM 5.3 through Melious AI GmbH. The scripted walkthrough of the MCP server security test uses no AI model. Claude is the AI tool for the rest of the work.
+- Active security testing is an add-on to an audit, quoted per written scope. The MCP server security test covers one MCP server and is bought without an audit. Each starts only after a signed written authorization and a check that the client controls every target. Both tests, and an audit's internet.nl tests, published security scans and security headers, including the writing and checking of their reports, run with GLM 5.3 through Melious AI GmbH. The scripted walkthrough of the MCP server security test uses no AI model. Claude is the AI tool for the rest of the work by default. At the client's request, GLM 5.3 through Melious AI GmbH processes all client material of an engagement.
 
 ## Contact
 - Email: info@turva.dev
@@ -6500,7 +6501,7 @@ Four kinds of copy follow their own rules. Accounting vouchers are kept for six 
 
 **Do you use AI tools?**
 
-Yes. The provider of the AI tool in use processes the files needed for a task. In an audit the tools read what your site and API serve publicly, and a test account is used only when you name it in writing. The tools work in a folder of your own inside a virtual machine kept apart from my workstation. Security work runs with GLM 5.3, and Claude handles the rest of the audit. Material you want excluded is named in the NDA and kept out. A security test that needs it tests that part by hand or leaves it out of scope.
+Yes. The provider of the AI tool in use processes the files needed for a task. In an audit the tools read what your site and API serve publicly, and a test account is used only when you name it in writing. The tools work in a folder of your own inside a virtual machine kept apart from my workstation. Security work runs with GLM 5.3, and Claude handles the rest of the audit unless you ask for GLM 5.3 for all of your material. Material you want excluded is named in the NDA and kept out. A security test that needs it tests that part by hand or leaves it out of scope.
 
 **Which AI model handles the security work?**
 
@@ -6586,7 +6587,7 @@ Where your site's llms.txt invites agents to a public MCP endpoint, I may send i
 
 With your written permission I also run the internet.nl website and email tests on your domain. internet.nl keeps each result at a permanent public link. Without that permission I read only the security scans already published for your domain.
 
-The internet.nl tests, the published security scans and the security headers are security work. They and their report section run with GLM 5.3 through Melious AI GmbH, as the legal page describes. Claude is the AI tool for the rest of the audit. I read the finished report and approve it before it is sent. I do not reproduce each finding by hand.
+The internet.nl tests, the published security scans and the security headers are security work. They and their report section run with GLM 5.3 through Melious AI GmbH, as the legal page describes. Claude is the AI tool for the rest of the audit by default. If you ask, GLM 5.3 processes all of your material instead. I read the finished report and approve it before it is sent. I do not reproduce each finding by hand.
 
 ## What you receive
 
@@ -6977,11 +6978,11 @@ The record is kept for 24 months from the latest contact. A company that asks no
 
 ### AI tools
 
-The AI tool used in the work is Claude, apart from security work, which uses GLM 5.3 as the section AI tools in security work describes. Security work means active security testing, the MCP server security test and, in an audit, the internet.nl tests, the published security scans and the security headers of the client's domain. Writing and checking the report section on security work is security work too.
+By default the AI tool used in the work is Claude, apart from security work, which uses GLM 5.3 as the section AI tools in security work describes. Security work means active security testing, the MCP server security test and, in an audit, the internet.nl tests, the published security scans and the security headers of the client's domain. Writing and checking the report section on security work is security work too.
 
 Security headers are the response headers that set a browser security policy: Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy, Cross-Origin-Embedder-Policy and Cross-Origin-Resource-Policy, together with the report-only forms of those that have one. In an MCP server security test, GLM 5.3 fills in and checks the whole report on a fixed template from turva.dev that holds no client material. The test's scripted walkthrough uses no AI model.
 
-In the rest of an audit, client material, including what is read from a client's public site, is processed only through the Anthropic API. The engagement agreement can name another route for part of the work at the client's request, such as Claude through Amazon Bedrock. That exception does not apply to security work. The recorded questions of an audit are put to the assistants named in the written scope in anonymous sessions. They contain only the public product name and the question text, never client material.
+In the rest of an audit, client material, including what is read from a client's public site, is processed only through the Anthropic API. If the client asks for it, the engagement agreement can instead have GLM 5.3 through Melious AI GmbH process all client material in the engagement, on the terms the section AI tools in security work describes. The recorded questions of an audit are put to the assistants named in the written scope in anonymous sessions. They contain only the public product name and the question text, never client material.
 
 The API is used on Anthropic's [commercial terms](https://www.anthropic.com/legal/commercial-terms). Anthropic's [data processing addendum](https://www.anthropic.com/legal/data-processing-addendum) and the standard contractual clauses named under International transfers apply.
 
@@ -7003,7 +7004,7 @@ Anything stored with Melious's own storage functions, which this work does not u
 
 The test requests themselves are sent from the virtual machine, and Melious does not send them. Web test requests go through Burp Suite Professional. turva.dev switches off Burp's own AI features, so no test data goes to PortSwigger's AI service.
 
-A check the model declines or does not complete is reported as not tested. The signed authorization repeats this. No other model route, such as Claude through the Anthropic API or Amazon Bedrock, is used for security work.
+A check the model declines or does not complete is reported as not tested. The signed authorization repeats this. Security work uses no other model route, such as Claude through the Anthropic API.
 
 ### Where the work runs
 
@@ -7025,7 +7026,7 @@ No data is sold. Client material and correspondence reach only the providers nee
 
 Cloudflare, Inc. in the United States hosts the site. Proton AG in Switzerland provides email. Synology Inc. in Taiwan provides the encrypted cloud backup storage, in its Frankfurt region in Germany.
 
-Anthropic Ireland, Limited is the contracting party for Claude, and data can be transferred to Anthropic, PBC in the United States. Melious AI GmbH in Germany provides GLM 5.3, the model used in security work. Melious states that it runs the model on its own hardware at DataCrunch Oy in Finland. Its agreement names its own OVH SAS hardware in France.
+Anthropic Ireland, Limited is the contracting party for Claude, and data can be transferred to Anthropic, PBC in the United States. Melious AI GmbH in Germany provides GLM 5.3, the model used in security work and, when the client asks for it, in all of an engagement's work with client material. Melious states that it runs the model on its own hardware at DataCrunch Oy in Finland. Its agreement names its own OVH SAS hardware in France.
 
 Signal Messenger LLC in the United States carries messages sent over Signal. LinkedIn Ireland Unlimited Company, part of Microsoft, carries messages sent over LinkedIn. Masto.host in Portugal hosts the Mastodon server social.turva.dev and carries messages sent over Mastodon. The server's data is stored in France. A card payment made through a payment link is processed by Stripe.
 
@@ -7062,7 +7063,7 @@ If Cloudflare's bot protection or its challenge page is triggered, Cloudflare ca
 This page is updated when the terms or the privacy sections change. The terms apply to engagements started on or after the Terms date below, and the privacy sections apply from the Privacy date below.
 
 - **Terms last updated:** 2026-12-04
-- **Privacy last updated:** 2026-12-04
+- **Privacy last updated:** 2026-12-10
 `,
 
   "/guides/open-knowledge-format": `# Open Knowledge Format explained
@@ -9522,7 +9523,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.289.4",
+    "version": "3.289.5",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9665,7 +9666,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"g2wMrgmMpnp35zyCmcFZJWvrom2P8Jv98I92GxI-GOeXkIO1S25BvbCadFxZieu3aJzSJvF1Cyz3QkdfwJgsDw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1rbMHY65tYl8O9pncjlZ2_Qxgif8qLathadH-OiNwvNAoJecu3t_l_tfbG_onQTm-OIMleBYUaw9rjZ-XSuGCw\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"HEkiUabXniEu42kMssURMj1CDTS6oi_yKATIap61NqZ86DV2DqpNNC2PW-Tf8CZW25iYIMWqDkqa51WRkjPLDw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"iTV8Zd9VKTuln7GgZJmTS-GBQiQ6mfyR6qYZ85n5xPrOUTnjPx0NtseQ6HJ2yNxlR251FxhC4knfq9NDkTMiCQ\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9679,7 +9680,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.24",
+  "version": "1.15.25",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9688,7 +9689,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.24",
+    "version": "1.15.25",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 audit fix implementation add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -9844,7 +9845,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.289.4",
+  "version": "3.289.5",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
