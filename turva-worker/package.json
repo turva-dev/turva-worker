@@ -22,7 +22,7 @@
     "@cloudflare/workers-types": "^4.20260523.1",
     "@types/node": "^22.20.7",
     "typescript": "^7.0.2",
-    "wrangler": "^4.171.1"
+    "wrangler": "^4.172.1"
   },
   "overrides": {
     "@cloudflare/workers-types": "$@cloudflare/workers-types"
@@ -30,6 +30,6 @@
   "allowScripts": {
     "esbuild@0.28.2": true,
     "sharp@0.35.5": true,
-    "workerd@1.20261203.1": true
+    "workerd@1.20261207.1": true
   }
 }
