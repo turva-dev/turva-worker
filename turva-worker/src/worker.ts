@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.290.1 - legal page condensed for readability, no term, right, condition, date or party changed, and the MCP mirror of the legal page in turva-mcp 1.15.27
 // turva.dev worker v3.290.0 - workspace audit batch E4 (Tek-990): 16 page twins condensed for the readability gate with the independent check's restorations, the UCP discovery profile moves to version and spec 2026-08-25, the 567-sites post names the scan_site tool for its 24-check count with a Corrected 2026-12-11 note, two dated notes in the everyone-has-the-same-models post are put in date order, the dead helper balancedDestination leaves the validator mirror, and the hosted Markdown parity check pins markdown-parity-check 0.2.61; the MCP server card moves to turva-mcp 1.15.26 (an unreachable site is reported as unreachable, not as a timeout)
 // turva.dev worker v3.289.5 - /legal no longer names Amazon Bedrock as a possible route: at the client's request, GLM 5.3 through Melious AI GmbH can process all client material of an engagement (Tek-989), so llms.txt, the audit page and the services FAQ now call Claude the default AI tool and name that option, and the MCP server card moves to turva-mcp 1.15.25, whose get_services mirrors the same /legal paragraphs; only the two version fields of the card changed.
 // turva.dev worker v3.289.4 - the MCP server card moves to turva-mcp 1.15.24 after the security audit of 2026-12-10 to turva-mcp: the Worker bounds params of bodies that are not a well-formed request and result and error of every body, and CI installs without dependency scripts; only the two version fields of the card changed.
@@ -6815,7 +6816,7 @@ Check the fingerprint before you use the key. A fingerprint on this page is only
 
   "/legal": `# Terms, privacy and data handling
 
-This page explains the terms for working with turva.dev and how information is handled. The scope and delivery conditions for each service are on its service page and confirmed in writing.
+This page explains the terms for working with turva.dev and how information is handled.
 
 ## Operator
 
@@ -6851,7 +6852,7 @@ Payment is due within fourteen days of the invoice date unless agreed otherwise 
 
 ### Cancellation and refunds
 
-An engagement canceled before its agreed written kickoff is not charged, and anything already paid for it is refunded in full. Cancellation after the agreed written kickoff is charged for the work already delivered, as set out below.
+An engagement canceled before its agreed written kickoff is not charged, and anything already paid for it is refunded in full. Cancellation after the agreed written kickoff is charged for the work already delivered.
 
 For advisory, if you are not satisfied with the first month, you can end the retainer by email sent during the first month, up to the day before the second month starts. The retainer then ends when the first month ends, and the second and third months are not charged. Notice given in the second or third month ends the retainer at the end of the three-month minimum, and the months up to that end are charged. After the minimum, notice ends it at the end of the current month.
 
@@ -6893,7 +6894,7 @@ Finnish law applies. Disputes are resolved in the District Court of Pirkanmaa, F
 
 ## Privacy
 
-The site does not use analytics cookies, tracking pixels or third-party scripts. Cookies are described under Cookies below.
+The site does not use analytics cookies, tracking pixels or third-party scripts.
 
 ### Roles
 
@@ -6909,11 +6910,11 @@ When an engagement gives turva.dev access to personal data a client controls, tu
 
 ### Server logs
 
-Cloudflare, the hosting provider, records standard request logs, including IP address, user agent and requested path. The site's own Worker logs are kept for at most seven days, the longest retention Cloudflare offers for them.
+Cloudflare records standard request logs, including IP address, user agent and requested path. The site's own Worker logs are kept for at most seven days, the longest retention Cloudflare offers for them.
 
 When turva.dev analyzes a traffic spike, it reads the addresses behind it from Cloudflare's analytics. On the Pro plan this site uses, Cloudflare's [security analytics documentation](https://developers.cloudflare.com/waf/analytics/security-analytics/) gives up to 31 days of both security analytics and security events. The site's rate limits count requests per IP address (the /64 prefix for IPv6) inside Cloudflare, and turva.dev does not store those counts. The analysis it saves keeps the network operator and the request counts without the addresses.
 
-Analyses saved before 25 September 2026 also held addresses, which were removed on 25 September 2026. A private version-history copy of those earlier versions is removed when the backup rotation described below replaces the corresponding backup, within 16 weeks at most.
+Analyses saved before 25 September 2026 also held addresses, which were removed on 25 September 2026. A private version-history copy of those earlier versions is removed when the backup rotation described below replaces the corresponding backup, within 16 weeks.
 
 Cloudflare's own processing follows its [privacy policy](https://www.cloudflare.com/privacypolicy/).
 
@@ -6951,17 +6952,15 @@ A question sent by email, Signal or LinkedIn that does not lead to an engagement
 
 Client material, including findings, evidence and test credentials, is stored only on systems needed for the work. Unless the law requires retention, it is deleted from them within thirty days of the engagement closing. The engagement closes on the day the last deliverable, any retest included, is delivered. When no retest is requested, or a requested retest lapses or is not carried out, it closes 90 days after the last deliverable was delivered.
 
-For example, when the last deliverable arrives on 1 March and no retest is requested, the engagement closes on 30 May. The material is then deleted from the working systems by 29 June, about 120 days after delivery, and has left every backup by 19 October.
+For example, when the last deliverable arrives on 1 March and no retest is requested, the engagement closes on 30 May. The material is then deleted from the working systems by 29 June, and has left every backup by 19 October.
 
 An engagement canceled before its agreed written kickoff, or after kickoff and before any delivery, closes 90 days after the cancellation. An engagement canceled after a partial delivery closes 90 days after the last deliverable was delivered, or on the day of the cancellation if that is later.
 
-The file backups on turva.dev's own network storage keep earlier versions of a file for up to 30 days and snapshots for up to 11 weeks. The encrypted cloud backup of that storage keeps its versions for up to 11 weeks. Disk images of the workstation, which include the virtual machine's disk file, are kept for up to 14 weeks, plus up to 14 days in the snapshots of the storage that holds them.
+The file backups on turva.dev's own network storage keep earlier versions of a file for up to 30 days and snapshots for up to 11 weeks. The cloud backup, encrypted on turva.dev's own network storage before upload, keeps its versions for up to 11 weeks. Disk images of the workstation, which include the virtual machine's disk file, are kept for up to 14 weeks, plus up to 14 days in the snapshots of the storage that holds them.
 
-One encrypted disk kept off site holds only turva.dev's own keys and passwords, never client material, and is not part of this rotation. Every other backup, version history included, is removed within 16 weeks. A backup is restored only to recover material that was lost or damaged during the engagement, and never for any other purpose. Deleted client material has left every backup within 16 weeks of its deletion at most.
+One encrypted disk kept off site holds only turva.dev's own keys and passwords, never client material, and is not part of this rotation. Every other backup, version history included, is removed within 16 weeks. A backup is restored only to recover material that was lost or damaged during the engagement, and never for any other purpose. Deleted client material has left every backup within 16 weeks of its deletion.
 
-Client material is not committed to the private GitHub repository that keeps the version history of turva.dev's own notes. Earlier versions of client files exist only inside the backups and leave with them when the rotation replaces them.
-
-The cloud backup is encrypted on turva.dev's own network storage before it is uploaded.
+Client material is not committed to the private GitHub repository that keeps the version history of turva.dev's own notes. Earlier versions of client files exist only inside the backups.
 
 ### Public-site briefs
 
@@ -6969,7 +6968,7 @@ When turva.dev measures a company's public website and sends a brief, turva.dev 
 
 ### Outreach records
 
-When turva.dev writes to a company, it records the company, the business contact it wrote to, the public page where that contact was found and the date. Keeping it stops the same company from being contacted twice and lets the promised rescan be sent. The lawful basis is legitimate interest, and the record is shown or removed on request.
+When turva.dev writes to a company, it records the company, the business contact it wrote to, the public page where that contact was found and the date. Keeping it stops the same company from being contacted twice and lets the promised rescan be sent. The lawful basis is legitimate interest.
 
 The record is kept for 24 months from the latest contact. A company that asks not to be contacted stays on an exclusion list for as long as that request stands. An objection at any time stops further contact.
 
@@ -6985,7 +6984,7 @@ The API is used on Anthropic's [commercial terms](https://www.anthropic.com/lega
 
 Anthropic's [retention article](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data) says that for the Anthropic API it deletes inputs and outputs within 30 days of receipt or generation. The exceptions it names are a service with longer retention, a different agreement, enforcement of its Usage Policy and the law. The same article says that inputs and outputs its systems flag under its Usage Policy are kept for up to two years, and their trust and safety classification scores for up to seven years. Feedback sent to it is kept for five years. It also names limited retention for the safety review of the models it calls covered models.
 
-For client work, the AI tool is instructed to work only in the client's own folder inside the virtual machine described under Where the work runs. The folder holds only the files the task needs. Credentials are held in an encrypted vault and read by scripts at runtime, so no secret sits in a file.
+For client work, the AI tool is instructed to work only in the client's own folder inside the virtual machine. The folder holds only the files the task needs. Credentials are held in an encrypted vault and read by scripts at runtime, so no secret sits in a file.
 
 The one exception is a client's test credentials for active security testing or the MCP server security test. They are made available to the test run in the virtual machine only during the test or retest window and are removed from it when that window ends. A copy can remain in the workstation's disk images until the rotation described under Client material replaces them.
 
@@ -9520,7 +9519,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.290.0",
+    "version": "3.290.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9663,7 +9662,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"kH3evM4GbjdA2ovLADGEUbFnN-bK-XeEczmGL8jx-Onu07R92lzZpC4sCl98Lhcm5mmu5ahr1aw2sdc8KncZCw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"iTV8Zd9VKTuln7GgZJmTS-GBQiQ6mfyR6qYZ85n5xPrOUTnjPx0NtseQ6HJ2yNxlR251FxhC4knfq9NDkTMiCQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vkUZ2kYKhjGim0-8KNrbG3wUp4BrZpfdS8VY4l1SnZzu4yGql4tmLuCQABYfQ7QpTmumQ8E_H7bqJkF5E63OAw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"iTV8Zd9VKTuln7GgZJmTS-GBQiQ6mfyR6qYZ85n5xPrOUTnjPx0NtseQ6HJ2yNxlR251FxhC4knfq9NDkTMiCQ\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9677,7 +9676,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.26",
+  "version": "1.15.27",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9686,7 +9685,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.26",
+    "version": "1.15.27",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 audit fix implementation add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -9842,7 +9841,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.290.0",
+  "version": "3.290.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"

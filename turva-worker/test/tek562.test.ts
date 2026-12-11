@@ -126,10 +126,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // Only the current card is pinned below; its signature lives in SIGNATURES_JSON, outside these bytes.
 // After a card change, move the length and the digest below together with the stored signature (the resign script).
 // 2026-12-11: card 1.15.26 (version-only bump, length unchanged at 5637, digest moved).
+// 2026-12-11: card 1.15.27 (turva-mcp 1.15.27, legal mirror; version-only bump, length unchanged at 5637, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5637);
-  assert.equal(await sha256Hex(b), "bb8f850af8b859e9d3329c7e23ce58e0fea24b7cab0777adf1ca0060bca1c890");
+  assert.equal(await sha256Hex(b), "48a02aa8890888b5afcf6a06c57b17370574cb8f2c23d818934a90f29fc1bf67");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
