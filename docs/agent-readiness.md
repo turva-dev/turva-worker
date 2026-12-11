@@ -57,7 +57,7 @@ turva.dev is the reference build maintained alongside this repository. Measured 
 
 - isitagentready.com (Cloudflare’s agent-readiness scanner): 100 / 100, Level 5 Agent-Native.
 
-isitagentready.com groups its checks into five categories. Four count toward the score: Discoverability, Content Accessibility, Bot Access Control and the category named API, Auth, MCP & Skill Discovery. The fifth, Commerce, is optional on the scanner's page and does not count. turva.dev passes every check the scanner's default run includes, optional rows and commerce included. Several checks across the Content and API categories appear on the page as optional rows that stay out of the score. Commerce checks have passed since 2026-07-20. The commerce surface declares a real x402 challenge and real card payment links, and the discovery checks read those declarations. Settlement is still quote-on-request rather than automatic, which the checks do not test.
+isitagentready.com groups its checks into five categories. Four count toward the score: Discoverability, Content Accessibility, Bot Access Control and the category named API, Auth, MCP & Skill Discovery. The fifth, Commerce, is optional on the scanner's page and does not count. turva.dev passes every check the scanner's default run includes, optional rows and commerce included. Commerce checks have passed since 2026-07-20, and the [README](../README.md#scanner-results) explains what a Commerce pass means. Settlement is still quote-on-request rather than automatic, which the checks do not test.
 
 Cloudflare runs the scanner and also hosts turva.dev. The scanner's default run leaves out two checks, A2A Agent Card and AP2, and the raw response lists them as neutral, so they do not count.
 

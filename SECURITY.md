@@ -51,12 +51,7 @@ wrangler 4.148.0 pulled in, pinned `sharp` at exactly 0.35.4.
 fixed release, until 2026-10-09, when wrangler 4.149.0 brought in `miniflare`
 5.20261006.1-alpha, which pins `sharp` at exactly 0.35.5. The override and
 the `allowScripts` key for 0.35.4 came out then. None of these advisories was
-in the runtime tree. None reached the deployed Worker. An earlier set, ten
-advisories in `undici` 7.29.0, cleared when wrangler 4.145.0 brought in the
-patched `undici` 7.29.1. Three later advisories against that `undici` 7.29.1,
-GHSA-4qv8-2p9j-2685, GHSA-f72v-6w45-q472 and GHSA-xjj6-f33q-929c, all fixed in
-7.30.1, cleared on 2026-10-26, when wrangler 4.153.0 brought in `miniflare`
-5.20261023.0-beta, which pinned `undici` at exactly 7.30.1.
+in the runtime tree. None reached the deployed Worker. Earlier advisories against `undici` are recorded with their dates in [docs/history.md](docs/history.md).
 Since 2026-11-21, `miniflare` pins `undici` at exactly 7.30.2; wrangler
 4.172.1 brings in `miniflare` 5.20261207.1, which keeps that pin.
 

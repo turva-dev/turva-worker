@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.291.0 - Repeated content cut from the home page, the audit page, the company, contact, tools and badge pages and thirteen guides, each replaced by a link to the page that keeps it; no price, term or claim removed from the site. /guides/agents-json states the custom GPT retirement date in the past tense, and /guides/sitemaps-and-robots-for-agents marks the reading of the 567-site sample as the author's own.
 // turva.dev worker v3.290.3 - hosted Markdown parity check moves to markdown-parity-check 0.2.62: a stray end tag in a comment or an attribute of a raw HTML block no longer hides the content after it, deep nesting under a hidden element stops the run with the depth error, and a relative link against an absolute target on another host is LINK_TARGET_CHANGED without strict (no page text changed)
 // turva.dev worker v3.290.2 - hosted validator: the two discovery rows name the right reason when the home page redirects to a Location that does not parse or to an address the validator does not follow (wording only, no status or summary changed)
 // turva.dev worker v3.290.1 - legal page condensed for readability, no term, right, condition, date or party changed, and the MCP mirror of the legal page in turva-mcp 1.15.27
@@ -4939,10 +4940,8 @@ Read the eligibility criteria and get the embed code. The badge is self-declared
 
 ## For developers
 
-- The validator returns the same checks as JSON when requested with Accept: application/json. Its eight structural checks use pass, warn or fail. The two v2 discovery checks use pass or information and do not change the structural result. The same checks are available in the open npm package [turva-llms-txt-validator](https://www.npmjs.com/package/turva-llms-txt-validator). Its CLI returns the same JSON result shape for a completed validation, while error responses are shaped differently. Source on [GitHub](https://github.com/turva-dev/llms-txt-validator).
-- The Markdown parity check takes a JSON POST and returns the report format of the open npm package [markdown-parity-check](https://www.npmjs.com/package/markdown-parity-check), which runs the same comparison on any public site. Source on [GitHub](https://github.com/turva-dev/markdown-parity-check).
+- The validator answers in JSON as well as HTML, and the open npm package [turva-llms-txt-validator](https://www.npmjs.com/package/turva-llms-txt-validator) runs the same checks. Source on [GitHub](https://github.com/turva-dev/llms-txt-validator).
 - The read-only MCP endpoint is https://mcp.turva.dev/mcp. It uses Streamable HTTP and requires no authentication. Connect with an MCP client rather than a browser. Its server card is published at https://turva.dev/.well-known/mcp/server-card.json.
-- The badge is an SVG served by turva.dev. Its link takes readers to the eligibility criteria.
 
 ## Need the whole picture?
 
@@ -4987,7 +4986,7 @@ The image is 216 by 36 pixels, has a dark background and is under one kilobyte.
 
 ## Want to know where your site stands?
 
-An audit shows what needs attention and what to fix first. Services and prices are on the [services page](/services). Email [info@turva.dev](mailto:info@turva.dev) and you get a first reply by email within one business day.
+An audit shows what needs attention and what to fix first. Services and prices are on the [services page](/services). Email [info@turva.dev](mailto:info@turva.dev).
 
 All free tools on this site are collected on [the tools page](/tools).
 `,
@@ -6030,7 +6029,7 @@ The same rule holds as for the three surfaces above: a business should implement
 
 A storefront that offers UCP Shopping Checkout carries a checkout state called requires_escalation, whichever transport it uses. It marks the edge of what the agent may finish alone. Either the business needs buyer input its API cannot collect, or buyer review that policy, regulatory or entitlement rules require.
 
-The UCP checkout specification then requires the business to return a continue_url and at least one message naming which of the two it needs. Platforms must use that continue_url, so a person completes the step in the business's own interface before the session continues. It is a handoff inside a checkout and not a substitute for one.
+The UCP checkout specification then requires the business to return a continue_url and at least one message naming which of the two it needs. [Agentic commerce readiness](/guides/agentic-commerce-readiness) covers how platforms use that continue_url. It is a handoff inside a checkout and not a substitute for one.
 
 Even without escalation, the same specification has the user finalize a UCP checkout manually in a trusted UI unless the AP2 Mandates extension is supported. A business that sells on a written quote can state that through the ACP session state above. UCP checkout also lets the payment object be omitted on checkout creation for uses such as quote generation.
 
@@ -6105,11 +6104,11 @@ This example uses an invented business and invented readings. The sample's scann
 ## Start with the audit
 
 - [Website and API agent-readiness audit](/agent-readiness-audit). €4,300. Find out what automated clients can access and what selected AI assistants say about your product. I combine a technical scan, manual review and a recorded set of AI questions, and include one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. Delivered within two weeks of the agreed written kickoff, for up to two targets named in the written scope.
-- [Active security testing](/services#active-security-testing). Price agreed for the engagement. An add-on to the audit. With GLM 5.3 and Burp Suite Professional for web traffic, I test the agent surfaces the audit reads. I can also test your own AI agent or web application where the written scope says so. A test starts only after you sign a written authorization.
-- [Implementation](/services#implementation). €1,500 per day. I make your existing website readable by AI agents. Work outside an audit's fix list is scoped separately in days. The complete fix list is a fixed €499 add-on sold only with the audit: bought with it, with its report, or after the report and before implementation starts.
-- [Ongoing advisory](/services#advisory). €3,000 per month. Keep track of what changes after the audit or your own baseline scan. I repeat the measurements, review relevant work your team ships and help you decide what to do next. Minimum three months. If you are not satisfied, you can end the retainer by email during the first month. Then only the first month is charged.
-- [MCP server security test](/services#mcp-server-security-test). Price agreed for the engagement. A security test of one MCP server from the outside. Before the test you fill in a table of your tools. A scripted walkthrough runs every tool that the table allows through the same list of checks. Two test runs with GLM 5.3 follow it. You can buy the test without an audit. It starts only after you sign a written authorization.
-- [Agent operations and MCP server design](/services#agent-operations). Price agreed for the engagement. Get written limits for the agent that your company already runs. I review the data and permissions an agent relies on, the decisions it can make, and when a person needs to take over. I design and build an MCP interface with agreed tools, data sources and access rules.
+- [Active security testing](/services#active-security-testing). Price agreed for the engagement. An add-on to the audit. I test the agent surfaces the audit reads, or your own AI agent or web application, after you sign a written authorization.
+- [Implementation](/services#implementation). €1,500 per day. I make your existing website readable by AI agents. Work outside an audit's fix list is scoped separately in days. The complete fix list is a fixed €499 add-on to the audit.
+- [Ongoing advisory](/services#advisory). €3,000 per month. Keep track of what changes after the audit or your own baseline scan. Minimum three months. If you are not satisfied, you can end the retainer by email during the first month. Then only the first month is charged.
+- [MCP server security test](/services#mcp-server-security-test). Price agreed for the engagement. A security test of one MCP server from the outside. You can buy the test without an audit. It starts only after you sign a written authorization.
+- [Agent operations and MCP server design](/services#agent-operations). Price agreed for the engagement. Get written limits for the agent that your company already runs. I design and build an MCP interface with agreed tools, data sources and access rules.
 
 Listed prices exclude VAT and are valid until 2027-06-30.
 
@@ -6187,9 +6186,7 @@ Every page on this site has a Markdown version. There are two ways
 to it: the page URL with .md appended, which is what llms.txt v2 asks
 for, or the page URL itself with Accept: text/markdown. This home
 page's version is at [/index.md](/index.md). Both ways return the same
-document. On 4 July 2026 this page measured 10 320 tokens as HTML
-and 1 723 as Markdown. That reading holds for this page on that date
-only, as [the measurement post](/blog/cheaper-pages-revisited) records.
+document.
 
 ## More
 - [Services](https://turva.dev/services)
@@ -6532,8 +6529,6 @@ For Finnish customers, VAT is 25,5%. Reverse charge applies to business customer
 
 The audit is a fixed-scope review of your website and API. I check what they make available, whether the published facts agree and what selected AI assistants answer about your product. The report gives you the findings and a correction plan, and one re-scan is included.
 
-I'm Erik Rekola, and I run turva.dev as an independent consultant in Tampere, Finland, Business ID 3600281-7.
-
 The audit does not assess an organization's readiness to adopt agents.
 
 €4,300 plus VAT. Delivered within two weeks of the agreed written kickoff. Fixed scope. Price valid until 2027-06-30.
@@ -6634,11 +6629,7 @@ The [engagement terms](/legal#engagement-terms) carry the full wording.
 
 ## If you want help with the fixes
 
-Your team can implement the report, or a €499 correction add-on covers its complete fix list. It can be bought together with the audit, with its report, or after the report and before implementation starts, provided the required access is arranged in advance.
-
-The add-on needs an edge runtime in front of your origin, deployment access and any other access the listed fixes require, such as DNS. We agree access in writing and limit it to the work.
-
-Without those prerequisites the add-on is not sold, and your team still receives the correction instructions. Work outside the list is scoped separately at €1,500 per day. Before it starts, I agree its completion deadline in business days from kickoff.
+Your team can implement the report, or a €499 correction add-on covers its complete fix list. The services page says when the add-on can be bought, which access it needs and how work outside the list is priced.
 
 [Implementation scope and access requirements](/services#implementation).
 
@@ -6648,17 +6639,17 @@ Corrected 2026-09-28. Named the monthly cadence and the continuous-monitoring ex
 
 ## Active security testing
 
-Active security testing is an add-on to an audit, priced by quote for each written scope. It starts only after you sign a written authorization and I have checked that you control every target. The testing and its report run with GLM 5.3 through Melious AI GmbH, as the legal page describes, and I approve the report before it is sent. A test does not certify that a system is safe. The [services page](/services#active-security-testing) states the full conditions, including the retest. One MCP server can also be tested without an audit, in the [MCP server security test](/services#mcp-server-security-test).
+Active security testing is an add-on to an audit, priced by quote for each written scope. The [services page](/services#active-security-testing) states the conditions, including the written authorization and the retest. One MCP server can also be tested without an audit, in the [MCP server security test](/services#mcp-server-security-test).
 
 ## Tell me what you want to understand
 
-Send the URLs of up to two targets and your question to [info@turva.dev](mailto:info@turva.dev). I send a first reply by email within one business day. The audit price is fixed at €4,300 plus VAT and covers up to two targets.
+Send the URLs of up to two targets and your question to [info@turva.dev](mailto:info@turva.dev). I send a first reply by email within one business day.
 
 We work in writing, with no calls or meetings.
 
 [Request an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
 
-All prices exclude VAT. Finnish customers pay 25,5%. Business customers in another EU member state with a valid VAT ID pay by reverse charge. Customers outside the EU pay no Finnish VAT, because the place of supply is outside Finland.
+All prices exclude VAT. The VAT rules are on the [services page](/services).
 `,
 
   "/company": `# Work directly with Erik Rekola
@@ -6682,15 +6673,15 @@ I took a career break from 2021 to early 2026 because of an accident in which I 
 
 A product page can look clear to a person while giving an automated client incomplete or conflicting information.
 
-I check what the client can reach, what it receives and what needs correcting. I also record what selected AI assistants say, and I keep those answers apart from the technical results.
+Besides the technical checks, I record what selected AI assistants say, and I keep those answers apart from the technical results.
 
 ## How we work
 
 Since I cannot speak, there are no calls or meetings. I work remotely and in writing, and I do not take calendar bookings or on-site engagements.
 
-turva.dev is one person. If I fall ill or am otherwise unable to work, delivery moves. You can then cancel the part not yet delivered, and anything you paid for that part is refunded in full.
+turva.dev is one person. If I fall ill or am otherwise unable to work, delivery moves. The [continuity terms](/legal#continuity) say what you can cancel and what is refunded.
 
-The audit uses public information by default and does not require production credentials. A test account is used only when you name it in writing and the written scope states what it allows. We agree implementation access separately and limit it to the task. For active security testing and the MCP server security test, you provide the test accounts and name them in the signed authorization.
+Access terms are on the [audit page](/agent-readiness-audit) and under [confidentiality in the legal terms](/legal#confidentiality).
 
 ## Business details
 
@@ -6707,13 +6698,11 @@ The audit uses public information by default and does not require production cre
 
 ## Invoicing
 
-Payment is due within fourteen days of the invoice date unless we agree otherwise in writing.
-
-VAT is added according to Finnish law. Reverse charge applies to business customers in another EU member state with a valid VAT ID. Customers outside the EU are invoiced without Finnish VAT, because the place of supply is outside Finland. turva.dev's own VAT ID is FI36002817.
+Payment terms are in the [engagement terms](/legal#payment), and the VAT rules are on the [services page](/services). turva.dev's own VAT ID is FI36002817.
 
 ## Tell me about your project
 
-Send the URL and your question to [info@turva.dev](mailto:info@turva.dev). I send a first reply by email within one business day. You can also use the [contact page](/contact).
+Send the URL and your question to [info@turva.dev](mailto:info@turva.dev). You can also use the [contact page](/contact).
 
 [Discuss a project](/contact)
 `,
@@ -6765,9 +6754,7 @@ Each button above opens a draft in your email app. You can edit it before sendin
 - **Signal:** [@turva.19](https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK)
 - **LinkedIn:** [Erik Rekola](https://www.linkedin.com/in/erikrekola/)
 
-Signal works for short questions. Send longer documents by email. You can open Signal directly or use the QR code.
-
-Signal encrypts messages end to end, and scanning the code opens my contact.
+Signal works for short questions and encrypts messages end to end. Send longer documents by email. You can open Signal directly or scan the QR code, which opens my contact.
 
 [![Signal QR code for the username turva.19. Scan it with a phone to start a Signal chat.](/signal-qr.png)](https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK) @turva.19
 
@@ -6781,21 +6768,17 @@ You can write in English or Finnish. Reports are in English unless we agree on F
 
 ## Confidential material
 
-I sign your own NDA as it stands, at no charge, before material is shared.
-
-The audit does not require production credentials. We agree access for purchased implementation separately and limit it to the work. For active security testing and the MCP server security test, test accounts come from you and are named in the signed authorization.
+The NDA and the access terms are on the [audit page](/agent-readiness-audit) and under [confidentiality in the legal terms](/legal#confidentiality).
 
 ## Optional encrypted email
 
 You can send OpenPGP-encrypted email to [erik@turva.dev](mailto:erik@turva.dev). Encryption is optional, and an ordinary message receives the same reply time.
 
-The version 4 key is at https://turva.dev/pgp-key.asc. It is also published through Web Key Directory, so a client that supports WKD can look it up from the address alone. The version 6 key is at https://turva.dev/pgp-key-v6.asc and is not in Web Key Directory.
+Two keys are published for the same address. The first is an OpenPGP version 4 key, Ed25519 for signatures with a Curve25519 encryption subkey. It is at https://turva.dev/pgp-key.asc. It is also published through Web Key Directory, so a client that supports WKD can look it up from the address alone.
 
-Two keys are published for the same address. The first is an OpenPGP version 4 key, Ed25519 for signatures with a Curve25519 encryption subkey. The second is an OpenPGP version 6 key, ML-DSA-65+Ed25519 for signatures with an ML-KEM-768+X25519 encryption subkey, the post-quantum pair that carries the encryption. It is for clients that read OpenPGP version 6.
+The second is an OpenPGP version 6 key, ML-DSA-65+Ed25519 for signatures with an ML-KEM-768+X25519 encryption subkey, the post-quantum pair that carries the encryption. It is for clients that read OpenPGP version 6. It is at https://turva.dev/pgp-key-v6.asc and is not in Web Key Directory.
 
-Whether a client can use either key depends on whether it reads that key version and those algorithms. Version 6 support alone does not settle it for the second key, because the post-quantum algorithms are a separate extension to the format.
-
-I have not tested any particular mail client against these keys. GnuPG 2.4.9 imported the version 4 key from /pgp-key.asc and refused the version 6 key. That tested the command-line tool, not a mail client.
+Whether a client can use either key depends on whether it reads that key version and those algorithms. Version 6 support alone does not settle it for the second key, because the post-quantum algorithms are a separate extension to the format. I have not tested any particular mail client against these keys. GnuPG 2.4.9 imported the version 4 key from /pgp-key.asc and refused the version 6 key. That tested the command-line tool, not a mail client.
 
 Fingerprint of the version 4 Ed25519 key:
 
@@ -7082,7 +7065,7 @@ Version 0.3 fixes a small set of things and leaves the rest open. It fixes the s
 
 Version 0.2 had added optional provenance and trust keys, among them sources, generated, verified, status and stale_after. It retired two version 0.1 surfaces, since the concept timestamp became generated.at and the body citations list became sources in the frontmatter.
 
-Version 0.3 followed in November 2026. It makes the version 0.2 text more precise and adds three optional capabilities: a superseded_by key for deprecated concepts, title, description and license metadata in the root index.md, and rules for extension keys. It also makes two breaking changes. A path field without a leading slash now resolves from the directory of its own file, and only current verification events count toward a concept's trust tier. The specification's section on changes from version 0.2 lists both, with fallbacks.
+Version 0.3 makes the version 0.2 text more precise and adds three optional capabilities: a superseded_by key for deprecated concepts, title, description and license metadata in the root index.md, and rules for extension keys. It also makes two breaking changes. A path field without a leading slash now resolves from the directory of its own file, and only current verification events count toward a concept's trust tier. The specification's section on changes from version 0.2 lists both, with fallbacks.
 
 What version 0.3 does not fix is meaning. The format does not say what a metric concept must contain, or how two producers should agree on domain-specific field names. That is semantic interoperability, and version 0.3 leaves most of it to producers and to conventions outside the core specification. The announcement links use-case guides for pairing OKF with other standards, but these are not domain-specific field conventions.
 
@@ -7353,7 +7336,7 @@ Each scored check passes or fails. Rows the scanner's page marks optional, and c
 
 turva.dev applies the same standard to its own site. Measured by an independent scanner, turva.dev reaches 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-12-08. The scanner's public link opens its start page, where anyone can run a new check but which does not keep this result.
 
-turva.dev publishes [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-12-08.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. A second run a few seconds later returned the same result. The two checks that page leaves out of its default run, A2A Agent Card and AP2, appear in the file as neutral and do not count. Cloudflare runs the scanner and also hosts turva.dev.
+turva.dev publishes [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-12-08.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. Cloudflare runs the scanner and also hosts turva.dev. [Measure agent-readiness with evidence](/guides/measurement-led-agent-readiness) says what that run left out.
 
 The reading is one scan on one day against one named scanner, and does not stand in for manual review or for how an assistant answers a buyer's question. A rescan after a fix shows whether that fix passed. The audit a client receives runs the same three kinds of check against their site.
 
@@ -7602,7 +7585,7 @@ The file lists the operations a site exposes to agents. In the 0.1.0 schema each
 
 ## Example
 
-A minimal agents.json entry names an action, such as checking an order status, and points to the operation in an OpenAPI description that performs it. The endpoint, method and authentication scheme come from that description, and the file does not perform any authorization itself or replace the checks the endpoint runs when the call arrives.
+A minimal agents.json entry names an action, such as checking an order status, and points to the operation in an OpenAPI description that performs it. The endpoint, method and authentication scheme come from that description.
 
 ## Describing operations for AI clients
 
@@ -7610,7 +7593,7 @@ The [OpenAPI specification index](https://spec.openapis.org/oas/) lists version 
 
 For GPT Actions, OpenAI's [getting-started page](https://developers.openai.com/api/docs/actions/getting-started) says ChatGPT uses the schema names and descriptions to understand which API action should be called and which parameter should be used. The [production page](https://developers.openai.com/api/docs/actions/production) lists limits that are subject to change: 300 characters for each endpoint description or summary and 700 characters for each parameter description. It also says descriptions should not prescribe specific triggers.
 
-OpenAI's [retirement FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq) gives 11 December 2026 as the retirement date for custom GPTs, and 28 February 2027 for FedRAMP workspaces and affected Enterprise workspaces with a qualifying, approved deferral. It says custom actions do not transfer through the migration workflow and that rebuilding the connection may require a custom MCP server.
+OpenAI's [retirement FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq) set 11 December 2026 as the retirement date for custom GPTs, and 28 February 2027 for FedRAMP workspaces and affected Enterprise workspaces with a qualifying, approved deferral. It says custom actions do not transfer through the migration workflow and that rebuilding the connection may require a custom MCP server.
 
 For function calling, OpenAI's [guide](https://developers.openai.com/api/docs/guides/function-calling) asks for the purpose of each function and parameter, and notes that function definitions are billed as input tokens. Anthropic's [tool definition guide](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) suggests at least 3 to 4 sentences for each tool description.
 
@@ -7743,9 +7726,7 @@ Checkout is one stopping point, and a payment surface that the site verifies and
 
 Response headers describe formats, discovery links and request policy. Check both what a header declares and whether the server behaves accordingly.
 
-Response headers are the metadata a server sends with every page, and the right ones let an AI client work without parsing the full HTML. They are the cheapest place to make a site more legible to automated clients, because a client reads them before it reads the body.
-
-A client reads the status and headers first and decides what to do next from them. If the headers already say where the structured data is and what formats are available, the client can skip parsing a page built for human display.
+Response headers are the metadata a server sends with every page, and the right ones let an AI client work without parsing the full HTML. A client reads the status and headers first and decides what to do next from them, which makes them the cheapest place to make a site more legible to automated clients. If the headers already say where the structured data is and what formats are available, the client can skip parsing a page built for human display.
 
 ## Content type
 
@@ -7896,7 +7877,7 @@ Structured data describes a graph that an agent can use. Declared types such as 
 
 The cost of getting it wrong is silent. An agent may not report that it failed to parse a price, and it can act on a worse guess. Clean JSON-LD is a low-cost way to make a page legible.
 
-The opposite failure is data that parses and is wrong. A product page that publishes a price of 0 and an availability of InStock on every item is structurally valid. An agent that trusted it could offer a customer a free product that is in stock. An Organization node whose email field holds a first name still passes a syntax check.
+The opposite failure is data that parses and is wrong. A price of 0 on every item is structurally valid, and the example under Validation shows what an agent could then say. An Organization node whose email field holds a first name still passes a syntax check.
 
 Wrong data is worse than missing data, because missing data can make an agent guess and wrong data can make it confident. The check is the one a buyer would make: read the JSON-LD next to the page and ask whether the two say the same thing. Where a source system feeds the page, ask whether the JSON-LD also agrees with that source.
 
@@ -7912,7 +7893,7 @@ Semantic correctness asks whether the values in that valid structure match the p
 
 AI source selection asks whether an assistant picks this page as the source for an answer at all. That depends on the assistant, the query and the moment, and neither syntax nor semantic correctness settles it on its own.
 
-The fictional example in the [sample audit report, finding F1](/samples/audit-report#f1) illustrates the gap. A price of 0 passes every JSON and schema.org syntax check, although Google requires a price above zero for merchant listings. An invented assistant answer then calls the whole catalog free. The example is made up for illustration and is not evidence of how any assistant behaves.
+The fictional example in the [sample audit report, finding F1](/samples/audit-report#f1) illustrates the gap. A price of 0 with an availability of InStock on every item passes every JSON and schema.org syntax check, although Google requires a price above zero for merchant listings. An invented assistant answer then calls the whole catalog free. The example is made up for illustration and is not evidence of how any assistant behaves.
 
 ## Limits
 
@@ -7975,7 +7956,7 @@ An API catalog at a well-known path, defined by RFC 9727, lets a client enumerat
 
 A server card is not yet settled the way the three above are. The isitagentready.com scanner asks for the card at /.well-known/mcp/server-card.json.
 
-The Server Card extension specification, accepted in October 2026 as SEP-2127 although its repository is still labeled experimental, instead recommends the MCP endpoint URL followed by /server-card. It expects a client to follow the URL a site's own catalog gives rather than assume a fixed well-known path. Treat the MCP card path as a convention, not as a ratified standard on the same footing as RFC 9727 or OAuth discovery.
+The Server Card extension specification, accepted in October 2026 as SEP-2127 although its repository is still labeled experimental, instead recommends the MCP endpoint URL followed by /server-card. Treat the MCP card path as a convention, not as a ratified standard on the same footing as RFC 9727 or OAuth discovery. [MCP server cards and discovery](/guides/mcp-server-card) covers both locations.
 
 ## Where skills discovery stands
 
@@ -8037,7 +8018,7 @@ The specification appeared in 2026 and is licensed under Apache 2.0. It builds o
 
 A site advertises its agentic resources by serving a static JSON manifest under /.well-known. ARD v0.91, published 26 August 2026, names the file /.well-known/ard.json and the link relation ard, and says a conformant client MUST read that path. The predecessor path /.well-known/ai-catalog.json and the relation ai-catalog are ones a client MAY also consult.
 
-ARD calls that path the predecessor, while the AI Catalog specification, now a release candidate for v1.0, still defines /.well-known/ai-catalog.json as its own discovery path. A site that serves only the old path may therefore not be found by a client that follows the current revision.
+The AI Catalog specification, now a release candidate for v1.0, still defines /.well-known/ai-catalog.json as its own discovery path, so a site that serves only the old path may not be found by a client that follows the current revision.
 
 The current specification defines the manifest as a JSON document holding an entries array. Other top-level members, such as the specVersion and host fields the AI Catalog specification still carries, are transport-defined and ignored by ARD. Each entry describes one resource, such as an MCP server, an A2A agent, an API or a skill set, with a stable identifier, a display name, a type and a url or inline data.
 
@@ -8101,7 +8082,7 @@ Authentication identifies a client. Authorization determines what it may access 
 
 A client can authenticate successfully and still be authorized for nothing beyond a read-only scope. It is authorization, not authentication, that turns a read-only client into one that can act on a person's behalf.
 
-The pattern follows existing standards. OAuth discovery at a well-known path tells an agent where to request access and, when the metadata lists them, what scopes exist. An authorization server and a protected resource description let the agent ask for a token limited to one permission rather than a blanket login.
+The pattern follows existing standards. OAuth discovery at a well-known path tells an agent where to request access and, when the metadata lists them, what scopes exist.
 
 When a site also advertises an agent registration flow, an agent can register and claim access on a user's behalf without someone provisioning credentials by hand. None of this removes the case for a person confirming a specific high-stakes action at the point it happens. A service can require that confirmation on top of scoped auth without contradicting either.
 
@@ -8125,7 +8106,7 @@ The OAuth metadata documents define the machine-readable discovery. They can poi
 
 Scoped, discoverable auth keeps trust and blast radius small. A site that lets an agent act for a user or read private data without it tends to stay closed to agents. Or it pushes them toward workarounds such as shared passwords or driving a signed-in browser session. Public read-only data can be offered without auth, which is how the turva.dev MCP server answers.
 
-Proper discovery lets an agent request the least access it needs, and lets the site grant capability without handing over a password the agent should never see. Together with OAuth discovery it answers the agent's first question about any action, which is how to get permission to do it safely.
+Proper discovery lets an agent request the least access it needs, and lets the site grant capability without handing over a password the agent should never see.
 
 turva.dev publishes OAuth discovery, a protected resource description and an agent registration entry point. The audit never requests production credentials, and access for purchased implementation is agreed separately and limited to the work. For an audit of a site's authentication surface, contact info@turva.dev.
 
@@ -8297,11 +8278,11 @@ No. Serving a Markdown version of the page on request also works, and it skips r
 
 Sitemaps describe published URLs, while robots.txt communicates crawler rules. Neither file guarantees retrieval or replaces access control.
 
-robots.txt (1994) and sitemaps (2005) still shape whether an agent is welcomed in and what it can find. A well-behaved agent reads robots.txt to learn the rules. Some read the sitemap to find URLs, though RFC 9309 lists the sitemap directive as one a crawler may read rather than one it must. Not every client does either.
+robots.txt (1994) and sitemaps (2005) still shape whether an agent is welcomed in and what it can find. A well-behaved agent reads robots.txt to learn the rules. Some read the sitemap to find URLs, though RFC 9309 lists the sitemap directive as one a crawler may read rather than one it must.
 
 ## Crawl preferences
 
-robots.txt can name AI crawlers explicitly, so a site states whether it welcomes GPTBot and similar clients rather than leaving them to guess. A Content-Signal directive can go further and declare how content may be used, separating ordinary search from AI input and training. It is a stated preference, not an enforcement mechanism, and the Content Signals documentation says some automated systems may ignore it.
+robots.txt can name AI crawlers explicitly, so a site states whether it welcomes GPTBot and similar clients rather than leaving them to guess. A Content-Signal directive declares how content may be used, separating ordinary search from AI input and training. It is a stated preference, not an enforcement mechanism, and the Content Signals documentation says some automated systems may ignore it.
 
 OpenAI uses OAI-SearchBot for search and GPTBot for training, so blocking one does not block the other. Blocking OAI-SearchBot keeps a site out of ChatGPT search answers, though it can still appear as a navigational link.
 
@@ -8327,7 +8308,7 @@ TDMRep is a different mechanism: it reserves text and data mining rights with \`
 
 A robots.txt that blocks an AI crawler by accident stops a compliant crawler from fetching those pages. A stale sitemap hides new pages from an agent that relies on it alone. Even when the sitemap has not caught up, a page can still be found through an ordinary link. Both files are small and quick to review, so a turva readiness review checks them first.
 
-In [a scan of 567 company sites](/blog/website-agent-readiness-567-sites) finished in September 2026, robots.txt and the sitemap were the two most frequent first-fix subjects among the 74 sites that read Level 0. They came up in 45 and 38 of 68 notes, and 29 named both. These were usually what looked like a robots.txt that the CMS shipped by default and a sitemap that was missing or never announced in it.
+In [a scan of 567 company sites](/blog/website-agent-readiness-567-sites) finished in September 2026, robots.txt and the sitemap were the two most frequent first-fix subjects among the 74 sites that read Level 0. They came up in 45 and 38 of 68 notes, and 29 named both. The study did not record which CMS each site runs, so I read these as a robots.txt the CMS shipped by default and a sitemap missing or never announced in it.
 
 turva.dev declares AI bot rules and Content Signals in robots.txt and keeps a complete sitemap. For an audit of a site's robots.txt, Content Signals and sitemap, contact info@turva.dev.
 
@@ -8379,11 +8360,9 @@ Content negotiation lets a client ask for the markdown form directly. A client s
 
 ## Direct markdown URLs
 
-The llms.txt proposal gives the markdown form its own address. Its first version appended .md to the full page URL, so page.html became page.html.md and a directory-style URL took an index form. Version 2, from August 2026, also allows replacing the .html suffix, as in page.md.
+The llms.txt proposal gives the markdown form its own address. Its first version appended .md to the full page URL, so page.html became page.html.md and a directory-style URL took an index form. Version 2, from August 2026, also allows replacing the .html suffix, as in page.md, and names a link relation of type alternate for text/markdown that the page can carry. A client that never sends an Accept header can then find the address by reading the page's own links. [llms.txt explained](/guides/llms-txt) covers both versions.
 
-That version names a link relation of type alternate for text/markdown that the page can carry. A client that never sends an Accept header can then find the address by reading the page's own links.
-
-A site can also publish llms-full.txt, a single file that bundles its content, or a defined section of it, as text. That lets a client read it in one request instead of fetching many pages. On Mintlify, a recognized agent can also get markdown at the regular URL without an Accept header.
+A site can also publish llms-full.txt, a single file that bundles its content as text, as that guide describes. On Mintlify, a recognized agent can also get markdown at the regular URL without an Accept header.
 
 ## Content parity
 
@@ -8438,7 +8417,7 @@ Of the 567 sites, 485 read Level 1 of 5 and 74 read Level 0. Eight read above Le
 
 ## Rendering
 
-A site that builds its content with client-side JavaScript, without server rendering or prerendering, returns an empty shell to any agent that does not run a browser. For those clients, the content never arrives in the first response. It is a gap worth checking early, because such a client needs another representation when the first response lacks the content.
+A site that builds its content with client-side JavaScript, without server rendering or prerendering, returns an empty shell to any agent that does not run a browser, so the content never arrives in the first response. That makes it a gap worth checking early. [When AI clients cannot read rendered pages](/guides/prerendering-for-agents) explains the mechanism and the options.
 
 ## Discovery
 
@@ -8513,7 +8492,7 @@ A technical scan against an independent scanner's current rule set gives the pas
 
 Ask a provider which of the three it actually runs.
 
-Apart from any audit, the site owner can open the platforms' own reports: AI Performance in Bing Webmaster Tools and the generative AI performance report in Google Search Console. Each counts how the site's pages appear on the AI surfaces its platform names, and on no others.
+Apart from any audit, the site owner can open the platforms' own reports: AI Performance in Bing Webmaster Tools and the generative AI performance report in Google Search Console.
 
 ## Deliverables
 
@@ -9521,7 +9500,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.290.3",
+    "version": "3.291.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9843,7 +9822,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.290.3",
+  "version": "3.291.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"

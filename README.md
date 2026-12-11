@@ -25,7 +25,7 @@ There is no build step. Wrangler bundles `src/worker.ts` when you run or deploy 
 
 The repository root holds the docs, `tools/` and `SECURITY.md`. The Worker project is the nested folder `turva-worker/`, with `src/worker.ts`, `test/`, `wrangler.jsonc` and `public/`.
 
-The routes `/nav.js`, `/blog-filter.js` and `/markdown-parity-check.js` serve JavaScript on purpose. Those browser scripts are kept as strings inside `src/worker.ts` and served from the Worker under `script-src 'self'`. They therefore need no inline script and no change to the content security policy. The third one only adds the busy state, the example button and the copy and save of the JSON report to the hosted Markdown parity check. The form works without it.
+The routes `/nav.js`, `/blog-filter.js` and `/markdown-parity-check.js` serve JavaScript on purpose. Those browser scripts are kept as strings inside `src/worker.ts` and served from the Worker under `script-src 'self'`. They therefore need no inline script and no change to the content security policy.
 
 ## Develop
 
@@ -77,7 +77,7 @@ npx --yes turva-llms-txt-validator example.com --json
 npx --yes markdown-parity-check --url https://example.com/page --format json
 ```
 
-The comparison requests both formats from the same URL. Add `--markdown-url https://example.com/page.md` if your Markdown has a separate address. See the [validator](https://github.com/turva-dev/llms-txt-validator) and [parity checker](https://github.com/turva-dev/markdown-parity-check) READMEs for exit codes and limits.
+The comparison requests both formats from the same URL. See the [validator](https://github.com/turva-dev/llms-txt-validator) and [parity checker](https://github.com/turva-dev/markdown-parity-check) READMEs for exit codes and limits.
 
 This Worker also hosts both checks in the browser. The [llms.txt validator](https://turva.dev/llms-txt-validator) accepts any public domain. The [Markdown parity check](https://turva.dev/markdown-parity-check) checks turva.dev's own published pages only, so use the command above for another site.
 
@@ -109,34 +109,13 @@ Three mechanisms let someone outside turva.dev check a claim against evidence in
 
 The page states the turva.dev limit in its introduction and again in the address field's own hint, so a reader sees it before typing an address. The Fill in an example button writes turva.dev's tools page into the Page URL field and resets the other options. The Check parity button is the separate step that runs the comparison.
 
-That example returned a fail on 2026-09-11, described in [HTML and Markdown can disagree](https://turva.dev/blog/html-and-markdown-can-disagree). In that run the Related heading and its four links were in the Markdown and not in the HTML. The same four targets were links inside the HTML page's tool cards. The mismatch was fixed, and on 2026-09-29 the example returned a pass with markdown-parity-check 0.2.17. It matched 26 of 26 HTML and Markdown blocks, with 0 errors, 0 warnings and 0 infos. The current pin is in package.json.
+That example returned a fail on 2026-09-11, described in [HTML and Markdown can disagree](https://turva.dev/blog/html-and-markdown-can-disagree). The mismatch was fixed, and on 2026-09-29 the example returned a pass with markdown-parity-check 0.2.17. It matched 26 of 26 HTML and Markdown blocks, with 0 errors, 0 warnings and 0 infos.
 
-The pinned release can be older than the latest npm release, and the report's `toolVersion` field names the one that ran. A newer package reaches the hosted page only through a site release.
+A newer release of the package reaches the hosted page only through a site release.
 
 ## Endpoints
 
-| Path | Purpose |
-| --- | --- |
-| `/` and public page routes | HTML rendered by the Worker |
-| `/index.md`, `/<page>.md` | Direct Markdown representations |
-| `/llms.txt`, `/llms-full.txt` | Site guide and consolidated text |
-| `/robots.txt`, `/sitemap.xml` | Crawler directives and URL inventory |
-| `/.well-known/search?q={query}` | Keyword search over the site's own pages, answered as Markdown (Search for Agents) |
-| `/.well-known/poppy.json` | Poppy discovery document (Personal Agent Protocol 0.1), website only: protocol version, organization and an empty web object |
-| `/openapi.json`, `/api/v1` | API description and endpoint index |
-| `/.well-known/*` | Agent, API, authentication and commerce discovery |
-| `/.well-known/mcp/server-card.json` | Discovery card for the separate MCP server |
-| `/.well-known/signatures.json`, `/.well-known/jwks.json` | Detached signatures and public verification keys |
-| `/api`, `/x402`, `/api/agent/*` | Payment-required responses and quote-on-request service routes |
-| `/llms-txt-validator` | Structure checker with HTML and JSON responses |
-| `/markdown-parity-check` | HTML and Markdown comparison of this site's pages, as a form and a JSON POST |
-| `/markdown-parity-check.js` | Busy state, example button and the copy and save of the JSON report for the parity check. The form works without it |
-| `/agent-readiness-audit` | Product page, with the service comparison at `/services` |
-| `/samples/audit-report` | Sample report using an invented site |
-| `/blog-filter.js` | Search and kind filter for the blog index. Every post remains listed without it |
-| `/nav.js` | Closes the mobile menu on Escape and when focus leaves it. The menu works without it |
-
-See [docs/endpoints.md](docs/endpoints.md) for the other endpoints, including A2A, checkout, OAuth and the OpenPGP key.
+The Worker serves the page routes with their Markdown twins, the discovery documents for agents and APIs, the signed manifests and their keys, the payment-required routes, the two hosted checks and the small scripts those pages use. [docs/endpoints.md](docs/endpoints.md) lists every public route with its purpose, including A2A, checkout, OAuth and the OpenPGP key.
 
 ## Scanner results
 
@@ -180,9 +159,9 @@ Requires Node.js, npm and a Cloudflare account. Wrangler is a development depend
 3. Use your own `RATE_LIMITER`, `PARITY_LIMITER`, `VALIDATOR_LIMITER`, `VALIDATOR_HOST_LIMITER` and `BRIEFIT` bindings. The Markdown parity check and the hosted llms.txt validator fail closed: they answer 503 when their limiter bindings (`PARITY_LIMITER`, or `VALIDATOR_LIMITER` and `VALIDATOR_HOST_LIMITER`) are missing. `BRIEFIT` is a KV namespace that stores separately managed client briefs, and those records are not included in this repository. Remove the corresponding functionality if your site does not need it.
 4. Replace the IndexNow key and scheduled submission configuration, or remove the scheduled task if you do not use it.
 5. Publish your own verification key and regenerate the detached signatures for your response bytes. This repository has no signing tool, because `tools/verify.mts` only checks signatures, so you need a script of your own to create them. Modified manifests need new signatures. Keep the private signing key outside the repository and publish only the public key and signatures.
-6. The hosted llms.txt validator signs the requests it sends with Web Bot Auth. Set the Worker secret `WBA_SIGNING_KEY` to your own Ed25519 private key, as a JWK in JSON. `WBA_AGENT_URL` and `WBA_PUBLIC_JWK` in [the Worker source](turva-worker/src/worker.ts) name turva.dev, so replace both. Without a usable key the validator sends unsigned requests, and the key directory route answers 503.
+6. The hosted llms.txt validator signs the requests it sends with Web Bot Auth. Set the Worker secret `WBA_SIGNING_KEY`, the only one this Worker uses, to your own Ed25519 private key, as a JWK in JSON. `WBA_AGENT_URL` and `WBA_PUBLIC_JWK` in [the Worker source](turva-worker/src/worker.ts) name turva.dev, so replace both. Without a usable key the validator sends unsigned requests, and the key directory route answers 503.
 
-The manifest signatures need no runtime secret. They are prepared ahead of deployment and stored with the public content. The validator's signing key is the only Worker secret, and it is optional. You still need your own Cloudflare bindings and deployment credentials.
+The manifest signatures need no runtime secret. They are prepared ahead of deployment and stored with the public content. The signing key of the validator is optional. You still need your own Cloudflare bindings and deployment credentials.
 
 After adapting the configuration and passing the checks under Develop, run from the repository root:
 
@@ -193,9 +172,7 @@ npm --prefix turva-worker run deploy
 
 ## From JavaScript to TypeScript
 
-Until 20 October 2026 the Worker was one JavaScript file, `src/worker.js`, with 15 798 lines. That day it was renamed to `src/worker.ts` as a byte-identical copy, in site release 3.211.2. Types were then added in steps until `tsc` passed with `strict` on 21 October 2026, in site release 3.211.3. The tests and `tools/verify.mts` moved to TypeScript in the same work. `tools/verify.mts` now fails if a JavaScript file appears in the repository.
-
-Renaming alone did not change what the site serves. Wrangler bundled the TypeScript source to the same bytes as the JavaScript source apart from one header comment line, so the signed manifests kept their signatures. Before the move, a strict type check of the JavaScript reported 644 errors. Typing the hosted llms.txt validator found two inputs on which it could leave `undefined` in a check's detail. A real fetch never produces them. Release 3.211.3 fixed both.
+The Worker, its tests and `tools/verify.mts` are TypeScript, and `tools/verify.mts` fails if a JavaScript file appears in the repository. The dated history of the move is in [docs/history.md](docs/history.md).
 
 ## Guides and contact
 
