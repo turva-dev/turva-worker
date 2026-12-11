@@ -176,9 +176,28 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // 2026-12-11: the pin moved from 0.2.59 to 0.2.61 (Tek-990 K10): 0.2.60 takes css-what 8.1.0 and 0.2.61 bounds the
 // heap and the nesting depth of the comparison after the outside security audit of 2026-12-10. Every page of the site
 // still passes its own check with no finding (test/markdown-parity.test.ts).
-test("pin 0.2.61: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.61");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.61");
+// 2026-12-11: the pin moved from 0.2.61 to 0.2.62: 0.2.62 closes the stray end tag cases in comments, attributes and
+// foreign content, reports a deep nesting under a hidden element as a depth error, and shows a relative link against an
+// absolute target on another host as LINK_TARGET_CHANGED without --strict. Every page of the site still passes its own
+// check with no finding (test/markdown-parity.test.ts).
+test("pin 0.2.62: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.62");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.62");
+});
+
+// 0.2.62: a stray end tag inside a comment of a raw HTML block of the Markdown no longer cuts the comment short. Up to
+// 0.2.61 the comment never ended, the paragraph after it was left out of the Markdown side and the route answered
+// BLOCK_MISSING with a failing result; 0.2.62 compares the block as the page does and only notes the parsed raw HTML.
+test("pin 0.2.62: a stray end tag inside a comment of a raw HTML block does not hide the content after it, through the route", async () => {
+  const htmlBody = `<main><h1>Tools</h1><p>Read the guide.</p><p>Second paragraph with words that matter.</p></main>`;
+  const markdown = `# Tools\n\nRead the guide.\n\n<div>\n<!-- </body x -->\n<p>Second paragraph with words that matter.</p>\n</div>\n`;
+  const r = await viaRoute(htmlBody, markdown, { url: PAGE }, "json");
+  assert.equal(r.status, 200);
+  const report = JSON.parse(r.text);
+  const codes = report.findings.map((f: { code: string }) => f.code);
+  assert.ok(!codes.includes("BLOCK_MISSING"), JSON.stringify(codes));
+  assert.ok(!codes.includes("MARKDOWN_RAW_HTML_SKIPPED"), JSON.stringify(codes));
+  assert.equal(report.summary.result, "pass", JSON.stringify(codes));
 });
 
 // markdown-parity-check 0.2.43 reads the text of a report like a link target, so an address with a backslash domain in a

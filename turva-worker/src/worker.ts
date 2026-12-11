@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.290.3 - hosted Markdown parity check moves to markdown-parity-check 0.2.62: a stray end tag in a comment or an attribute of a raw HTML block no longer hides the content after it, deep nesting under a hidden element stops the run with the depth error, and a relative link against an absolute target on another host is LINK_TARGET_CHANGED without strict (no page text changed)
 // turva.dev worker v3.290.2 - hosted validator: the two discovery rows name the right reason when the home page redirects to a Location that does not parse or to an address the validator does not follow (wording only, no status or summary changed)
 // turva.dev worker v3.290.1 - legal page condensed for readability, no term, right, condition, date or party changed, and the MCP mirror of the legal page in turva-mcp 1.15.27
 // turva.dev worker v3.290.0 - workspace audit batch E4 (Tek-990): 16 page twins condensed for the readability gate with the independent check's restorations, the UCP discovery profile moves to version and spec 2026-08-25, the 567-sites post names the scan_site tool for its 24-check count with a Corrected 2026-12-11 note, two dated notes in the everyone-has-the-same-models post are put in date order, the dead helper balancedDestination leaves the validator mirror, and the hosted Markdown parity check pins markdown-parity-check 0.2.61; the MCP server card moves to turva-mcp 1.15.26 (an unreachable site is reported as unreachable, not as a timeout)
@@ -9520,7 +9521,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.290.2",
+    "version": "3.290.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9842,7 +9843,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.290.2",
+  "version": "3.290.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
