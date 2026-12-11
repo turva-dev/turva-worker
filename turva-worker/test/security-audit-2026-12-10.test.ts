@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { stripTypes } from "../test-support/strip-types.ts";
 import { run, errorReport, renderJson, redactReport, RunError, maskUrl } from "markdown-parity-check";
 import { parse as cssWhatParse } from "css-what";
+import { assertLinear } from "../test-support/growth.ts";
 
 // Fixes from the Antigravity run of Cloudflare's security-audit skill on turva-worker (2026-12-10).
 // K1, finding F-a7256a373d: the block reader's Step 1 measured the remaining indent again for every open container, so
@@ -40,48 +41,7 @@ const T = "\t";
 function validate(text: string): Check[] {
   return W.validateLlmsTxt({ status: 200, contentType: "text/plain", text, bytes: Buffer.byteLength(text), truncated: false });
 }
-// The growth check of the package (test/growth.ts), carried inline because every file under test/ is run as a test
-// file: two inputs of one shape, timed by their fastest runs, the ratio held under sizes ** 1.5. A new timing test
-// measures a ratio and never a limit in milliseconds, because a fixed limit failed on the slower CI runners
-// (mds/gotchas.md 2026-12-02 in the workspace).
-type Work = (input: string) => unknown;
-
-async function timeIt(work: Work, input: string, reps: number): Promise<number> {
-  const started = performance.now();
-  for (let i = 0; i < reps; i++) {
-    const out = work(input);
-    if (out instanceof Promise) await out;
-  }
-  return performance.now() - started;
-}
-
-const growthLimit = (sizes: number): number => sizes ** 1.5;
-
-async function growthRatio(work: Work, small: string, large: string, limit: number = Infinity): Promise<{ ratio: number; rounds: number }> {
-  await timeIt(work, large, 1);
-  await timeIt(work, small, 1);
-  let reps = 1;
-  while (reps < 4096 && (await timeIt(work, small, reps)) < 1) reps *= 2;
-  const begun = performance.now();
-  let minSmall = Infinity;
-  let minLarge = Infinity;
-  let rounds = 0;
-  for (;;) {
-    minSmall = Math.min(minSmall, await timeIt(work, small, reps));
-    minLarge = Math.min(minLarge, await timeIt(work, large, reps));
-    rounds++;
-    const ratio = minLarge / minSmall;
-    if (rounds >= 9 && ratio < limit) return { ratio, rounds };
-    if (rounds >= 60 || (rounds >= 9 && performance.now() - begun > 4000)) return { ratio, rounds };
-  }
-}
-
-async function assertLinear(label: string, work: Work, small: string, large: string, explicitLimit?: number): Promise<void> {
-  const sizes = large.length / small.length;
-  const limit = explicitLimit ?? growthLimit(sizes);
-  const g = await growthRatio(work, small, large, limit);
-  assert.ok(g.ratio < limit, label + ": " + sizes.toFixed(1) + "x the input took " + g.ratio.toFixed(1) + "x as long after " + g.rounds + " rounds, limit " + limit.toFixed(1));
-}
+// The growth check (a ratio, never a limit in milliseconds) lives in test-support/growth.ts.
 
 // The three shapes of the audit and its check, from 8 000 to 64 000 nested items, the largest of which fits the
 // validator's fetch limit of 262 144 bytes. On the old code the first took about 15 s at 64 000 items (two passes of

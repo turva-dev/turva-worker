@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import worker, { findLinkRelations, renderInline, markdownToHtml } from "../src/worker.ts";
 import { validatorEnv } from "../test-support/validator-env.ts";
 import { stripTypes } from "../test-support/strip-types.ts";
+import { assertLinear } from "../test-support/growth.ts";
 
 // Repairs after a security read of the public repositories (2026-11-14). The hosted parity check refuses a
 // selector with more than one general-sibling combinator before css-select runs it. The hosted llms.txt validator
@@ -14,44 +15,7 @@ import { stripTypes } from "../test-support/strip-types.ts";
 // The content security policy lets images and connections reach only the site, and a test walks every page to prove
 // that nothing needs more.
 
-// Growth check, the same method as test/validator-tek730.test.ts (inline here because every file in
-// test/ is run as a test file). Two inputs of one shape are timed, the larger about four times the
-// smaller, the fastest of several rounds counts, and the limit sits on the log scale half way between a
-// linear scan (4x) and a quadratic one (16x): sizes ** 1.5. A fixed limit in milliseconds would fail on a
-// slow runner and let a slow but quadratic scan through.
-async function timeIt(work: (input: string) => unknown, input: string, reps: number): Promise<number> {
-  const started = performance.now();
-  for (let i = 0; i < reps; i++) {
-    const out = work(input);
-    if (out instanceof Promise) await out;
-  }
-  return performance.now() - started;
-}
-const growthLimit = (sizes: number): number => sizes ** 1.5;
-async function growthRatio(work: (input: string) => unknown, small: string, large: string, limit: number = Infinity): Promise<{ ratio: number; rounds: number }> {
-  await timeIt(work, large, 1);
-  await timeIt(work, small, 1);
-  let reps = 1;
-  while (reps < 4096 && (await timeIt(work, small, reps)) < 1) reps *= 2;
-  const begun = performance.now();
-  let minSmall = Infinity;
-  let minLarge = Infinity;
-  let rounds = 0;
-  for (;;) {
-    minSmall = Math.min(minSmall, await timeIt(work, small, reps));
-    minLarge = Math.min(minLarge, await timeIt(work, large, reps));
-    rounds++;
-    const ratio = minLarge / minSmall;
-    if (rounds >= 9 && ratio < limit) return { ratio, rounds };
-    if (rounds >= 60 || (rounds >= 9 && performance.now() - begun > 4000)) return { ratio, rounds };
-  }
-}
-async function assertLinear(label: string, work: (input: string) => unknown, small: string, large: string): Promise<void> {
-  const sizes = large.length / small.length;
-  const limit = growthLimit(sizes);
-  const g = await growthRatio(work, small, large, limit);
-  assert.ok(g.ratio < limit, label + ": " + sizes.toFixed(1) + "x the input took " + g.ratio.toFixed(1) + "x as long after " + g.rounds + " rounds, limit " + limit.toFixed(1));
-}
+// The growth check (a ratio, never a limit in milliseconds) lives in test-support/growth.ts.
 
 // ---- the hosted parity check refuses a selector with too many ~ combinators ----
 

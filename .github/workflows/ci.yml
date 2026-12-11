@@ -28,7 +28,7 @@ jobs:
           # npm ci runs dependency install scripts, and nothing later in the job pushes, so
           # the read-only token has no reason to stay in .git/config.
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
       # Since v3.154.0 src/worker.ts imports markdown-parity-check for the hosted parity check,
@@ -57,7 +57,7 @@ jobs:
           # npm ci runs dependency install scripts, and nothing later in the job pushes, so
           # the read-only token has no reason to stay in .git/config.
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - run: npm ci --ignore-scripts

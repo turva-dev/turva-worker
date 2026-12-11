@@ -608,6 +608,27 @@ check(COMMERCE_SUFFIX.trim().length > 0 && /\boptional\b/i.test(COMMERCE_SUFFIX)
   const evJson = evFiles.filter((p) => p.endsWith('.json'));
   check(notRun.length > 0 && optional.length > 0 && evJson.length > 0,
     `facts.json pageShape names the not-run and optional checks, and the sentences link an evidence JSON (notRun ${notRun.length}, optional ${optional.length}, json ${evJson.length})`);
+  // The scan date of the evidence file. The linked file name already carries facts.agentReadiness.measuredAt (checked above), but a
+  // file can be renamed or copied from an older scan without its content changing, so the date INSIDE the file (scannedAt) has to
+  // agree with the date in the name and with the measurement date. scannedAt is UTC and the name is the maintainer's local date
+  // (Europe/Helsinki; the 2026-11-25 file was scanned at 2026-11-24T22:20Z), so the UTC instant is converted to that zone first.
+  // Named limit: this reads only the isitagentready evidence file. The Internet.nl and Hardenize results are not stored as files
+  // in the repo, so their dates (facts.security.*) are compared with the prose, never read back from the services.
+  const scanDateProblem = (scannedAt: unknown, nameDate: string | undefined, measured: string): string | null => {
+    const t = typeof scannedAt === 'string' ? Date.parse(scannedAt) : NaN;
+    if (!Number.isFinite(t)) return `scannedAt is missing or not a date (saw ${JSON.stringify(scannedAt)})`;
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Helsinki', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+    if (!nameDate) return 'the file name carries no date';
+    if (day !== nameDate) return `scannedAt is ${day} (Europe/Helsinki), the file name says ${nameDate}`;
+    if (day !== measured) return `scannedAt is ${day}, facts.json agentReadiness.measuredAt says ${measured}`;
+    return null;
+  };
+  // Negative controls: each branch must fail on a planted input, and a UTC evening that is already the next local day must pass.
+  check(scanDateProblem('2026-12-07T10:00:00.000Z', '2026-12-08', '2026-12-08') !== null, 'evidence scan-date gate self-test: scannedAt a day before the measurement date is caught');
+  check(scanDateProblem('2026-12-08T10:00:00.000Z', '2026-12-07', '2026-12-08') !== null, 'evidence scan-date gate self-test: a file name that disagrees with scannedAt is caught');
+  check(scanDateProblem('2026-12-08T10:00:00.000Z', '2026-12-08', '2026-12-09') !== null, 'evidence scan-date gate self-test: a measurement date that disagrees with scannedAt is caught');
+  check(scanDateProblem(undefined, '2026-12-08', '2026-12-08') !== null && scanDateProblem('not a date', '2026-12-08', '2026-12-08') !== null, 'evidence scan-date gate self-test: a missing or unreadable scannedAt is caught');
+  check(scanDateProblem('2026-11-24T22:20:07.159Z', '2026-11-25', '2026-11-25') === null, 'evidence scan-date gate self-test: a late UTC evening that is already the next day in Helsinki passes');
   for (const p of evJson) {
     let ev: any = null;
     try { ev = JSON.parse(readFileSync(join(ROOT, 'turva-worker/public' + p), 'utf8')); } catch { ev = null; }
@@ -622,6 +643,9 @@ check(COMMERCE_SUFFIX.trim().length > 0 && /\boptional\b/i.test(COMMERCE_SUFFIX)
     const unmapped = Object.keys(groups).filter((g) => !CATS.some((c) => (c as any).evidenceKey === g));
     check(Object.keys(groups).length > 0 && unmapped.length === 0,
       `evidence ${p}: every check group maps to a facts.json category by evidenceKey (unmapped: ${unmapped.join(', ') || 'none'})`);
+    const scanProblem = scanDateProblem(ev && ev.scannedAt, /(\d{4}-\d{2}-\d{2})\.json$/.exec(p)?.[1], facts.agentReadiness.measuredAt);
+    check(scanProblem === null,
+      `evidence ${p}: scannedAt, the date in the file name and facts.json agentReadiness.measuredAt are the same day${scanProblem ? ' :: ' + scanProblem : ''}`);
     for (const c of CATS) {
       const inCat = ran.filter((r) => r.g === (c as any).evidenceKey && !optional.includes(r.n));
       const reading = `${inCat.filter((r) => r.s === 'pass').length}/${inCat.length}`;
@@ -710,6 +734,57 @@ const securityDocDrift = (text: string, packages: Record<string, any>): string[]
   check(drifts(changed(/runtime tree to \d+ packages/, () => 'runtime tree to 1 packages'), 'runtime package count'), 'SECURITY.md gate self-test: a wrong runtime package count is caught');
   check(drifts(t, 'runtime package count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0' } }), 'SECURITY.md gate self-test: a lockfile with one more runtime package is caught');
   check(!drifts(t, 'runtime package count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0', dev: true } }), 'SECURITY.md gate self-test: a dev-only package does not change the runtime count');
+}
+
+// THIRD-PARTY-NOTICES.md states how many runtime packages the lockfile resolves and how they split by licence ("resolves 69 of them:
+// 61 under the MIT license, 7 under BSD-2-Clause and 1 under ISC"). Nothing compared that sentence with package-lock.json, so a
+// dependency update could change the tree and leave the notice stale. The runtime tree is counted the way SECURITY.md's count is:
+// every lockfile package except the root entry and the ones marked dev. Named limit: the licence is the lockfile's own license field,
+// so a package that the lockfile gives no license field is counted under "none" and fails the split, never guessed.
+const noticesDrift = (text: string, packages: Record<string, any>): string[] => {
+  const flat = text.replace(/\s+/g, ' ');
+  const m = /resolves (\d+) of them: ([^.]+)\./.exec(flat);
+  if (!m) return ['count: THIRD-PARTY-NOTICES.md does not state the runtime package count and licence split where this gate reads it'];
+  const problems: string[] = [];
+  const have: Record<string, number> = {};
+  let total = 0;
+  for (const [k, v] of Object.entries(packages)) {
+    if (k === '' || v.dev) continue;
+    total++;
+    const lic = String(v.license ?? 'none');
+    have[lic] = (have[lic] || 0) + 1;
+  }
+  if (Number(m[1]) !== total) problems.push(`count: THIRD-PARTY-NOTICES.md says ${m[1]}, package-lock.json has ${total}`);
+  const stated: Record<string, number> = {};
+  let statedSum = 0;
+  for (const part of m[2].split(/, | and /)) {
+    const x = /^(\d+) under (?:the )?(.+?)(?: license)?$/.exec(part.trim());
+    if (!x) { problems.push(`split: cannot read "${part.trim()}"`); continue; }
+    stated[x[2]] = (stated[x[2]] || 0) + Number(x[1]);
+    statedSum += Number(x[1]);
+  }
+  if (statedSum !== Number(m[1])) problems.push(`split: the licence counts add up to ${statedSum}, the sentence says ${m[1]} packages`);
+  for (const lic of new Set([...Object.keys(have), ...Object.keys(stated)])) {
+    if ((have[lic] || 0) !== (stated[lic] || 0)) problems.push(`split: ${lic} is ${stated[lic] || 0} in THIRD-PARTY-NOTICES.md and ${have[lic] || 0} in package-lock.json`);
+  }
+  return problems;
+};
+{
+  const noticesText = readFileSync(join(ROOT, 'THIRD-PARTY-NOTICES.md'), 'utf8');
+  const nd = noticesDrift(noticesText, lockPackages);
+  check(nd.length === 0,
+    `THIRD-PARTY-NOTICES.md runtime package count and licence split match package-lock.json`
+    + (nd.length ? ' :: ' + nd.join(' | ') : ''));
+  // Negative controls, each on a changed copy or a changed lockfile, so a reading that stopped matching cannot pass silently.
+  const nChanged = (from: RegExp, to: string): string => noticesText.replace(from, to);
+  const ndHas = (text: string, word: string, packages: Record<string, any> = lockPackages) => noticesDrift(text, packages).some((x) => x.startsWith(word));
+  check(ndHas(nChanged(/resolves \d+ of them/, 'resolves 1 of them'), 'count'), 'THIRD-PARTY-NOTICES.md gate self-test: a wrong package count is caught');
+  check(ndHas(nChanged(/\d+ under the MIT license/, '1 under the MIT license'), 'split'), 'THIRD-PARTY-NOTICES.md gate self-test: a wrong MIT count is caught');
+  check(ndHas(nChanged(/ and \d+ under ISC/, ' and 1 under Apache-2.0'), 'split'), 'THIRD-PARTY-NOTICES.md gate self-test: a changed licence in the split is caught');
+  check(ndHas(nChanged(/resolves \d+ of them: [^.]+\./, 'resolves 69 of them.'), 'count'), 'THIRD-PARTY-NOTICES.md gate self-test: a missing sentence reading is caught');
+  check(ndHas(noticesText, 'count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0', license: 'MIT' } }), 'THIRD-PARTY-NOTICES.md gate self-test: a lockfile with one more runtime package is caught');
+  check(!ndHas(noticesText, 'count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0', license: 'MIT', dev: true } })
+    && !ndHas(noticesText, 'split', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0', license: 'MIT', dev: true } }), 'THIRD-PARTY-NOTICES.md gate self-test: a dev-only package changes neither the count nor the split');
 }
 
 let CAT_LOOKUP: (item?: any) => any = () => undefined;
@@ -2375,8 +2450,10 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
       for (const x of md.matchAll(/^(Corrected|Updated) (\d{4}-\d{2}-\d{2})\..*$/gm)) {
         if (x[2] < '2026-12-04') continue;
         seen++;
-        const word = x[0].match(SOURCE_WORD);
-        if (word && !/\]\(https?:\/\//.test(x[0])) miss.push(`${m[1]} ${x[1]} ${x[2]} names "${word[0]}" without a link`);
+        // Not named `word`: the category-size check further up has a `word` that is derived from CATS (spelled-out set size), and the
+        // workspace gate e16portti follows variables by name, so a second `word` was read as an unguarded index into a spelling set.
+        const srcWord = x[0].match(SOURCE_WORD);
+        if (srcWord && !/\]\(https?:\/\//.test(x[0])) miss.push(`${m[1]} ${x[1]} ${x[2]} names "${srcWord[0]}" without a link`);
       }
     }
     check(seen > 0 && miss.length === 0, `every correction line dated 2026-12-04 or later that names an outside source links it (${seen} lines read)${miss.length ? ' :: ' + miss.join(' | ') : ''}`);

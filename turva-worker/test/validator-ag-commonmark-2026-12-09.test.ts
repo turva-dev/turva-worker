@@ -2,14 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { stripTypes } from "../test-support/strip-types.ts";
+import { assertLinear } from "../test-support/growth.ts";
 
 // Tests for the hosted validator, the CommonMark series ltv-cm2 of the Antigravity run (Tek-976, 2026-12-09): inline and
 // definition titles, multi-line labels and definitions, block containers, top-level headings from the block reader, the
 // no-html check and raw HTML blocks of CommonMark 4.6. The package turva-llms-txt-validator 0.10.0 carries the same cases
 // in test/ag-commonmark.test.ts; "0.9.11" in a test name or comment is the package release whose reading the hosted
 // validator of site 3.287.7 shared. validateLlmsTxt is not exported, so it is run from the type-stripped source, the way
-// test/validator-antigravity-2026-12-02.test.ts does. The growth check is carried inline, because every file under test/
-// is run as a test file.
+// test/validator-antigravity-2026-12-02.test.ts does. The growth check is imported from test-support/growth.ts.
 
 interface Check { id: string; status: string; detail: string }
 function loadValidate(): (f: Record<string, unknown>) => Check[] {
@@ -23,48 +23,7 @@ function loadValidate(): (f: Record<string, unknown>) => Check[] {
 }
 const validateLlmsTxt = loadValidate();
 
-// The growth check of the package (test/growth.ts): two inputs of one shape, timed by their fastest runs, the ratio held
-// under sizes ** 1.5.
-type Work = (input: string) => unknown;
-
-async function timeIt(work: Work, input: string, reps: number): Promise<number> {
-  const started = performance.now();
-  for (let i = 0; i < reps; i++) {
-    const out = work(input);
-    if (out instanceof Promise) await out;
-  }
-  return performance.now() - started;
-}
-
-// The limit for an input that is `sizes` times larger: the midpoint, on the log scale, between a
-// linear scan (sizes) and a quadratic one (sizes squared).
-const growthLimit = (sizes: number): number => sizes ** 1.5;
-
-async function growthRatio(work: Work, small: string, large: string, limit: number = Infinity): Promise<{ ratio: number; rounds: number }> {
-  await timeIt(work, large, 1);
-  await timeIt(work, small, 1);
-  let reps = 1;
-  while (reps < 4096 && (await timeIt(work, small, reps)) < 1) reps *= 2;
-  const begun = performance.now();
-  let minSmall = Infinity;
-  let minLarge = Infinity;
-  let rounds = 0;
-  for (;;) {
-    minSmall = Math.min(minSmall, await timeIt(work, small, reps));
-    minLarge = Math.min(minLarge, await timeIt(work, large, reps));
-    rounds++;
-    const ratio = minLarge / minSmall;
-    if (rounds >= 9 && ratio < limit) return { ratio, rounds };
-    if (rounds >= 60 || (rounds >= 9 && performance.now() - begun > 4000)) return { ratio, rounds };
-  }
-}
-
-async function assertLinear(label: string, work: Work, small: string, large: string, explicitLimit?: number): Promise<void> {
-  const sizes = large.length / small.length;
-  const limit = explicitLimit ?? growthLimit(sizes);
-  const g = await growthRatio(work, small, large, limit);
-  assert.ok(g.ratio < limit, label + ": " + sizes.toFixed(1) + "x the input took " + g.ratio.toFixed(1) + "x as long after " + g.rounds + " rounds, limit " + limit.toFixed(1));
-}
+// The growth check (a ratio, never a limit in milliseconds) lives in test-support/growth.ts.
 
 // Regression tests for CommonMark parity improvements.
 // Every test fails on 0.9.11 unless its name ends in "(control)", and every expected reading was

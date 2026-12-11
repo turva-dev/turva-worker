@@ -153,6 +153,10 @@ Thumbs.db
 THREAT_MODEL.md
 VULN-FINDINGS*
 
+# Temporary stub that test/markdown-parity-pin-0239.test.ts writes beside the test helpers
+# (a patched copy of worker.ts, removed when the test ends); never commit a leftover.
+turva-worker/test-support/.hosted-stub-*
+
 # Stale copy of the deploy gate, deleted twice: the first deletion did not hold and the file
 # was on disk again a week later, untracked and unignored. The rule is here so a recreated
 # copy cannot reach the public repo even through a hand-run git add -A.

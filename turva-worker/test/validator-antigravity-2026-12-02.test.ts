@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import worker from "../src/worker.ts";
 import { validatorEnv } from "../test-support/validator-env.ts";
 import { stripTypes } from "../test-support/strip-types.ts";
+import { assertLinear } from "../test-support/growth.ts";
 
 // Tests for the hosted validator, the Antigravity security audit of 2026-12-02 (Tek-944): K1 (the Base URL line in
 // linear time), K2 (the no-html scan in linear time), K3a and D1 (a Link header target that begins with an invisible
@@ -53,42 +54,8 @@ const OLD_HTML = /<[a-zA-Z][a-zA-Z0-9-]*(?:[\s\/]+[^\s"'<>\/=\p{L}\p{N}_]*[\p{L}
 const K2_EMAIL_AUTOLINK = /<[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*>/g;
 const noHtmlWarns = (s: string): boolean => internals.validateLlmsTxt(file(head + "\n" + s + "\n")).find((c: { id: string }) => c.id === "no-html")!.status === "warn";
 
-// Growth check, inline as in test/llms-validator-round3.test.ts, because this repo's runner treats
-// every file under test/ as a test file. A ratio and not a limit in milliseconds: a fixed limit
-// failed on the slower CI runners (2026-12-02, Tek-944), and the ratio of the fastest runs of two
-// inputs, the second eight times the first, tells a linear scan (about 8x) from a quadratic one
-// (about 64x) on any machine. The limit is sizes ** 1.5, about 22.6 for 8x.
-async function timeIt(work: (input: string) => unknown, input: string, reps: number): Promise<number> {
-  const started = performance.now();
-  for (let i = 0; i < reps; i++) {
-    const out = work(input);
-    if (out instanceof Promise) await out;
-  }
-  return performance.now() - started;
-}
+// The growth check (a ratio, never a limit in milliseconds) lives in test-support/growth.ts.
 
-async function assertLinear(label: string, work: (input: string) => unknown, small: string, large: string): Promise<void> {
-  const sizes = large.length / small.length;
-  const limit = sizes ** 1.5;
-  await timeIt(work, large, 1);
-  await timeIt(work, small, 1);
-  let reps = 1;
-  while (reps < 4096 && (await timeIt(work, small, reps)) < 1) reps *= 2;
-  const begun = performance.now();
-  let minSmall = Infinity;
-  let minLarge = Infinity;
-  let rounds = 0;
-  let ratio = Infinity;
-  for (;;) {
-    minSmall = Math.min(minSmall, await timeIt(work, small, reps));
-    minLarge = Math.min(minLarge, await timeIt(work, large, reps));
-    rounds++;
-    ratio = minLarge / minSmall;
-    if (rounds >= 9 && ratio < limit) break;
-    if (rounds >= 60 || (rounds >= 9 && performance.now() - begun > 4000)) break;
-  }
-  assert.ok(ratio < limit, label + ": " + sizes.toFixed(1) + "x the input took " + ratio.toFixed(1) + "x as long after " + rounds + " rounds, limit " + limit.toFixed(1));
-}
 const file = (text: string) => ({ status: 200, contentType: "text/plain", text, bytes: Buffer.byteLength(text), truncated: false, finalUrl: "https://example.com/llms.txt", linkHeader: "" });
 const one = (checks: Check[], id: string): Check => checks.find((c) => c.id === id)!;
 

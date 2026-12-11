@@ -18,8 +18,9 @@ updates:
       prefix: deps
     ignore:
       # @cloudflare/workers-types is held on the same ^4 line as in turva-mcp (Tek-73,
-      # Tek-387), so both Workers are type-checked against the same platform types. The
-      # `overrides` entry in package.json answers wrangler's optional ^5 peer; without it npm
+      # Tek-387), so both Workers are type-checked against the same platform types. Wrangler
+      # and miniflare declare @cloudflare/workers-types as an exact 5.x dependency, and the
+      # `overrides` entry in package.json holds the whole tree on the ^4 line; without it npm
       # install fails with ERESOLVE. The two repositories move to ^5 together, by hand.
       - dependency-name: "@cloudflare/workers-types"
         update-types: ["version-update:semver-major"]

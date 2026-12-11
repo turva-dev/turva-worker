@@ -46,7 +46,7 @@ node tools/verify.mts
 
 `tools/verify.mts`, the Worker's tests and the Worker itself import markdown-parity-check and css-what. If you only run the tests and `verify.mts`, `npm --prefix turva-worker ci --omit=dev --ignore-scripts` installs enough.
 
-The live variant contacts a fixed list of declared public endpoints and the separate MCP server. It also fetches three third-party pages (the Hardenize and Internet.nl website reports and the isitagentready.com home page). For the site's mail domain records it asks the DNS-over-HTTPS resolver at 1.1.1.2 (with the machine's own resolver as a fallback). It sends POST requests to the Worker's A2A message route and to the MCP server, and it verifies the four signed manifests against the published JWKS.
+The live variant contacts a fixed list of declared public endpoints and the separate MCP server. It also fetches three third-party pages (the Hardenize and Internet.nl website reports and the isitagentready.com home page). For these three it checks only that each page answers with a success status, and it does not read the result the page shows. For the site's mail domain records it asks the DNS-over-HTTPS resolver at 1.1.1.2 (with the machine's own resolver as a fallback). It sends POST requests to the Worker's A2A message route and to the MCP server, and it verifies the four signed manifests against the published JWKS.
 
 Adding `--twins` fetches every canonical page and its Markdown twin. The live checks do not deploy changes:
 
@@ -56,7 +56,7 @@ node tools/verify.mts --live
 
 ### Continuous integration
 
-[The workflow](.github/workflows/ci.yml) runs on every push and pull request with read-only permissions. It has two jobs and does not deploy the site.
+[The workflow](.github/workflows/ci.yml) runs on every push and pull request, can also be started by hand (`workflow_dispatch`), and has read-only permissions. It has two jobs and does not deploy the site.
 
 - `test` runs on Node.js 22, 24 and 26. It installs with `npm ci --omit=dev --ignore-scripts` in `turva-worker`, runs `node --test` there and then runs `node tools/verify.mts` from the repository root.
 - `typecheck` runs on Node.js 24. It installs with `npm ci --ignore-scripts` and runs `npm run typecheck`. It is a separate job because it needs the development dependencies, which the `test` job leaves out.
