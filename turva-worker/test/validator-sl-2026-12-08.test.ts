@@ -62,6 +62,31 @@ test("S54 control: a redirect to another host keeps the old wording", async () =
   assert.equal(byId(r.checks, "v2-describedby").detail, "the home page redirects away from this host, so this was not measured");
 });
 
+// R5 (K4 of Tek-993): the reasons bad-location and unsafe-target said "redirects away from this host" too, so a same-host
+// redirect to http:// or to a port got a wrong reason. Wording only: status stays info and the summary stays valid.
+const R5_BAD = "the home page redirect has a Location that is not a valid address, so this was not measured";
+const R5_UNSAFE = "the home page redirects to an address the validator does not follow (not https, a port, user information or a non-public host), so this was not measured";
+
+test("R5: a Location that does not parse says so and does not say the page redirects away", async () => {
+  const r = await route(GOOD, () => redirect("http://["));
+  for (const id of ["v2-describedby", "v2-markdown-alternate"]) {
+    assert.equal(byId(r.checks, id).status, "info");
+    assert.equal(byId(r.checks, id).detail, R5_BAD);
+  }
+  assert.equal(r.summary, "valid");
+});
+
+test("R5: a same-host redirect to http or to a port says the target is not followed, not that it leaves the host", async () => {
+  for (const to of ["http://example.com/", "https://example.com:8443/", "https://user:pw@example.com/", "https://localhost/"]) {
+    const r = await route(GOOD, () => redirect(to));
+    for (const id of ["v2-describedby", "v2-markdown-alternate"]) {
+      assert.equal(byId(r.checks, id).status, "info", to);
+      assert.equal(byId(r.checks, id).detail, R5_UNSAFE, to);
+    }
+    assert.equal(r.summary, "valid", to);
+  }
+});
+
 // ---- S55 ----
 
 const withSecondH1 = (h1: string) => ["# Site", "", "> Summary.", "", "## A", "", "- [A](https://example.com/a): x", "", h1, "", "- [Name](https://example.com/b.md: notes)", "", "## B", "", "- [B](https://example.com/b): y", ""].join("\n");

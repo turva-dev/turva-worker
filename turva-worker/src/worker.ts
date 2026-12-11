@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.290.2 - hosted validator: the two discovery rows name the right reason when the home page redirects to a Location that does not parse or to an address the validator does not follow (wording only, no status or summary changed)
 // turva.dev worker v3.290.1 - legal page condensed for readability, no term, right, condition, date or party changed, and the MCP mirror of the legal page in turva-mcp 1.15.27
 // turva.dev worker v3.290.0 - workspace audit batch E4 (Tek-990): 16 page twins condensed for the readability gate with the independent check's restorations, the UCP discovery profile moves to version and spec 2026-08-25, the 567-sites post names the scan_site tool for its 24-check count with a Corrected 2026-12-11 note, two dated notes in the everyone-has-the-same-models post are put in date order, the dead helper balancedDestination leaves the validator mirror, and the hosted Markdown parity check pins markdown-parity-check 0.2.61; the MCP server card moves to turva-mcp 1.15.26 (an unreachable site is reported as unreachable, not as a timeout)
 // turva.dev worker v3.289.5 - /legal no longer names Amazon Bedrock as a possible route: at the client's request, GLM 5.3 through Melious AI GmbH can process all client material of an engagement (Tek-989), so llms.txt, the audit page and the services FAQ now call Claude the default AI tool and name that option, and the MCP server card moves to turva-mcp 1.15.25, whose get_services mirrors the same /legal paragraphs; only the two version fields of the card changed.
@@ -9519,7 +9520,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.290.1",
+    "version": "3.290.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9841,7 +9842,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.290.1",
+  "version": "3.290.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -16938,12 +16939,15 @@ function redirectFailDetail(f: LlmsTxtInput): string {
   return "got a " + f.status + " redirect without a usable Location header";
 }
 
-// What the two discovery rows say when the home page was a redirect that was not followed (S54). A redirect with no
-// Location header and a same-host chain of more than four redirects are not a move to another host, so they say what happened.
+// What the two discovery rows say when the home page was a redirect that was not followed (S54, R5). A redirect with no
+// Location header, a same-host chain of more than four redirects, a Location that does not parse and a target the validator
+// never follows (not https, a port, user information or a non-public host, on this host or another) have a reason of their
+// own, so they say what happened. Only the reason off-host says the page redirects away. Mirrored in the npm package.
 function homeRedirectNote(f: FetchRedirect): string {
   if (f.reason === "no-location") return "the home page answered with a redirect that has no Location header, so this was not measured";
   if (f.reason === "too-many") return "the home page redirects more than four times, so this was not measured";
-
+  if (f.reason === "bad-location") return "the home page redirect has a Location that is not a valid address, so this was not measured";
+  if (f.reason === "unsafe-target") return "the home page redirects to an address the validator does not follow (not https, a port, user information or a non-public host), so this was not measured";
   return "the home page redirects away from this host, so this was not measured";
 }
 interface LlmsCheck { id: string; status: CheckStatus; label: string; detail: string; value?: string }
