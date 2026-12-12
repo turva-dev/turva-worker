@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.291.1 - /services Agent operations names the joint guidance Careful adoption of agentic AI services (ASD with five agencies in Canada, New Zealand, the United Kingdom and the United States, first published May 2026) as a second reference beside the Agentic AI Harnesses guidance, with one shared no-connection, no-endorsement sentence; the deliverables and the scope are unchanged.
 // turva.dev worker v3.291.0 - Repeated content cut from the home page, the audit page, the company, contact, tools and badge pages and thirteen guides, each replaced by a link to the page that keeps it; no price, term or claim removed from the site. /guides/agents-json states the custom GPT retirement date in the past tense, and /guides/sitemaps-and-robots-for-agents marks the reading of the 567-site sample as the author's own.
 // turva.dev worker v3.290.3 - hosted Markdown parity check moves to markdown-parity-check 0.2.62: a stray end tag in a comment or an attribute of a raw HTML block no longer hides the content after it, deep nesting under a hidden element stops the run with the depth error, and a relative link against an absolute target on another host is LINK_TARGET_CHANGED without strict (no page text changed)
 // turva.dev worker v3.290.2 - hosted validator: the two discovery rows name the right reason when the home page redirects to a Location that does not parse or to an address the validator does not follow (wording only, no status or summary changed)
@@ -6420,7 +6421,7 @@ Get written limits for the agent that your company already runs. I review the da
 - Which tools, connectors and memory the agent relies on, where untrusted content reaches it, and the worst outcome if these controls fail.
 - For a coding agent such as Claude Code, the hooks that check a tool call before it runs, the tests that show which calls they block, and the skills that load your procedure.
 
-The Australian Signals Directorate [announced its Agentic AI Harnesses guidance](https://www.cyber.gov.au/news/asd-releases-new-guidance-on-the-agentic-ai-harnesses) in September 2026. I use its eleven components and seven executive questions as a reference. ASD has no connection to this service and has not endorsed it.
+The Australian Signals Directorate [announced its Agentic AI Harnesses guidance](https://www.cyber.gov.au/news/asd-releases-new-guidance-on-the-agentic-ai-harnesses) in September 2026. I use its eleven components and seven executive questions as a reference. A second reference is [Careful adoption of agentic AI services](https://www.cyber.gov.au/publication/careful-adoption-of-agentic-ai-services), joint guidance that ASD first published in May 2026 with five agencies in Canada, New Zealand, the United Kingdom and the United States. Neither ASD nor any of these agencies has any connection to this service or has endorsed it.
 
 The price depends on the systems involved, whether the agent can move money or delete data, and whether I review existing limits or help define and implement them. The service covers the controls around an agent, not building the agent or certifying that it is safe.
 
@@ -9500,7 +9501,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.291.0",
+    "version": "3.291.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal" }
@@ -9822,7 +9823,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.291.0",
+  "version": "3.291.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10543,7 +10544,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-11";
+const SITEMAP_LASTMOD = "2026-12-12";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
