@@ -52,11 +52,11 @@ fixed release, until 2026-10-09, when wrangler 4.149.0 brought in `miniflare`
 5.20261006.1-alpha, which pins `sharp` at exactly 0.35.5. The override and
 the `allowScripts` key for 0.35.4 came out then. None of these advisories was
 in the runtime tree. None reached the deployed Worker. Earlier advisories against `undici` are recorded with their dates in [docs/history.md](docs/history.md).
-Since 2026-11-21, `miniflare` pins `undici` at exactly 7.30.2; wrangler
-4.172.1 brings in `miniflare` 5.20261207.1, which keeps that pin.
+Since 2026-12-12, `miniflare` pins `undici` at exactly 8.13.1; wrangler
+4.173.1 brings in `miniflare` 5.20261208.1, which moved the pin from 7.30.2.
 
 `esbuild` is in the toolchain only as a dependency of wrangler. Wrangler
-4.172.1 declares it at exactly `0.28.2`. The fix for GHSA-g7r4-m6w7-qqqr, an
+4.173.1 declares it at exactly `0.28.2`. The fix for GHSA-g7r4-m6w7-qqqr, an
 arbitrary file read in the esbuild development server on Windows, landed in
 `0.28.1`. `turva-worker/package-lock.json` resolves `0.28.2`, and
 `turva-worker/package.json` does not override it.
