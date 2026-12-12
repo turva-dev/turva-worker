@@ -69,7 +69,8 @@ test("Tek-560 V04A: a setext H1 is an H1, and the summary is read after its unde
     assert.equal(await status(base.replace("# Example", t), "h1-title"), "fail", t);
   }
   assert.equal(await status(base.replace("# Example", "Example\n\n="), "h1-title"), "fail");
-  assert.match(await detail(base.replace("# Example", "Example"), "h1-title"), /underlined with =/);
+  // 2026-12-12 (K26): the hint says paragraph text, because an underline turns any paragraph into a heading, not only a single line.
+  assert.match(await detail(base.replace("# Example", "Example"), "h1-title"), /\(# Site name, or paragraph text underlined with =\)$/);
 });
 
 test("Tek-560 V04B: a link on a continuation line counts as the list item's link", async () => {

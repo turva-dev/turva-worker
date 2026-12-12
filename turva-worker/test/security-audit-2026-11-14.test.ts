@@ -1062,7 +1062,7 @@ test("maskLocation shows only the scheme when a later :// follows the @, whateve
 
 // ---- raw HTML blocks mask a heading only where the block structure is certain ----
 
-test("a raw HTML block opener under a list item line or a paragraph line masks nothing, so the heading after it is a section", async () => {
+test("a raw HTML block opener under a list item line or a lazy block quote continuation line masks nothing, so the heading after it is a section", async () => {
   const head = "# Site\n\n> Summary line.\n\n";
   const sections = async (body: string) => byId((await validate(head + body)).checks, "sections").detail!;
   const tail = "\n\n## Docs\n\n- [z](https://e.com/z)\n";

@@ -56,7 +56,8 @@ export function homeRequiresMatches(services: { id: string; name: string }[], re
 
 // WL-27. A canonical twin must answer 200 for the Markdown and 200 with an HTML content type
 // for the HTML before the two h1 lines are compared. A 206 Markdown or a 404 HTML error page
-// that carries an h1 used to pass. The 429 case is handled by the caller before this runs.
+// that carries an h1 used to pass. The caller handles the 429 case of either twin before this runs: a 429 on the
+// Markdown twin and a 429 on the HTML twin both go to its rate-limited list, not to the broken list (K20, R24).
 export function markdownTwinProblem(pth: string, status: number): string | null {
   return status === 200 ? null : `${pth}: HTTP ${status}`;
 }
@@ -65,6 +66,32 @@ export function htmlTwinProblem(pth: string, status: number, contentType: string
   const ct = (contentType || '').toLowerCase();
   if (!ct.includes('text/html')) return `${pth}: HTML content-type ${ct || 'none'}`;
   return null;
+}
+
+// K18 (ChatGPT deep read of 2026-12-12, R21). The evidence JSON must carry every optional row that facts.json
+// pageShape names, each with the status pass. The old gate read only the rows that were present, so a recording
+// that left one of the five out stayed green. Returns one `name=state` entry per optional row that is absent
+// (`name=missing`) or not passing (`name=<status>`).
+export function optionalRowProblems(rows: { n: string; s: unknown }[], optional: string[]): string[] {
+  const problems: string[] = [];
+  for (const name of optional) {
+    const found = rows.filter((r) => r.n === name);
+    if (found.length === 0) problems.push(`${name}=missing`);
+    else if (!found.every((r) => r.s === 'pass')) problems.push(`${name}=${String(found.find((r) => r.s !== 'pass')!.s)}`);
+  }
+  return problems;
+}
+
+// K20 (R25). The MX and TXT reads of the MTA-STS check each come from DNS-over-HTTPS or from the machine's own
+// resolver, and one can fall back while the other does not. The summary line names the source of each read when they
+// differ, and one source for both when they agree. `sources` maps a record label to 'doh' or 'system'.
+export function dnsSourceLine(sources: Record<string, 'doh' | 'system'>, dohName: string): string {
+  const name = (s: 'doh' | 'system') => (s === 'doh' ? `${dohName} over DNS-over-HTTPS` : "this machine's own resolver");
+  const labels = Object.keys(sources);
+  if (labels.length === 0) return 'no DNS read was made';
+  const kinds = new Set(labels.map((l) => sources[l]));
+  if (kinds.size === 1) return `the ${labels.join(' and ')} reads above came from ${name(sources[labels[0]])}`;
+  return labels.map((l) => `the ${l} read came from ${name(sources[l])}`).join(', and ') + ' (the fallback is printed above)';
 }
 
 // WL-28. Builds the Ed25519 verification key from a published JWK, after checking the key type

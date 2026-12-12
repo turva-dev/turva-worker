@@ -22,6 +22,13 @@ test("SK1: the five guide sentences give a fix and the reason only where leaving
   for (const path of ["/guides/agent-readiness-audit.md", "/guides/measurement-led-agent-readiness.md", "/guides/agent-readiness-gaps.md", "/guides/choosing-an-agent-readiness-audit.md"]) {
     const md = await text(path);
     assert.match(md, /[Ww]here (that|leaving a gap open) is justified/, path);
+    // 2026-12-12 (K1): the sentence that names the justified gap also gives a fix, and the reason comes with it, never in place of it.
+    const sentences = md.split(/(?<=\.)\s+/).filter((s) => /[Ww]here (that|leaving a gap open) is justified/.test(s));
+    assert.ok(sentences.length > 0, path);
+    for (const s of sentences) {
+      assert.match(s, /\bfix\b/, `${path}: ${s}`);
+      assert.doesNotMatch(s, /\b(?:fix instruction|fix), or (?:with )?the reason/, `${path}: ${s}`);
+    }
   }
 });
 

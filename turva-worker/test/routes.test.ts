@@ -70,7 +70,7 @@ test("commerce surfaces never report an unpaid request as paid", async () => {
   assert.equal((await get("/api/agent/audit", { headers: { "X-PAYMENT": "forged" } })).status, 402);
 });
 
-test("/services carries the same priced Service node as the home page, and both read facts.json", async () => {
+test("/services carries the same priced Service node as the home page, and both match facts.json", async () => {
   // v3.113.0: an agent landing on the price page from search used to get prices in prose and
   // FAQ answers only, while the home page carried the AggregateOffer and OfferCatalog. The node
   // is one constant now; this test reads both rendered pages so a future split cannot drift.
@@ -282,6 +282,10 @@ test("A2A: every skill the card declares returns the data its own description pr
   assert.equal(services.services.length, facts.services.length, "every offering facts.json names");
   assert.ok(services.engagement.length > 10);
   assert.equal(services.businessId, undefined, "services must not answer with the company payload");
+  // 2026-12-12 (deep read S26): the card promises the add-ons and each named offering, so the answer is read for them.
+  assert.deepEqual(services.services.map((x: { name: string }) => x.name), facts.services.map((x: { name: string }) => x.name), "the offerings are the ones facts.json names, in its order");
+  assert.ok(services.bundledImplementation, "the fixed implementation add-on is returned");
+  assert.ok(services.quotedAddOns, "the quoted add-ons are returned");
 
   // The card promises email, Signal, LinkedIn and the business ID here, so the test reads the
   // card's own description and requires each named channel to come back.
@@ -299,6 +303,8 @@ test("A2A: every skill the card declares returns the data its own description pr
   const company = await dataFor("company-info");
   assert.equal(company.skill, "company-info");
   assert.ok(company.founder && company.description && Array.isArray(company.sameAs));
+  assert.match(company.businessId, /^\d{7}-\d$/, "the card promises the registered business ID");
+  assert.ok(company.name && company.location, "company-info returns the name and the location");
   assert.equal(company.email, undefined, "company must not answer with the contact payload");
 });
 
@@ -901,6 +907,10 @@ test("every page in the sitemap renders as HTML and as markdown", async () => {
     const body = await html.text();
     assert.ok(body.length > 500 && !/Internal Server Error/.test(body),
       `${path} must return a real page, not an error (${body.length} bytes)`);
+    // 2026-12-12 (deep read S27): /auth.md is the one sitemap page that answers Markdown to both Accept values.
+    const htmlType = html.headers.get("content-type") || "";
+    if (path === "/auth.md") assert.match(htmlType, /^text\/markdown/, `${path} answers Markdown to every Accept value`);
+    else assert.match(htmlType, /^text\/html/, `${path} must answer HTML to a browser (saw ${htmlType})`);
     const md = await get(path, { headers: { Accept: "text/markdown" } });
     assert.equal(md.status, 200, `${path} must render as markdown (saw ${md.status})`);
     assert.ok((await md.text()).length > 100, `${path} markdown must not be empty`);
@@ -2033,7 +2043,9 @@ test("/legal: the eleven privacy topics fold into details with their own heading
   assert.ok(!/<details[^>]*\sopen[\s>=]/.test(html), "no details element carries open");
   const privacy = html.slice(html.indexOf('<section class="sec" id="privacy">'), html.indexOf('<section class="sec" id="data-rights">'));
   assert.equal((privacy.match(/<details class="fold">/g) || []).length, ids.length, "every fold sits in the Privacy section");
-  assert.ok(privacy.indexOf("Cookies are described under Cookies below.") < privacy.indexOf("<details"), "the opening paragraph of Privacy stays visible");
+  const cookieSentence = privacy.indexOf("Cookies are described under Cookies below.");
+  assert.ok(cookieSentence >= 0, "the Privacy introduction points to the Cookies section (2026-12-12, K10)");
+  assert.ok(cookieSentence < privacy.indexOf("<details"), "the opening paragraph of Privacy stays visible");
   const terms = html.slice(html.indexOf('<section class="sec" id="engagement-terms">'), html.indexOf('<section class="sec" id="privacy">'));
   assert.deepEqual([...terms.matchAll(/<h3 id="([^"]+)">/g)].map((m) => m[1]), [
     "scope", "business-days", "deliverables", "payment", "cancellation-and-refunds", "delay", "continuity", "confidentiality",

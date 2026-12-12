@@ -33,6 +33,7 @@ import { dirname, join } from 'node:path';
 import {
   scopeListsAgree, readmeMeasurementDates, homeRequiresMatches, requiredServiceName, markdownTwinProblem,
   htmlTwinProblem, jwkToEd25519Key, isRealIsoDate, headersFileProblems, servicePrerequisiteProblems, advisoryExitProblems, machineSurfaceProblems,
+  optionalRowProblems, dnsSourceLine,
 } from './verify-helpers.mts';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -165,6 +166,9 @@ const noteAsked = (input: string | URL | Request, init: any, sent: boolean) => {
 };
 const cacheKeyOf = (input: string | URL | Request, init: any): string | null => {
   if (init && init.signal) return null;
+  // K20 (R23): a call that sets cache: 'no-store' asks for a fresh answer, so it neither reads nor fills the answer cache.
+  // The MCP card version re-read uses it, because a re-read that is served the same cached bytes can never see a deploy land.
+  if (init && init.cache === 'no-store') return null;
   let url: URL;
   try { url = new URL(typeof input === 'object' && input && (input as Request).url ? (input as Request).url : String(input)); } catch { return null; }
   if (!CACHED_HOSTS.has(url.host)) return null;
@@ -345,7 +349,7 @@ const transientCode = (e: unknown) => {
 // allowlist refuses an IP literal (measured 2026-11-13, Tek-816). There the same Cloudflare resolver is read by its
 // own name, security.cloudflare-dns.com, which the environment's allowlist carries. The host keeps the IP form.
 const DOH = process.env.CLAUDE_CODE_REMOTE === 'true' ? 'https://security.cloudflare-dns.com/dns-query' : 'https://1.1.1.2/dns-query';
-let dohUsed = false;
+const dnsSources: Record<string, 'doh' | 'system'> = {}; // K20 (R25): which path answered each record, by label
 const dohQuery = async (name: string, type: string) => {
   const r = await fetch(`${DOH}?name=${encodeURIComponent(name)}&type=${type}`,
     { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(6000) });
@@ -366,7 +370,6 @@ const dohQuery = async (name: string, type: string) => {
   if (j.Status !== 0) { const e: Error & { code?: string } = new Error(`DoH ${type} ${name} -> rcode ${j.Status}`); e.code = 'EDOHRCODE'; throw e; }
   const ans = (j.Answer || []).filter((a: { type: number }) => a.type === (type === 'MX' ? 15 : 16));
   if (!ans.length) { const e: Error & { code?: string } = new Error(`DoH ${type} ${name} -> no ${type} record`); e.code = 'ENODATA'; throw e; }
-  dohUsed = true;
   return type === 'MX'
     ? ans.map((a: { data: unknown }) => { const [pref, ex] = String(a.data).trim().split(/\s+/); return { priority: Number(pref), exchange: ex }; })
     : ans.map((a: { data: unknown }) => [String(a.data).replace(/^"|"$/g, '').replace(/" "/g, '')]);
@@ -394,13 +397,13 @@ const retryTransient = async <T,>(fn: () => Promise<T>) => {
 // NXDOMAIN and NODATA, which are findings and not reasons to ask someone else. Only a transient
 // error moves the read to the second path, and the move is always printed.
 const readRecord = async <T,>(label: string, doh: () => Promise<unknown>, system: () => Promise<T>) => {
-  try { return await doh() as T; } catch (e) {
+  try { const viaDoh = await doh() as T; dnsSources[label] = 'doh'; return viaDoh; } catch (e) {
     if (!transientCode(e)) throw e;
     console.log(`  note  ${label}: DNS-over-HTTPS did not answer (${errWhy(e)}), falling back to this machine's own resolver`);
   }
   let last;
   for (let i = 0; i < 3; i++) {
-    try { return await system(); } catch (e) {
+    try { const viaSystem = await system(); dnsSources[label] = 'system'; return viaSystem; } catch (e) {
       last = e;
       if (!transientCode(e)) throw e;
       if (i < 2) await new Promise((r) => setTimeout(r, 400 * (i + 1)));
@@ -638,8 +641,11 @@ check(COMMERCE_SUFFIX.trim().length > 0 && /\boptional\b/i.test(COMMERCE_SUFFIX)
     const ran = rows.filter((r) => !notRun.includes(r.n));
     const notGreen = ran.filter((r) => r.s !== 'pass').map((r) => `${r.n}=${r.s}`);
     const notRunBad = notRun.filter((n) => !rows.some((r) => r.n === n && r.s === 'neutral'));
-    check(!!ev && ev.level === 5 && ran.length > 0 && notGreen.length === 0 && notRunBad.length === 0,
-      `evidence ${p}: Level 5, every check of the page's default run passes with the optional rows and commerce, and the not-run checks are neutral (level ${ev && ev.level}, ran ${ran.length}, not pass: ${notGreen.join(', ') || 'none'}, not neutral: ${notRunBad.join(', ') || 'none'})`);
+    // K18 (R21, Erik 2026-12-12 P3): each of the optional rows facts.json names must be PRESENT and pass. Before this a recording
+    // that lacked one of the five stayed green, because the gate read only the rows it was given.
+    const optionalBad = optionalRowProblems(rows, optional);
+    check(!!ev && ev.level === 5 && ran.length > 0 && notGreen.length === 0 && notRunBad.length === 0 && optionalBad.length === 0,
+      `evidence ${p}: Level 5, every check of the page's default run passes with all ${optional.length} optional rows present and commerce, and the not-run checks are neutral (level ${ev && ev.level}, ran ${ran.length}, not pass: ${notGreen.join(', ') || 'none'}, optional rows not passing: ${optionalBad.join(', ') || 'none'}, not neutral: ${notRunBad.join(', ') || 'none'})`);
     const unmapped = Object.keys(groups).filter((g) => !CATS.some((c) => (c as any).evidenceKey === g));
     check(Object.keys(groups).length > 0 && unmapped.length === 0,
       `evidence ${p}: every check group maps to a facts.json category by evidenceKey (unmapped: ${unmapped.join(', ') || 'none'})`);
@@ -3603,6 +3609,8 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
         await sleep(1100);
         const htmlRes = await fetch(base + pth);
         const html = await htmlRes.text();
+        // K20 (R24): a 429 on the HTML twin is the limiter and not a broken twin, as on the Markdown side above.
+        if (htmlRes.status === 429) { rateLimited.push(pth); continue; }
         const htmlProblem = htmlTwinProblem(pth, htmlRes.status, htmlRes.headers.get('content-type')); // WL-27
         if (htmlProblem) { broken.push(htmlProblem); continue; }
         const htmlH1raw = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1];
@@ -4240,7 +4248,10 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
     // after the third read fails below as before.
     let card, disc, result, liveInfo;
     for (let tryN = 0; ; tryN++) {
-      card = JSON.parse((await fetchBytesMcp('/.well-known/mcp/server-card.json')).toString());
+      // K20 (R23): the first read may come from the answer cache, a re-read must not, or it returns the same bytes three times.
+      card = JSON.parse((tryN === 0
+        ? await fetchBytesMcp('/.well-known/mcp/server-card.json')
+        : Buffer.from(await (await fetch(base + '/.well-known/mcp/server-card.json', { cache: 'no-store' })).arrayBuffer())).toString());
       disc = await rpc('server/discover');
       result = disc.body.result || {};
       liveInfo = (result._meta && result._meta[SERVER_INFO_KEY]) || {};
@@ -4621,13 +4632,14 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       };
       walkPri(pri);
       // Negative form since the sentence that promised a higher reading was removed: the tool
-      // may not promise one in any wording, and it must have returned the rule strings at all.
+      // may not carry one of the promises the pattern below lists, and it must have returned the rule strings at all.
+      // The pattern is narrow on purpose (K19, 2026-12-12): it does not read other wordings of the same promise.
       // The old form (each such sentence carries the tradeoff clause) passed on an empty list
       // and on any other wording.
       const sentences = priStrings.flatMap((s) => s.split(/(?<=[.!?])\s+/));
       const promises = sentences.filter((s) => /\b(?:reads?|scores?|scored)\s+higher\b|\b(?:score|reading|level)\s+(?:rises|goes up|improves|increases)\b/i.test(s));
       check(priStrings.length >= 12 && promises.length === 0,
-        `get_principles promises no higher reading in any wording (${promises.length} promise(s) in ${sentences.length} sentence(s) from ${priStrings.length} strings, at least 12 strings expected)`);
+        `get_principles has none of the listed higher-reading promises ("reads higher", "scores higher", or a score, reading or level that rises, goes up, improves or increases) (${promises.length} promise(s) in ${sentences.length} sentence(s) from ${priStrings.length} strings, at least 12 strings expected)`);
     }
 
     // get_contact carries the channels facts.json owns, so the gate compares them there
@@ -4788,7 +4800,7 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
     check(ms.policySha256 === polSha,
       `facts.json mtaSts.policySha256 == the policy in worker.ts (facts ${String(ms.policySha256).slice(0, 16)}..., worker.ts ${polSha.slice(0, 16)}...)`);
     const liveId = ((sts[0] || '').match(/id=([A-Za-z0-9]+)/) || [])[1];
-    console.log(`  note  the MX and TXT reads above came from ${dohUsed ? DOH + ' over DNS-over-HTTPS' : "this machine's own resolver"}`);
+    console.log(`  note  ${dnsSourceLine(dnsSources, DOH)}`);
     check(!!ms.txtId && ms.txtId === liveId,
       `facts.json mtaSts.txtId == the id served in DNS (facts ${JSON.stringify(ms.txtId)}, DNS ${JSON.stringify(liveId)})`);
   } catch (e) {

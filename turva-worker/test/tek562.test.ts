@@ -127,10 +127,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // After a card change, move the length and the digest below together with the stored signature (the resign script).
 // 2026-12-11: card 1.15.26 (version-only bump, length unchanged at 5637, digest moved).
 // 2026-12-11: card 1.15.27 (turva-mcp 1.15.27, legal mirror; version-only bump, length unchanged at 5637, digest moved).
+// 2026-12-12: card 1.15.28 (turva-mcp 1.15.28, site 3.291.2; version-only bump, length unchanged at 5637, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5637);
-  assert.equal(await sha256Hex(b), "48a02aa8890888b5afcf6a06c57b17370574cb8f2c23d818934a90f29fc1bf67");
+  assert.equal(await sha256Hex(b), "d59d263e520f9062da9128e414c45c0df1e1ea8a55c1134fbfa3ec091cdf0fe0");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -268,7 +269,8 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-12-08 (site 3.287.2, Tek-973): the eight waiting checks get their fix in F6 with the reason apart, every home of the script, the directory request, the exception products, the Sitemap line and the D4 dependency says the same thing, and the totals are dated; still revised 8 December 2026.
 // 2026-12-09 (site 3.287.6): each FAIL cell of the findings table links to its finding F1 to F9, F3 is worded more plainly, and the page is revised 9 December 2026.
 // 2026-12-09 (site 3.287.7): the sample says turva.dev runs its own copy of the whole-catalog script at the retest on every route and against the confirmed product register; still revised 9 December 2026 (same day).
-const SAMPLE_REPORT_PIN = { digest: "86e7330e8e5c97faca32a96ded0158f9cb6b3cb537474a75416f1e2c64366b9f", revised: "9 December 2026" };
+// 2026-12-12 (site 3.291.2, K7 and K12): each FAIL cell links its finding by the heading slug the Markdown twin has, F9 names the source the answer cites, and the page is revised 12 December 2026.
+const SAMPLE_REPORT_PIN = { digest: "54817ecb43d22fd78f4d1d598f2615cbe74c64b8567741d369440ea751f8ab7e", revised: "12 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");

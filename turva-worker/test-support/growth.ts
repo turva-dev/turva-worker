@@ -12,8 +12,9 @@
 // the samples stay short: a short sample is likelier to fall between two interruptions of a busy machine.
 // The check passes as soon as nine rounds give a ratio under the limit. On a loaded machine the ratio
 // of the fastest runs can sit above the limit because the larger input was interrupted more often, so
-// more rounds are taken, at most 60 and at most four seconds, before the check fails. A scan that is
-// really quadratic stays above the limit through all of them (checked against a deliberately quadratic scan).
+// more rounds are taken, at most 60, before the check fails. The four second limit is a soft limit: it is read only
+// after a round has finished and only from the ninth round on, so nine rounds always run, however long they take.
+// A scan that is really quadratic stays above the limit through all of them (checked against a deliberately quadratic scan).
 
 import assert from "node:assert/strict";
 

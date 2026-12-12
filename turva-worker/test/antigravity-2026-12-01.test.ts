@@ -132,11 +132,13 @@ test("K7: every div.tbl on the served pages is a named region", async () => {
   assert.ok(seen >= 3, "the served pages hold tables (" + seen + ")");
 });
 
-// K8: the guide links the sample report's F1 by its stable anchor; the old long slug stays an alias.
+// K8: the guide links the sample report's F1. 2026-12-12 (K7): it links the heading slug the Markdown twin has, because the short anchor
+// #f1 exists only in the HTML (an alias span) and a reader of the twin could not follow it; the alias stays for old inbound links.
 test("K8: the json-ld guide links /samples/audit-report#f1", async () => {
   const html = await text("/guides/json-ld-structured-data");
-  assert.ok(html.includes('href="/samples/audit-report#f1"'), "short F1 anchor");
+  assert.ok(html.includes('href="/samples/audit-report#f1-product-prices-and-availability-disagree-across-the-page-structured-data-and-api"'), "F1 heading slug");
   assert.ok(!html.includes("#f1-every-product-publishes"), "the long slug is gone from the guide");
+  assert.ok((await text("/samples/audit-report")).includes('id="f1"'), "the short F1 alias still resolves on the sample");
 });
 
 // K9: llms.txt lists contact.md once.

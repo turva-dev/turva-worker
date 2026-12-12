@@ -20,13 +20,15 @@ test("K1: every FAIL cell of the sample scanner table links to a finding anchor 
   const html = await text("/samples/audit-report");
   for (const row of fails) {
     const fix = row.split(" | ")[4];
-    const targets = [...fix.matchAll(/\[F(\d)\]\(#f(\d)\)/g)];
+    // 2026-12-12 (K7): the link carries the finding's heading slug (#f3-publish-llms-txt-...), which the Markdown twin has as a heading, and the HTML renders it as an id.
+    const targets = [...fix.matchAll(/\[F(\d)\]\(#(f(\d)-[a-z0-9-]+)\)/g)];
     assert.ok(targets.length > 0, `a link to a #f anchor in: ${fix}`);
     for (const t of targets) {
-      assert.equal(t[1], t[2], `the link text and the anchor agree in: ${fix}`);
-      assert.ok(html.includes(`id="f${t[2]}"`), `the page renders the anchor #f${t[2]}`);
+      assert.equal(t[1], t[3], `the link text and the anchor agree in: ${fix}`);
+      assert.ok(html.includes(`id="${t[2]}"`), `the page renders the anchor #${t[2]}`);
+      assert.ok(md.includes(`### F${t[3]}.`), `the twin has the finding heading F${t[3]}`);
     }
-    assert.ok(!/\bF\d\b/.test(fix.replace(/\[F\d\]\(#f\d\)/g, "")), `no bare finding reference left in: ${fix}`);
+    assert.ok(!/\bF\d\b/.test(fix.replace(/\[F\d\]\(#f\d-[a-z0-9-]+\)/g, "")), `no bare finding reference left in: ${fix}`);
   }
 });
 

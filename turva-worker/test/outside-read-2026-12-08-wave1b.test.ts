@@ -58,13 +58,18 @@ test("SL15: the OpenAPI token description names the 16,384 byte cap and the unre
   assert.equal(exact.length, 16384);
   assert.equal(((await (await post(exact)).json()) as { error: string }).error, "unsupported_grant_type", "16,384 bytes is still read");
   assert.equal(((await (await post(exact + "x")).json()) as { error: string }).error, "invalid_request", "16,385 bytes is over the cap");
+  // 2026-12-12 (deep read S28): a body that cannot be read keeps invalid_request and does not become a 500.
+  const broken = new ReadableStream<Uint8Array>({ pull(controller) { controller.error(new Error("boom")); } });
+  const unreadable = await get("/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: broken, duplex: "half" } as RequestInit);
+  assert.equal(unreadable.status, 400);
+  assert.equal(((await unreadable.json()) as { error: string }).error, "invalid_request", "an unreadable body is invalid_request");
 });
 
 test("SL19: a Markdown link in q is echoed as text in the heading, for both Accept values", async () => {
   const q = "[x](https://example.com) ab";
   for (const accept of ["text/markdown", "text/html"]) {
     const body = await (await get("/.well-known/search?q=" + encodeURIComponent(q), { headers: { accept } })).text();
-    assert.equal(body.split("\n")[0], '# Search results for: "\\[x\\](https://example.com) ab"', accept);
+    assert.equal(body.split("\n")[0], '# Search results for: "\\[x\\](https\\://example.com) ab"', accept);
   }
 });
 

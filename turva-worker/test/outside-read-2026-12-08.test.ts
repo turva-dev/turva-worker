@@ -78,6 +78,12 @@ test("SL1 (b): the sample and the audit pages promise a fix and never a reason i
     assert.doesNotMatch(md, /or the reason the gap/, path);
   }
   assert.ok(!src.includes("explains why no change is planned"));
+  // 2026-12-12 (K1): the four guides carry the same promise, so the "or" form is refused there too, in the twin and in the source.
+  for (const path of ["/guides/agent-readiness-audit.md", "/guides/measurement-led-agent-readiness.md", "/guides/agent-readiness-gaps.md", "/guides/choosing-an-agent-readiness-audit.md"]) {
+    assert.doesNotMatch(await text(path), /\b(?:fix instruction|fix), or (?:with )?the reason/, path);
+  }
+  assert.ok(!src.includes("fix instruction, or the reason"));
+  assert.ok(!src.includes("a fix, or with the reason"));
   const md = await sample();
   assert.match(md, /Each failing row links to the finding that gives its fix, and the reason where the gap stays open/);
   assert.match(md, /the report still carries the instruction for every row of the fix list/);
@@ -95,7 +101,12 @@ test("S6: the five guide sentences, counted per page, each give a fix", async ()
     const md = await text(path);
     const sentences = md.split(/(?<=\.)\s+/).filter((s) => /[Ww]here (that|leaving a gap open) is justified/.test(s));
     assert.equal(sentences.length, n, path);
-    for (const s of sentences) assert.match(s, /\bfix\b/, `${path}: ${s}`);
+    // 2026-12-12 (K1): a fix, and the reason with it. The old check only looked for the word "fix", which "fix instruction, or the reason" passed.
+    for (const s of sentences) {
+      assert.match(s, /\bfix\b/, `${path}: ${s}`);
+      assert.match(s, /\bfix(?: instruction)?, (?:and )?with the reason|the reason next to the fix/, `${path}: ${s}`);
+      assert.doesNotMatch(s, /, or (?:with )?the reason/, `${path}: ${s}`);
+    }
     total += sentences.length;
   }
   assert.equal(total, 5);
@@ -191,7 +202,7 @@ test("SL10: the sample dates its scoring", async () => {
   assert.match(sec, /no longer/);
 });
 
-test("SL11: every short statement of the add-on gives its whole purchase window", async () => {
+test("SL11: no short statement of the add-on stops at 'sold only with the audit.' and leaves out the purchase window", async () => {
   for (const path of ["/.md", "/services.md", "/guides/choosing-an-agent-readiness-audit.md"]) {
     const md = await text(path === "/.md" ? "/index.md" : path);
     assert.doesNotMatch(md, /sold only with the audit\./, path);
