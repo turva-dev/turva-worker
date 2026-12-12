@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.291.3 - The /services FAQ answer about the security work model is plain text, so its published FAQPage answer equals the visible text; a worker test now compares every FAQ page's JSON-LD with its visible card.
 // turva.dev worker v3.291.2 - Fixes from the outside read of 2026-12-12: guides state each fix instruction with its reason; /legal adds the Agent API and data rights sentence, restores the lead sentence and "as set out below" and splits the EEA sentence; the privacy introduction gains a cookie sentence; the validator page wording matches the code; the sample report fragment links resolve in the Markdown twin; the search echo cannot autolink; /services is shorter and links the Melious FAQ to /legal; the MCP server card is 1.15.28; the OpenAPI document and the Link rel=license header point to /legal#intellectual-property.
 // turva.dev worker v3.291.1 - /services Agent operations names the joint guidance Careful adoption of agentic AI services (ASD with five agencies in Canada, New Zealand, the United Kingdom and the United States, first published May 2026) as a second reference beside the Agentic AI Harnesses guidance, with one shared no-connection, no-endorsement sentence; the deliverables and the scope are unchanged.
 // turva.dev worker v3.291.0 - Repeated content cut from the home page, the audit page, the company, contact, tools and badge pages and thirteen guides, each replaced by a link to the page that keeps it; no price, term or claim removed from the site. /guides/agents-json states the custom GPT retirement date in the past tense, and /guides/sitemaps-and-robots-for-agents marks the reading of the 567-site sample as the author's own.
@@ -6507,7 +6508,7 @@ Yes. The provider of the AI tool in use processes the files needed for a task. I
 
 **Which AI model handles the security work?**
 
-GLM 5.3 through Melious AI GmbH, a German company. Security work means active security testing, the MCP server security test and the audit's internet.nl tests, published security scans and security headers, with the writing and checking of their reports. Where Melious runs the model, what its data processing agreement says about retention and how this account's route is limited are on the legal page under [AI tools in security work](/legal#ai-tools-in-security-work).
+GLM 5.3 through Melious AI GmbH, a German company. Security work means active security testing, the MCP server security test and the audit's internet.nl tests, published security scans and security headers, with the writing and checking of their reports. Where Melious runs the model, what its data processing agreement says about retention and how this account's route is limited are on the legal page under AI tools in security work.
 
 **Does the audit assess our organization's readiness for AI?**
 
@@ -9503,7 +9504,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.291.2",
+    "version": "3.291.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9825,7 +9826,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.291.2",
+  "version": "3.291.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
