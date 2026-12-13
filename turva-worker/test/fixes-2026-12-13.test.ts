@@ -16,20 +16,19 @@ import { validatorEnv } from "../test-support/validator-env.ts";
 const env = { ...validatorEnv(), PARITY_LIMITER: { limit: async () => ({ success: true }) } };
 const get = (path: string, accept?: string): Promise<Response> =>
   worker.fetch(new Request("https://turva.dev" + path, accept ? { headers: { accept } } : {}), env as never, {} as never);
+import { visibleText } from "../test-support/html-text.ts";
 const twin = async (path: string) => (await get(path + ".md")).text();
 const src = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
 const flat = (s: string) => s.replace(/\s+/g, " ");
 
 async function htmlText(path: string): Promise<string> {
-  const html = await (await get(path)).text();
-  return html
-    .replace(/<script[^]*?<\/script>/g, " ")
-    .replace(/<style[^]*?<\/style>/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .replace(/\s+([.,;:])/g, "$1");
+  return visibleText(await (await get(path)).text());
 }
+test("visibleText drops script and style blocks whose end tag has a space or capitals, and keeps the text around them", () => {
+  assert.equal(visibleText("a<script>x</script >b<STYLE>y</STYLE\n>c<scripted>d</scripted>"), "a b c d ");
+  assert.equal(visibleText("kept<script>never closed"), "kept ");
+});
+
 // Both renderings of a page, flattened, so one assertion reads the twin and the HTML.
 async function both(path: string): Promise<string[]> {
   return [flat(await twin(path)), await htmlText(path)];

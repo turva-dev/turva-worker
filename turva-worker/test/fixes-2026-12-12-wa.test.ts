@@ -13,19 +13,13 @@ import { validatorEnv } from "../test-support/validator-env.ts";
 const env = { ...validatorEnv(), PARITY_LIMITER: { limit: async () => ({ success: true }) } };
 const get = (path: string, accept?: string): Promise<Response> =>
   worker.fetch(new Request("https://turva.dev" + path, accept ? { headers: { accept } } : {}), env as never, {} as never);
+import { visibleText } from "../test-support/html-text.ts";
 const twin = async (path: string) => (await get(path + ".md")).text();
 const src = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
 
 // The visible text of a served HTML page: tags removed, the few entities the renderer writes decoded.
 async function htmlText(path: string): Promise<string> {
-  const html = await (await get(path)).text();
-  return html
-    .replace(/<script[^]*?<\/script>/g, " ")
-    .replace(/<style[^]*?<\/style>/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .replace(/\s+([.,;:])/g, "$1");
+  return visibleText(await (await get(path)).text());
 }
 const flat = (s: string) => s.replace(/\s+/g, " ");
 
@@ -168,8 +162,11 @@ test("K7: every internal fragment link of every twin lands on a heading of the t
     for (const m of md.matchAll(/\]\(([^)\s]*)#([^)\s]+)\)/g)) {
       let target = m[1];
       if (/^https?:\/\//.test(target)) {
-        if (!target.startsWith("https://turva.dev")) continue;
-        target = target.slice("https://turva.dev".length);
+        // The origin is compared as a parsed URL: a prefix test would also take https://turva.dev.example.com.
+        let abs: URL;
+        try { abs = new URL(target); } catch { continue; }
+        if (abs.origin !== "https://turva.dev") continue;
+        target = target.slice(abs.origin.length);
       } else if (target && !target.startsWith("/")) continue;
       const tp = (target || own).replace(/\.md$/, "") || "/";
       checked++;
