@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.292.0 - New blog post /blog/web-bot-auth-the-cloudflare-way (Build notes) on signing the hosted llms.txt validator's requests with Web Bot Auth in the form Cloudflare verifies, with its OG card, index row, sitemap row, llms.txt line and FAQ.
 // turva.dev worker v3.291.4 - Wording matched to the code and to the other homes of each claim: the sample report names the source an answer cites and limits the Organization node to the pages it converts; the validator page and the OpenAPI document state the comparison and the input path as the code does; the audit re-scan lapses when no day is chosen; the search answer echoes the query as a code span that no renderer links; the MCP server card is 1.15.29.
 // turva.dev worker v3.291.3 - The /services FAQ answer about the security work model is plain text, so its published FAQPage answer equals the visible text; a worker test now compares every FAQ page's JSON-LD with its visible card.
 // turva.dev worker v3.291.2 - Fixes from the outside read of 2026-12-12: guides state each fix instruction with its reason; /legal adds the Agent API and data rights sentence, restores the lead sentence and "as set out below" and splits the EEA sentence; the privacy introduction gains a cookie sentence; the validator page wording matches the code; the sample report fragment links resolve in the Markdown twin; the search echo cannot autolink; /services is shorter and links the Melious FAQ to /legal; the MCP server card is 1.15.28; the OpenAPI document and the Link rel=license header point to /legal#intellectual-property.
@@ -275,6 +276,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 
 ## Blog
 - [Blog](https://turva.dev/blog.md): Dated studies and technical notes on website agent-readiness, AI answers and implementation. Each study states its method and its limits.
+- [My validator signs Web Bot Auth the Cloudflare way](https://turva.dev/blog/web-bot-auth-the-cloudflare-way.md): The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.
 - [Microsoft's own December CVE count was ten times the old level. Its warning list was three times.](https://turva.dev/blog/microsofts-flagged-cves.md): In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.
 - [My audit report kept eight folders it flagged](https://turva.dev/blog/my-audit-report-kept-eight-folders.md): An audit by 92 Sonnet subagents flagged 32 folders for archiving, and its own appendix kept eight in place because my script read it as a reference.
 - [97 of 278 llms.txt files changed in four days](https://turva.dev/blog/llms-txt-files-changed-in-four-days.md): Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.
@@ -515,6 +517,125 @@ Corrected 2026-09-28. The engagement principles said no tracking, no analytics, 
 `;
 
 const PAGE_MARKDOWN = {
+  "/blog/web-bot-auth-the-cloudflare-way": `# My validator signs Web Bot Auth the Cloudflare way
+
+2026-12-13
+
+The newest IETF draft for Web Bot Auth tells a signer to send a header form that Cloudflare's documentation lists as a cause of failure. The working group's draft of 29 October 2026 writes the Signature-Agent header as a dictionary, \`sig1="https://example.com"\`. Cloudflare asks for a quoted string, \`"https://example.com"\`, the form of an older draft. While its key is configured, the hosted llms.txt validator on turva.dev signs every request it sends to a checked site in the older form. On 13 December Cloudflare's test endpoint answered a request from a local script that I ran, signed with the validator's production key and format, with HTTP 200 and "this is a verified web-bot-auth-request".
+
+By that documentation, a signing bot built from the newest draft alone fails at Cloudflare, so a signer has to choose.
+
+## Two drafts, two header forms
+
+The working group draft is draft-ietf-webbotauth-httpsig-protocol-01. It now includes the key directory draft, and its Signature-Agent header is a dictionary. Cloudflare's documentation, updated 8 October 2026, says the key directory "should follow the definition from draft-meunier-http-message-signatures-directory-03", the older draft.
+
+| | protocol-01, 29 October 2026 | Cloudflare's documentation |
+|---|---|---|
+| Signature-Agent value | dictionary, \`sig1="https://..."\` | quoted string, \`"https://..."\` |
+| Covered component | \`"signature-agent";key="sig1"\` | \`"signature-agent"\` |
+| What the value points to | the URL of the key set itself | an https string that points to the key directory, such as \`"https://signature-agent.test"\`, and Cloudflare requires the directory at \`/.well-known/http-message-signatures-directory\` |
+
+protocol-01 calls the quoted string a legacy form. A verifier may accept it, and a signer must send the dictionary. Cloudflare's list of failure causes includes "The message uses the dictionary form from later drafts". A request in the draft's form breaks Cloudflare's documented rules, and a request in Cloudflare's form breaks the draft's rule for signers. I am used to this by now. That is why it is important to read before building anything.
+
+ChatGPT's published key directory names its agent as the bare origin https://chatgpt.com. Two practice runs read that directory on 24 November with the same result, and the practice code verified its signature.
+
+## What the validator sends
+
+Each signed request carries three headers: Signature-Agent, Signature-Input and Signature. The first one names the operator:
+
+    Signature-Agent: "https://turva.dev"
+
+- Signature-Input covers two components, the host and the Signature-Agent header: \`("@authority" "signature-agent")\`.
+- It carries the parameters created, expires, keyid, alg, nonce and tag. The expiry is 60 seconds after signing, alg is ed25519, the nonce is 32 bytes and the tag is web-bot-auth.
+- The keyid is \`3CTZqv7-4QRq7sHyGLhI0VLal6qhyzd7PN8TQvpWTGY\`, the published key's ID.
+- Cloudflare recommends a short expiry as its protection against replay attacks. Its documentation says a minute is often sufficient.
+- The validator signs every hop of a redirect separately.
+- The key directory at https://turva.dev/.well-known/http-message-signatures-directory signs its own response at request time, covering the authority and a content digest, valid for 24 hours.
+
+The npm package of the validator signs nothing. It runs on the user's own machine.
+
+## A limit that shipped with the signing
+
+A signed request carries turva.dev's name to someone else's server. I set a limit that shipped in the same release as the signing: about 10 validations a minute from one IP address and about 30 a minute against one site, with www and the bare domain counted as one site. When the limiter itself fails, the validator answers 503 instead of fetching. Without a usable key, the validator fetches unsigned as it did before, and the directory answers 503.
+
+## Practice first
+
+Before any of this reached production, a Claude Code session built Web Bot Auth as a local practice run, on my request, to learn how it works. It used only Node's built-in modules. Its demo and its tests ran on 127.0.0.1, and only the mode that read ChatGPT's key directory went outside. The signed examples in section B.2.6 of RFC 9421 and in sections E.2.1, E.2.2 and E.2.3 of protocol-01 matched byte for byte, signature values included. Ed25519 signatures are deterministic, so that comparison is exact. After the Cloudflare form was added, the test run ended at 88 of 88.
+
+Two independent reviews of the practice verifier found faults, among them these:
+
+- A malformed key in a directory crashed the verifier.
+- Every unknown key ID made it fetch the directory again.
+- A cached failure could be poisoned: one unsigned request with a query string blocked the real agent.
+- One shared nonce limit let a single signer lock out every other signer.
+
+All were fixed and tested before the production code was written.
+
+## The scanner count for turva.dev went from 21 to 22
+
+For turva.dev, isitagentready.com reported the webBotAuth check as informational while the site had no key directory. A session's text written before the release said the check would stay informational. After the release on 24 November the scanner scored it.
+
+| Run | Checks passed | Bot Access Control | webBotAuth |
+|---|---|---|---|
+| Before the release | 21 | 2/2 | informational, directory not found |
+| After the release | 22 | 3/3 | pass, valid key set with one key |
+
+The level stayed at 5 in both runs. The extra check counts because the directory now exists. Run the scanner after a change before you write what the change does to the score.
+
+## Registering with Cloudflare
+
+As read on 24 November, Cloudflare's Web Bot Auth page gave the path to the form as Manage Account, then Configurations, then a Bot Submission Form tab. That path no longer showed in my dashboard. The form had moved to BotBase.
+
+| Date | Step |
+|---|---|
+| 24 November | I submitted turva-llms-txt-validator, access type Intermediary, categories Monitoring & Operations and SEO |
+| 10 December | Changes requested: the Monitoring & Operations category had to go |
+| 11 December | I removed the category |
+| 13 December | BotBase showed Approved, classification SEO |
+
+My note when I saw the approval was one word: finally.
+
+## Cloudflare's 200
+
+Cloudflare runs a test endpoint at https://crawltest.com/cdn-cgi/web-bot-auth that says what it made of a request. After the approval, a Claude Code session sent it the first two of these three requests. I ran the last one, the one signed with the production key, myself.
+
+| Request | HTTP | Answer |
+|---|---|---|
+| No signature | 400 | missing signature / signature-input / signature-agent headers |
+| Signed with a throwaway key that no directory lists | 401 | unknown public key or unknown verified bot ID for keyid |
+| Signed with the production key | 200 | this is a verified web-bot-auth-request |
+
+The 401 and its message show that Cloudflare parsed the format and did not know the key. The 200 shows that it knows the key published at turva.dev. Its answer calls the request a verified web-bot-auth-request.
+
+## Method and limits
+
+- The crawltest requests on 13 December came from a local signer with the production key and the production format, not from the validator's own Worker. The hosted validator fetches only /llms.txt and the site root, plus any redirect hops, and crawltest.com answered 530 to a plain GET for its /llms.txt, so the Worker could not be pointed at the test endpoint. The two signed requests went out at 14:18:52 and 14:19:36 UTC.
+- The format comparison rests on Cloudflare's Web Bot Auth documentation, updated 8 October 2026 and read on 24 November, and on the text of protocol-01. The text of directory-03 itself was not read.
+- Of the other operators, only ChatGPT's key directory was read. No signed request from ChatGPT was seen.
+- The scanner runs went through isitagentready.com's scan_site tool with its default profile on 24 November, before and after the release.
+- Cloudflare's own http-signature-directory command line tool was not run. The live directory was checked by two separate implementations, the site's release check and the practice verifier.
+- The validator does not read robots.txt before fetching. It runs only when someone submits a site to it.
+
+## Frequently asked
+
+**Which Signature-Agent form does Cloudflare accept?**
+
+The quoted string form of draft-meunier-http-message-signatures-directory-03, such as \`"https://turva.dev"\`. Cloudflare's documentation lists the dictionary form of later drafts as a cause of failure.
+
+**Does the npm package of the llms.txt validator sign its requests?**
+
+No. Only the hosted validator at turva.dev signs its requests. The npm package runs on the user's own machine and sends unsigned requests.
+
+**How can I test my own Web Bot Auth signature against Cloudflare?**
+
+Send a signed GET to https://crawltest.com/cdn-cgi/web-bot-auth. A 401 naming an unknown key means the format parsed and the key is not registered. A 200 means Cloudflare verified the request.
+
+## Related
+
+- [When an agent can prove it is Claude](/blog/verifiable-agent-identity)
+- [The hosted llms.txt validator](/llms-txt-validator)
+- [Sitemaps and robots.txt for agents](/guides/sitemaps-and-robots-for-agents)
+`,
   "/blog/microsofts-flagged-cves": `# Microsoft's own December CVE count was ten times the old level. Its warning list was three times.
 
 2026-12-09
@@ -5012,8 +5133,9 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 
 ## Browse all articles
 
-55 articles.
+56 articles.
 
+- [My validator signs Web Bot Auth the Cloudflare way](/blog/web-bot-auth-the-cloudflare-way). 2026-12-13. Build notes. The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.
 - [Microsoft's own December CVE count was ten times the old level. Its warning list was three times.](/blog/microsofts-flagged-cves) 2026-12-09. Research. In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.
 - [My audit report kept eight folders it flagged](/blog/my-audit-report-kept-eight-folders). 2026-12-05. Lab notes. An audit by 92 Sonnet subagents flagged 32 folders for archiving, and its own appendix kept eight in place because my script read it as a reference.
 - [97 of 278 llms.txt files changed in four days](/blog/llms-txt-files-changed-in-four-days). 2026-12-04. Research. Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.
@@ -9509,7 +9631,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.291.4",
+    "version": "3.292.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9652,7 +9774,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"HUHBPA8r1qM5fR_B1Plbn000ckNkTgWPOjHVCmveg_GfmAxx9TmDk2Qsf-dbtOeqOE9_nfbJehtO-KJcGyvnDQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"iTV8Zd9VKTuln7GgZJmTS-GBQiQ6mfyR6qYZ85n5xPrOUTnjPx0NtseQ6HJ2yNxlR251FxhC4knfq9NDkTMiCQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"HUHBPA8r1qM5fR_B1Plbn000ckNkTgWPOjHVCmveg_GfmAxx9TmDk2Qsf-dbtOeqOE9_nfbJehtO-KJcGyvnDQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"-TEYkEKq1db2ybOaV1RQGXBGZeoQ-4hqGmbABE782O5bzH-MvPD5IstLWIuPOUeOzpjlmhKg4qcC3T994alCCg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9831,7 +9953,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.291.4",
+  "version": "3.292.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10592,6 +10714,7 @@ const SITEMAP_ENTRIES = [
   ["/guides/letting-agents-act-on-data", "monthly", "0.7"],
   ["/guides/ai-agent-use-cases", "monthly", "0.7"],
   ["/blog", "weekly", "0.7"],
+  ["/blog/web-bot-auth-the-cloudflare-way", "monthly", "0.6"],
   ["/blog/microsofts-flagged-cves", "monthly", "0.6"],
   ["/blog/my-audit-report-kept-eight-folders", "monthly", "0.6"],
   ["/blog/llms-txt-files-changed-in-four-days", "monthly", "0.6"],
@@ -10842,7 +10965,7 @@ function getBlogFeedXml() {
   return _blogFeedCache;
 }
 
-const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/microsofts-flagged-cves", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
+const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/web-bot-auth-the-cloudflare-way", "/blog/microsofts-flagged-cves", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
 
 function getCanonicalForPath(pathname: string) {
   if (CANONICAL_PATHS.has(pathname)) {
@@ -10852,6 +10975,14 @@ function getCanonicalForPath(pathname: string) {
 }
 
 const META_BY_PATH = {
+  "/blog/web-bot-auth-the-cloudflare-way": {
+    title: "My validator signs Web Bot Auth the Cloudflare way · turva.dev",
+    description: "The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.",
+    date: "2026-12-13",
+    kind: "Build notes",
+    image: "/og-web-bot-auth-the-cloudflare-way.jpg",
+    imageAlt: "turva.dev blog card: the hosted llms.txt validator signs its requests with Web Bot Auth in the form Cloudflare documents.",
+  },
   "/blog/microsofts-flagged-cves": {
     title: "Microsoft's own December CVE count was ten times the old level. Its warning list was three times. · turva.dev",
     titleTag: "December: Microsoft's own CVEs tenfold, warnings threefold · turva.dev",
@@ -13056,6 +13187,7 @@ ${json}
 // (the homepage and /guides do not go through here), against the twins that carry a
 // Frequently asked section. A page in the twins and in neither list fails the run.
 const GUIDE_PAGE_FAQ = {
+  "/blog/web-bot-auth-the-cloudflare-way": mdFaqBlocks("/blog/web-bot-auth-the-cloudflare-way", "Frequently asked").pairs,
   "/blog/microsofts-flagged-cves": mdFaqBlocks("/blog/microsofts-flagged-cves", "Frequently asked").pairs,
   "/blog/my-audit-report-kept-eight-folders": mdFaqBlocks("/blog/my-audit-report-kept-eight-folders", "Frequently asked").pairs,
   "/blog/llms-txt-files-changed-in-four-days": mdFaqBlocks("/blog/llms-txt-files-changed-in-four-days", "Frequently asked").pairs,

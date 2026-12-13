@@ -503,6 +503,12 @@
     "subhead": "Web Bot Auth gives an AI agent a verifiable, signed identity a site can check.",
     "white": "When an agent can prove"
   },
+  "og-web-bot-auth-the-cloudflare-way.jpg": {
+    "green": "the Cloudflare way",
+    "kicker": "Blog",
+    "subhead": "Cloudflare's test endpoint answered a request signed with the production key with HTTP 200.",
+    "white": "My validator signs Web Bot Auth"
+  },
   "og-website-agent-readiness-567-sites.jpg": {
     "green": "measured on 567 company sites",
     "kicker": "Blog",

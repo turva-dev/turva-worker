@@ -33,22 +33,22 @@ Run these from the repository root. Type checking needs the full install, so use
 
 ```sh
 npm --prefix turva-worker ci
-npm --prefix turva-worker run dev -- --local
 npm --prefix turva-worker run typecheck
 npm --prefix turva-worker test
 node tools/verify.mts
+npm --prefix turva-worker run dev -- --local
 ```
 
-- `dev` starts Wrangler locally. Open the local URL it prints. Local storage starts without the separately managed client briefs, and links in the content still point to turva.dev until you adapt them. Review the [configuration](turva-worker/wrangler.jsonc) before testing features that use bindings.
 - `typecheck` runs `tsc` three times: once for `src` under [tsconfig.json](turva-worker/tsconfig.json) with `strict` on, once for the tests under `tsconfig.test.json` and once for `tools/verify.mts` under `tsconfig.tools.json`.
 - `test` runs `node --experimental-strip-types --test` over the files in `turva-worker/test/`.
 - [tools/verify.mts](tools/verify.mts) compares source and documentation with [tools/facts.json](tools/facts.json). It checks published claims and file integrity, including the use of Markdown content sources. These checks are tailored to turva.dev, so update the facts and checks for your own site.
+- `dev` starts Wrangler locally and keeps running until you stop it, so it is the last command. Open the local URL it prints. Local storage starts without the separately managed client briefs, and links in the content still point to turva.dev until you adapt them. Review the [configuration](turva-worker/wrangler.jsonc) before testing features that use bindings.
 
 `tools/verify.mts`, the Worker's tests and the Worker itself import markdown-parity-check and css-what. If you only run the tests and `verify.mts`, `npm --prefix turva-worker ci --omit=dev --ignore-scripts` installs enough.
 
 The live variant contacts a fixed list of declared public endpoints and the separate MCP server. It also fetches three third-party pages (the Hardenize and Internet.nl website reports and the isitagentready.com home page). For these three it checks only that each page answers with a success status, and it does not read the result the page shows. For the site's mail domain records it asks the DNS-over-HTTPS resolver at 1.1.1.2 (with the machine's own resolver as a fallback). It sends POST requests to the Worker's A2A message route and to the MCP server, and it verifies the four signed manifests against the published JWKS.
 
-Adding `--twins` fetches every canonical page and its Markdown twin. The live checks do not deploy changes:
+Adding `--twins` to the live run fetches every canonical page and its Markdown twin. Without `--live` the flag is ignored without a message. The live checks do not deploy changes:
 
 ```sh
 node tools/verify.mts --live
@@ -115,7 +115,7 @@ A newer release of the package reaches the hosted page only through a site relea
 
 ## Endpoints
 
-The Worker serves the page routes with their Markdown twins, the discovery documents for agents and APIs, the signed manifests and their keys, the payment-required routes, the two hosted checks and the small scripts those pages use. [docs/endpoints.md](docs/endpoints.md) lists every public route with its purpose, including A2A, checkout, OAuth and the OpenPGP key.
+The Worker serves the page routes with their Markdown twins, the discovery documents for agents and APIs, the signed manifests and their keys, the payment-required routes, the two hosted checks and the small scripts those pages use. [docs/endpoints.md](docs/endpoints.md) lists the public routes with their purpose, including A2A, checkout, OAuth and the OpenPGP key. It leaves out the unlisted brief addresses, the legacy redirects and the static files in `public/` other than the badge image `/badge.svg`.
 
 ## Scanner results
 
@@ -156,14 +156,16 @@ Requires Node.js, npm and a Cloudflare account. Wrangler is a development depend
 
 1. Replace the page content, business identity, canonical URLs, service data, payment links and discovery metadata in [the Worker source](turva-worker/src/worker.ts) with your own. Replace the x402 wallet `X402_PAY_TO` first. Every x402 challenge and the x402 manifest name it as the address that receives payment, so a fork that keeps it advertises turva.dev's wallet. The MTA-STS policy `MTA_STS_POLICY` also belongs to turva.dev. So do the OpenPGP keys and the Web Key Directory hash, which are `PGP_PUBLIC_KEY`, `PGP_PUBLIC_KEY_V6` and `PGP_WKD_HASH`, and the MCP registry key `MCP_REGISTRY_AUTH`.
 2. Set your Worker name, domain routes and `zone_name` in [wrangler.jsonc](turva-worker/wrangler.jsonc). Both `workers_dev` and preview URLs are disabled, so configure routes and proxied DNS for the hostnames you intend to serve.
-3. Use your own `RATE_LIMITER`, `PARITY_LIMITER`, `VALIDATOR_LIMITER`, `VALIDATOR_HOST_LIMITER` and `BRIEFIT` bindings. The Markdown parity check and the hosted llms.txt validator fail closed for the checks they run against outside sites: they answer 503 when their limiter bindings (`PARITY_LIMITER`, or `VALIDATOR_LIMITER` and `VALIDATOR_HOST_LIMITER`) are missing. The validator is not limited for `turva.dev` and `www.turva.dev`, which it reads from the Worker's own constants and never fetches, so those two hosts bypass the limiter. `BRIEFIT` is a KV namespace that stores separately managed client briefs, and those records are not included in this repository. Remove the corresponding functionality if your site does not need it.
+3. Use your own `RATE_LIMITER`, `PARITY_LIMITER`, `VALIDATOR_LIMITER`, `VALIDATOR_HOST_LIMITER` and `BRIEFIT` bindings. The Markdown parity check and the hosted llms.txt validator fail closed. Without `PARITY_LIMITER` the parity route answers 503 to every check, turva.dev's own pages included. The validator answers 503 when `VALIDATOR_LIMITER` or `VALIDATOR_HOST_LIMITER` is missing. The validator is not limited for `turva.dev` and `www.turva.dev`, which it reads from the Worker's own constants and never fetches, so those two hosts bypass the limiter. `BRIEFIT` is a KV namespace that stores separately managed client briefs, and those records are not included in this repository. Remove the corresponding functionality if your site does not need it.
 4. Replace the IndexNow key and scheduled submission configuration, or remove the scheduled task if you do not use it.
 5. Publish your own verification key and regenerate the detached signatures for your response bytes. This repository has no signing tool, because `tools/verify.mts` only checks signatures, so you need a script of your own to create them. Modified manifests need new signatures. Keep the private signing key outside the repository and publish only the public key and signatures.
 6. The hosted llms.txt validator signs the requests it sends with Web Bot Auth. Set the Worker secret `WBA_SIGNING_KEY`, the only one this Worker uses, to your own Ed25519 private key, as a JWK in JSON. `WBA_AGENT_URL` and `WBA_PUBLIC_JWK` in [the Worker source](turva-worker/src/worker.ts) name turva.dev, so replace both. Without a usable key the validator sends unsigned requests, and the key directory route answers 503.
+7. `WEBMCP_SCRIPT` in the Worker source is an inline script, and the content security policy in `CSP_HTML` pins its SHA-256 hash. If you edit the script, update the hash in `CSP_HTML` as well. A browser does not run the script when the hash no longer matches, and `tools/verify.mts` fails on the mismatch.
+8. Host names and own-host checks across the Worker source name turva.dev. Examples are the parity check, which accepts only the site's own pages, the validator's branch for its own host, the IndexNow host and the example address on the parity page. Replace them with your own hosts. The live variant of `tools/verify.mts` is hard-coded to turva.dev, mcp.turva.dev, mta-sts.turva.dev and the mail records of turva.dev, so change its hosts before you run it against your own site.
 
 The manifest signatures need no runtime secret. They are prepared ahead of deployment and stored with the public content. The signing key of the validator is optional. You still need your own Cloudflare bindings and deployment credentials.
 
-After adapting the configuration and passing the checks under Develop, run from the repository root:
+After adapting the configuration and passing the checks under Develop, the tests included, run from the repository root:
 
 ```sh
 npm --prefix turva-worker ci
@@ -186,4 +188,4 @@ For supported versions and private vulnerability reporting, see [SECURITY.md](SE
 
 ## License
 
-The Worker source is [MIT licensed](LICENSE). Third-party components bundled into the Worker, with their licenses, are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The live turva.dev Agent API and its data are proprietary, see the [service terms](https://turva.dev/legal#intellectual-property).
+The Worker source is [MIT licensed](LICENSE). [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) gives the license of the two third-party materials copied into the Worker source. It also summarizes the licenses of the runtime npm packages that Wrangler bundles, which the lockfile lists one by one. The live turva.dev Agent API and its data are proprietary. See the [service terms](https://turva.dev/legal#intellectual-property).
