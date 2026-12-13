@@ -49,6 +49,28 @@ test("K18: an empty recording lists all five optional rows as missing", () => {
   assert.equal(optionalRowProblems([], OPTIONAL).length, 5);
 });
 
+// K12 (P2) of the deep read of the evening of 2026-12-12. The gate counts the ordinary rows per category (pageReading) and
+// requires each to pass, but it never named them, so a recording in which one passing row stood in for another of the same
+// category stayed green. The names are pinned here beside the five optional ones: the rows that are neither not-run nor
+// optional are exactly these seventeen. A new or renamed scanner check changes this list on purpose, in the same change as
+// facts.json pageReading.
+const NOT_RUN: string[] = FACTS.agentReadiness.isitagentready.pageShape.notRun;
+const ORDINARY = ["acp", "agentSkills", "apiCatalog", "ard", "contentSignals", "dnsAid", "linkHeaders", "markdownNegotiation", "mcpServerCard", "mpp", "robotsTxt", "robotsTxtAiRules", "sitemap", "ucp", "webBotAuth", "webMcp", "x402"];
+const ordinaryNames = (rows: Row[]) => rows.map((r) => r.n).filter((n) => !NOT_RUN.includes(n) && !OPTIONAL.includes(n)).sort();
+
+test("K12: the ordinary rows of the recording are exactly the seventeen named here, each passing", () => {
+  assert.deepEqual(ordinaryNames(rowsOf(EV)), ORDINARY);
+  assert.deepEqual(rowsOf(EV).filter((r) => ORDINARY.includes(r.n) && r.s !== "pass"), []);
+});
+
+test("K12: a recording where one passing ordinary row stands in for another differs from the pinned names", () => {
+  const swapped = rowsOf(EV).map((r) => (r.n === "sitemap" ? { ...r, n: "sitemapElsewhere" } : r));
+  assert.notDeepEqual(ordinaryNames(swapped), ORDINARY);
+  assert.deepEqual(optionalRowProblems(swapped, OPTIONAL), [], "the optional-row helper alone does not see the swap, which is why the names are pinned");
+  const dropped = rowsOf(EV).filter((r) => r.n !== "ucp");
+  assert.notDeepEqual(ordinaryNames(dropped), ORDINARY);
+});
+
 test("K18: tools/verify.mts calls the helper and prints the optional rows it found wrong", () => {
   const v = readFileSync(new URL("../../tools/verify.mts", import.meta.url), "utf8");
   assert.match(v, /optionalRowProblems\(/);

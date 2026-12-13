@@ -58,9 +58,12 @@ test("K1: the audit guide and the measurement-led guide give the fix with the re
 
 test("K4: the validator page names the raw bytes and the read limit of the comparison", async () => {
   const md = await twin("/llms-txt-validator");
-  assert.match(md, /meaning the same llms\.txt bytes up to the read limit, HTTP status and Content-Type/);
+  assert.match(md, /The same responses means the same llms\.txt bytes read, status and Content-Type/);
+  assert.match(md, /Each read stops at its limit in both runs or neither\./);
   assert.doesNotMatch(md, /same llms\.txt text/);
-  assert.match(await htmlText("/llms-txt-validator"), /same llms\.txt bytes up to the read limit/);
+  const text = await htmlText("/llms-txt-validator");
+  assert.match(text, /The same responses means the same llms\.txt bytes read, status and Content-Type/);
+  assert.match(text, /Each read stops at its limit in both runs or neither\./);
 });
 
 test("K4: the validator page names the paths the report leaves out of its path line", async () => {
@@ -278,7 +281,7 @@ test("K13: an address typed as the search query stays text in a GFM renderer", a
     assert.doesNotMatch(render(h), /<a\s/, `${q}: ${h}`);
   }
   // A plain word keeps the exact heading the scanner's search check reads.
-  assert.equal(await heading("llms.txt"), '# Search results for: "llms.txt"');
+  assert.equal(await heading("llms.txt"), "# Search results for: `llms.txt`");
 });
 
 // ---- K14: the /tools MCP description says only what the linked guide says ----

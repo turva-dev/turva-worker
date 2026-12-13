@@ -33,7 +33,7 @@ import { dirname, join } from 'node:path';
 import {
   scopeListsAgree, readmeMeasurementDates, homeRequiresMatches, requiredServiceName, markdownTwinProblem,
   htmlTwinProblem, jwkToEd25519Key, isRealIsoDate, headersFileProblems, servicePrerequisiteProblems, advisoryExitProblems, machineSurfaceProblems,
-  optionalRowProblems, dnsSourceLine,
+  optionalRowProblems, dnsSourceLine, signedBytesProblem,
 } from './verify-helpers.mts';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -3808,7 +3808,7 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
 
     const servedBody = inline.length === 1 ? inline[0] : null;
     const identical = !!sourceBody && servedBody === sourceBody;
-    check(identical, `served WebMCP script is byte-identical to WEBMCP_SCRIPT in this repo${identical ? '' : ` (source ${sourceBody ? sourceBody.length : 'n/a'} bytes, served ${servedBody ? servedBody.length : 'n/a'} bytes)`}`);
+    check(identical, `served WebMCP script is byte-identical to WEBMCP_SCRIPT in this repo${identical ? '' : ` (source ${sourceBody ? Buffer.byteLength(sourceBody, 'utf8') : 'n/a'} bytes, served ${servedBody ? Buffer.byteLength(servedBody, 'utf8') : 'n/a'} bytes)`}`);
 
     if (identical) {
       const svcMdForTool = await (await fetch(base + '/services', { headers: { accept: 'text/markdown' } })).text();
@@ -3889,7 +3889,7 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       // the three prices swapped between the three services, because all three numbers
       // were still somewhere on the page.
       const wmd = String(ws.markdown || '');
-      check(wmd.length > 0, `WebMCP get_services returns the /services markdown (${wmd.length} bytes)`);
+      check(wmd.length > 0, `WebMCP get_services returns the /services markdown (${Buffer.byteLength(wmd, 'utf8')} bytes)`);
       // Since v3.133.0 (Tek-358) the /services headings carry the page instruction's titles
       // ("Website and API agent-readiness audit", "Ongoing advisory"), so the heading is
       // matched by the service name as a whole word inside it, case-insensitively, and the
@@ -4093,8 +4093,8 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
     }
     const svcMd = bodies.services || '';
     check(svcMd.length > 0, 'agent-skills services skill was served');
-    // All five, not three, and enumerated rather than searched for: the bullets are
-    // read out of the file and compared to the set, so a sixth offering is as visible
+    // Every service in facts.json, and enumerated rather than searched for: the bullets are
+    // read out of the file and compared to the set, so an extra offering is as visible
     // as a missing one.
     const bullets = [...svcMd.matchAll(/^- \*\*([^*]+?)\.\*\*/gm)].map((m) => m[1].trim());
     check(nonEmpty && bullets.length === SERVICES.length && bullets.join(' | ') === SERVICES.map((x) => x.name).join(' | '),
@@ -4102,7 +4102,7 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
     for (const svc of PRICED) {
       check(svcMd.includes(`**${svc.name}.** ${euroOf(svc.priceKey)}`), `agent-skills services skill prices ${svc.name} at ${euroOf(svc.priceKey)}`);
     }
-    // And the reverse, because "on request" is a claim too: neither unpriced service
+    // And the reverse, because "on request" is a claim too: no service without a priceKey
     // may acquire a number here.
     for (const svc of SERVICES.filter((x) => !x.priceKey)) {
       check(svcMd.includes(`**${svc.name}.** On request.`), `agent-skills services skill keeps ${svc.name} on request`);
@@ -4247,11 +4247,13 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
     // seconds. Three reads in all, 5 s apart, every wait printed; a version that is still wrong
     // after the third read fails below as before.
     let card, disc, result, liveInfo;
+    let cardBytes: Buffer = Buffer.alloc(0);
     for (let tryN = 0; ; tryN++) {
       // K20 (R23): the first read may come from the answer cache, a re-read must not, or it returns the same bytes three times.
-      card = JSON.parse((tryN === 0
+      cardBytes = (tryN === 0
         ? await fetchBytesMcp('/.well-known/mcp/server-card.json')
-        : Buffer.from(await (await fetch(base + '/.well-known/mcp/server-card.json', { cache: 'no-store' })).arrayBuffer())).toString());
+        : Buffer.from(await (await fetch(base + '/.well-known/mcp/server-card.json', { cache: 'no-store' })).arrayBuffer()));
+      card = JSON.parse(cardBytes.toString());
       disc = await rpc('server/discover');
       result = disc.body.result || {};
       liveInfo = (result._meta && result._meta[SERVER_INFO_KEY]) || {};
@@ -4259,6 +4261,17 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       if (!lagging || tryN >= 2) break;
       console.log(`  note  MCP version read differs from facts.json ${facts.versions.mcp} (live ${liveInfo.version}, card ${(card.serverInfo || {}).version}); reading again in 5 s (read ${tryN + 2} of 3)`);
       await new Promise((r) => setTimeout(r, 5000));
+    }
+    // K11 (P1): the version below is read from cardBytes, and no read of the card in this loop is the request the signature
+    // check above made. So the signature of exactly these bytes is checked here, on the first read and on a re-read alike, with
+    // the signatures and the keys read fresh as well, because a deploy that moved the card moved its signature with it.
+    {
+      try {
+        const fresh = async (p: string) => JSON.parse(Buffer.from(await (await fetch(base + p, { cache: 'no-store' })).arrayBuffer()).toString());
+        const sigsNow = await fresh('/.well-known/signatures.json');
+        const why = signedBytesProblem(cardBytes, sigsNow && sigsNow.signatures ? sigsNow.signatures['/.well-known/mcp/server-card.json'] : undefined, await fresh('/.well-known/jwks.json'));
+        check(why === null, `signature valid: /.well-known/mcp/server-card.json, the bytes the MCP version is read from${why ? ' (' + why + ')' : ''}`);
+      } catch (e) { bad('signature of the MCP server card bytes the version is read from: ' + errWhy(e)); }
     }
 
     check(Array.isArray(result.supportedVersions) && result.supportedVersions.includes(REV),
@@ -4618,13 +4631,9 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       // template has carried the conditional form since 2026-08-16, but turva-mcp was
       // not in that sweep and kept the unconditional sentence until 2026-09-09. It is
       // checked here because this is the only place this repo can see that server.
-      // K11 of round 20 rewrote the rationale in the site's own words, "the next scan either
-      // reads higher in the categories the report named or the report explains which tradeoff
-      // was kept on purpose". The anchors this check had read no longer occurred, so it passed
-      // whatever the text said, as the round's QA found in VC-1. It now reads every sentence of
-      // every string the tool returns, and each sentence that promises a higher reading must
-      // carry the tradeoff clause itself, so a second promise in the same field cannot borrow
-      // the first one's clause, which QA 3 of the round measured in Q3-2.
+      // K11 of round 20 rewrote the rationale in the site's own words, and the anchors the check had
+      // read no longer occurred, so it passed whatever the text said (VC-1 of that round). It now reads
+      // every sentence of every string the tool returns and fails on a listed promise, below.
       const priStrings: string[] = [];
       const walkPri = (v: unknown) => {
         if (typeof v === 'string') priStrings.push(v);

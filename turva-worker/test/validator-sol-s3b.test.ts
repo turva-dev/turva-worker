@@ -37,7 +37,7 @@ async function runVia(typed: string, fetcher: (url: string, init?: RequestInit) 
 }
 
 // ---- shared body: identical in the hosted test and in the package test except one comment line in the scan cost section, which
-// ---- names test/growth.ts in the package test, where the hosted test has the helper inline ----
+// ---- names test/growth.ts in the package test and test-support/growth.ts in this one ----
 type Routes = (url: string, init?: RequestInit) => Response | Promise<Response>;
 type Run = { error: string | null; target: string; summary: string; checks: Check[]; log: string[] };
 

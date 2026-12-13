@@ -1,9 +1,9 @@
 // tools/verify-helpers.mts - the small pure comparison functions of tools/verify.mts.
 // They live here, with no side effects and no top-level code, so the tests under test/ can
-// import them without running the whole checker. verify.mts imports twelve of the thirteen exports;
+// import them without running the whole checker. verify.mts imports fifteen of the sixteen exports;
 // parseScopeList is used inside scopeListsAgree and is exported for the tests.
 // MIT, same license as the repo.
-import { createPublicKey } from 'node:crypto';
+import { createPublicKey, verify as edVerify } from 'node:crypto';
 import type { KeyObject } from 'node:crypto';
 
 // WL-24. A scopes_supported array body, e.g. `"a", "b"`, parsed to its values. Counting quoted
@@ -263,6 +263,22 @@ export function machineSurfaceProblems(workerSource: string): { auditItems: numb
 const ADVISORY_END = '(?:end|ends|ended|ending|cancel\\w*|terminat\\w*)';
 const ADVISORY_EXIT = new RegExp(`\\b${ADVISORY_END}\\b[^.\\n]{0,120}\\bfirst month\\b|\\bfirst month\\b[^.\\n]{0,120}\\b${ADVISORY_END}\\b`, 'i');
 const ADVISORY_CONDITION = /\b(?:not satisfied|unsatisfied|dissatisfied)\b/i;
+// K11 (P1). The signature of a signed surface is checked on the bytes the caller reads its other facts from. The MCP server
+// card is read again with a fresh request when its version lags a deploy, and the re-read bytes are the ones whose version is
+// compared, so those are the bytes whose signature has to hold. Returns null when it holds, otherwise the reason it does not.
+export function signedBytesProblem(
+  bytes: Buffer,
+  entry: { kid?: string; signature?: string } | undefined,
+  jwks: { keys?: Array<{ kid: string; x: string; kty?: string; crv?: string; alg?: string }> } | undefined,
+): string | null {
+  if (!entry || !entry.kid || !entry.signature) return 'signatures.json has no entry for this path';
+  const jwk = ((jwks && jwks.keys) || []).find((k) => k.kid === entry.kid);
+  if (!jwk) return `no published key has the kid ${entry.kid}`;
+  let ok = false;
+  try { ok = edVerify(null, bytes, jwkToEd25519Key(jwk), Buffer.from(entry.signature, 'base64url')); } catch (e) { return 'the signature could not be checked: ' + (e instanceof Error ? e.message : String(e)); }
+  return ok ? null : 'the signature does not match these bytes';
+}
+
 export function advisoryExitProblems(workerSource: string, price: number): { read: number; problems: string[] } {
   const figure = new RegExp(`(?<![\\d,.])(?:${Math.floor(price / 1000)},${String(price % 1000).padStart(3, '0')}|${price})(?![\\d])`);
   const problems: string[] = [];

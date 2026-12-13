@@ -17,7 +17,7 @@ test("a known query answers 200 markdown with the heading first, no Accept-Query
   assert.equal(r.headers.get("accept-query"), null, "Accept-Query would advertise a QUERY method the endpoint does not accept");
   assert.equal(r.headers.get("access-control-allow-origin"), "*");
   const body = await r.text();
-  assert.ok(body.startsWith('# Search results for: "llms.txt"\n'), "the body starts with the heading the check reads");
+  assert.ok(body.startsWith("# Search results for: `llms.txt`\n"), "the body starts with the heading the check reads");
   assert.ok(body.includes("](https://turva.dev/guides/llms-txt)"), "the llms.txt guide is among the results");
   assert.ok(body.includes("Markdown: https://turva.dev/guides/llms-txt.md"));
 });
@@ -51,17 +51,17 @@ test("POST answers 405 with Allow naming GET and HEAD", async () => {
   assert.match(r.headers.get("allow") || "", /GET, HEAD/);
 });
 
-test("a quote in the query is escaped and the heading stays on one line", async () => {
+test("a quote in the query stays literal in the code span and the heading stays on one line", async () => {
   const body = await (await get("/.well-known/search?q=" + encodeURIComponent('say "hello"\nsecond'))).text();
   const heading = body.split("\n")[0];
-  assert.equal(heading, '# Search results for: "say \\"hello\\" second"');
+  assert.equal(heading, '# Search results for: `say "hello" second`');
 });
 
 test("no hits is still 200 with the heading, 0 results and a pointer to llms.txt", async () => {
   const r = await get("/.well-known/search?q=zzzzqqqq");
   assert.equal(r.status, 200);
   const body = await r.text();
-  assert.ok(body.startsWith('# Search results for: "zzzzqqqq"\n'));
+  assert.ok(body.startsWith("# Search results for: `zzzzqqqq`\n"));
   assert.ok(body.includes("0 results."));
   assert.ok(body.includes("https://turva.dev/llms.txt"));
 });

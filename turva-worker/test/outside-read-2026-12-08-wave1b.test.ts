@@ -65,16 +65,16 @@ test("SL15: the OpenAPI token description names the 16,384 byte cap and the unre
   assert.equal(((await unreadable.json()) as { error: string }).error, "invalid_request", "an unreadable body is invalid_request");
 });
 
-test("SL19: a Markdown link in q is echoed as text in the heading, for both Accept values", async () => {
+test("SL19: a Markdown link in q is echoed as a code span in the heading, for both Accept values", async () => {
   const q = "[x](https://example.com) ab";
   for (const accept of ["text/markdown", "text/html"]) {
     const body = await (await get("/.well-known/search?q=" + encodeURIComponent(q), { headers: { accept } })).text();
-    assert.equal(body.split("\n")[0], '# Search results for: "\\[x\\](https\\://example.com) ab"', accept);
+    assert.equal(body.split("\n")[0], "# Search results for: `[x](https://example.com) ab`", accept);
   }
 });
 
-test("SL19: angle brackets, backticks, asterisks and underscores in q are escaped, plain words are not", async () => {
+test("SL19: angle brackets, asterisks and underscores in q stay literal inside the code span, and a backtick becomes an apostrophe", async () => {
   const heading = async (q: string) => (await (await get("/.well-known/search?q=" + encodeURIComponent(q))).text()).split("\n")[0];
-  assert.equal(await heading("<b>ab</b> `ab` *ab* _ab_"), '# Search results for: "\\<b\\>ab\\</b\\> \\`ab\\` \\*ab\\* \\_ab\\_"');
-  assert.equal(await heading("llms.txt"), '# Search results for: "llms.txt"');
+  assert.equal(await heading("<b>ab</b> `ab` *ab* _ab_"), "# Search results for: `<b>ab</b> 'ab' *ab* _ab_`");
+  assert.equal(await heading("llms.txt"), "# Search results for: `llms.txt`");
 });
