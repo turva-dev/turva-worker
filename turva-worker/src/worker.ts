@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.292.2 - The post /blog/web-bot-auth-the-cloudflare-way no longer says that Cloudflare's 401 shows the format parsed: a request in the dictionary syntax got the same 401 with a throwaway key, so the paragraph under the crawltest table, a new Method and limits item and the FAQ answer on testing a signature now say what a 401 and a 200 show.
 // turva.dev worker v3.292.1 - Wording fixes from the outside read of 2026-12-13: the gaps, audit and choosing guides, the sample report, the validator page, llms.txt and auth.md, the search_content description, the ACP item message and audit description, and the /legal closing condition, which now covers a lapsed or unperformed re-scan or retest, with Terms last updated 2026-12-13; the MCP server card is 1.15.30.
 // turva.dev worker v3.292.0 - New blog post /blog/web-bot-auth-the-cloudflare-way (Build notes) on signing the hosted llms.txt validator's requests with Web Bot Auth in the form Cloudflare verifies, with its OG card, index row, sitemap row, llms.txt line and FAQ.
 // turva.dev worker v3.291.4 - Wording matched to the code and to the other homes of each claim: the sample report names the source an answer cites and limits the Organization node to the pages it converts; the validator page and the OpenAPI document state the comparison and the input path as the code does; the audit re-scan lapses when no day is chosen; the search answer echoes the query as a code span that no renderer links; the MCP server card is 1.15.29.
@@ -606,16 +607,17 @@ Cloudflare runs a test endpoint at https://crawltest.com/cdn-cgi/web-bot-auth th
 | Signed with a throwaway key that no directory lists | 401 | unknown public key or unknown verified bot ID for keyid |
 | Signed with the production key | 200 | this is a verified web-bot-auth-request |
 
-The 401 and its message show that Cloudflare parsed the format and did not know the key. The 200 shows that it knows the key published at turva.dev. Its answer calls the request a verified web-bot-auth-request.
+The 200 shows that Cloudflare knows the key published at turva.dev, and its answer calls the request a verified web-bot-auth-request. The 401 shows only that Cloudflare did not know the key. Later on 13 December, a request with the Signature-Agent header in dictionary syntax, also signed with a throwaway key, got the same 401 and the same message. A 401 therefore does not show which header form Cloudflare accepts.
 
 ## Method and limits
 
-- The crawltest requests on 13 December came from a local signer with the production key and the production format, not from the validator's own Worker. The hosted validator fetches only /llms.txt and the site root, plus any redirect hops, and crawltest.com answered 530 to a plain GET for its /llms.txt, so the Worker could not be pointed at the test endpoint. The two signed requests went out at 14:18:52 and 14:19:36 UTC.
+- The signed requests in the table came from a local signer in the production format, the last one with the production key, not from the validator's own Worker. The hosted validator fetches only /llms.txt and the site root, plus any redirect hops, and crawltest.com answered 530 to a plain GET for its /llms.txt, so the Worker could not be pointed at the test endpoint. The two signed requests in the table went out at 14:18:52 and 14:19:36 UTC.
 - The format comparison rests on Cloudflare's Web Bot Auth documentation, updated 8 October 2026 and read on 24 November, and on the text of protocol-01. The text of directory-03 itself was not read.
 - Of the other operators, only ChatGPT's key directory was read. No signed request from ChatGPT was seen.
 - The scanner runs went through isitagentready.com's scan_site tool with its default profile on 24 November, before and after the release.
 - Cloudflare's own http-signature-directory command line tool was not run. The live directory was checked by two separate implementations, the site's release check and the practice verifier.
 - The validator does not read robots.txt before fetching. It runs only when someone submits a site to it.
+- The dictionary syntax request went out at 19:18:15 UTC on 13 December from a local signer with a throwaway key. Its Signature-Agent value was the origin https://turva.dev, not the URL of the key set that protocol-01 names. No request in dictionary syntax has been signed with the production key.
 
 ## Frequently asked
 
@@ -629,7 +631,7 @@ No. Only the hosted validator at turva.dev signs its requests. The npm package r
 
 **How can I test my own Web Bot Auth signature against Cloudflare?**
 
-Send a signed GET to https://crawltest.com/cdn-cgi/web-bot-auth. A 401 naming an unknown key means the format parsed and the key is not registered. A 200 means Cloudflare verified the request.
+Send a signed GET to https://crawltest.com/cdn-cgi/web-bot-auth. A 401 naming an unknown key means the key is not registered. It does not confirm the header form, because a request in dictionary syntax got the same 401 on 13 December. A 200 means Cloudflare verified the request.
 
 ## Related
 
@@ -9632,7 +9634,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.292.1",
+    "version": "3.292.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9954,7 +9956,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.292.1",
+  "version": "3.292.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
