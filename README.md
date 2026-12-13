@@ -48,7 +48,7 @@ npm --prefix turva-worker run dev -- --local
 
 The live variant contacts a fixed list of declared public endpoints and the separate MCP server. It also fetches three third-party pages (the Hardenize and Internet.nl website reports and the isitagentready.com home page). For these three it checks only that each page answers with a success status, and it does not read the result the page shows. For the site's mail domain records it asks the DNS-over-HTTPS resolver at 1.1.1.2 (with the machine's own resolver as a fallback). It sends POST requests to the Worker's A2A message route and to the MCP server, and it verifies the four signed manifests against the published JWKS.
 
-Adding `--twins` to the live run fetches every canonical page and its Markdown twin. Without `--live` the flag is ignored without a message. The live checks do not deploy changes:
+Adding `--twins` to the live run fetches every canonical page and its Markdown twin. Without `--live` the flag does nothing, and the closing hint of a static run names it. The live checks do not deploy changes:
 
 ```sh
 node tools/verify.mts --live

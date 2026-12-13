@@ -7,8 +7,10 @@ import { validatorEnv } from "../test-support/validator-env.ts";
 // "the same responses" means, and up to site 3.292.0 the list named a "followed redirect" only. Two home pages that
 // both answer 302 and are not followed, one without a Location header and one pointing at another host, match in
 // every other item of that list and still give different check details. So the list has to name the redirect's
-// Location, which is what test/outside-read-2026-12-13.test.ts pins in the page text. The llms.txt request follows
-// same-host redirects and the home page request follows none, so the sentence says each redirect's Location.
+// Location, which is what test/outside-read-2026-12-13.test.ts pins in the page text. Neither of these two home page
+// redirects is followed, the first because it has no Location and the second because it points at another host. The
+// llms.txt request and the home page request each follow an allowed same-host redirect
+// (test/validator-sl-2026-12-08.test.ts), so the sentence says each redirect's Location.
 
 interface Check { id: string; status: string; detail: string }
 const GOOD = "# Example\n\n> Summary.\n\n## Docs\n\n- [Guide](https://example.com/guide)\n";

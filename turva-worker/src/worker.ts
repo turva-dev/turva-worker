@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.292.3 - The page /llms-txt-validator says that a task box under an H2 gets neither list-line warning, and the usage text of /.well-known/search and the OpenAPI description of its q parameter say that only the first 10 distinct search words of a query count. Two other sentences on that page are shorter, so its length is unchanged. One comment on redirect handling in the validator corrected. No check or limit changed.
 // turva.dev worker v3.292.2 - The post /blog/web-bot-auth-the-cloudflare-way no longer says that Cloudflare's 401 shows the format parsed: a request in the dictionary syntax got the same 401 with a throwaway key, so the paragraph under the crawltest table, a new Method and limits item and the FAQ answer on testing a signature now say what a 401 and a 200 show.
 // turva.dev worker v3.292.1 - Wording fixes from the outside read of 2026-12-13: the gaps, audit and choosing guides, the sample report, the validator page, llms.txt and auth.md, the search_content description, the ACP item message and audit description, and the /legal closing condition, which now covers a lapsed or unperformed re-scan or retest, with Terms last updated 2026-12-13; the MCP server card is 1.15.30.
 // turva.dev worker v3.292.0 - New blog post /blog/web-bot-auth-the-cloudflare-way (Build notes) on signing the hosted llms.txt validator's requests with Web Bot Auth in the form Cloudflare verifies, with its OG card, index row, sitemap row, llms.txt line and FAQ.
@@ -4887,7 +4888,7 @@ Eight checks examine the file. The [package README](https://github.com/turva-dev
 - It starts with an H1 title.
 - It includes the recommended blockquote summary directly after the title. One that comes later but before the first H2 gets the same warning with its line number.
 - H2 headings group the content. A second H1 turns this check into a warning. H3 or deeper headings before the first H2 do not, because llms.txt v2.1 allows them.
-- Markdown links parse. A relative link passes, as llms.txt v2.1 allows. It resolves against a Base URL line before the first H2, or else against the fetched address, and the result says so. A Base URL line that is not an absolute http or https address gets a warning. So does a link with a scheme whose address is not a valid http or https URL. A list line under an H2 that looks like a link entry but is not a Markdown link gets a warning, such as one with an unclosed destination. So does one that opens with an en dash, an em dash or a bullet, then a space or tab and \`[\`.
+- Markdown links parse. A relative link passes, as llms.txt v2.1 allows. It resolves against a Base URL line before the first H2, or else against the fetched address, and the result says so. A Base URL line that is not an absolute http or https address gets a warning. So does a link with a scheme whose address is not a valid http or https URL. A list line under an H2 that looks like a link entry but is not a Markdown link gets a warning, such as one with an unclosed destination. So does one that opens with an en dash, an em dash or a bullet, then a space or tab and \`[\`. A task box gets neither warning.
 - The file is small enough to read cheaply. A file over 50 KiB gets a warning, and one over 256 KiB is read truncated. In the package, --strict makes a warning fail the run.
 - It contains no inline HTML. HTML tags in prose produce a warning, but angle brackets in inline code, code fences or after a backslash do not.
 
@@ -4902,13 +4903,13 @@ These two v2 checks do not affect the structural result. The format reached v2 i
 
 ## What a valid result tells you
 
-It tells you the file passed the structural checks, not whether an assistant reads the file, mentions your site or answers correctly.
+It tells you the file passed the structural checks, not whether an assistant reads it, mentions your site or answers correctly.
 
 The [website and API audit](/agent-readiness-audit) measures agent readiness with an independent public scanner, published security scans and a manual review. If you want the findings fixed, [implementation](/services#implementation) is sold as an add-on to the audit or as separately scoped days.
 
 ## What is fetched
 
-The validator requests the llms.txt file and the home page and does not crawl the rest of the site. A path other than / or /llms.txt in the address you enter is not used, and the report names it. Redirects are followed only to the same host or its www counterpart. The validator reads www.turva.dev the same way as turva.dev, without a request, and reports https://turva.dev/llms.txt as the target.
+The validator requests the llms.txt file and the home page and crawls nothing else. A path other than / or /llms.txt in the address you enter is not used, and the report names it. Redirects are followed only to the same host or its www counterpart. The validator reads www.turva.dev the same way as turva.dev, without a request, and reports https://turva.dev/llms.txt as the target.
 
 Fetched content is checked and discarded, and the response uses a no-store header.
 
@@ -9634,7 +9635,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.292.2",
+    "version": "3.292.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9726,7 +9727,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/llms-full.txt": { "get": { "summary": "Full concatenated content", "operationId": "getLlmsFullTxt", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/auth.md": { "get": { "summary": "Agent registration metadata", "operationId": "getAuthMd", "responses": { "200": { "description": "ok", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
     "/sitemap.xml": { "get": { "summary": "Sitemap", "operationId": "getSitemap", "responses": { "200": { "description": "ok", "content": { "application/xml": { "schema": { "type": "string" } } } } } } },
-    "/.well-known/search": { "get": { "summary": "Keyword search over turva.dev's own pages (Search for Agents), results as Markdown", "operationId": "searchSite", "parameters": [{ "name": "q", "in": "query", "required": true, "description": "The search words, at most 200 UTF-16 code units, which is 200 characters for text in the Basic Multilingual Plane and fewer for characters outside it. The limit applies to the cleaned value, with control characters replaced by a space, invisible characters removed, runs of whitespace collapsed to one space and the ends trimmed. The schema maxLength of 200 approximates that limit on the raw value, so a padded query over 200 raw characters can still be accepted. A search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units.", "schema": { "type": "string", "maxLength": 200 } }, { "name": "limit", "in": "query", "required": false, "description": "How many results to return, 1 to 50, default 10", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } }], "responses": { "200": { "description": "A Markdown list of matching pages, best first, under the heading Search results for the query", "content": { "text/markdown": { "schema": { "type": "string" } } } }, "400": { "description": "q is missing, too long or has no searchable word", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
+    "/.well-known/search": { "get": { "summary": "Keyword search over turva.dev's own pages (Search for Agents), results as Markdown", "operationId": "searchSite", "parameters": [{ "name": "q", "in": "query", "required": true, "description": "The search words, at most 200 UTF-16 code units, which is 200 characters for text in the Basic Multilingual Plane and fewer for characters outside it. The limit applies to the cleaned value, with control characters replaced by a space, invisible characters removed, runs of whitespace collapsed to one space and the ends trimmed. The schema maxLength of 200 approximates that limit on the raw value, so a padded query over 200 raw characters can still be accepted. A search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units. Only the first 10 distinct search words of a query count.", "schema": { "type": "string", "maxLength": 200 } }, { "name": "limit", "in": "query", "required": false, "description": "How many results to return, 1 to 50, default 10", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } }], "responses": { "200": { "description": "A Markdown list of matching pages, best first, under the heading Search results for the query", "content": { "text/markdown": { "schema": { "type": "string" } } } }, "400": { "description": "q is missing, too long or has no searchable word", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
     "/.well-known/ai.txt": { "get": { "summary": "AI policy", "operationId": "getAiPolicy", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/.well-known/mcp/server-card.json": { "get": { "summary": "MCP Server Card", "operationId": "getMcpCard", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/agent-skills/index.json": { "get": { "summary": "Agent Skills index", "operationId": "getSkillsIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -9956,7 +9957,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.292.2",
+  "version": "3.292.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10887,7 +10888,7 @@ function searchResponse(body: string, status: number) {
   return new Response(body, { status: status, headers: headers });
 }
 function serveSiteSearch(url: URL) {
-  const usage = "Usage: GET https://turva.dev/.well-known/search?q={query}, with the search words in q (at most " + SEARCH_MAX_QUERY + " UTF-16 code units, counted after control characters are replaced by a space, invisible characters are removed, whitespace runs are collapsed to one space and the ends are trimmed) and an optional limit from 1 to " + SEARCH_MAX_LIMIT + ". The answer is Markdown. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
+  const usage = "Usage: GET https://turva.dev/.well-known/search?q={query}, with the search words in q (at most " + SEARCH_MAX_QUERY + " UTF-16 code units, counted after control characters are replaced by a space, invisible characters are removed, whitespace runs are collapsed to one space and the ends are trimmed) and an optional limit from 1 to " + SEARCH_MAX_LIMIT + ". Only the first " + SEARCH_MAX_TERMS + " distinct search words of a query count. The answer is Markdown. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
   // Control characters, C1 controls and invisible format characters (bidi controls, zero-width characters) leave
   // the query before it reaches the heading (K44).
   const q = stripInvisible((url.searchParams.get("q") || "").replace(/[\x00-\x1f\x7f-\x9f]+/g, " ")).replace(/\s+/g, " ").trim();
@@ -14933,8 +14934,9 @@ function isUrlEdge(c: number): boolean {
 // A header value reaches this code as one code unit per byte (fetch hands out a ByteString), so a Location whose bytes are
 // UTF-8 text shows each character as two or three Latin-1 characters, and an invisible character at its start (U+3000 as
 // the bytes E3 80 80) is then not the character the edge trim removes (V1 of the C1c outside run, 2026-11-22). The value
-// is read as UTF-8 text when every code unit is a byte, one valid sequence at a time. Only
-// the masking reads this text: the address that is followed is resolved from the value as it arrived.
+// is read as UTF-8 text when every code unit is a byte, one valid sequence at a time. This text
+// is for the masking of a Location and for the address in a Link header. The Location address that is followed is read
+// by locationAsUtf8() instead, which reads valid UTF-8 as text first and otherwise takes the value as it arrived.
 function headerText(raw: string): string {
   let high = false;
   for (let i = 0; i < raw.length; i++) {
