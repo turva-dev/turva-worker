@@ -166,7 +166,7 @@ test("U56: the head-limit message names UTF-16 code units, and 33,000 emoji (66,
 
 test("SL20 and SL24: the validator page names the inputs of a matching result and says pass or info", async () => {
   const md = await (await worker.fetch(new Request("https://turva.dev/llms-txt-validator.md", { headers: { accept: "text/markdown" } }), validatorEnv())).text();
-  assert.match(md, /For the same responses, a completed validation's --json output matches the web tool's JSON in target, summary and checks, except for www\.turva\.dev, where the command reports https:\/\/www\.turva\.dev\/llms\.txt\. The same responses means the same llms\.txt bytes read, status and Content-Type, home page status, HTML head, Link header and followed redirect\. Each read stops at its limit in both runs or neither\./);
+  assert.match(md, /For the same responses, a completed validation's --json output matches the web tool's JSON in target, summary and checks, except for www\.turva\.dev, where the command reports https:\/\/www\.turva\.dev\/llms\.txt\. The same responses means the same llms\.txt bytes, status and Content-Type, home page status, HTML head, Link header and each redirect's Location\. Each read stops at its limit in both runs or neither\./);
   assert.ok(!md.includes("same fetched text"));
   assert.match(md, /The two v2 discovery checks read pass or info, and neither fails the build\./);
   assert.ok(!md.includes("reported as information"));

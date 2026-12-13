@@ -35,7 +35,8 @@ test("K3: the /legal lead and the cancellation term are back in their reviewed w
   const md = await legalMd();
   assert.ok(md.includes("This page explains the terms for working with turva.dev and how information is handled. The scope and delivery conditions for each service are on its service page and confirmed in writing."));
   assert.ok(md.includes("Cancellation after the agreed written kickoff is charged for the work already delivered, as set out below."));
-  assert.ok(md.includes("**Terms last updated:** 2026-12-04"), "the terms date stays");
+  // 2026-12-13 (Tek-1001 P1): the closing condition now counts the audit's re-scan with the retest, so the Terms date moved.
+  assert.ok(md.includes("**Terms last updated:** 2026-12-13"), "the terms date of the last changed term");
 });
 
 test("K3: the MCP contract terms end the cancellation term the same way", { skip: mcpSkip }, () => {

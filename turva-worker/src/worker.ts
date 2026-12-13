@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.292.1 - Wording fixes from the outside read of 2026-12-13: the gaps, audit and choosing guides, the sample report, the validator page, llms.txt and auth.md, the search_content description, the ACP item message and audit description, and the /legal closing condition, which now covers a lapsed or unperformed re-scan or retest, with Terms last updated 2026-12-13; the MCP server card is 1.15.30.
 // turva.dev worker v3.292.0 - New blog post /blog/web-bot-auth-the-cloudflare-way (Build notes) on signing the hosted llms.txt validator's requests with Web Bot Auth in the form Cloudflare verifies, with its OG card, index row, sitemap row, llms.txt line and FAQ.
 // turva.dev worker v3.291.4 - Wording matched to the code and to the other homes of each claim: the sample report names the source an answer cites and limits the Organization node to the pages it converts; the validator page and the OpenAPI document state the comparison and the input path as the code does; the audit re-scan lapses when no day is chosen; the search answer echoes the query as a code span that no renderer links; the MCP server card is 1.15.29.
 // turva.dev worker v3.291.3 - The /services FAQ answer about the security work model is plain text, so its published FAQPage answer equals the visible text; a worker test now compares every FAQ page's JSON-LD with its visible card.
@@ -123,7 +124,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-Hft+OWiGobEiSAesJSHEXQpoMeFTuRq3/qh658/dVys='",
+  "script-src 'self' 'sha256-P+B4sR6cCtYqmhF/r68RiwIgX3VqT9FojGCvXt7qdvw='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -238,7 +239,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 - Async-only. No calls, no calendar links.
 - First reply in writing within one business day by email or Signal, with no set reply time on LinkedIn. A full answer follows within the time each service states.
 - Email for longer messages, Signal for short questions.
-- Existing production passwords are not requested. Correction add-ons and implementation need delegated access agreed in writing in advance: deployment access or DNS access when a fix requires it.
+- Existing production passwords are not requested. Correction add-ons and implementation need delegated access agreed in writing in advance: deployment access or DNS access when a fix requires it. The €499 correction add-on lists its own access conditions in its service description.
 - Write access to repositories is scoped per task.
 - Active security testing is an add-on to an audit, quoted per written scope. The MCP server security test covers one MCP server and is bought without an audit. Each starts only after a signed written authorization and a check that the client controls every target. Both tests, and an audit's internet.nl tests, published security scans and security headers, including the writing and checking of their reports, run with GLM 5.3 through Melious AI GmbH. The scripted walkthrough of the MCP server security test uses no AI model. Claude is the AI tool for the rest of the work by default. At the client's request, GLM 5.3 through Melious AI GmbH processes all client material of an engagement.
 
@@ -502,7 +503,7 @@ Both documents were read on 2026-09-04.
 
 - Async-only. No calls, no calendar links.
 - First reply in writing within one business day by email or Signal, with no set reply time on LinkedIn. A full answer follows within the time each service states.
-- Existing production passwords are not requested. Correction add-ons and implementation need delegated access agreed in writing in advance: deployment access or DNS access when a fix requires it.
+- Existing production passwords are not requested. Correction add-ons and implementation need delegated access agreed in writing in advance: deployment access or DNS access when a fix requires it. The €499 correction add-on lists its own access conditions in its service description.
 - No analytics cookies, tracking pixels or third-party scripts on this site, as the legal page describes; Cloudflare, the host, still keeps standard traffic logs.
 
 ## Related discovery
@@ -4926,7 +4927,7 @@ For JSON, request:
     GET https://turva.dev/llms-txt-validator?url=example.com
     Accept: application/json
 
-For CI, the open npm package turva-llms-txt-validator provides the llms-txt-validate command. For the same responses, a completed validation's --json output matches the web tool's JSON in target, summary and checks, except for www.turva.dev, where the command reports https://www.turva.dev/llms.txt. The same responses means the same llms.txt bytes read, status and Content-Type, home page status, HTML head, Link header and followed redirect. Each read stops at its limit in both runs or neither. Errors differ:
+For CI, the open npm package turva-llms-txt-validator provides the llms-txt-validate command. For the same responses, a completed validation's --json output matches the web tool's JSON in target, summary and checks, except for www.turva.dev, where the command reports https://www.turva.dev/llms.txt. The same responses means the same llms.txt bytes, status and Content-Type, home page status, HTML head, Link header and each redirect's Location. Each read stops at its limit in both runs or neither. Errors differ:
 
 - For an invalid domain or a fetch failure, the command returns the error, the masked target and a code when there is one.
 - For an unknown option or a missing or extra target, the command returns the error only.
@@ -5726,7 +5727,7 @@ The report is complete on the day it is delivered, 2026-09-08. The implementatio
 
 ### When the delivery is accepted
 
-When turva.dev does the fixes, the acceptance tests of F1 to F7 and F9 are run on the day it declares the work done, and their output is delivered with the retest report. The delivery is accepted when all five of the following hold on that day. When the company's team does the work, each finding writes out the same tests for the team to run.
+When turva.dev does the fixes, the acceptance tests of F1 to F7 and F9 are run on the day it declares the work done, and their output is delivered with the changes. When a re-scan day is chosen, the retest report repeats it. The delivery is accepted when all five of the following hold on that day. When the company's team does the work, each finding writes out the same tests for the team to run.
 
 - The whole-catalog run from F1 reports zero rows where the visible page, the JSON-LD, the API and the confirmed product record disagree, counted against the published product list decision D4 settles. The ten exception products are exempt from the ordinary rule that every row carries the same price on every surface, not from the rules F1 writes for them and not from the run. The price basis is compared on the page, in the JSON-LD and in the record, because the API has no field for it, and F1 records that as a remaining limit.
 - The edge acceptance list in F2 is green in every line.
@@ -7066,9 +7067,9 @@ A question sent by email, Signal or LinkedIn that does not lead to an engagement
 
 ### Client material
 
-Client material, including findings, evidence and test credentials, is stored only on systems needed for the work. Unless the law requires retention, it is deleted from them within thirty days of the engagement closing. The engagement closes on the day the last deliverable, any retest included, is delivered. When no retest is requested, or a requested retest lapses or is not carried out, it closes 90 days after the last deliverable was delivered.
+Client material, including findings, evidence and test credentials, is stored only on systems needed for the work. Unless the law requires retention, it is deleted from them within thirty days of the engagement closing. The engagement closes on the day the last deliverable, any re-scan or retest included, is delivered. When no re-scan or retest is requested, or a requested one lapses or is not carried out, it closes 90 days after the last deliverable was delivered.
 
-For example, when the last deliverable arrives on 1 March and no retest is requested, the engagement closes on 30 May. The material is then deleted from the working systems by 29 June, and has left every backup by 19 October.
+For example, when the last deliverable arrives on 1 March and no re-scan or retest is requested, the engagement closes on 30 May. The material is then deleted from the working systems by 29 June, and has left every backup by 19 October.
 
 An engagement canceled before its agreed written kickoff, or after kickoff and before any delivery, closes 90 days after the cancellation. An engagement canceled after a partial delivery closes 90 days after the last deliverable was delivered, or on the day of the cancellation if that is later.
 
@@ -7174,8 +7175,8 @@ If Cloudflare's bot protection or its challenge page is triggered, Cloudflare ca
 
 This page is updated when the terms or the privacy sections change. The terms apply to engagements started on or after the Terms date below, and the privacy sections apply from the Privacy date below.
 
-- **Terms last updated:** 2026-12-04
-- **Privacy last updated:** 2026-12-10
+- **Terms last updated:** 2026-12-13
+- **Privacy last updated:** 2026-12-13
 `,
 
   "/guides/open-knowledge-format": `# Open Knowledge Format explained
@@ -7453,7 +7454,7 @@ A technical scan reads what a page serves, not what a person notices on the path
 
 Manual review also reads the agent-facing files themselves, because a JSON file or a JSON-LD block can be served and still fail to parse or arrive cut short.
 
-An MCP server card or a WebMCP tool carries descriptions an agent's model may read. The review records their size and quotes any sentence that tells the model more than what the tool does. It counts the tools and parameters with no description. It records whether the definitions carry a version, a hash or a signature, which tools change data and how each is annotated.
+An MCP server card or a WebMCP tool carries descriptions an agent's model may read. The review records their size and quotes any sentence that tells the model more than what the tool does and when to use it. It counts the tools and parameters with no description. It records whether the definitions carry a version, a hash or a signature, which tools change data and how each is annotated.
 
 The MCP specification tells clients to treat tool annotations as untrusted unless they come from trusted servers. The review therefore reports what a tool declares and makes no claim about what it does. Where a site's llms.txt invites agents to a public MCP endpoint, the review may send it one request to confirm that it answers. If the written scope names that endpoint, it may send one request for the tool list. None of this calls a tool.
 
@@ -7495,7 +7496,7 @@ It checks the surfaces an agent reaches first, covering discoverability, content
 
 **What does an agent-readiness audit produce?**
 
-A pass or fail on each scored check, and for each failure a concrete fix, with the reason to leave the gap open where that is justified. The scanner verifies scored checks before and after, and a direct test verifies manual-review fixes.
+A pass or fail on each scored check, and for each failure a concrete fix, with the reason to leave the gap open where that is justified. The scanner reads scored checks before the fixes and again on the re-scan day you choose. A direct test verifies manual-review fixes.
 
 ## Sources
 
@@ -8564,7 +8565,7 @@ The site offers only HTML, with no markdown form. An agent may then spend part o
 
 In my reading of the sample, capability is usually undeclared. The site may have an API or a useful action. With no server card or published API catalog, such as the well-known endpoint [RFC 9727](https://www.rfc-editor.org/rfc/rfc9727.html) defines, an agent has neither of those signals to find it from. Other routes exist, such as a service-desc link ([RFC 8631](https://www.rfc-editor.org/rfc/rfc8631.html)).
 
-A server card or API catalog can describe capabilities, while OAuth metadata only helps a client reach a protected resource it already knows. An integration configured by hand with the endpoint and its credentials can still work, so what the site loses is automatic discovery rather than the API itself.
+A server card or API catalog can describe capabilities, while OAuth metadata only helps a client reach a protected resource it already knows. An integration configured by hand with the endpoint and its credentials can still work, so the site loses automatic discovery through those two signals, not the API itself.
 
 Among the 439 Level 1 sites with a note, robots.txt appears in 72, structured data in 49 and an MCP server in 35. Structured data is often missing too, so prices and facts are left for the agent to infer from the page text instead of reading them from a declared source.
 
@@ -8627,7 +8628,7 @@ Apart from any audit, the site owner can open the platforms' own reports: AI Per
 
 ## Deliverables
 
-A written report lists each check, what was found, and a concrete fix for each gap, ordered by priority. Where leaving a gap open is justified, the report gives the reason next to the fix. An independent scanner reads the site before and after. A rescan after a fix shows whether a scored fix passed, and a manual-review fix is verified by a direct test.
+A written report lists each check, what was found, and a concrete fix for each gap, ordered by priority. Where leaving a gap open is justified, the report gives the reason next to the fix. An independent scanner reads the site before the fixes, and again on the re-scan day you choose. A rescan after a fix shows whether a scored fix passed, and a manual-review fix is verified by a direct test.
 
 The fixed-scope audit on the [services page](/services) is the website and API audit at €4,300 within two weeks of the agreed written kickoff. It covers up to two targets named in the written scope at one fixed price.
 
@@ -9631,7 +9632,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.292.0",
+    "version": "3.292.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9774,7 +9775,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"HUHBPA8r1qM5fR_B1Plbn000ckNkTgWPOjHVCmveg_GfmAxx9TmDk2Qsf-dbtOeqOE9_nfbJehtO-KJcGyvnDQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"-TEYkEKq1db2ybOaV1RQGXBGZeoQ-4hqGmbABE782O5bzH-MvPD5IstLWIuPOUeOzpjlmhKg4qcC3T994alCCg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"sOLuLK5aXoXkn2aQUaBEphWZfK970FHsn_bBmFY6kj4bhDn3hmFTwPsBg2riqeyXu1wCTezw73JB5ihQ0l67Bg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Va1-PMFZ23KJoSDVSLkJ8x5241Cm8wI-31kss_dEzheaTJ_qYPMZtSWHmbNGlpwKQPsYsaj9slZKGa0l8FZYCw\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9788,7 +9789,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.29",
+  "version": "1.15.30",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9797,7 +9798,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.29",
+    "version": "1.15.30",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 audit fix implementation add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -9953,7 +9954,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.292.0",
+  "version": "3.292.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10560,7 +10561,7 @@ const WEBMCP_SCRIPT = `<script>
  },
  {
  name: 'search_content',
- description: 'Search the turva.dev page index for guides, blog posts and pages whose title matches a query, and return each match as a title with the page URL and the markdown URL of the same page. Read-only, and it reads the published llms.txt index rather than a separate search service.',
+ description: 'Search the turva.dev page index for guides, blog posts and pages whose title matches a query, and return each match as a title with the page URL and the markdown URL of the same page. A match with no markdown twin, such as the site search itself, carries the same URL in both fields. Read-only, and it reads the published llms.txt index rather than a separate search service.',
  inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to look for, for example llms.txt, Shopify or audit.' }, limit: { type: 'integer', description: 'Maximum number of results, 1 to 50. Defaults to 20.' } }, required: ['query'] },
  outputSchema: { type: 'object', properties: { query: { type: 'string' }, count: { type: 'number' }, results: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, url: { type: 'string' }, markdownUrl: { type: 'string' } }, required: ['title', 'url', 'markdownUrl'] } }, error: { type: 'string' } }, required: ['query', 'count', 'results'] },
  execute: async function(args) {
@@ -16435,7 +16436,7 @@ interface MdLink { name: string; target: string; at: number }
 // closeOf paired with its "[", but a link whose text holds another link is no link, because CommonMark
 // does not allow a link inside a link. A label ends at the paragraph, which the block numbers of the reader say (S3, LV-06). A
 // full or collapsed reference link, "[text][label]" or "[text][]", resolves against collectLinkDefinitions; an unresolved label
-// is read as plain brackets, and so is a shortcut reference "[text]" after an inline attempt that did not parse (S3, LV-11). A
+// is read as plain brackets, but a shortcut reference "[text]" after an inline attempt that did not parse still resolves against a definition (S3, LV-11). A
 // resolved or inline target is decoded for backslash escapes and complete character references ("&#58;", "&amp;", ...), the
 // way CommonMark does and not like an HTML attribute (S3, LV-18). The scan carries no bound and no backtracking: the closing
 // ">", quote, "]" and line end are looked up in a list of every position of that character, built on its first use and
@@ -19900,7 +19901,7 @@ const X402_ROUTES = {
 };
 
 const ACP_SERVICES = {
-  audit: { item: "audit", name: "Agent-readiness audit", amount: 430000, description: "Fixed scope, delivered within two weeks of the agreed written kickoff. Independent scanner sweep, manual review, written report with prioritized fixes. Includes one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought." },
+  audit: { item: "audit", name: "Agent-readiness audit", amount: 430000, description: "Fixed scope, delivered within two weeks of the agreed written kickoff. Independent scanner sweep, manual review, written report with prioritized fixes. Includes one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. You choose the day, and if you choose no day, the re-scan lapses." },
   advisory: { item: "advisory", name: "Continuous advisory", amount: 300000, description: "Monthly re-scan, score delta report, written review, roadmap input. Minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged." },
   implementation: { item: "implementation", name: "Implementation day", amount: 150000, description: "Hands-on work at your edge, scoped per task." }
 };
@@ -20030,7 +20031,7 @@ async function serveAcpCheckout(request: Request, pathLower: string) {
       }
       for (const it of reqBody.items) {
         if (!it || typeof it !== "object" || Array.isArray(it)) {
-          return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_item", "message": "Each entry in items must be an object with an id." }, null, 2), { status: 400, headers: acpHeaders() });
+          return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_item", "message": "Each entry in items must be an object. Omit id to use the default service." }, null, 2), { status: 400, headers: acpHeaders() });
         }
         // F09 (Tek-496 audit round): one checkout session is one unit of one service.
         // An absent quantity keeps that default; a quantity present and not exactly 1

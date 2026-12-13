@@ -52,11 +52,11 @@ test("K1: the audit guide and the measurement-led guide give the fix with the re
 
 test("K4: the validator page names the raw bytes and the read limit of the comparison", async () => {
   const md = await twin("/llms-txt-validator");
-  assert.match(md, /The same responses means the same llms\.txt bytes read, status and Content-Type/);
+  assert.match(md, /The same responses means the same llms\.txt bytes, status and Content-Type/);
   assert.match(md, /Each read stops at its limit in both runs or neither\./);
   assert.doesNotMatch(md, /same llms\.txt text/);
   const text = await htmlText("/llms-txt-validator");
-  assert.match(text, /The same responses means the same llms\.txt bytes read, status and Content-Type/);
+  assert.match(text, /The same responses means the same llms\.txt bytes, status and Content-Type/);
   assert.match(text, /Each read stops at its limit in both runs or neither\./);
 });
 

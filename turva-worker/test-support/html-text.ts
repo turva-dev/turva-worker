@@ -23,7 +23,13 @@ function dropBlocks(html: string, tag: string): string {
       continue;
     }
     out += html.slice(at, start) + " ";
-    const end = lower.indexOf(close, start + open.length);
+    // The end tag name must end here too: "</scripted>" inside a block does not close it.
+    let end = lower.indexOf(close, start + open.length);
+    while (end >= 0) {
+      const next = lower.charAt(end + close.length);
+      if (next === ">" || next === "/" || next === " " || next === "\t" || next === "\n" || next === "\r" || next === "\f") break;
+      end = lower.indexOf(close, end + close.length);
+    }
     if (end < 0) break;
     const gt = lower.indexOf(">", end + close.length);
     if (gt < 0) break;

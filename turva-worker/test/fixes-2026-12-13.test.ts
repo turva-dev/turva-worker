@@ -187,7 +187,7 @@ test("K15, second read: every full statement of the audit deliverable carries th
 test("K8: the validator page states the comparison of the web tool and the command in one form, in the twin and the HTML", async () => {
   for (const t of await both("/llms-txt-validator")) {
     assert.match(t, /For the same responses, a completed validation's --json output matches the web tool's JSON in target, summary and checks, except for www\.turva\.dev, where the command reports https:\/\/www\.turva\.dev\/llms\.txt\./);
-    assert.match(t, /The same responses means the same llms\.txt bytes read, status and Content-Type, home page status, HTML head, Link header and followed redirect\. Each read stops at its limit in both runs or neither\./);
+    assert.match(t, /The same responses means the same llms\.txt bytes, status and Content-Type, home page status, HTML head, Link header and each redirect's Location\. Each read stops at its limit in both runs or neither\./);
     assert.doesNotMatch(t, /the address you typed/);
     assert.doesNotMatch(t, /bytes up to the read limit/);
   }
@@ -239,9 +239,10 @@ test("K15: the audit page, the services list and the choosing guide say the re-s
   }
 });
 
-test("K15: the /legal terms date is unchanged and its lead sentence sends the scope and delivery conditions to the service page", async () => {
+// 2026-12-13 (Tek-1001 P1): a later change of the same day moved the Terms date, so this test pins the new date.
+test("K15: the /legal terms date is 2026-12-13 and its lead sentence sends the scope and delivery conditions to the service page", async () => {
   const md = await twin("/legal");
-  assert.match(md, /\*\*Terms last updated:\*\* 2026-12-04/);
+  assert.match(md, /\*\*Terms last updated:\*\* 2026-12-13/);
   assert.match(md, /The scope and delivery conditions for each service are on its service page and confirmed in writing\./);
 });
 
