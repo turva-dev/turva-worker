@@ -495,7 +495,7 @@ test("Tek-488: a blog card and its twin row say the same sentence, with the link
     const card = '<span class="pt"><a href="' + path + '">' + esc(title) + "</a>" + sep + '</span> <span class="pm"><span class="pd">' + date + '</span>. <span class="pk">' + esc(kind) + '</span>.</span> <span class="ps">' + esc(summary) + "</span></li>";
     assert.ok(html.includes(card), path);
   }
-  assert.ok(html.includes('<ul class="posts">') && !html.includes('<a class="post"'), "the cards are list items, not links around the whole card");
+  assert.ok(html.includes('<ul class="posts" role="list">') && !html.includes('<a class="post"'), "the cards are list items, not links around the whole card");
 });
 
 test("Tek-488: a guide card is the twin's ### heading and the guide's own description", async () => {
@@ -613,7 +613,7 @@ test("Tek-488: the home, company and contact pages pass in full, with no warning
     assert.equal(r.summary.warnings, 0, p + " " + JSON.stringify((r.findings || []).slice(0, 3).map((f: { code: string }) => f.code)));
   }
   const html = (await served("/company", "text/html")).body;
-  assert.ok(html.includes('<ul class="kvs">') && html.includes('<li class="kv"><span class="k">Business ID:</span> '), "a key-value row is the twin's list item, colon included");
+  assert.ok(html.includes('<ul class="kvs" role="list">') && html.includes('<li class="kv"><span class="k">Business ID:</span> '), "a key-value row is the twin's list item, colon included");
 });
 
 test("Tek-488: the scan board shows the twin's own rows, and its labels are the facts.json labels", async () => {

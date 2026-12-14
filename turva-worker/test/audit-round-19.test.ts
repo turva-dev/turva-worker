@@ -58,11 +58,11 @@ test("K6-1: a brief's code keeps a backslash-escaped character, prose loses it",
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.ok(
-    html.includes("<pre><code>\\# indented code line\n\\- indented code line two</code></pre>"),
+    html.includes('<pre tabindex="0"><code>\\# indented code line\n\\- indented code line two</code></pre>'),
     "an indented code line must keep its backslash"
   );
   assert.ok(
-    html.includes("<pre><code>\\# fenced code line\n\\- fenced code line two</code></pre>"),
+    html.includes('<pre tabindex="0"><code>\\# fenced code line\n\\- fenced code line two</code></pre>'),
     "a fenced code line must keep its backslash"
   );
   assert.ok(

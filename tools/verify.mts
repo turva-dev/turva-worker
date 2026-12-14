@@ -1928,7 +1928,9 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     // Not "the path exists somewhere" but "the page passes its OWN path", which is the
     // claim aria-current="page" makes. The Shopify page passed /services for a week.
     const navCalls = [];
-    for (const m of w.matchAll(/cardPageNav\("([^"]*)"\)/g)) {
+    // 2026-12-14: cardPageNav takes an optional second argument, the language of the nav when it differs from the page's
+    // (the Finnish brief passes "en"). The pattern reads that form too, so the path argument of both calls stays checked.
+    for (const m of w.matchAll(/cardPageNav\("([^"]*)"(?:, "[a-z-]+")?\)/g)) {
       const head = w.lastIndexOf('\nfunction ', m.index);
       const upto = w.slice(head, m.index);
       navCalls.push({ arg: m[1], fn: (upto.match(/^\nfunction (\w+)/) || [])[1] || '?', page: (upto.match(/buildMetaBlock\("([^"]*)"/) || [])[1] });
@@ -2780,7 +2782,7 @@ const boardProblems = (source: string, categories: unknown, totalScore: unknown,
   const faults = [];
   // Since Tek-488 round 3 the board is a list whose cells read as the twin's rows, "Label: 100/100.",
   // so the colon and the period are part of the shape and the label and the value are read between them.
-  const gridM = source.match(/<ul class="board-grid">([\s\S]*?)<\/ul>\s*<p class="board-sum">([\s\S]*?)<\/p>/);
+  const gridM = source.match(/<ul class="board-grid" role="list">([\s\S]*?)<\/ul>\s*<p class="board-sum">([\s\S]*?)<\/p>/);
   if (!gridM) return ['board-grid / board-sum not found in worker.ts source'];
   const cells = [...gridM[1].matchAll(/<li class="cell"><span class="cat">([^<]*):<\/span>\s*<span class="val">([^<]*)\.<\/span><\/li>/g)]
     .map((m) => ({ cat: twDecode(m[1]).trim(), val: twDecode(m[2]).trim() }));
@@ -2811,7 +2813,7 @@ const boardProblems = (source: string, categories: unknown, totalScore: unknown,
   // whose result does not depend on what is on disk, and the control set is asymmetric
   // on purpose: the surface drifting from the data, and the data losing its value.
   const cBoard = (rows: string, total: string) =>
-    `<ul class="board-grid">${rows}</ul>\n<p class="board-sum">Verified <b>${total}</b>, <span class="pill">Level 5</span>, <span class="pill">Agent-Native</span>.</p>`;
+    `<ul class="board-grid" role="list">${rows}</ul>\n<p class="board-sum">Verified <b>${total}</b>, <span class="pill">Level 5</span>, <span class="pill">Agent-Native</span>.</p>`;
   const cCell = (cat: string, val: string) => `<li class="cell"><span class="cat">${cat}:</span> <span class="val">${val}.</span></li>`;
   const cCats = [{ id: 'a', label: 'alpha', score: '100/100' }, { id: 'b', label: 'beta', score: '90/100' }];
   const cGood = cBoard(cCell('alpha', '100/100') + cCell('beta', '90/100'), '100/100');
@@ -3472,7 +3474,7 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
   // to equal the other would change the page to suit the gate.
   try {
     const homeHtml = await (await fetch(base + '/')).text();
-    const gridM = homeHtml.match(/<ul class="board-grid">([\s\S]*?)<\/ul>\s*<p class="board-sum">([\s\S]*?)<\/p>/);
+    const gridM = homeHtml.match(/<ul class="board-grid" role="list">([\s\S]*?)<\/ul>\s*<p class="board-sum">([\s\S]*?)<\/p>/);
     if (!gridM) bad('board: board-grid / board-sum not found in the served homepage');
     else {
       const cells = [...gridM[1].matchAll(/<li class="cell"><span class="cat">([^<]*):<\/span>\s*<span class="val">([^<]*)\.<\/span><\/li>/g)]

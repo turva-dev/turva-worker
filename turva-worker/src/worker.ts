@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.294.0 - Markup and CSS release from the Modern Web Guidance read. Brief pages scale with the reader's font size (rem font sizes), carry the shared monospace stack, mark the English navigation on Finnish briefs and make code blocks keyboard-focusable. The parity check form clears a stale server error and status when a field is edited, an example is loaded or the page returns from the back-forward cache, and inputs get a user-invalid style. The WebMCP script readOwn reads the response body inside its try block and has a ten second timeout behind a feature check, so its CSP hash changed. Every template declares the dark colour scheme. The back link's decorative glyph moved into CSS with empty alternative text. Six unmarked lists carry the list role. Card focus rings follow keyboard focus where :has is supported. The fold sign on /services and /legal sits next to the heading. Touch targets in the footer, breadcrumb, feed, table of contents and desktop navigation reach 44 px on coarse pointers. The Finnish excerpts in the sample audit report are marked with their language. Dead CSS removed. No page text changed.
 // turva.dev worker v3.293.0 - Round 34 fixes. The serial comma is gone from about 155 English list sentences and from the purchase window of the fixed 499 euro add-on, which now has one name, Correction add-on, on every surface (llms.txt, the MCP server card, the A2A card, the services skill, WebMCP, JSON-LD and the home JSON). Fifteen corrections: the Shopify Meta country sentence, the payment-discovery read date, a Corrected note in the Web Bot Auth post, the scope of the MCP server on /tools and in the server card guide, three news sources linked in the CVE post, the custom GPT retirement state and the llms.txt answer in the agents.json guide, the UCP subject in the commerce guide, the validator redirect sentence in the audit guide, the version 6 key in the proof-of-work post, one title separator, three hard line breaks, SEP-2127 named in the code-hosts post and the server card guide, and a source link for prompt caching. The MCP server card is 1.15.31.
 // turva.dev worker v3.292.3 - The page /llms-txt-validator says that a task box under an H2 gets neither list-line warning, and the usage text of /.well-known/search and the OpenAPI description of its q parameter say that only the first 10 distinct search words of a query count. Two other sentences on that page are shorter, so its length is unchanged. One comment on redirect handling in the validator corrected. No check or limit changed.
 // turva.dev worker v3.292.2 - The post /blog/web-bot-auth-the-cloudflare-way no longer says that Cloudflare's 401 shows the format parsed: a request in the dictionary syntax got the same 401 with a throwaway key, so the paragraph under the crawltest table, a new Method and limits item and the FAQ answer on testing a signature now say what a 401 and a 200 show.
@@ -127,7 +128,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-1M21CJg+Bn3ULv2BQtpIzVqfq/CKCMvCZHnCt4zKrSo='",
+  "script-src 'self' 'sha256-2FCy33lYl9eAH6jo4NdxuBzv65gJP/V3EBXMT/ecX9w='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -9641,7 +9642,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.293.0",
+    "version": "3.294.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9963,7 +9964,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.293.0",
+  "version": "3.294.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10523,8 +10524,10 @@ const WEBMCP_SCRIPT = `<script>
  }
  async function readOwn(path, accept) {
   var r;
+  var opts = { headers: { Accept: accept }, mode: 'same-origin', redirect: 'error' };
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') opts.signal = AbortSignal.timeout(10000);
   try {
-   r = await fetch(path, { headers: { Accept: accept }, mode: 'same-origin', redirect: 'error' });
+   r = await fetch(path, opts);
   } catch (e) { return { error: 'NETWORK_ERROR' }; }
   if (!r.ok) {
    var code = r.status === 404 ? 'NOT_FOUND' : (r.status === 429 ? 'RATE_LIMITED' : 'HTTP_ERROR');
@@ -10533,7 +10536,9 @@ const WEBMCP_SCRIPT = `<script>
   var ct = '';
   try { ct = String((r.headers && r.headers.get('content-type')) || ''); } catch (e) { ct = ''; }
   if (ct && ct.split(';')[0].trim() !== accept) return { error: 'UNSUPPORTED_CONTENT_TYPE', status: r.status, contentType: ct };
-  return { text: await r.text(), status: r.status };
+  var body;
+  try { body = await r.text(); } catch (e) { return { error: 'NETWORK_ERROR' }; }
+  return { text: body, status: r.status };
  }
  var TOOLS = [
  {
@@ -11991,6 +11996,7 @@ function serve404(pathname: string, request?: Request | null) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="theme-color" content="#0A1316" />
 <meta name="robots" content="noindex" />
@@ -12797,7 +12803,7 @@ function mdKvsCard(path: string, heading: string, extra?: string) {
   // "Business ID3600281-7" (Tek-482). Since Tek-488 round 3 a row is a list item that carries the
   // twin's colon, so the HTML row and the Markdown row "- Key: value" are the same list item.
   const kv = rows.map((r) => `    <li class="kv"><span class="k">${escapeHtml(r.k)}:</span> ${cell(r.v)}</li>`).join("\n");
-  return `<div class="scard"><h2>${renderInline(heading)}</h2><ul class="kvs">
+  return `<div class="scard"><h2>${renderInline(heading)}</h2><ul class="kvs" role="list">
 ${kv}
   </ul>${extra || ""}</div>`;
 }
@@ -13397,7 +13403,8 @@ p,li{text-wrap:pretty;}
 #vurl::placeholder,#mpc-url::placeholder{color:#A6AFAC;}
 .sec ul.nope li::before{color:#9AA3A0;}
 }
-@media (forced-colors:active){.btn,.cta-btn,.vform button{border:1px solid ButtonText;}}`;
+@media (forced-colors:active){.btn,.cta-btn,.vform button,.pill{border:1px solid ButtonText;}}
+@media (pointer:coarse){.tv-foot .ft-row{min-height:44px;}.tv-foot .foot-meta a,.feed a,.toc a,.turva-nav .nv-menu a{display:inline-flex;align-items:center;min-height:44px;}.crumb a{display:inline-block;min-height:44px;line-height:44px;}}`;
 
 // The card shell and the FAQ rows, one home each. The three .faq copies this
 // replaces were byte-identical and nothing compared them, and guide pages would
@@ -13559,6 +13566,12 @@ function serveGuideHtml(pathname: string, canonicalUrl: string) {
     for (const fsq of finnishSampleQuestions) {
       article = replaceExactlyOnce(article, "<li>" + fsq + "</li>", `<li lang="fi">` + fsq + "</li>");
     }
+    // K19 (B21, 2026-12-14): two table cells quote Finnish text the same way. The words are the Markdown source's own and
+    // stay in place; only the span is added after the render, so the twin carries no markup.
+    const finnishSampleCells = ["0,42 EUR / kpl, ilman alv:tä, toimitusaika 6 viikkoa", "Sivua ei löytynyt"];
+    for (const cell of finnishSampleCells) {
+      article = replaceExactlyOnce(article, cell, `<span lang="fi">` + cell + "</span>");
+    }
   }
   // Blog posts: a code block that scrolls sideways on a phone must be reachable from the keyboard
   // (WCAG 2.1.1); Playwright's WebKit build did not focus one without tabindex (measured 2026-10-30).
@@ -13566,7 +13579,7 @@ function serveGuideHtml(pathname: string, canonicalUrl: string) {
   if (pathname.startsWith("/blog/")) article = article.replace(/<pre><code>/g, '<pre tabindex="0"><code>');
   const aliased = withAnchorAliases(pathname, article);
   const navSection = pathname.startsWith("/blog/") ? "/blog" : (pathname.startsWith("/guides/") ? "/guides" : "");
-  const crumb = navSection === "/blog" ? '<p class="crumb"><a href="/blog">&#8249; all posts</a></p>\n' : (navSection === "/guides" ? '<p class="crumb"><a href="/guides">&#8249; all guides</a></p>\n' : "");
+  const crumb = navSection === "/blog" ? '<p class="crumb"><a href="/blog">all posts</a></p>\n' : (navSection === "/guides" ? '<p class="crumb"><a href="/guides">all guides</a></p>\n' : "");
   // Article template since v3.133.0 (Tek-358): a contents list is generated from the H2 ids when
   // an article carries more than four sections and no contents list of its own, and a guide ends
   // in one restrained next step. Nothing here adds prose over 80 characters; the article text is
@@ -13631,6 +13644,7 @@ function serveGuideHtml(pathname: string, canonicalUrl: string) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="theme-color" content="#0A1316" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
@@ -13682,6 +13696,7 @@ a.skip,a.nv-brand{color:#5DF18F;}
 @media (max-width:560px){.cta{flex-direction:column;}.btn,.btn-ghost{width:100%;}}
 .crumb{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.78rem;letter-spacing:.04em;}
 .crumb a{color:#9AA3A0;text-decoration:none;}
+.crumb a::before{content:"\\2039\\20";content:"\\2039\\20" / "";}
 .crumb a:hover{color:#5DF18F;text-decoration:none;}
 .pagehead{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:clamp(28px,4vw,44px) clamp(24px,5vw,72px) 1.2rem;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.35rem 1.5rem;}
 .pagehead + main{padding-top:0;}
@@ -13822,6 +13837,7 @@ function serveHomeHtml(canonicalUrl: string) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="theme-color" content="#0A1316" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
@@ -13884,6 +13900,7 @@ main{max-width:none;margin:0;padding:0;}
 .offer{position:relative;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;min-width:0;background:#111F21;border:1px solid #2D3D3D;border-radius:10px;padding:22px 24px;color:#C9D1CE;text-decoration:none;transition:border-color .15s ease;}
 .offer:hover{border-color:#5DF18F;text-decoration:none;}
 .offer:focus-within{outline:2px solid #5DF18F;outline-offset:3px;}
+@supports selector(:has(a)){.offer:focus-within{outline:none;}.offer:has(a:focus-visible){outline:2px solid #5DF18F;outline-offset:3px;}}
 .offer-name a{color:inherit;text-decoration:none;outline:none;}
 .offer-name a:focus-visible{outline:none;}
 .offer-name a::after{content:"";position:absolute;inset:0;border-radius:10px;}
@@ -13971,7 +13988,7 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
       <div class="rcard" role="group" aria-label="One finding from the synthetic sample audit report">
         <p class="rc-top">${renderInline(lead.paras[3])}</p>
         <h2 class="rc-title">${renderInline(findHead)}</h2>
-        <ul class="rc-cmp">
+        <ul class="rc-cmp" role="list">
           ${findRowHtml}
         </ul>
         <p class="rc-impact">${findParas[0]}</p>
@@ -13984,7 +14001,7 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
   </section>
   <section class="sec offers">
     <h2>Start with the audit</h2>
-    <ul class="offer-grid">
+    <ul class="offer-grid" role="list">
       ${offerCards}
     </ul>
     <p class="muted">${offerParas[0]}</p>
@@ -14001,7 +14018,7 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
       <p class="board-head">Independent agent-readiness scan of turva.dev. <span class="bh-date">Measured ${evMeasured}.</span></p>
       <p class="board-src">Scanner: isitagentready.com, third party, Cloudflare.</p>
     </div>
-    <ul class="board-grid">
+    <ul class="board-grid" role="list">
       <li class="cell"><span class="cat">Discoverability:</span> <span class="val">100/100.</span></li>
       <li class="cell"><span class="cat">Content Accessibility:</span> <span class="val">100/100.</span></li>
       <li class="cell"><span class="cat">Bot Access Control:</span> <span class="val">100/100.</span></li>
@@ -14073,7 +14090,7 @@ ${cardPageNav("/services")}
 <main id="main" tabindex="-1">
   ${mdPageStart("/services", "cta", ["btn", "btn-ghost"])}
   <section class="sec" id="choose-a-starting-point"><h2>Choose a starting point</h2>
-    <ul class="cards">
+    <ul class="cards" role="list">
       ${offers}
     </ul>
     <p>${offerParas[0]}</p>
@@ -14144,10 +14161,10 @@ const TOC_SUB_CSS = `.toc p{margin:0 0 .4rem;font-family:ui-monospace,SFMono-Reg
 .toc ul.toc-g>li.toc-s{grid-column:1/-1;}
 @media (max-width:1000px){.toc ul.toc-g,.toc ul.toc-g ul{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media (max-width:560px){.toc ul{columns:1;}.toc ul.toc-g,.toc ul.toc-g ul{grid-template-columns:minmax(0,1fr);}}`;
-const TBL_CSS = `.tbl{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.1rem 0;}
+const TBL_CSS = `.tbl{max-width:100%;overflow-x:auto;margin:1.1rem 0;}
 .tbl table{margin:0;min-width:100%;}
 .tbl:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
-@media (max-width:640px){table.stack{display:block;border:0;min-width:0;}table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}table.stack tbody,table.stack tr{display:block;}table.stack tr{border:1px solid #2D3D3D;border-radius:10px;padding:.7rem .9rem;margin:0 0 .75rem;background:#111F21;}table.stack td{display:block;border:0;padding:.25rem 0;color:#C9D1CE;}table.stack td::before{content:attr(data-label);display:block;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#9AA3A0;margin:0 0 .1rem;}table.stack td:first-child{color:#F2F4F3;font-weight:600;}}`;
+@media (max-width:640px){table.stack{display:block;border:0;min-width:0;}table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;}table.stack tbody,table.stack tr{display:block;}table.stack tr{border:1px solid #2D3D3D;border-radius:10px;padding:.7rem .9rem;margin:0 0 .75rem;background:#111F21;}table.stack td{display:block;border:0;padding:.25rem 0;color:#C9D1CE;}table.stack td::before{content:attr(data-label);display:block;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#9AA3A0;margin:0 0 .1rem;}table.stack td:first-child{color:#F2F4F3;font-weight:600;}}`;
 const CARDPAGE_CSS = `html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background-color:#0A1316;overflow-wrap:break-word;color:#F2F4F3;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;color-scheme:dark;}
 main{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:clamp(36px,5vw,56px) clamp(24px,5vw,72px) 3.5rem;}
 main *,main *::before,main *::after{box-sizing:border-box;}
@@ -14182,9 +14199,9 @@ ${NAV_CORE_CSS}
 .sec ul.nope li::before{content:"\\00B7";content:"\\00B7" / "";left:.4rem;top:-.05rem;color:#6F7A77;}
 .sec .fine,.fine{font-size:.9rem;color:#9AA3A0;margin:0 0 .6rem;}
 .sec details.fold{border-top:0.5px solid rgba(255,255,255,0.08);}
-.sec details.fold>summary{cursor:pointer;list-style:none;position:relative;padding:.85rem 2.2rem .85rem 0;}
+.sec details.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:.5rem;padding:.85rem 0;}
 .sec details.fold>summary::-webkit-details-marker{display:none;}
-.sec details.fold>summary::before{content:"+";content:"+" / "";position:absolute;right:.5rem;top:.75rem;color:#5DF18F;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.25rem;line-height:1.4;}
+.sec details.fold>summary::before{content:"+";content:"+" / "";order:1;flex:none;color:#5DF18F;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.25rem;line-height:1.4;}
 .sec details.fold[open]>summary::before{content:"\\2212";content:"\\2212" / "";}
 .sec details.fold>summary h3{display:inline;margin:0;scroll-margin-top:1rem;}
 .sec details.fold>summary:hover h3{color:#5DF18F;}
@@ -14204,6 +14221,7 @@ a.card:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
 .gcard{position:relative;}
 .gcard:hover{border-color:#5DF18F;}
 .gcard:focus-within{outline:2px solid #5DF18F;outline-offset:3px;}
+@supports selector(:has(a)){.gcard:focus-within{outline:none;}.gcard:has(a:focus-visible){outline:2px solid #5DF18F;outline-offset:3px;}}
 .gcard h3 a{color:inherit;text-decoration:none;outline:none;}
 .gcard h3 a::after{content:"";position:absolute;inset:0;border-radius:10px;}
 .card-top{display:flex;flex-direction:column;align-items:flex-start;gap:6px;}
@@ -14218,6 +14236,7 @@ ul.cards{list-style:none;padding:0;}
 @media (max-width:640px){.cards .ocard{padding:20px;}}
 .cards .ocard:hover{border-color:#5DF18F;}
 .cards .ocard:focus-within{outline:2px solid #5DF18F;outline-offset:3px;}
+@supports selector(:has(a)){.cards .ocard:focus-within{outline:none;}.cards .ocard:has(a:focus-visible){outline:2px solid #5DF18F;outline-offset:3px;}}
 .ocard .name a{color:inherit;text-decoration:none;outline:none;}
 .ocard .name a::after{content:"";position:absolute;inset:0;border-radius:10px;}
 .ocard .cov{font-size:.97rem;line-height:1.55;color:#C9D1CE;}.ocard .cov+.when{border-top:1px solid #2D3D3D;padding-top:10px;}
@@ -14261,6 +14280,7 @@ ${TOC_SUB_CSS}
 .posts .post::before{content:none;}
 .posts .post:hover{border-color:#5DF18F;}
 .posts .post:focus-within{outline:2px solid #5DF18F;outline-offset:3px;}
+@supports selector(:has(a)){.posts .post:focus-within{outline:none;}.posts .post:has(a:focus-visible){outline:2px solid #5DF18F;outline-offset:3px;}}
 [hidden]{display:none !important;}
 .post .pt{display:block;color:#F2F4F3;font-weight:700;font-size:1.1rem;line-height:1.3;letter-spacing:-0.01em;}
 .post .pt a{color:inherit;text-decoration:none;outline:none;}
@@ -14299,7 +14319,7 @@ search.bfilter:not([hidden]){display:block;}
 #vurl::placeholder,#mpc-url::placeholder{color:#9AA3A0;}
 .vform button{font-family:inherit;min-height:50px;background:#5DF18F;color:#06100F;border:0;border-radius:7px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:.9375rem;transition:background-color .15s ease;}
 .vform button:not([aria-disabled="true"]):hover,.vform button:not([aria-disabled="true"]):active{background:#7df7a6;}
-@media (max-width:560px){.vform input,.vform button{flex-basis:100%;width:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}}
+@media (max-width:560px){.vform input,.vform button{flex-basis:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}}
 .result-sum,.sec .result-sum{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:0 0 1rem;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;color:#C9D1CE;}
 .result-sum b{color:#F2F4F3;}
 .chk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.15rem .7rem;align-items:baseline;margin:0 0 .9rem;padding:0 0 .9rem;border-bottom:0.5px solid rgba(255,255,255,0.08);}
@@ -14320,6 +14340,7 @@ search.bfilter:not([hidden]){display:block;}
 .pradio{border:0;padding:0;margin:.6rem 0 0;min-width:0;}
 .pradio legend{font-size:.95rem;color:#F2F4F3;font-weight:600;padding:0;}
 .vform input:focus-visible,.popts>summary:focus-visible,#result pre:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
+.vform input:user-invalid{border-color:#F17F5D;}
 .vform button[aria-disabled="true"]{opacity:.75;cursor:progress;}
 #result h3{margin:1.4rem 0 .6rem;}
 #result pre{max-height:28rem;overflow:auto;}
@@ -14337,6 +14358,7 @@ function cardPageHead(metaBlock: string, jsonLd: string, canonicalUrl: string, e
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="theme-color" content="#0A1316" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
@@ -14361,8 +14383,10 @@ ${FOOTER_CSS}
 }
 
 // Mobile navigation (2026-09-06, Tek-355): the same eight links twice, a plain <ul> for wide
-// screens and a <details> with a visible Menu button for narrow ones. CSS-only on purpose: the
-// site carries exactly one inline script under a hashed CSP, and a menu does not earn a second.
+// screens and a <details> with a visible Menu button for narrow ones. The markup works without
+// script; NAV_JS (served as /nav.js since Tek-560 F3, the one deferred script of the nav) only adds
+// the closing behaviour on top: Escape, a press outside, focus leaving and a bfcache restore. The
+// site still carries exactly one inline script under a hashed CSP, and the menu does not earn a second.
 // Every nav on the site is built through this helper so the two forms cannot drift.
 function navMenuHtml(lis: string) {
   return `  <ul class="nv-menu">
@@ -14375,11 +14399,13 @@ ${lis}
     </ul>
   </details>`;
 }
-function cardPageNav(current: string) {
+// navLang marks the nav's language when it differs from the page's: a Finnish brief keeps the English
+// menu words, because they lead to English pages, and says so (WCAG 3.1.2).
+function cardPageNav(current: string, navLang = "") {
   const items = [["/","home"],["/services","services"],["/guides","guides"],["/blog","blog"],["/tools","tools"],["/company","company"],["/legal","legal"],["/contact","contact"]];
   const lis = items.map(([href,label]) => `    <li><a href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a></li>`).join("\n");
   return `<header>
-<nav class="turva-nav" aria-label="Main">
+<nav class="turva-nav" aria-label="Main"${navLang ? ` lang="${navLang}"` : ""}>
   <a class="nv-brand" href="/">
     <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="16" cy="16" r="13" stroke="#5DF18F" stroke-width="2.4"></circle>
@@ -14528,14 +14554,14 @@ function briefHeaders(kind: string, language: string | undefined) {
 // Every brief, old or new, is rendered from KV through this shell at request time, so a
 // change here reaches every published brief at once (Erik 2026-09-06).
 const BRIEF_CSS = `main h1{margin-bottom:1.2rem;max-width:none;}
-main h1+p{font-size:clamp(17px,calc(1rem + 0.16vw),19px);color:#F2F4F3;}
-main h2{color:#F2F4F3;font-size:clamp(24px,calc(1.375rem + 0.39vw),28px);line-height:1.2;font-weight:700;letter-spacing:-0.015em;margin:clamp(36px,5vw,52px) 0 .9rem;padding-top:clamp(20px,3vw,28px);border-top:0.5px solid rgba(255,255,255,0.08);scroll-margin-top:1rem;}
-main h3{color:#F2F4F3;font-size:clamp(18px,calc(1.125rem + 0.11vw),20px);font-weight:700;margin:1.6rem 0 .55rem;}
-main p{color:#C9D1CE;font-size:17px;line-height:1.6;margin:0 0 1.05rem;}
-main p.date{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;letter-spacing:.03em;color:#9AA3A0;margin:1.6rem 0 0;}
+main h1+p{font-size:clamp(1.0625rem,calc(1rem + 0.16vw),1.1875rem);color:#F2F4F3;}
+main h2{color:#F2F4F3;font-size:clamp(1.5rem,calc(1.375rem + 0.39vw),1.75rem);line-height:1.2;font-weight:700;letter-spacing:-0.015em;margin:clamp(36px,5vw,52px) 0 .9rem;padding-top:clamp(20px,3vw,28px);border-top:0.5px solid rgba(255,255,255,0.08);scroll-margin-top:1rem;}
+main h3{color:#F2F4F3;font-size:clamp(1.125rem,calc(1.125rem + 0.11vw),1.25rem);font-weight:700;margin:1.6rem 0 .55rem;}
+main p{color:#C9D1CE;font-size:1.0625rem;line-height:1.6;margin:0 0 1.05rem;}
+main p.date{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;letter-spacing:.03em;color:#9AA3A0;margin:1.6rem 0 0;}
 main ul{list-style:none;margin:0 0 1.1rem;padding:0;}
-main li{position:relative;padding:0 0 0 1.45rem;margin:0 0 .5rem;color:#C9D1CE;font-size:17px;line-height:1.6;}
-main li::before{content:"\\203A";content:"\\203A" / "";position:absolute;left:.45rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+main li{position:relative;padding:0 0 0 1.45rem;margin:0 0 .5rem;color:#C9D1CE;font-size:1.0625rem;line-height:1.6;}
+main li::before{content:"\\203A";content:"\\203A" / "";position:absolute;left:.45rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
 main strong{color:#F2F4F3;}
 main pre{max-width:100%;}
 main a{overflow-wrap:anywhere;}`;
@@ -14567,6 +14593,7 @@ function briefHtmlPage(rec: BriefRec, canonicalUrl: string) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="theme-color" content="#0A1316" />
 <meta name="robots" content="noindex, nofollow" />
@@ -14603,9 +14630,9 @@ ${BRIEF_CSS}
 </head>
 <body>
 <a class="skip" href="#main">${language === "fi" ? "Siirry sisältöön" : "Skip to content"}</a>
-${cardPageNav("")}
+${language === "fi" ? cardPageNav("", "en") : cardPageNav("")}
 <main id="main" tabindex="-1">
-${briefReleaseEscapes(markdownToHtml(briefHoldEscapes(rec.md)))}
+${briefReleaseEscapes(markdownToHtml(briefHoldEscapes(rec.md))).replace(/<pre><code>/g, '<pre tabindex="0"><code>')}
 <p class="date">${alternates}</p>
 <p class="date">${contactLine}</p>
 </main>
@@ -19607,6 +19634,8 @@ const PARITY_JS = `(function () {
   var example = document.getElementById("mpc-example");
   var label = submit ? submit.textContent : "Check parity";
   function reset() {
+    // A page restored from the back-forward cache comes back with the busy message it was left with.
+    if (status) status.textContent = "";
     if (pre && copy) copy.hidden = false;
     if (pre && save) save.hidden = false;
     if (!submit) return;
@@ -19614,6 +19643,28 @@ const PARITY_JS = `(function () {
     submit.textContent = label;
   }
   window.addEventListener("pageshow", reset);
+  // The error the server wrote next to a field describes the text that was submitted. Once the visitor edits that
+  // field, or the example replaces it, it describes nothing: the field stops being invalid, the error text goes and
+  // the hint stays in aria-describedby. Whatever the copy note last said is stale then too.
+  var FIELDS = ["url", "markdownUrl", "selector"];
+  function clearError(name) {
+    var field = document.getElementById("mpc-" + name);
+    var err = document.getElementById("mpc-" + name + "-err");
+    if (field) {
+      field.removeAttribute("aria-invalid");
+      var ids = (field.getAttribute("aria-describedby") || "").split(" ");
+      var kept = [];
+      for (var i = 0; i < ids.length; i++) if (ids[i] && ids[i] !== "mpc-" + name + "-err") kept.push(ids[i]);
+      if (kept.length) field.setAttribute("aria-describedby", kept.join(" "));
+      else field.removeAttribute("aria-describedby");
+    }
+    if (err) { err.textContent = ""; err.hidden = true; }
+  }
+  function watch(name) {
+    var field = document.getElementById("mpc-" + name);
+    if (field) field.addEventListener("input", function () { clearError(name); tell(""); });
+  }
+  for (var w = 0; w < FIELDS.length; w++) watch(FIELDS[w]);
   if (example && url) {
     example.hidden = false;
     example.addEventListener("click", function () {
@@ -19628,6 +19679,8 @@ const PARITY_JS = `(function () {
       if (strict) strict.checked = false;
       if (keep) keep.checked = true;
       if (result) result.hidden = true;
+      for (var c = 0; c < FIELDS.length; c++) clearError(FIELDS[c]);
+      tell("");
       if (status) status.textContent = "The example address is in the Page URL field, and the other options are back to their defaults. Press Check parity to run it.";
     });
   }
@@ -19879,7 +19932,7 @@ ${cardPageNav("/blog")}
   ${mdOpenSec("/blog", "Start with the research", "research")}
   <section class="sec" id="all-posts"><h2>Browse all articles</h2>
     ${blogFilterHtml()}
-    <ul class="posts">
+    <ul class="posts" role="list">
 ${blogPostLinks()}
     </ul>
   </section>
