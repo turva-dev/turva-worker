@@ -1911,7 +1911,9 @@ test("K24 W3-8: the terms in the /services JSON-LD Offer descriptions are all in
     ["question window", /submitted within 14 calendar days of the report/i, /within 14 calendar days of the report/i],
     ["answer time", /answered within five business days/i, /within five business days/i],
     ["re-scan", /one re-scan within 30 days of the report, or within 30 days of the delivered corrections/i, /re-scan within 30 days of the report, or within 30 days of the delivered corrections/i],
-    ["reviews", /within one business day up to four reviews a month/i, /within one business day, up to four reviews per service month/i],
+    // 2026-12-14 (Tek-1009 P5): ongoing advisory has no monthly limit on reviews or questions, and questions are answered the same business day.
+    ["reviews", /within one business day, same-business-day answers to questions sent on a business day/i, /within one business day, with no monthly limit on reviews/i],
+    ["no limit", /Reviews and questions have no monthly limit/i, /no monthly limit on questions/i],
     ["monthly summary", /monthly written summary within five business days after the month ends/i, /five business days after the month ends/i],
     ["quarterly summary", /quarterly summary of measured changes within five business days after every third service month/i, /quarterly summary follows within five business days after every third one/i],
     ["minimum term", /minimum three months/i, /minimum three months/i],
@@ -2003,6 +2005,7 @@ test("/services: each of the six contact links carries the href of the matching 
 });
 
 // Tek-808 (2026-11-12): /services folds the 18 delivery-terms subsections of its five service sections; Tek-885 (2026-11-21) added the MCP server security test section, six service sections and 19 folds: of its five subsections only "How the test runs" is a paragraph and folds, the other four open with a list and render as labelled checklists inside the section (as the add-on's do), with no id and no fold.
+// Tek-1009 K1 (2026-12-14): the split read only the h3 with an id, so the four checklists landed inside the how-the-test-runs fold; mdFoldSec now closes that section's fold before its first labelled checklist, and the test below pins the four after the fold.
 // Each fold is a details element whose summary is the subsection's own h3, so every anchor stays on a heading that is
 // visible while the fold is closed. The contact links stay outside the folds, nothing opens by default, and the +/-
 // sign is decoration with an empty alternative text, as for the Menu summary (K5 in nav-a11y.test.ts).
@@ -2020,6 +2023,13 @@ test("/services: 19 subsections fold into details with their own headings, the c
     "review-deliverables", "review-scope", "review-kickoff-requirements", "review-acceptance-checks", "review-follow-up-and-price",
     "server-deliverables", "server-scope", "server-kickoff-requirements", "server-acceptance-checks", "server-follow-up-and-price",
   ], "the heading ids and their order");
+  const hfold = html.match(/<details class="fold"><summary><h3 id="how-the-test-runs">[^]*?<\/details>/);
+  assert.ok(hfold, "the how-the-test-runs fold");
+  const hend = html.indexOf(hfold[0]) + hfold[0].length;
+  for (const lbl of ["What the test checks", "Standard test scope", "What the test delivers", "What the test leaves out"]) {
+    assert.ok(!hfold[0].includes(">" + lbl + "</h3>"), lbl + " sits outside the how-the-test-runs fold (Tek-1009 K1)");
+    assert.ok(html.indexOf('<h3 class="lbl">' + lbl + "</h3>") >= hend, lbl + " follows the fold (Tek-1009 K1)");
+  }
   assert.equal([...html.matchAll(/<details class="fold"><summary><h3 id="[^"]+">[^]*?<\/h3><\/summary>/g)].length, 19, "each summary holds its h3 and nothing else");
   const folded = html.replace(/<details class="fold">[^]*?<\/details>/g, "");
   assert.equal((folded.match(/>Ask about [^<]*<\/a>/g) || []).length, 6, "all six contact links sit outside the folds");

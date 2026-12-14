@@ -1930,11 +1930,19 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     const navCalls = [];
     // 2026-12-14: cardPageNav takes an optional second argument, the language of the nav when it differs from the page's
     // (the Finnish brief passes "en"). The pattern reads that form too, so the path argument of both calls stays checked.
-    for (const m of w.matchAll(/cardPageNav\("([^"]*)"(?:, "[a-z-]+")?\)/g)) {
+    // 2026-12-14, Tek-1009 K10: an optional third argument names the menu item a page that is not itself in the menu
+    // belongs under (aria-current="true"); the second may then be empty. The first argument stays checked in every form,
+    // and the count below fails the run when a call falls outside the pattern, so no call drops out of the check unseen.
+    for (const m of w.matchAll(/cardPageNav\("([^"]*)"(?:, "([a-z-]*)")?(?:, "([^"]*)")?\)/g)) {
       const head = w.lastIndexOf('\nfunction ', m.index);
       const upto = w.slice(head, m.index);
-      navCalls.push({ arg: m[1], fn: (upto.match(/^\nfunction (\w+)/) || [])[1] || '?', page: (upto.match(/buildMetaBlock\("([^"]*)"/) || [])[1] });
+      navCalls.push({ arg: m[1], parent: m[3], fn: (upto.match(/^\nfunction (\w+)/) || [])[1] || '?', page: (upto.match(/buildMetaBlock\("([^"]*)"/) || [])[1] });
     }
+    const rawNavCalls = (w.match(/cardPageNav\("/g) || []).length;
+    check(navCalls.length === rawNavCalls, `the nav check reads every cardPageNav call (${navCalls.length} of ${rawNavCalls})`);
+    const wrongParent = navCalls.filter((c) => c.parent !== undefined && (!generated.includes(c.parent) || c.parent === c.arg || generated.includes(c.arg)));
+    check(wrongParent.length === 0,
+      `a cardPageNav parent is a menu item of a page that is not itself one (${wrongParent.length ? wrongParent.map((c) => `${c.fn} ${c.arg} under ${c.parent}`).join(', ') : 'none wrong'})`);
     // 2026-08-24, Tek-269. briefHtmlPage is the first page that does NOT belong in the menu:
     // it serves /brief/<id>, which is not in the nav menu and must not be, because the
     // page belongs to one client and is not public. Its correct value is empty, so that no

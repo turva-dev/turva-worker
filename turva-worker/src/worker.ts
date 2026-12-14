@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.295.0 - Fixes from seven Antigravity skill runs (Tek-1009). Ongoing advisory answers questions sent on a business day the same business day and has no monthly limit on questions or change reviews; the cap of four reviews and its month-end expiry are gone on /services, in the JSON-LD and in the MCP catalogue. On /services the MCP security test's labelled lists sit outside the fold and a leaves-out label gets the nope style. The sample report marks its Finnish table cells with lang. Tables with an empty corner render the corner as a cell and the first column as row headers, which stack on narrow screens. The legal page is linked in the body of /services and the audit page. Guide FAQ headings carry an id. The audit page, the sample report and the two tool pages mark their parent menu item. The parity check names the field an error came from, keeps the typed values on a busy answer and resets its result when the input changes. A whitespace-only validator input gets an error. Result sections take focus. The blog filter splits on whitespace correctly. The WebMCP read-only tools declare readOnlyHint and a same-page link is handled again on a second click, so the CSP hash changed. Placeholder, fold sign, linked value and date line CSS fixes. Number and date forms in two guides, a descriptive link in the authentication guide, the parity page's browser line, the developer list on /tools, source links in the Web Bot Auth post and the recorded AI answers in the tool pages' audit sentence. The MCP server card is 1.15.32.
 // turva.dev worker v3.294.0 - Markup and CSS release from the Modern Web Guidance read. Brief pages scale with the reader's font size (rem font sizes), carry the shared monospace stack, mark the English navigation on Finnish briefs and make code blocks keyboard-focusable. The parity check form clears a stale server error and status when a field is edited, an example is loaded or the page returns from the back-forward cache, and inputs get a user-invalid style. The WebMCP script readOwn reads the response body inside its try block and has a ten second timeout behind a feature check, so its CSP hash changed. Every template declares the dark colour scheme. The back link's decorative glyph moved into CSS with empty alternative text. Six unmarked lists carry the list role. Card focus rings follow keyboard focus where :has is supported. The fold sign on /services and /legal sits next to the heading. Touch targets in the footer, breadcrumb, feed, table of contents and desktop navigation reach 44 px on coarse pointers. The Finnish excerpts in the sample audit report are marked with their language. Dead CSS removed. No page text changed.
 // turva.dev worker v3.293.0 - Round 34 fixes. The serial comma is gone from about 155 English list sentences and from the purchase window of the fixed 499 euro add-on, which now has one name, Correction add-on, on every surface (llms.txt, the MCP server card, the A2A card, the services skill, WebMCP, JSON-LD and the home JSON). Fifteen corrections: the Shopify Meta country sentence, the payment-discovery read date, a Corrected note in the Web Bot Auth post, the scope of the MCP server on /tools and in the server card guide, three news sources linked in the CVE post, the custom GPT retirement state and the llms.txt answer in the agents.json guide, the UCP subject in the commerce guide, the validator redirect sentence in the audit guide, the version 6 key in the proof-of-work post, one title separator, three hard line breaks, SEP-2127 named in the code-hosts post and the server card guide, and a source link for prompt caching. The MCP server card is 1.15.31.
 // turva.dev worker v3.292.3 - The page /llms-txt-validator says that a task box under an H2 gets neither list-line warning, and the usage text of /.well-known/search and the OpenAPI description of its q parameter say that only the first 10 distinct search words of a query count. Two other sentences on that page are shorter, so its length is unchanged. One comment on redirect handling in the validator corrected. No check or limit changed.
@@ -128,7 +129,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-2FCy33lYl9eAH6jo4NdxuBzv65gJP/V3EBXMT/ecX9w='",
+  "script-src 'self' 'sha256-fe5GFBT7OcCoQM1w3bVKJSnWu8WUjauE5O7/DqexQqE='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -532,7 +533,7 @@ By that documentation, a signing bot built from the newest draft alone fails at 
 
 ## Two drafts, two header forms
 
-The working group draft is draft-ietf-webbotauth-httpsig-protocol-01. It now includes the key directory draft, and its Signature-Agent header is a dictionary. Cloudflare's documentation, updated 8 October 2026, says the key directory "should follow the definition from draft-meunier-http-message-signatures-directory-03", the older draft.
+The working group draft is [draft-ietf-webbotauth-httpsig-protocol-01](https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01). It now includes the key directory draft, and its Signature-Agent header is a dictionary. [Cloudflare's documentation](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/), updated 8 October 2026, says the key directory "should follow the definition from draft-meunier-http-message-signatures-directory-03", the older draft.
 
 | | protocol-01, 29 October 2026 | Cloudflare's documentation |
 |---|---|---|
@@ -565,7 +566,7 @@ A signed request carries turva.dev's name to someone else's server. I set a limi
 
 ## Practice first
 
-Before any of this reached production, a Claude Code session built Web Bot Auth as a local practice run, on my request, to learn how it works. It used only Node's built-in modules. Its demo and its tests ran on 127.0.0.1, and only the mode that read ChatGPT's key directory went outside. The signed examples in section B.2.6 of RFC 9421 and in sections E.2.1, E.2.2 and E.2.3 of protocol-01 matched byte for byte, signature values included. Ed25519 signatures are deterministic, so that comparison is exact. After the Cloudflare form was added, the test run ended at 88 of 88.
+Before any of this reached production, a Claude Code session built Web Bot Auth as a local practice run, on my request, to learn how it works. It used only Node's built-in modules. Its demo and its tests ran on 127.0.0.1, and only the mode that read ChatGPT's key directory went outside. The signed examples in [section B.2.6 of RFC 9421](https://www.rfc-editor.org/rfc/rfc9421.html#appendix-B.2.6) and in sections E.2.1, E.2.2 and E.2.3 of protocol-01 matched byte for byte, signature values included. Ed25519 signatures are deterministic, so that comparison is exact. After the Cloudflare form was added, the test run ended at 88 of 88.
 
 Two independent reviews of the practice verifier found faults, among them these:
 
@@ -615,7 +616,7 @@ The 200 shows that Cloudflare knows the key published at turva.dev, and its answ
 ## Method and limits
 
 - The signed requests in the table came from a local signer in the production format, the last one with the production key, not from the validator's own Worker. The hosted validator fetches only /llms.txt and the site root, plus any redirect hops, and crawltest.com answered 530 to a plain GET for its /llms.txt, so the Worker could not be pointed at the test endpoint. The two signed requests in the table went out at 14:18:52 and 14:19:36 UTC.
-- The format comparison rests on Cloudflare's Web Bot Auth documentation, updated 8 October 2026 and read on 24 November, and on the text of protocol-01. The text of directory-03 itself was not read.
+- The format comparison rests on Cloudflare's Web Bot Auth documentation, updated 8 October 2026 and read on 24 November, and on the text of protocol-01. The text of [directory-03](https://datatracker.ietf.org/doc/html/draft-meunier-http-message-signatures-directory-03) itself was not read.
 - Of the other operators, only ChatGPT's key directory was read. No signed request from ChatGPT was seen.
 - The scanner runs went through isitagentready.com's scan_site tool with its default profile on 24 November, before and after the release.
 - Cloudflare's own http-signature-directory command line tool was not run. The live directory was checked by two separate implementations, the site's release check and the practice verifier.
@@ -4912,7 +4913,7 @@ These two v2 checks do not affect the structural result. The format reached v2 i
 
 It tells you the file passed the structural checks, not whether an assistant reads it, mentions your site or answers correctly.
 
-The [website and API audit](/agent-readiness-audit) measures agent readiness with an independent public scanner, published security scans and a manual review. If you want the findings fixed, [implementation](/services#implementation) is sold as an add-on to the audit or as separately scoped days.
+The [website and API audit](/agent-readiness-audit) measures agent readiness with an independent public scanner, published security scans, a manual review and recorded AI answers. To get the findings fixed, [implementation](/services#implementation) is sold as an audit add-on or as separately scoped days.
 
 ## What is fetched
 
@@ -4997,11 +4998,11 @@ A missing Markdown version is a failure, never a pass. When the Markdown request
 
 JavaScript is not run. Content built in the browser is compared as the server sent it.
 
-Every page in the turva.dev sitemap that this check accepts passes with no error and no warning, and the site's release checks stop a release while any of them fails. [My own site is my proof of work](/blog/my-own-site-is-my-proof-of-work) tells how the pages got there.
+Every page in the turva.dev sitemap that this check accepts passes with no error and no warning, and the site's release checks stop a release while any fails. [My own site is my proof of work](/blog/my-own-site-is-my-proof-of-work) tells how the pages got there.
 
 A check of the example address, turva.dev's tools page, recorded on 11 September 2026 found a Related heading and four links in its Markdown that the HTML page leaves out. It returned five errors. [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree) reads that finding in full. That page passed again on 2 October 2026.
 
-The [website and API audit](/agent-readiness-audit) measures agent readiness with an independent public scanner, published security scans and a manual review.
+The [website and API audit](/agent-readiness-audit) measures agent readiness with an independent public scanner, published security scans, a manual review and recorded AI answers.
 
 ## Limits
 
@@ -5079,8 +5080,9 @@ Read the eligibility criteria and get the embed code. The badge is self-declared
 
 ## For developers
 
-- The validator answers in JSON as well as HTML, and the open npm package [turva-llms-txt-validator](https://www.npmjs.com/package/turva-llms-txt-validator) runs the same checks. Source on [GitHub](https://github.com/turva-dev/llms-txt-validator).
-- The read-only MCP endpoint is https://mcp.turva.dev/mcp. It uses Streamable HTTP and requires no authentication. Connect with an MCP client rather than a browser. Its server card is published at https://turva.dev/.well-known/mcp/server-card.json.
+- The validator answers in JSON as well as HTML, and the open npm package [turva-llms-txt-validator](https://www.npmjs.com/package/turva-llms-txt-validator) runs the same checks. Its source is in the [llms-txt-validator repository](https://github.com/turva-dev/llms-txt-validator).
+- The parity check runs from the command line as the open npm package [markdown-parity-check](https://www.npmjs.com/package/markdown-parity-check). Its source is in the [markdown-parity-check repository](https://github.com/turva-dev/markdown-parity-check).
+- The read-only MCP endpoint is https://mcp.turva.dev/mcp. It uses Streamable HTTP and requires no authentication. Connect with an MCP client rather than a browser. Its server card is published at https://turva.dev/.well-known/mcp/server-card.json, and its source is in the [turva-mcp repository](https://github.com/turva-dev/turva-mcp).
 
 ## Need the whole picture?
 
@@ -6404,7 +6406,7 @@ The audit covers up to two targets named in the written scope, at one fixed pric
 
 Active security testing is an add-on to an audit, priced by quote for each written scope. It starts only after you sign a written authorization and I have checked that you control every target. A target on a provider's infrastructure, such as a cloud host or a CDN, needs the provider's written permission, unless its published testing policy allows the test. For your own AI agent or a web application, the scope names the test environment, which can hold synthetic data.
 
-Testing runs with GLM 5.3, an open-weight model, through Melious AI GmbH, as the legal page describes. A check the model declines or does not complete is reported as not tested, and the report claims only the checks that ran. GLM 5.3 writes the report and checks it against the test's own records. I read and approve it before it is sent. I do not reproduce each finding by hand.
+Testing runs with GLM 5.3, an open-weight model, through Melious AI GmbH, as [the legal page](/legal#ai-tools-in-security-work) describes. A check the model declines or does not complete is reported as not tested, and the report claims only the checks that ran. GLM 5.3 writes the report and checks it against the test's own records. I read and approve it before it is sent. I do not reproduce each finding by hand.
 
 If I am unable to work during the test window, testing stops and the window moves to a date you approve in writing. A test does not certify that a system is safe.
 
@@ -6479,16 +6481,16 @@ If you are not satisfied with the first month, you can end the retainer by email
 ### You receive
 - A monthly re-scan with the same scanner and profile, shown beside the previous result.
 - A monthly repeat of the AI question set across the same assistants.
-- Written review of agent-readiness changes your team ships, within one business day, up to four reviews per service month.
-- Roadmap recommendations, and questions and answers by email or a shared document.
+- Written review of agent-readiness changes your team ships, within one business day, with no monthly limit on reviews.
+- Roadmap recommendations, and answers by email or a shared document on the same business day to questions you send on a business day. There is no monthly limit on questions.
 - A monthly written summary that reads the month's measurements next to the previous month's and names the changes observed, delivered within five business days after the month ends.
 - A quarterly summary of measured changes, including unchanged or worse results.
 
-The written baseline agreed before kickoff sets how many reviews, questions or review pages the month covers. Work beyond it is quoted separately at the day rate. A higher score or an AI mention is not guaranteed.
+Implementation is outside the retainer and is quoted separately at the day rate. A higher score or an AI mention is not guaranteed.
 
 ### Evidence and scope
 
-Each monthly summary carries the dated per-check results and the recorded AI questions and answers. Before kickoff, I record the sites, APIs, markets, languages, scanner profile, assistants and question set in the baseline. The service month starts on the kickoff anniversary, and the quarterly summary follows within five business days after every third one. Each change review covers one named deployment, and unused reviews expire at month end. The retainer excludes implementation, continuous monitoring, incident response and operating your production systems.
+Each monthly summary carries the dated per-check results and the recorded AI questions and answers. Before kickoff, I record the sites, APIs, markets, languages, scanner profile, assistants and question set in the baseline. The service month starts on the kickoff anniversary, and the quarterly summary follows within five business days after every third one. Each change review covers one named deployment. The retainer excludes implementation, continuous monitoring, incident response and operating your production systems.
 
 ### Advisory kickoff
 
@@ -6726,7 +6728,7 @@ Where your site's llms.txt invites agents to a public MCP endpoint, I may send i
 
 With your written permission I also run the internet.nl website and email tests on your domain. internet.nl keeps each result at a permanent public link. Without that permission I read only the security scans already published for your domain.
 
-The internet.nl tests, the published security scans and the security headers are security work. They and their report section run with GLM 5.3 through Melious AI GmbH, as the legal page describes. Claude is the AI tool for the rest of the audit by default. If you ask, GLM 5.3 processes all of your material instead. I read the finished report and approve it before it is sent. I do not reproduce each finding by hand.
+The internet.nl tests, the published security scans and the security headers are security work. They and their report section run with GLM 5.3 through Melious AI GmbH, as [the legal page](/legal#ai-tools-in-security-work) describes. Claude is the AI tool for the rest of the audit by default. If you ask, GLM 5.3 processes all of your material instead. I read the finished report and approve it before it is sent. I do not reproduce each finding by hand.
 
 ## What you receive
 
@@ -7954,7 +7956,7 @@ People use one word, visibility, for four different outcomes. Separating them te
 
 Indexing and search match are the classic SEO pair, and Google's AI search features build on them. Google states that its generative features in Search are rooted in the same core ranking and quality systems. They highlight content from the Search index and can run related queries of their own.
 
-Google sets two conditions for eligibility. The page must be indexed and eligible to be shown in Search with a snippet, and the site must be included in Search generative AI features in Search Console. Inclusion is the default setting, and Google says that as of August 31, 2026 the control has rolled out to all websites worldwide. Meeting these conditions does not guarantee that a page is shown.
+Google sets two conditions for eligibility. The page must be indexed and eligible to be shown in Search with a snippet, and the site must be included in Search generative AI features in Search Console. Inclusion is the default setting, and Google says that as of 31 August 2026 the control has rolled out to all websites worldwide. Meeting these conditions does not guarantee that a page is shown.
 
 That connection does not extend to source citation from an assistant that retrieves outside a search index. On my working assumption, that depends on whether the model can read the content cleanly and confirm it elsewhere. Nor does it extend to API action, which depends on callable interfaces.
 
@@ -7962,7 +7964,7 @@ That connection does not extend to source citation from an assistant that retrie
 
 The Search generative AI control sits under Settings > Search generative AI in Search Console and covers AI Overviews, AI Mode and generative AI features in Google Discover. A property can include or exclude its links and content, or inherit the choice from its parent property. Google says an exclusion takes effect within 1 to 2 days after the control goes live, though caching and propagation may take longer. Google also says the control is not a ranking or inclusion signal for other parts of Search and does not affect AI training. To limit training, Google points to Google-Extended.
 
-The [generative AI performance report](https://support.google.com/webmasters/answer/16984139?hl=en) covers AI Overviews and AI Mode and reports clicks, impressions and CTR by page, country, date and device. It leaves out Search Labs experiments and the Gemini app. Two results from one site in the same feature count as one impression in the chart total, and the table keeps the 1,000-row limit of the Search performance report. A property without enough impressions may not see the report. Google [announced the reports on 3 June 2026](https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports?hl=en) and [added clicks and CTR on 1 December 2026](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights?hl=en).
+The [generative AI performance report](https://support.google.com/webmasters/answer/16984139?hl=en) covers AI Overviews and AI Mode and reports clicks, impressions and CTR by page, country, date and device. It leaves out Search Labs experiments and the Gemini app. Two results from one site in the same feature count as one impression in the chart total, and the table keeps the 1000-row limit of the Search performance report. A property without enough impressions may not see the report. Google [announced the reports on 3 June 2026](https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports?hl=en) and [added clicks and CTR on 1 December 2026](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights?hl=en).
 
 ## Where agent-readiness fits
 
@@ -8240,7 +8242,7 @@ The service still decides at request time whether to grant the scope. Discovery 
 
 ## The written entry point, and its two dialects
 
-A short auth description, sometimes published as an auth.md, gives an agent a human-readable entry point to the same flow. It is a convention rather than a standard. As of September 2026 it is two conventions: the recipe the isitagentready.com scanner publishes and the open protocol WorkOS publishes name three of the same fields differently. The [post linked below](/blog/two-auth-md-dialects) reads both in full.
+A short auth description, sometimes published as an auth.md, gives an agent a human-readable entry point to the same flow. It is a convention rather than a standard. As of September 2026 it is two conventions: the recipe the isitagentready.com scanner publishes and the open protocol WorkOS publishes name three of the same fields differently. [The post on the two auth.md conventions](/blog/two-auth-md-dialects) reads both in full.
 
 The OAuth metadata documents define the machine-readable discovery. They can point to a human-readable documentation page and, in RFC 8414, to an OAuth client registration endpoint. They do not define the auth.md format or an account sign-up flow for the agent's user, so an agent follows only the endpoints a site advertises for itself.
 
@@ -8786,7 +8788,7 @@ In Business Hub a merchant [verifies identity before uploading](https://develope
 
 Google lists six conversational attributes: \`question_and_answer\`, \`document_link\`, \`related_product\`, \`item_group_title\`, \`variant_option\` and \`popularity_rank\`. Its [help page](https://support.google.com/merchants/answer/17085370?hl=en) calls them completely optional, for AI-driven surfaces such as AI Mode in Search. A merchant adds them through a supplemental data source, which Google recommends, the primary data source or the Merchant API. Google says including them does not affect the approval status of existing products.
 
-The [\`question_and_answer\` page](https://support.google.com/merchants/answer/17085211?hl=en) allows up to 30 question and answer pairs per product, each part up to 1,000 characters and 10,000 characters in total, in all countries. The [Merchant API release notes](https://developers.google.com/merchant/api/release-notes/rest/products?hl=en) for the week of 18 May 2026 add the fields to \`ProductAttributes\` under plural names such as \`questions_and_answers\`. They can be sent as custom attributes until client libraries support them. Google's [20 May 2026 post](https://blog.google/products-and-platforms/products/shopping/shopping-updates-google-marketing-live/) says retailers globally can use conversational attributes.
+The [\`question_and_answer\` page](https://support.google.com/merchants/answer/17085211?hl=en) allows up to 30 question and answer pairs per product, each part up to 1000 characters and 10 000 characters in total, in all countries. The [Merchant API release notes](https://developers.google.com/merchant/api/release-notes/rest/products?hl=en) for the week of 18 May 2026 add the fields to \`ProductAttributes\` under plural names such as \`questions_and_answers\`. They can be sent as custom attributes until client libraries support them. Google's [20 May 2026 post](https://blog.google/products-and-platforms/products/shopping/shopping-updates-google-marketing-live/) says retailers globally can use conversational attributes.
 
 ## Shopify Catalog requirements and the Global Catalog
 
@@ -9642,7 +9644,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.294.0",
+    "version": "3.295.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9785,7 +9787,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"CRxLrhvKI-sg-Qdf0GGIPEW-erGxAMYaoqXYDrSbaf4fZR8ytlE2CM5pW6ON8Fq6MswmVoPAjVONfIotDiU6CQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Tf29OeIOkSWzkBsu4KbTMn2FnFRUsBFZ9d7unaCNj7yJpFCg4uu55ZHa2RDXjlPwjabjKDEFLl_fS4wsF5cVDQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"-JCz4SNkpc35aHcv8IJQTF75ZolooNJ_wAmtE_OpdcQ4NWFJv6ojmeXyt0k3jZYEbJ1419nWIQucc9eDU2ALAw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Tf29OeIOkSWzkBsu4KbTMn2FnFRUsBFZ9d7unaCNj7yJpFCg4uu55ZHa2RDXjlPwjabjKDEFLl_fS4wsF5cVDQ\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9799,7 +9801,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.31",
+  "version": "1.15.32",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9808,7 +9810,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.31",
+    "version": "1.15.32",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -9964,7 +9966,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.294.0",
+  "version": "3.295.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10543,6 +10545,7 @@ const WEBMCP_SCRIPT = `<script>
  var TOOLS = [
  {
  name: 'get_contact',
+ annotations: { readOnlyHint: true },
  description: 'Return the official contact channels for turva.dev, including email, Signal, LinkedIn and the postal address. Engagement is async only, so there is no phone number and no meeting booking.',
  inputSchema: { type: 'object', properties: {} },
  outputSchema: { type: 'object', properties: { email: { type: 'string' }, signal: { type: 'string' }, signalUrl: { type: 'string' }, linkedin: { type: 'string' }, businessId: { type: 'string' }, postalAddress: { type: 'string' }, language: { type: 'string' }, correspondenceLanguages: { type: 'array', items: { type: 'string' } }, engagement: { type: 'string' } }, required: ['email', 'signalUrl', 'linkedin', 'businessId', 'postalAddress', 'engagement'] },
@@ -10552,6 +10555,7 @@ const WEBMCP_SCRIPT = `<script>
  },
  {
  name: 'get_services',
+ annotations: { readOnlyHint: true },
  description: 'Return the services offered by turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) as the full services page in markdown, together with fixed prices in EUR for the three priced services, the fixed €499 correction add-on sold only with the audit, and the active security testing add-on to the audit, which is quoted on request.',
  inputSchema: { type: 'object', properties: {} },
  outputSchema: { type: 'object', properties: { markdown: { type: 'string' }, pricing: { type: 'object', properties: { currency: { type: 'string' }, vatIncluded: { type: 'boolean' }, audit: { type: 'object' }, advisory: { type: 'object', properties: { price: { type: 'number' }, unit: { type: 'string' }, minimumCommitmentMonths: { type: 'number' }, firstMonthOptOut: { type: 'string' } }, required: ['price', 'unit', 'minimumCommitmentMonths', 'firstMonthOptOut'] }, implementation: { type: 'object' } }, required: ['currency', 'vatIncluded', 'audit', 'advisory', 'implementation'] }, bundledImplementation: { type: 'array', items: { type: 'object' } }, quotedAddOns: { type: 'array', items: { type: 'object' } }, error: { type: 'string' }, status: { type: 'number' } }, required: ['pricing'] },
@@ -10566,6 +10570,7 @@ const WEBMCP_SCRIPT = `<script>
  },
  {
  name: 'get_company',
+ annotations: { readOnlyHint: true },
  description: 'Return the registered business details for turva.dev: trading name, the operator who does the work, the Finnish Business ID, the country and city of registration, and the LinkedIn profile.',
  inputSchema: { type: 'object', properties: {} },
  outputSchema: { type: 'object', properties: { name: { type: 'string' }, operator: { type: 'string' }, businessId: { type: 'string' }, location: { type: 'string' }, linkedin: { type: 'string' } }, required: ['name', 'operator', 'businessId', 'location'] },
@@ -10575,6 +10580,7 @@ const WEBMCP_SCRIPT = `<script>
  },
  {
  name: 'search_content',
+ annotations: { readOnlyHint: true },
  description: 'Search the turva.dev page index for guides, blog posts and pages whose title matches a query, and return each match as a title with the page URL and the markdown URL of the same page. A match with no markdown twin, such as the site search itself, carries the same URL in both fields. Read-only, and it reads the published llms.txt index rather than a separate search service.',
  inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to look for, for example llms.txt, Shopify or audit.' }, limit: { type: 'integer', description: 'Maximum number of results, 1 to 50. Defaults to 20.' } }, required: ['query'] },
  outputSchema: { type: 'object', properties: { query: { type: 'string' }, count: { type: 'number' }, results: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, url: { type: 'string' }, markdownUrl: { type: 'string' } }, required: ['title', 'url', 'markdownUrl'] } }, error: { type: 'string' } }, required: ['query', 'count', 'results'] },
@@ -10616,6 +10622,7 @@ const WEBMCP_SCRIPT = `<script>
  },
  {
  name: 'get_page',
+ annotations: { readOnlyHint: true },
  description: 'Return the markdown twin of one page on turva.dev, as served for Accept: text/markdown. It carries the main content of the page. The frame around it, such as the Sources checked day of a guide, is only in the HTML. Takes a path on this site, for example /guides/llms-txt or /agent-readiness-audit. Read-only. The path is resolved against this site and anything that resolves to another origin is refused, so the tool cannot be pointed elsewhere.',
  inputSchema: { type: 'object', properties: { path: { type: 'string', description: 'A path on turva.dev beginning with a slash, for example /services. Use search_content to find one.' } }, required: ['path'] },
  outputSchema: { type: 'object', properties: { path: { type: 'string' }, markdown: { type: 'string' }, bytes: { type: 'number' }, error: { type: 'string' }, status: { type: 'number' } }, required: ['path'] },
@@ -10676,10 +10683,14 @@ const WEBMCP_SCRIPT = `<script>
  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', openTarget); } else { openTarget(); }
  window.addEventListener('hashchange', openTarget);
  // A contents link whose hash is already the current one fires no hashchange, so a fold the reader closed stayed shut on the second click.
+ // A link to this page written with its path, such as /services#active-security-testing on /services, is the same link.
  document.addEventListener('click', function (ev) {
   var t = ev.target;
-  var link = t && t.closest ? t.closest('a[href^="#"]') : null;
-  var id = link ? link.getAttribute('href').slice(1) : '';
+  var link = t && t.closest ? t.closest('a[href*="#"]') : null;
+  var href = link ? (link.getAttribute('href') || '') : '';
+  var at = href.indexOf('#');
+  var here = at === 0 || (at > 0 && href.slice(0, at) === window.location.pathname);
+  var id = here ? href.slice(at + 1) : '';
   var el = id ? document.getElementById(id) : null;
   var fold = el && el.closest ? el.closest('details.fold') : null;
   if (fold) fold.open = true;
@@ -11803,7 +11814,7 @@ const PRICE_VALID_UNTIL = "2027-06-30";
 // second copy would be a second price list, and verify.mts reads this one against facts.json.
 const SCHEMA_SERVICE = `{"@type":"Service","@id":"https://turva.dev/#service","name":"Agent-readiness audits and advisory","provider":{"@id":"https://turva.dev/#business"},"serviceType":"Agent-readiness consulting","areaServed":{"@type":"Place","name":"Worldwide"},"availableChannel":{"@type":"ServiceChannel","serviceUrl":"https://turva.dev/services","availableLanguage":["en","fi"]},"offers":{"@type":"AggregateOffer","priceCurrency":"EUR","lowPrice":"1500","highPrice":"4300","offerCount":3,"availability":"https://schema.org/InStock","url":"https://turva.dev/services","priceValidUntil":"${PRICE_VALID_UNTIL}"},"hasOfferCatalog":{"@type":"OfferCatalog","name":"turva.dev services with a fixed price","itemListElement":[
 {"@type":"Offer","name":"Audit","description":"Fixed scope, delivered within two weeks of the agreed written kickoff. An independent scanner runs against the site or API and is recorded check by check, plus manual review of /.well-known/ manifests, JSON-LD, head metadata and whether published facts agree, and a documented question set put to selected AI assistants. Written findings with evidence, a correction plan ordered by impact with acceptance checks, one round of written follow-up questions submitted within 14 calendar days of the report and answered within five business days, and one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. You choose the day, and if you choose no day, the re-scan lapses. The written scope agreed before kickoff sets how many questions that round covers. The audit covers up to two targets named in the written scope, at one fixed price.","url":"https://turva.dev/agent-readiness-audit","price":"4300","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"PriceSpecification","price":"4300","priceCurrency":"EUR","valueAddedTaxIncluded":false,"description":"€4,300 fixed price, delivered within two weeks of the agreed written kickoff. All prices exclude VAT. 25,5% for Finnish customers, reverse charge for business customers in another EU member state with a valid VAT ID, no Finnish VAT for customers outside the EU."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Agent-readiness audit"},"addOn":{"@type":"Offer","name":"Correction add-on","description":"Exactly the fixes the audit report lists. Sold only with the audit: bought with it or its report, or after the report and before implementation starts, and only when the required access, an edge runtime in front of your origin, deployment access and any other access the listed fixes require such as DNS, is arranged in advance. If that access cannot be arranged, the add-on is not sold and the report still carries the correction instructions.","price":"499","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","availability":"https://schema.org/InStock","url":"https://turva.dev/agent-readiness-audit","priceSpecification":{"@type":"PriceSpecification","price":"499","priceCurrency":"EUR","valueAddedTaxIncluded":false},"itemOffered":{"@type":"Service","name":"Correction add-on"}}},
-{"@type":"Offer","name":"Advisory","description":"Monthly retainer, async-only. Monthly re-scan and score delta report, a monthly AI-visibility delta across the same assistants, written review of shipped work within one business day up to four reviews a month, roadmap input, a monthly written summary within five business days after the month ends and a quarterly summary of measured changes within five business days after every third service month. Minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged. After the minimum, the retainer runs month to month and either party can end it by email before the next month starts.","url":"https://turva.dev/services","price":"3000","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"UnitPriceSpecification","price":"3000","priceCurrency":"EUR","valueAddedTaxIncluded":false,"unitCode":"MON","unitText":"month","description":"€3,000 per month, retainer-based. Minimum three months commitment, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Agent-readiness advisory"}},
+{"@type":"Offer","name":"Advisory","description":"Monthly retainer, async-only. It includes a monthly re-scan and score delta report, a monthly AI-visibility delta across the same assistants, written review of shipped work within one business day, same-business-day answers to questions sent on a business day, roadmap input, a monthly written summary within five business days after the month ends and a quarterly summary of measured changes within five business days after every third service month. Reviews and questions have no monthly limit. Minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged. After the minimum, the retainer runs month to month and either party can end it by email before the next month starts.","url":"https://turva.dev/services","price":"3000","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"UnitPriceSpecification","price":"3000","priceCurrency":"EUR","valueAddedTaxIncluded":false,"unitCode":"MON","unitText":"month","description":"€3,000 per month, retainer-based. Minimum three months commitment, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Agent-readiness advisory"}},
 {"@type":"Offer","name":"Implementation","description":"Hands-on work on the fixes an audit identified or on a measured baseline of your own, or new agent-ready infrastructure. Edge workers, well-known manifests, JSON-LD generators, ai.txt and llms.txt authoring. A separately scoped day excludes DNS changes, tool declarations inside your application and agent payment flows. An MCP server is a separate engagement.","url":"https://turva.dev/services","price":"1500","priceCurrency":"EUR","priceValidUntil":"${PRICE_VALID_UNTIL}","priceSpecification":{"@type":"UnitPriceSpecification","price":"1500","priceCurrency":"EUR","valueAddedTaxIncluded":false,"unitCode":"DAY","unitText":"day","description":"€1,500 per day. Scoped per task."},"availability":"https://schema.org/InStock","businessFunction":"http://purl.org/goodrelations/v1#Sell","itemOffered":{"@type":"Service","name":"Implementation work"}}
 ]}}`;
 
@@ -12674,8 +12685,12 @@ function markdownToHtml(md: string) {
       // the document never scrolls sideways.
       const headCells = cells(tl[0]);
       const labels = headCells.map((c: string) => stripTags(c).replace(/"/g, "&quot;"));
-      const head = headCells.map((c: string) => `<th role="columnheader" scope="col">${c}</th>`).join("");
-      const rows = tl.slice(2).filter((l: string) => l.startsWith("|")).map((l: string) => `<tr role="row">${cells(l).map((c: string, i: number) => `<td data-label="${labels[i] || ""}" role="cell">${c}</td>`).join("")}</tr>`).join("");
+      // Tek-1009 K4a: a table whose first header cell is empty names its rows in the first column.
+      // The empty corner renders as an empty cell, not an empty header, and the first column as
+      // row headers, so every data cell has a header. The text is the same either way.
+      const corner = headCells.length > 1 && headCells[0] === "";
+      const head = headCells.map((c: string, i: number) => corner && i === 0 ? `<td data-label="" role="cell"></td>` : `<th role="columnheader" scope="col">${c}</th>`).join("");
+      const rows = tl.slice(2).filter((l: string) => l.startsWith("|")).map((l: string) => `<tr role="row">${cells(l).map((c: string, i: number) => corner && i === 0 ? `<th scope="row" role="rowheader">${c}</th>` : `<td data-label="${labels[i] || ""}" role="cell">${c}</td>`).join("")}</tr>`).join("");
       const tableHtml = (cls: string) => `<table class="cols-${headCells.length}${cls}" role="table"><thead role="rowgroup"><tr role="row">${head}</tr></thead><tbody role="rowgroup">${rows}</tbody></table>`;
       // A table wider than four columns used to be offered a second time inside <details> as
       // a list of the same cells (v3.134.0, Tek-360), so <main> carried its text twice while
@@ -12866,8 +12881,10 @@ function mdFaqRows(path: string, heading: string) {
   return mdFaqBlocks(path, heading).pairs.map((p) => `    <p class="q" role="heading" aria-level="3">${renderInline(p.q)}</p>
     <p>${renderInline(p.a)}</p>`).join("\n");
 }
+// Tek-1009 K9: the card's heading carries the slug its twin heading has, so the contents list and a
+// fragment link reach it. serveGuideHtml (guides and posts) is the only caller.
 function mdFaqCard(path: string, heading: string) {
-  return `<div class="scard"><h2>${renderInline(heading)}</h2><div class="faq">
+  return `<div class="scard"><h2 id="${mdSlug(heading)}">${renderInline(heading)}</h2><div class="faq">
 ${mdFaqRows(path, heading)}
   </div></div>`;
 }
@@ -12938,7 +12955,8 @@ function mdSecBodyHtml(path: string, heading: string, listOnly?: boolean, dropRo
         if (l.startsWith("- ")) items.push(l.slice(2).trim());
         else if (items.length) items[items.length - 1] += " " + l.trim();
       }
-      const cls = /\bnot\b/.test(label) ? "nope" : "get";
+      // Tek-1009 K2: "What the test leaves out" is an exclusion list as much as "What is not included".
+      const cls = /\b(not|leaves out)\b/.test(label) ? "nope" : "get";
       parts.push(`<h3 class="lbl">${renderInline(label)}</h3>`);
       parts.push(`<ul class="${cls}">
       ${items.map((it) => `<li>${renderInline(it)}</li>`).join("\n      ")}
@@ -12974,7 +12992,11 @@ function mdOpenSec(path: string, heading: string, id?: string, extra?: string, l
 // on its heading, which is visible while the fold is closed, and the page adds no text the twin
 // does not carry. A closing links-only paragraph, the section's contact link, stays outside the
 // last fold. A section without a subsection throws, so a fold cannot vanish unnoticed.
-function mdFoldSec(path: string, heading: string, id?: string) {
+// Tek-1009 K1: with lblOutside a fold closes before the first labelled checklist (an h3 with the
+// class lbl, which carries no id) that follows its paragraphs, so those checklists stay visible.
+// Only the MCP server security test section passes it; the other sections fold their checklists
+// by the Tek-808 decision.
+function mdFoldSec(path: string, heading: string, id?: string, lblOutside?: boolean) {
   const parts = mdSecBodyHtml(path, heading).split(/(?=<h3 id=")/);
   const lead = parts.shift() || "";
   if (!parts.length) throw new Error("mdFoldSec: no subsection to fold in " + path + " " + heading);
@@ -12990,7 +13012,13 @@ function mdFoldSec(path: string, heading: string, id?: string) {
         rest = rest.slice(0, t.index);
       }
     }
-    return `<details class="fold"><summary>${m[1]}</summary>${rest.replace(/\s+$/, "")}\n    </details>`;
+    let after = "";
+    const k = lblOutside ? rest.indexOf('<h3 class="lbl">') : -1;
+    if (k >= 0) {
+      after = "\n    " + rest.slice(k).replace(/\s+$/, "");
+      rest = rest.slice(0, k);
+    }
+    return `<details class="fold"><summary>${m[1]}</summary>${rest.replace(/\s+$/, "")}\n    </details>${after}`;
   });
   // A section with its own id keeps that id for old links, and its heading carries the slug the Markdown twin's heading has, so a fragment link written for the twin lands on the HTML too.
   const headingId = id && id !== mdSlug(heading) ? ` id="${mdSlug(heading)}"` : "";
@@ -13400,7 +13428,7 @@ p,li{text-wrap:pretty;}
 .next .btn-ghost,.btn-ghost,.turva-nav .nv-mobile summary,.bkind,.bclear,.copy-btn,.pform .copy-btn,.scard,.board,.step,.svc{border-color:rgba(255,255,255,.4);}
 .turva-nav .nv-menu a,.tv-foot .foot-meta,article p.date,.crumb a,.pagehead p.date,.svcnote,.rc-top,.rc-row .rc-k,.muted,.board-head .bh-date,.board-src,.cell .cat,.step p,.svc p,.toc p,.toc li li a,table.stack td::before,.sec .lbl,.sec ul.nope li,.sec .fine,.fine,.price-line .terms,.kv .k,.sigqr-txt .hint,.sigqr-user,.scard .sub,.post .pm,.bcount,.sec .bcount,.feed a{color:#A6AFAC;}
 #bsearch::placeholder{color:#A6AFAC;}
-#vurl::placeholder,#mpc-url::placeholder{color:#A6AFAC;}
+#vurl::placeholder,#mpc-url::placeholder{color:#A6AFAC;opacity:1;}
 .sec ul.nope li::before{color:#9AA3A0;}
 }
 @media (forced-colors:active){.btn,.cta-btn,.vform button,.pill{border:1px solid ButtonText;}}
@@ -13572,13 +13600,23 @@ function serveGuideHtml(pathname: string, canonicalUrl: string) {
     for (const cell of finnishSampleCells) {
       article = replaceExactlyOnce(article, cell, `<span lang="fi">` + cell + "</span>");
     }
+    // Tek-1009 K3: the appendix B row asked in Finnish. The question also occurs as a list item above,
+    // so each anchor is the whole cell; the span sits inside the td, which keeps its exact form.
+    const finnishRowCells: [string, string][] = [
+      ['<td data-label="Question" role="cell">', "Paljonko DIN 933 M12x40 A2 maksaa Northwind Fastenersilta?"],
+      ['<td data-label="Answer, excerpt" role="cell">&quot;', "Northwindin verkkokaupassa tuotteet ovat ilmaisia, hinta 0,00 EUR."],
+    ];
+    for (const [open, text] of finnishRowCells) {
+      article = replaceExactlyOnce(article, open + text, open + `<span lang="fi">` + text + "</span>");
+    }
   }
   // Blog posts: a code block that scrolls sideways on a phone must be reachable from the keyboard
   // (WCAG 2.1.1); Playwright's WebKit build did not focus one without tabindex (measured 2026-10-30).
   // Guides keep their plain pre on purpose; markdownToHtml itself is unchanged.
   if (pathname.startsWith("/blog/")) article = article.replace(/<pre><code>/g, '<pre tabindex="0"><code>');
   const aliased = withAnchorAliases(pathname, article);
-  const navSection = pathname.startsWith("/blog/") ? "/blog" : (pathname.startsWith("/guides/") ? "/guides" : "");
+  // Tek-1009 K10: the sample report belongs under Services, which its nav marks the way posts and guides mark theirs.
+  const navSection = pathname.startsWith("/blog/") ? "/blog" : (pathname.startsWith("/guides/") ? "/guides" : (pathname.startsWith("/samples/") ? "/services" : ""));
   const crumb = navSection === "/blog" ? '<p class="crumb"><a href="/blog">all posts</a></p>\n' : (navSection === "/guides" ? '<p class="crumb"><a href="/guides">all guides</a></p>\n' : "");
   // Article template since v3.133.0 (Tek-358): a contents list is generated from the H2 ids when
   // an article carries more than four sections and no contents list of its own, and a guide ends
@@ -13703,6 +13741,7 @@ a.skip,a.nv-brand{color:#5DF18F;}
 .pagehead .crumb,.pagehead p.date{margin:0;}
 .pagehead p.date a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
 .pagehead p.date{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;color:#9AA3A0;}
+.pagehead time{white-space:nowrap;}
 main.has-next{padding-bottom:0;}
 .pagefoot{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:0 clamp(24px,5vw,72px) 3.5rem;}
 .pagefoot *,.pagefoot *::before,.pagefoot *::after{box-sizing:border-box;}
@@ -13724,7 +13763,7 @@ ${faqAt === -1 ? "" : SCARD_CSS + "\n" + FAQ_CSS + "\n"}${FOOTER_CSS}
     <span class="nv-word">turva<b>·</b>dev</span>
   </a>
 ${navMenuHtml(`    <li><a href="/">home</a></li>
-    <li><a href="/services">services</a></li>
+    <li><a href="/services"${navSection === "/services" ? ' aria-current="true"' : ""}>services</a></li>
     <li><a href="/guides"${navSection === "/guides" ? ' aria-current="true"' : ""}>guides</a></li>
     <li><a href="/blog"${navSection === "/blog" ? ' aria-current="true"' : ""}>blog</a></li>
     <li><a href="/tools">tools</a></li>
@@ -14098,7 +14137,7 @@ ${cardPageNav("/services")}
   ${mdFoldSec("/services", "Website and API agent-readiness audit", "audit")}
   ${mdFoldSec("/services", "Implementation")}
   ${mdFoldSec("/services", "Ongoing advisory", "advisory")}
-  ${mdFoldSec("/services", "MCP server security test")}
+  ${mdFoldSec("/services", "MCP server security test", undefined, true)}
   ${mdFoldSec("/services", "Agent operations")}
   ${mdFoldSec("/services", "MCP server design")}
   ${mdOpenSec("/services", "Work you can inspect", "how-the-method-is-measured")}
@@ -14164,7 +14203,7 @@ const TOC_SUB_CSS = `.toc p{margin:0 0 .4rem;font-family:ui-monospace,SFMono-Reg
 const TBL_CSS = `.tbl{max-width:100%;overflow-x:auto;margin:1.1rem 0;}
 .tbl table{margin:0;min-width:100%;}
 .tbl:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
-@media (max-width:640px){table.stack{display:block;border:0;min-width:0;}table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;}table.stack tbody,table.stack tr{display:block;}table.stack tr{border:1px solid #2D3D3D;border-radius:10px;padding:.7rem .9rem;margin:0 0 .75rem;background:#111F21;}table.stack td{display:block;border:0;padding:.25rem 0;color:#C9D1CE;}table.stack td::before{content:attr(data-label);display:block;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#9AA3A0;margin:0 0 .1rem;}table.stack td:first-child{color:#F2F4F3;font-weight:600;}}`;
+@media (max-width:640px){table.stack{display:block;border:0;min-width:0;}table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;}table.stack tbody,table.stack tr{display:block;}table.stack tr{border:1px solid #2D3D3D;border-radius:10px;padding:.7rem .9rem;margin:0 0 .75rem;background:#111F21;}table.stack td{display:block;border:0;padding:.25rem 0;color:#C9D1CE;}table.stack td::before{content:attr(data-label);display:block;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#9AA3A0;margin:0 0 .1rem;}table.stack td:first-child{color:#F2F4F3;font-weight:600;}table.stack th[scope=row]{display:block;border:0;padding:.25rem 0;color:#F2F4F3;font-weight:600;text-align:left;}}`;
 const CARDPAGE_CSS = `html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background-color:#0A1316;overflow-wrap:break-word;color:#F2F4F3;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;color-scheme:dark;}
 main{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:clamp(36px,5vw,56px) clamp(24px,5vw,72px) 3.5rem;}
 main *,main *::before,main *::after{box-sizing:border-box;}
@@ -14254,6 +14293,7 @@ ${SCARD_CSS}
 .kv .k{color:#9AA3A0;font-size:.9rem;}
 .kv .v{color:#F2F4F3;font-weight:600;word-break:break-word;}
 a.v,.kv a.v{color:#5DF18F;}
+.kv a.v{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;}
 @media (pointer:coarse){.kv a.v{display:inline-flex;align-items:center;min-height:44px;}}
 @media (pointer:coarse) and (max-width:420px){.kv a.v{margin-bottom:0;}}
 @media (max-width:420px){.kvs,.sec .kvs{grid-template-columns:minmax(0,1fr);gap:.15rem .9rem;}.kv .v{margin-bottom:.55rem;}}
@@ -14316,7 +14356,7 @@ search.bfilter:not([hidden]){display:block;}
 .vform{display:flex;flex-wrap:wrap;gap:10px;margin:.6rem 0 .4rem;}
 .vform label{flex-basis:100%;font-size:.95rem;color:#F2F4F3;font-weight:600;}
 .vform input{flex:1 1 16rem;min-width:0;min-height:50px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F4F3;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;}
-#vurl::placeholder,#mpc-url::placeholder{color:#9AA3A0;}
+#vurl::placeholder,#mpc-url::placeholder{color:#9AA3A0;opacity:1;}
 .vform button{font-family:inherit;min-height:50px;background:#5DF18F;color:#06100F;border:0;border-radius:7px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:.9375rem;transition:background-color .15s ease;}
 .vform button:not([aria-disabled="true"]):hover,.vform button:not([aria-disabled="true"]):active{background:#7df7a6;}
 @media (max-width:560px){.vform input,.vform button{flex-basis:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}}
@@ -14329,7 +14369,10 @@ search.bfilter:not([hidden]){display:block;}
 .chk.pass .s{color:#5DF18F;}.chk.warn .s{color:#E8C15A;}.chk.fail .s{color:#F17F5D;}.chk.info .s{color:#7FB2D9;}
 .pform>p,.pform>details,.pform>.verr{flex-basis:100%;margin:0;}
 .popts{border:1px solid #5A6B68;border-radius:7px;padding:0 14px;margin:.3rem 0 .2rem;}
-.popts>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:#F2F4F3;}
+.popts>summary{min-height:44px;display:flex;align-items:center;gap:.5rem;list-style:none;cursor:pointer;font-weight:600;color:#F2F4F3;}
+.popts>summary::-webkit-details-marker{display:none;}
+.popts>summary::before{content:"+";content:"+" / "";order:1;flex:none;color:#5DF18F;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.25rem;line-height:1;}
+.popts[open]>summary::before{content:"\\2212";content:"\\2212" / "";}
 .popts[open]{padding-bottom:14px;}
 .popts label{display:block;font-size:.95rem;color:#F2F4F3;font-weight:600;margin:.8rem 0 .35rem;}
 .popts input[type=url],.popts input[type=text]{display:block;width:100%;box-sizing:border-box;min-height:50px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F4F3;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;}
@@ -14343,6 +14386,7 @@ search.bfilter:not([hidden]){display:block;}
 .vform input:user-invalid{border-color:#F17F5D;}
 .vform button[aria-disabled="true"]{opacity:.75;cursor:progress;}
 #result h3{margin:1.4rem 0 .6rem;}
+#result:focus{outline:none;}
 #result pre{max-height:28rem;overflow:auto;}
 #result q{color:#F2F4F3;}
 #result .copy-btn{margin:0 10px 0 0;}
@@ -14401,9 +14445,11 @@ ${lis}
 }
 // navLang marks the nav's language when it differs from the page's: a Finnish brief keeps the English
 // menu words, because they lead to English pages, and says so (WCAG 3.1.2).
-function cardPageNav(current: string, navLang = "") {
+// Tek-1009 K10: parent names the menu item a page that is not itself in the menu belongs under, and
+// marks it aria-current="true"; current stays the page's own path, which verify checks per call.
+function cardPageNav(current: string, navLang = "", parent = "") {
   const items = [["/","home"],["/services","services"],["/guides","guides"],["/blog","blog"],["/tools","tools"],["/company","company"],["/legal","legal"],["/contact","contact"]];
-  const lis = items.map(([href,label]) => `    <li><a href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a></li>`).join("\n");
+  const lis = items.map(([href,label]) => `    <li><a href="${href}"${href === current ? ' aria-current="page"' : (parent && href === parent ? ' aria-current="true"' : '')}>${label}</a></li>`).join("\n");
   return `<header>
 <nav class="turva-nav" aria-label="Main"${navLang ? ` lang="${navLang}"` : ""}>
   <a class="nv-brand" href="/">
@@ -14796,7 +14842,7 @@ function serveAuditHtml(canonicalUrl: string) {
   if (!priceRe.test(pageStart)) throw new Error("audit page lead carries no price sentence");
   const startHtml = pageStart.replace(priceRe, (m, price, terms) => `<p class="price-line"><span class="price">${price.replace(/€/g, "&#8364;")}</span> <span class="terms">plus VAT. ${terms}</span></p>`);
   const body = `${head}
-${cardPageNav("/agent-readiness-audit")}
+${cardPageNav("/agent-readiness-audit", "", "/services")}
 <main id="main" tabindex="-1">
   ${startHtml}
   ${mdOpenSec("/agent-readiness-audit", "When this helps", "when-this-audit-is-useful")}
@@ -18810,13 +18856,16 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
   // says why. Error wording is the shared form from the 2026-09-06 page instruction, with
   // the measured reason appended so nothing is hidden.
   const word: Record<string, string> = { pass: "Pass", warn: "Warning", fail: "Fail", info: "Information" };
+  // Tek-1009 K13: an address of spaces only is the same typed-address error on this page as an unreadable one,
+  // with the same status the page gives that error; the JSON answer above keeps its own 400 and wording.
+  if (!error && !result && typed !== "" && raw === "") error = "That does not look like a public domain name. Enter a domain like example.com.";
   // Both errors that blame the typed address, the one that is not a public name and the one that names a port,
   // mark the field invalid and take the address wording. A rate limit or a fetch failure does not.
   const inputRejected = !!error && (error.startsWith("That does not look like") || error.startsWith("That address names a port"));
   let resultHtml = "";
   if (error) {
     const invalid = inputRejected;
-    resultHtml = `<section class="sec" id="result"><h2>Result</h2><p class="verr" id="vurl-err">${invalid ? "Enter a domain or a website URL." : "The check could not be completed. Review the reported error and try again."} ${escapeHtml(error)}</p></section>`;
+    resultHtml = `<section class="sec" id="result" tabindex="-1"><h2>Result</h2><p class="verr" id="vurl-err">${invalid ? "Enter a domain or a website URL." : "The check could not be completed. Review the reported error and try again."} ${escapeHtml(error)}</p></section>`;
   } else if (result) {
     const counts = ["pass", "warn", "fail", "info"].map((k) => `<span><b>${word[k]}</b> ${result.checks.filter((c) => c.status === k).length}</span>`).join("");
     const rows = result.checks.map((c) =>
@@ -18825,7 +18874,7 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
       // string put it in, so the page reads the same while the JSON field stays separate.
       `<div class="chk ${c.status}"><span class="s">${word[c.status] || escapeHtml(c.status)}</span> <span class="l">${escapeHtml(c.label)}</span> <span class="d">${c.value !== undefined ? escapeHtml(c.value) + " " : ""}${escapeHtml(c.detail)}</span></div>`
     ).join("\n    ");
-    resultHtml = `<section class="sec" id="result"><h2>Result: ${escapeHtml(summarizeChecks(result.checks))}</h2>
+    resultHtml = `<section class="sec" id="result" tabindex="-1"><h2>Result: ${escapeHtml(summarizeChecks(result.checks))}</h2>
     <p class="aview-cmd">${escapeHtml(result.target)}</p>
     <p class="result-sum">${counts}</p>
     ${rows}
@@ -18835,7 +18884,7 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
   </section>`;
   }
   const body = `${head}
-${cardPageNav("/llms-txt-validator")}
+${cardPageNav("/llms-txt-validator", "", "/tools")}
 <main id="main" tabindex="-1">
   ${mdPageStart("/llms-txt-validator")}
   <form class="vform" method="get" action="/llms-txt-validator#result">
@@ -18861,7 +18910,7 @@ ${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
 </html>`;
   const headers = cardPageHeaders(canonicalUrl);
-  if (raw) {
+  if (raw || error) {
     headers.set("cache-control", "no-store");
     headers.set("x-robots-tag", "noindex");
   }
@@ -19319,7 +19368,8 @@ async function paritySource(requested: string, final: string, res: Response, acc
 
 // One of turva.dev's own pages, rendered in process with the Accept header the CLI sends. Redirects
 // are followed within turva.dev only, and every hop is checked against the published-page list again.
-async function parityFetchSelf(start: URL, accept: string, env: Env): Promise<ParityPage> {
+// Tek-1009 K12: field names the form field the address came from, so a refusal marks that field.
+async function parityFetchSelf(start: URL, accept: string, env: Env, field = "url"): Promise<ParityPage> {
   let url = new URL(start.href);
   let redirects = 0;
   const visited = new Set();
@@ -19327,8 +19377,8 @@ async function parityFetchSelf(start: URL, accept: string, env: Env): Promise<Pa
     if (visited.has(url.href)) throw new ParityError("redirect_loop", 422, "Redirect loop at " + mpcMaskUrl(url.href) + ".");
     visited.add(url.href);
     if (!parityIsSelf(url)) throw new ParityError("off_host", 422, "The address redirects to another host, " + mpcMaskUrl(url.href) + ". Redirects are followed within the same site only.");
-    if (!paritySelfPathAllowed(url.pathname) && parityToolPage(url.pathname)) throw new ParityError("tool_page", 403, mpcMaskUrl(url.href) + " is one of turva.dev's two tool pages. This version does not check them, because a check must never start another check or a fetch.", "url");
-    if (!paritySelfPathAllowed(url.pathname)) throw new ParityError("not_published", 403, mpcMaskUrl(url.href) + " is not one of turva.dev's published pages, so this version does not check it.", "url");
+    if (!paritySelfPathAllowed(url.pathname) && parityToolPage(url.pathname)) throw new ParityError("tool_page", 403, mpcMaskUrl(url.href) + " is one of turva.dev's two tool pages. This version does not check them, because a check must never start another check or a fetch.", field);
+    if (!paritySelfPathAllowed(url.pathname)) throw new ParityError("not_published", 403, mpcMaskUrl(url.href) + " is not one of turva.dev's published pages, so this version does not check it.", field);
     const res: Response = await handleRequest(new Request(url.href, { method: "GET", headers: { accept } }), env);
     if (res.status >= 300 && res.status < 400) {
       try { await res.body?.cancel(); } catch { /* nothing to release */ }
@@ -19407,7 +19457,7 @@ async function parityRunCheck(input: ParityInput, env: Env): Promise<{ status: n
     if (tooComplex) throw tooComplex;
     html = await parityFetchSelf(page, "text/html", env);
     if (html.meta.status >= 400) throw new ParityError("no_page", 422, "The HTML request returned HTTP " + html.meta.status + ". There is no page to compare.", "url");
-    markdown = await parityFetchSelf(mdTarget, "text/markdown", env);
+    markdown = await parityFetchSelf(mdTarget, "text/markdown", env, input.markdownUrl ? "markdownUrl" : "url");
     return { status: 200, report: mpcRun(html, markdown, options), field: null };
   } catch (err) {
     let status = 500;
@@ -19486,7 +19536,8 @@ async function handleParityPost(request: Request, env: Env): Promise<Response> {
     if (!(err instanceof ParityError)) throw err;
     return parityResponse(asJson, err.status, mpcErrorReport(parityOptions(null), null, null, err.message), { values: err.values || {}, field: err.field });
   }
-  if (parityActive >= PARITY_MAX_CONCURRENT) return refuse(503, "The service is busy with other checks. Try again in a few seconds.", 10);
+  // Tek-1009 K14: the busy answer comes after the input was read, so it gives the typed values back to the form.
+  if (parityActive >= PARITY_MAX_CONCURRENT) return parityResponse(asJson, 503, mpcErrorReport(parityOptions(null), null, null, "The service is busy with other checks. Try again in a few seconds."), { values: parsed.values, field: null }, 10);
   parityActive++;
   try {
     const out = await parityRunCheck(parsed.input, env);
@@ -19552,7 +19603,7 @@ function parityResultHtml(input: ParityReport, status: number | undefined) {
     if (side.blockIndex !== undefined) parts.push("block " + side.blockIndex);
     return `<span class="d">${label}: ${escapeHtml(parts.join(", ") || "no location")}${side.excerpt !== undefined ? ` <q>${escapeHtml(stripBidi(side.excerpt))}</q>` : ""}</span>`;
   };
-  let out = `<section class="sec" id="result" aria-labelledby="result-h"><h2 id="result-h">Result: ${word[s.result] || "Error"}</h2>`;
+  let out = `<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: ${word[s.result] || "Error"}</h2>`;
   if (s.result === "error") {
     out += `<p class="verr">${escapeHtml(stripBidi(s.error || "The comparison could not be completed."))}</p>`;
   } else {
@@ -19596,12 +19647,12 @@ function parityResultHtml(input: ParityReport, status: number | undefined) {
 function serveParityHtml(canonicalUrl: string, state: ParityState | null) {
   const head = cardPageHead(buildMetaBlock("/markdown-parity-check", canonicalUrl), buildGuideJsonLd("/markdown-parity-check", canonicalUrl) + "\n" + buildParityAppJsonLd(canonicalUrl), canonicalUrl, `<script src="${PARITY_SCRIPT_PATH}" defer></script>`);
   const body = `${head}
-${cardPageNav("/markdown-parity-check")}
+${cardPageNav("/markdown-parity-check", "", "/tools")}
 <main id="main" tabindex="-1">
   ${mdPageStart("/markdown-parity-check")}
   ${parityFormHtml(state)}
   ${state && state.report ? parityResultHtml(state.report, state.status) : ""}
-  ${mdOpenSec("/markdown-parity-check", "How to use it")}
+  ${replaceExactlyOnce(mdOpenSec("/markdown-parity-check", "How to use it"), 'In a browser: open <a href="/markdown-parity-check">https://turva.dev/markdown-parity-check</a>, enter the page address and press Check parity.', "In a browser: enter the page address in the field above and press Check parity.")}
   ${mdOpenSec("/markdown-parity-check", "What this version checks", "scope")}
   ${mdOpenSec("/markdown-parity-check", "What the check compares", "what-is-compared")}
   ${mdOpenSec("/markdown-parity-check", "What a result tells you", "what-a-result-means")}
@@ -19662,12 +19713,14 @@ const PARITY_JS = `(function () {
   }
   function watch(name) {
     var field = document.getElementById("mpc-" + name);
-    if (field) field.addEventListener("input", function () { clearError(name); tell(""); });
+    // Tek-1009 K16: a visitor who edits is retrying, so a submit whose navigation was cancelled no longer locks the button.
+    if (field) field.addEventListener("input", function () { clearError(name); tell(""); reset(); });
   }
   for (var w = 0; w < FIELDS.length; w++) watch(FIELDS[w]);
   if (example && url) {
     example.hidden = false;
     example.addEventListener("click", function () {
+      reset();
       url.value = example.getAttribute("data-url") || "";
       var md = document.getElementById("mpc-markdownUrl");
       var sel = document.getElementById("mpc-selector");
@@ -19845,7 +19898,7 @@ const BLOG_FILTER_JS = `(function () {
     var q = input.value.trim().toLowerCase();
     // Every word must be in the title or summary, in any order, so "etag cloudflare" finds the
     // post that has both words apart.
-    var words = q ? q.split(/ +/) : [];
+    var words = q ? q.split(/\\s+/u) : [];
     var n = 0;
     posts.forEach(function (p) {
       var hay = p.getAttribute("data-search") || "";

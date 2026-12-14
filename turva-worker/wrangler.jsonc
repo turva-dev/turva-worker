@@ -1,4 +1,5 @@
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "turva-worker",
   "main": "src/worker.ts",
   "assets": {

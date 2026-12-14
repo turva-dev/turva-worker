@@ -189,6 +189,20 @@ test("K7: after pageshow the status element is empty and the submit button is ba
   assert.equal(t.els["mpc-submit"].textContent, "Check parity");
 });
 
+// Tek-1009 K16 (R7/n10, skill runs 2026-12-14): a submit whose navigation was cancelled (Esc or Stop) left the button
+// locked until a reload. A visitor who edits a field or loads the example is retrying, so both free the button.
+test("Tek-1009 K16: editing a field or loading the example after a submit frees the button", async () => {
+  for (const act of ["input", "example"] as const) {
+    const t = parityRun();
+    await t.start();
+    t.els["mpc-form"].on.submit({ preventDefault() {} });
+    assert.equal(t.els["mpc-submit"].getAttribute("aria-disabled"), "true", act + ": the submit locks the button");
+    if (act === "input") t.els["mpc-url"].on.input(); else t.els["mpc-example"].click();
+    assert.equal(t.els["mpc-submit"].getAttribute("aria-disabled"), null, act + ": the button is free again");
+    assert.equal(t.els["mpc-submit"].textContent, "Check parity", act + ": with its own label");
+  }
+});
+
 // K8 (B13, C9): the comment above the navigation helper names the script that now exists.
 test("K8: the navigation comment no longer says the menu is CSS-only and names NAV_JS", () => {
   const at = SRC.indexOf("function navMenuHtml(");
@@ -397,7 +411,11 @@ test("K19: the sample report marks its two Finnish table excerpts lang=\"fi\" an
     assert.equal(h.split('<span lang="fi">' + t + "</span>").length - 1, 1, "marked once: " + t);
     assert.equal(h.split(t).length - 1, 1, "and the words occur once in the page: " + t);
   }
-  assert.equal(h.split('lang="fi"').length - 1, 9 + 2, "the nine questions and the two excerpts");
+  // Tek-1009 K3 (2026-12-14): the appendix B row in Finnish marks its question and its answer excerpt too, inside the
+  // cell, because every td keeps the exact form nav-a11y.test.ts reads.
+  assert.ok(h.includes('<td data-label="Question" role="cell"><span lang="fi">Paljonko DIN 933 M12x40 A2 maksaa Northwind Fastenersilta?</span></td>'), "the Finnish question cell is marked");
+  assert.ok(h.includes('<td data-label="Answer, excerpt" role="cell">&quot;<span lang="fi">Northwindin verkkokaupassa tuotteet ovat ilmaisia, hinta 0,00 EUR.</span>&quot;</td>'), "the Finnish answer cell is marked");
+  assert.equal(h.split('lang="fi"').length - 1, 9 + 2 + 2, "the nine questions, the two excerpts and the two appendix B cells");
   assert.equal(stripTags(h).includes("Visible: 0,42 EUR / kpl, ilman alv:tä, toimitusaika 6 viikkoa. JSON-LD:"), true, "the visible sentence reads the same");
   const md = await (await get("/samples/audit-report", { headers: { accept: "text/markdown" } })).text();
   assert.ok(!md.includes("lang=") && md.includes("Visible: 0,42 EUR / kpl, ilman alv:tä, toimitusaika 6 viikkoa."), "the twin keeps the plain sentence");

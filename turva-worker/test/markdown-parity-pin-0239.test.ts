@@ -116,7 +116,8 @@ type Route = { fetch(r: Request, e: unknown): Promise<Response> };
 let routeOnce: Promise<Route> | null = null;
 function hostedRoute(): Promise<Route> {
   routeOnce ??= (async () => {
-    const marker = "async function parityFetchSelf(start: URL, accept: string, env: Env): Promise<ParityPage> {";
+    // 2026-12-14 (Tek-1009 K12): the function takes the name of the field the address came from.
+    const marker = "async function parityFetchSelf(start: URL, accept: string, env: Env, field = \"url\"): Promise<ParityPage> {";
     assert.equal(src0.split(marker).length, 2, "the page source function is in worker.ts exactly once");
     writeFileSync(STUB_URL, src0.replace(marker, marker + " const stubbed = (globalThis as any).__parityStubPages; if (stubbed) return stubbed(start, accept);"));
     return (await import(STUB_URL.href)).default as Route;

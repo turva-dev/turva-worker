@@ -131,10 +131,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-13: card 1.15.29 (turva-mcp 1.15.29, site 3.291.4; version-only bump, length unchanged at 5637, digest moved).
 // 2026-12-13: card 1.15.30 (turva-mcp 1.15.30, site 3.292.1; version-only bump, length unchanged at 5637, digest moved).
 // 2026-12-14: card 1.15.31 (turva-mcp 1.15.31, site 3.293.0, round 34): the add-on is named correction add-on and its purchase window lost the serial comma (length 5637 to 5599).
+// 2026-12-14: card 1.15.32 (turva-mcp 1.15.32, site 3.295.0, Tek-1009 P5 advisory terms; version-only bump, length unchanged at 5599, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5599);
-  assert.equal(await sha256Hex(b), "f6bc542358d1390d5c7a2cd2302c480aea9fe7d48b1d7082cd208457c76b32a9");
+  assert.equal(await sha256Hex(b), "6c3f8f2b82f4d0ed3ffee6c2f23bc664356567400de1fd71a6ed83b60c179283");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -300,7 +301,8 @@ test("page text: services reply promise, validator implementation sentence, lega
   assert.ok(!services.includes("I acknowledge a new message"));
   const validator = await (await get("/llms-txt-validator.md")).text();
   // 2026-11-21 (kierros 29 S1-4): the sentence names both ways implementation is sold, the audit add-on and separately scoped days.
-  assert.ok(validator.includes("If you want the findings fixed, [implementation](/services#implementation) is sold as an add-on to the audit or as separately scoped days."));
+  // 2026-12-14 (Tek-1009 K28): three words shorter to keep the page under its readability cap after the audit sentence gained "recorded AI answers"; both ways stay.
+  assert.ok(validator.includes("To get the findings fixed, [implementation](/services#implementation) is sold as an audit add-on or as separately scoped days."));
   const legal = await (await get("/legal.md")).text();
   // Tek-782 (P30, 2026-11-08): the 14 days start at the delivery of the written re-scan or retest result.
   assert.ok(legal.includes("You can report a deviation in an earlier deliverable within 14 calendar days of delivery of the written result of the included re-scan or retest in which it first shows."));

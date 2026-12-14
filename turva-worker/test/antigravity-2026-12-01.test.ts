@@ -72,7 +72,8 @@ test("K4: the inline script handles a click on a same-page link, and the CSP has
     const script = scripts.find((s) => s.includes("openTarget"));
     assert.ok(script, path + " carries the fold script");
     assert.match(script!, /addEventListener\('click'/, path + ": a click handler, not only hashchange");
-    assert.ok(script!.includes("a[href^=\"#\"]") && script!.includes("details.fold"), path + ": the handler follows in-page links to a fold");
+    // Tek-1009 K18 (2026-12-14): the handler reads every link with a fragment and keeps those that point at this page.
+    assert.ok(script!.includes("a[href*=\"#\"]") && script!.includes("details.fold"), path + ": the handler follows in-page links to a fold");
     // WebCrypto, not createHash: CodeQL's crypto model reads createHash over served bytes as a password hash (code
     // scanning alert 27; mds/gotchas.md 2026-10-03 (jatko 1)).
     const hash = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(script!))).toString("base64");

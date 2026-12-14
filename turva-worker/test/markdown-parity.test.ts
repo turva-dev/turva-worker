@@ -602,6 +602,8 @@ test("Tek-761: the service cards keep their delivery sentence, the price units o
     assert.ok(aud.indexOf("\n### " + lbl + "\n- ", ast) > ast, "/services twin: " + lbl + " list under the add-on heading");
   }
   assert.ok(/<h3 class="lbl">What is not included<\/h3>\s*<ul class="nope">/.test(svcHtml), "/services: the exclusions render as a not-included list");
+  // Tek-1009 K2 (2026-12-14): the MCP server security test's exclusion label says "leaves out", not "not", and renders with the "nope" style too.
+  assert.ok(/<h3 class="lbl">What the test leaves out<\/h3>\s*<ul class="nope">/.test(svcHtml), "/services: the MCP test exclusions render as a not-included list");
 });
 
 // ---- Tek-488: round 3, the home page ----

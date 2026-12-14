@@ -210,6 +210,21 @@ test("A11Y 1.4.1: every a[aria-current] nav rule that sets a colour also underli
   }
 });
 
+// Tek-1009 K4a (2026-12-14): a table whose first header cell is empty (today only the Web Bot Auth post's) renders that
+// corner as an empty cell and its first column as row headers, so every data cell has a header and no th is empty.
+// The text is unchanged; the sample report's tables keep a named corner and the form the next test reads.
+test("A11Y tables: an empty corner renders as a cell and the first column as row headers (Tek-1009 K4a)", async () => {
+  const html = await (await get("/blog/web-bot-auth-the-cloudflare-way", { Accept: "text/html" })).text();
+  const t = (html.match(/<table [^>]*>[\s\S]*?<\/table>/) || [""])[0];
+  assert.ok(t.includes('<thead role="rowgroup"><tr role="row"><td data-label="" role="cell"></td><th role="columnheader" scope="col">'), "the corner is an empty cell before the column headers");
+  assert.ok(!/<th[^>]*>\s*<\/th>/.test(t), "no empty th");
+  const body = (t.match(/<tbody role="rowgroup">([\s\S]*?)<\/tbody>/) || ["", ""])[1];
+  const rows = body.split("</tr>").filter(Boolean);
+  assert.equal(rows.length, 3, "three rows");
+  for (const r of rows) assert.match(r, /^<tr role="row"><th scope="row" role="rowheader">[^]+?<\/th><td data-label="protocol-01, 29 October 2026" role="cell">/, "each row opens with its row header");
+  assert.deepEqual(rows.map((r) => stripTags((r.match(/<th scope="row" role="rowheader">([\s\S]*?)<\/th>/) || ["", ""])[1]).trim()), ["Signature-Agent value", "Covered component", "What the value points to"], "the row headers are the first column's text");
+});
+
 test("A11Y tables: a rendered table keeps explicit ARIA roles, scope and data-label, and the text is unchanged", async () => {
   const p = "/samples/audit-report";
   const html = await (await get(p, { Accept: "text/html" })).text();
