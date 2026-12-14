@@ -324,9 +324,23 @@ test("P5: the advisory terms carry no review cap and answer questions the same b
   assert.ok(sec.length > 0, "the section exists");
   for (const gone of ["up to four", "unused reviews expire", "sets how many reviews"]) assert.ok(!sec.includes(gone), "gone: " + gone);
   assert.match(sec, /no monthly limit/, "no monthly limit is stated");
-  assert.match(sec, /same business day/, "same business day is stated");
+  // Tek-1010 replaced the same-business-day wording with three working hours; that test is below.
+  assert.ok(!sec.includes("same business day"), "the same-business-day wording is gone (Tek-1010)");
   assert.match(sec, /A higher score or an AI mention is not guaranteed\./, "the no-guarantee sentence stays");
   const h = await html("/services");
   assert.ok(!/four reviews/.test(h), "the structured data carries no cap either");
   assert.match(h, /"description":"Monthly retainer[^"]*no monthly limit/, "the advisory JSON-LD states the missing limit");
+});
+
+// Tek-1010 (Erik 2026-12-14): advisory questions are answered within three working hours, 09:00 to 17:00
+// Finnish time on business days; the clock resumes at 09:00 on the next business day, and a question that
+// needs a measurement gets a first answer within those hours with the date of the full answer.
+test("Tek-1010: the advisory answer time is three working hours with the clock rule and the long-question rule", async () => {
+  const sec = sectionOf(await md("/services"), "Ongoing advisory");
+  assert.match(sec, /answers to your questions by email or a shared document within three working hours, with no monthly limit on questions\./);
+  assert.match(sec, /The three hours run from 09:00 to 17:00 Finnish time on business days, so a question sent at 16:00 is answered by 11:00 on the next business day\./);
+  assert.match(sec, /gets a first answer within those three hours, with the date of the full answer\./);
+  const h = await html("/services");
+  assert.match(h, /"description":"Monthly retainer[^"]*a first answer to questions within three working hours between 09:00 and 17:00 Finnish time on business days/);
+  assert.ok(!/same-business-day|same business day/i.test(h), "no surface of /services keeps the old wording");
 });

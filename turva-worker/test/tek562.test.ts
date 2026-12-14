@@ -132,10 +132,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-13: card 1.15.30 (turva-mcp 1.15.30, site 3.292.1; version-only bump, length unchanged at 5637, digest moved).
 // 2026-12-14: card 1.15.31 (turva-mcp 1.15.31, site 3.293.0, round 34): the add-on is named correction add-on and its purchase window lost the serial comma (length 5637 to 5599).
 // 2026-12-14: card 1.15.32 (turva-mcp 1.15.32, site 3.295.0, Tek-1009 P5 advisory terms; version-only bump, length unchanged at 5599, digest moved).
+// 2026-12-14: card 1.15.33 (turva-mcp 1.15.33, site 3.296.0, Tek-1010 advisory answer time and K27 compatibility date; version-only bump, length unchanged at 5599, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5599);
-  assert.equal(await sha256Hex(b), "6c3f8f2b82f4d0ed3ffee6c2f23bc664356567400de1fd71a6ed83b60c179283");
+  assert.equal(await sha256Hex(b), "f4ff4d351df2a75bac8fbe98be72e82b0f9f4558b25c7e48823f6a9075ae8b26");
 });
 
 // ---------------------------------------------------------------- PGP v6 key

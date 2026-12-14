@@ -1911,9 +1911,12 @@ test("K24 W3-8: the terms in the /services JSON-LD Offer descriptions are all in
     ["question window", /submitted within 14 calendar days of the report/i, /within 14 calendar days of the report/i],
     ["answer time", /answered within five business days/i, /within five business days/i],
     ["re-scan", /one re-scan within 30 days of the report, or within 30 days of the delivered corrections/i, /re-scan within 30 days of the report, or within 30 days of the delivered corrections/i],
-    // 2026-12-14 (Tek-1009 P5): ongoing advisory has no monthly limit on reviews or questions, and questions are answered the same business day.
-    ["reviews", /within one business day, same-business-day answers to questions sent on a business day/i, /within one business day, with no monthly limit on reviews/i],
-    ["no limit", /Reviews and questions have no monthly limit/i, /no monthly limit on questions/i],
+    // 2026-12-14 (Tek-1009 P5): ongoing advisory has no monthly limit on reviews or questions.
+    // 2026-12-14 (Tek-1010): questions are answered within three working hours, 09:00 to 17:00 Finnish time on business days.
+    ["reviews", /within one business day, a first answer to questions within three working hours/i, /within one business day, with no monthly limit on reviews/i],
+    ["advisory answer time", /a first answer to questions within three working hours/i, /answers to your questions by email or a shared document within three working hours, with no monthly limit on questions/i],
+    ["working hours", /between 09:00 and 17:00 Finnish time on business days/i, /run from 09:00 to 17:00 finnish time on business days/i],
+    ["no limit", /Reviews and questions have no monthly limit/i, /with no monthly limit on questions/i],
     ["monthly summary", /monthly written summary within five business days after the month ends/i, /five business days after the month ends/i],
     ["quarterly summary", /quarterly summary of measured changes within five business days after every third service month/i, /quarterly summary follows within five business days after every third one/i],
     ["minimum term", /minimum three months/i, /minimum three months/i],
