@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.297.0 - The home page's Ongoing advisory card says help is available every business day with a first answer within three working hours, and the parity check's Fill in an example button no longer takes the form button fill on hover, which left its accent label on an accent fill.
 // turva.dev worker v3.296.0 - Ongoing advisory answers questions within three working hours, 09:00 to 17:00 Finnish time on business days, with a first answer and a date for a question that needs a measurement (Tek-1010). The MCP server card is 1.15.33, which also moves turva-mcp's compatibility date to 2026-12-14.
 // turva.dev worker v3.295.0 - Fixes from seven Antigravity skill runs (Tek-1009). Ongoing advisory answers questions sent on a business day the same business day and has no monthly limit on questions or change reviews; the cap of four reviews and its month-end expiry are gone on /services, in the JSON-LD and in the MCP catalogue. On /services the MCP security test's labelled lists sit outside the fold and a leaves-out label gets the nope style. The sample report marks its Finnish table cells with lang. Tables with an empty corner render the corner as a cell and the first column as row headers, which stack on narrow screens. The legal page is linked in the body of /services and the audit page. Guide FAQ headings carry an id. The audit page, the sample report and the two tool pages mark their parent menu item. The parity check names the field an error came from, keeps the typed values on a busy answer and resets its result when the input changes. A whitespace-only validator input gets an error. Result sections take focus. The blog filter splits on whitespace correctly. The WebMCP read-only tools declare readOnlyHint and a same-page link is handled again on a second click, so the CSP hash changed. Placeholder, fold sign, linked value and date line CSS fixes. Number and date forms in two guides, a descriptive link in the authentication guide, the parity page's browser line, the developer list on /tools, source links in the Web Bot Auth post and the recorded AI answers in the tool pages' audit sentence. The MCP server card is 1.15.32.
 // turva.dev worker v3.294.0 - Markup and CSS release from the Modern Web Guidance read. Brief pages scale with the reader's font size (rem font sizes), carry the shared monospace stack, mark the English navigation on Finnish briefs and make code blocks keyboard-focusable. The parity check form clears a stale server error and status when a field is edited, an example is loaded or the page returns from the back-forward cache, and inputs get a user-invalid style. The WebMCP script readOwn reads the response body inside its try block and has a ten second timeout behind a feature check, so its CSP hash changed. Every template declares the dark colour scheme. The back link's decorative glyph moved into CSS with empty alternative text. Six unmarked lists carry the list role. Card focus rings follow keyboard focus where :has is supported. The fold sign on /services and /legal sits next to the heading. Touch targets in the footer, breadcrumb, feed, table of contents and desktop navigation reach 44 px on coarse pointers. The Finnish excerpts in the sample audit report are marked with their language. Dead CSS removed. No page text changed.
@@ -6249,7 +6250,7 @@ This example uses an invented business and invented readings. The sample's scann
 - [Website and API agent-readiness audit](/agent-readiness-audit). €4,300. Find out what automated clients can access and what selected AI assistants say about your product. I combine a technical scan, manual review and a recorded set of AI questions, and include one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. Delivered within two weeks of the agreed written kickoff, for up to two targets named in the written scope.
 - [Active security testing](/services#active-security-testing). Price agreed for the engagement. An add-on to the audit. I test the agent surfaces the audit reads, or your own AI agent or web application, after you sign a written authorization.
 - [Implementation](/services#implementation). €1,500 per day. I make your existing website readable by AI agents. Work outside an audit's fix list is scoped separately in days. The complete fix list is a fixed €499 add-on to the audit.
-- [Ongoing advisory](/services#ongoing-advisory). €3,000 per month. Keep track of what changes after the audit or your own baseline scan. Minimum three months. If you are not satisfied, you can end the retainer by email during the first month. Then only the first month is charged.
+- [Ongoing advisory](/services#ongoing-advisory). €3,000 per month. Keep track of what changes after the audit or your own baseline scan. I am available every business day and give a first answer to your questions within three working hours. Minimum three months. If you are not satisfied, you can end the retainer by email during the first month. Then only the first month is charged.
 - [MCP server security test](/services#mcp-server-security-test). Price agreed for the engagement. A security test of one MCP server from the outside. You can buy the test without an audit. It starts only after you sign a written authorization.
 - [Agent operations and MCP server design](/services#agent-operations). Price agreed for the engagement. Get written limits for the agent that your company already runs. I design and build an MCP interface with agreed tools, data sources and access rules.
 
@@ -9647,7 +9648,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.296.0",
+    "version": "3.297.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9969,7 +9970,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.296.0",
+  "version": "3.297.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -14361,7 +14362,7 @@ search.bfilter:not([hidden]){display:block;}
 .vform input{flex:1 1 16rem;min-width:0;min-height:50px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F4F3;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;}
 #vurl::placeholder,#mpc-url::placeholder{color:#9AA3A0;opacity:1;}
 .vform button{font-family:inherit;min-height:50px;background:#5DF18F;color:#06100F;border:0;border-radius:7px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:.9375rem;transition:background-color .15s ease;}
-.vform button:not([aria-disabled="true"]):hover,.vform button:not([aria-disabled="true"]):active{background:#7df7a6;}
+.vform button:not([aria-disabled="true"]):not(.copy-btn):hover,.vform button:not([aria-disabled="true"]):not(.copy-btn):active{background:#7df7a6;}
 @media (max-width:560px){.vform input,.vform button{flex-basis:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}}
 .result-sum,.sec .result-sum{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:0 0 1rem;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;color:#C9D1CE;}
 .result-sum b{color:#F2F4F3;}
