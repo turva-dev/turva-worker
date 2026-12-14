@@ -288,9 +288,10 @@ test("K14: the MCP description on the tools page names no topic the MCP guide la
   const start = tools.indexOf("## Read turva.dev through MCP");
   const section = tools.slice(start, tools.indexOf("\n## ", start + 4));
   const desc = section.split("\n\n")[1];
-  assert.match(desc, /^The public MCP server is read-only and exposes turva\.dev's agent-readiness data\.$/);
+  // 2026-12-14 (round 34 K5): the description names what the server answers with, and the guide says the same list.
+  assert.match(desc, /^The public MCP server is read-only\. It answers with turva\.dev's service catalog and prices, its principles, its contact and privacy details, its published scan evidence and the markdown of its pages\.$/);
   assert.match(section, /\(\/guides\/mcp-server-card\)/);
   const guide = flat(await twin("/guides/mcp-server-card")).toLowerCase();
-  for (const phrase of ["read-only", "agent-readiness data"]) assert.ok(guide.includes(phrase), "the guide says: " + phrase);
+  for (const phrase of ["read-only", "service catalog and prices", "its principles", "contact and privacy details", "published scan evidence", "markdown of its pages"]) assert.ok(guide.includes(phrase), "the guide says: " + phrase);
   for (const gone of ["service information", "scan results", "working principles"]) assert.ok(!desc.includes(gone), gone);
 });

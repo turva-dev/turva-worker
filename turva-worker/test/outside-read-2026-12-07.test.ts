@@ -57,7 +57,8 @@ test("SK3: the source total names the parts that are not implementation work", a
 test("SK4 and SK5: the audit guide states the redirect rule and the neutral result", async () => {
   const md = await text("/guides/agent-readiness-audit.md");
   assert.doesNotMatch(md, /without following a redirect to another host/);
-  assert.match(md, /following a redirect only within the same host or between its www and bare forms and never to another host/);
+  // 2026-12-14 (round 34 K10): the sentence now reads "It follows a redirect only within the same host or between its www and bare forms."
+  assert.match(md, /It follows a redirect only within the same host or between its www and bare forms\./);
   assert.match(md, /Each check passes or fails, or is marked neutral when a run leaves it out, and only scored checks count\./);
 });
 

@@ -10,7 +10,8 @@ const env = { PARITY_LIMITER: { limit: async () => ({ success: true }) } };
 const get = (path: string, init?: RequestInit): Promise<Response> => worker.fetch(new Request("https://turva.dev" + path, init), env, {});
 const text = async (path: string) => (await get(path)).text();
 const src = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
-const WINDOW = "Bought together with the audit, with its report, or after the report and before implementation starts.";
+// 2026-12-14 (round 34 P1): the window lost its serial comma, "with the audit or its report, or after the report".
+const WINDOW = "Bought together with the audit or its report, or after the report and before implementation starts.";
 
 test("K1: every FAIL cell of the sample scanner table links to a finding anchor that the page renders", async () => {
   const md = await text("/samples/audit-report.md");
@@ -71,8 +72,9 @@ test("K5: every machine-readable add-on object carries the purchase window, in f
   assert.equal([...region.matchAll(/bundledImplementation: bundled\b/g)].length, 2, "result and error branch both return the object");
 });
 
-test("K5: the four descriptions name the fixed 499 euro audit fix add-on sold only with the audit", async () => {
-  const phrase = "the fixed €499 audit fix implementation add-on sold only with the audit";
+test("K5: the four descriptions name the fixed 499 euro correction add-on sold only with the audit", async () => {
+  // 2026-12-14 (round 34 P2): the add-on has one name on every surface, correction add-on.
+  const phrase = "the fixed €499 correction add-on sold only with the audit";
   const card = await text("/.well-known/mcp/server-card.json");
   assert.ok(card.includes(phrase), "server card descriptions");
   const hits = src.split(phrase).length - 1;

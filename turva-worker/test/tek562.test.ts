@@ -130,10 +130,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-12: card 1.15.28 (turva-mcp 1.15.28, site 3.291.2; version-only bump, length unchanged at 5637, digest moved).
 // 2026-12-13: card 1.15.29 (turva-mcp 1.15.29, site 3.291.4; version-only bump, length unchanged at 5637, digest moved).
 // 2026-12-13: card 1.15.30 (turva-mcp 1.15.30, site 3.292.1; version-only bump, length unchanged at 5637, digest moved).
+// 2026-12-14: card 1.15.31 (turva-mcp 1.15.31, site 3.293.0, round 34): the add-on is named correction add-on and its purchase window lost the serial comma (length 5637 to 5599).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
-  assert.equal(b.length, 5637);
-  assert.equal(await sha256Hex(b), "28a4ab70fb6024a4b443f3acece965c73cb51159db19e4a0818d7855e7f3e97b");
+  assert.equal(b.length, 5599);
+  assert.equal(await sha256Hex(b), "f6bc542358d1390d5c7a2cd2302c480aea9fe7d48b1d7082cd208457c76b32a9");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -274,7 +275,11 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-12-12 (site 3.291.2, K7 and K12): each FAIL cell links its finding by the heading slug the Markdown twin has, F9 names the source the answer cites, and the page is revised 12 December 2026.
 // 2026-12-13 (site 3.291.4): F9 names the source the answer cites and the pages F2 converts, the fix list, F2 and F3 bound the twin and the header to the pages F2 converts, and the page is revised 13 December 2026.
 // 2026-12-13 (site 3.292.1, Tek-1001): the acceptance-test output is delivered with the changes and the retest report repeats it when a re-scan day is chosen; still revised 13 December 2026 (same day).
-const SAMPLE_REPORT_PIN = { digest: "811de4ab42115f36af5600d94ae3601eacafaaf49cb58fcf2ccd71a5ed56283e", revised: "13 December 2026" };
+// 2026-12-14 (site 3.293.0, round 34 P1): serial commas removed from the sample's English lists, and the page is revised 14 December 2026.
+// 2026-12-14 (same release, QA1-2 and QA3-1): the commas that close the F7 relative clause and the F2 list in About this sample and the fix list are back; still revised 14 December 2026.
+// 2026-12-14 (same release, QA4-3 and QA4-4): two table cells keep the comma before an item that itself holds and or or; still revised 14 December 2026.
+// 2026-12-14 (same release, QA5-1): the delivery list keeps the comma before the 60 AI answers; still revised 14 December 2026.
+const SAMPLE_REPORT_PIN = { digest: "ad714ec16fc5c801717bc07109427a067b68688ddddb255cf057e07b6435bb34", revised: "14 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");

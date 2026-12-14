@@ -181,7 +181,8 @@ export function headersFileProblems(headersFile: string, workerSource: string): 
 // other words, for example "you must first buy an audit", is NOT read. Second half: every add-on with `requires`
 // must be named on the page, by one of its aliases, in a line that also names the required service in a
 // prerequisite form (only with, add-on to, requires, together with, after the report). The aliases are passed in
-// because the page says "correction add-on" for "Audit fix implementation".
+// because a page may name an add-on in running text. Since 2026-12-14 the add-on audit-fixes is named
+// "Correction add-on" on every surface, and the alias stays as the lowercase form the pages use.
 export function servicePrerequisiteProblems(
   twin: string,
   services: { id: string; name: string }[],
