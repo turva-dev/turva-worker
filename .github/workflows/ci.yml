@@ -1,7 +1,13 @@
 name: ci
 # workflow_dispatch lets a maintainer start the run by hand: on 2026-12-07 a push run of
 # v3.286.0 ended in a GitHub-side startup failure, which offers no re-run.
-on: [push, pull_request, workflow_dispatch]
+# push is limited to main: a tag push (the release flow) no longer starts a second run of the
+# same commit, and pull_request still runs the checks on every branch change under review.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -38,6 +44,11 @@ jobs:
       # and --ignore-scripts runs no package install script. Without this step both jobs fail on
       # ERR_MODULE_NOT_FOUND (run 13, commit 143d2e3).
       - run: npm ci --omit=dev --ignore-scripts
+        working-directory: turva-worker
+      # SECURITY.md states the date of the last audit that found no open advisory. This step keeps
+      # that statement from resting on a check run by hand: a runtime dependency with a moderate
+      # or worse advisory fails the build, as in turva-mcp's CI.
+      - run: npm audit --omit=dev --audit-level=moderate
         working-directory: turva-worker
       - run: node --test
         working-directory: turva-worker

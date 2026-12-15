@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.302.0 - Remaining low findings of the whole-codebase outside audit of 2026-12-15: the ghost buttons of guide and blog pages are no longer underlined at rest and the two buttons of a blog post's next step have a gap on a phone, print hides the page foot, forms, copy buttons and blog filter and gives borders a visible colour, the A2A send and ACP cancel and complete routes advertise POST with and without a trailing slash, the WebMCP search_content result carries a path that get_page accepts and reads the link target up to its first closing parenthesis (CSP hash moved), a link label that holds an angle-bracket autolink no longer produces a nested link, the 404 markdown answer carries the CORS grant of the other markdown answers, the validator JSON-LD describes its current checks, the services skill states the advisory response time, and a dated scanner label in the code host post.
 // turva.dev worker v3.301.0 - Fixes from the whole-codebase outside audit of 2026-12-15: the hosted parity check refuses the css-what parent combinator (<) and column combinator (||) anywhere in a selector, and the :selected and :checked pseudo-classes that css-select expands into :has(), before any page is fetched, and a followed redirect Location is cleaned of invisible characters before it is masked, so a zero-width character between two slashes no longer shows a password in the validator report.
 // turva.dev worker v3.300.0 - Follow-up of the outside check of the 3.299.0 fixes: the validator result writes 1 byte and 1 link that is not a valid http or https URL in the singular, as the parity result already does, and the home page mail link and report card link underlines take the line-38 and accent-line-45 tones, 3,56:1 and 3,40:1 on their backgrounds.
 // turva.dev worker v3.299.0 - Fixes from the second run of the outside skill reviews: the validator result no longer promises a next step it does not give, the parity result writes one byte, one redirect and one block in the singular, /badge marks Tools in the navigation, an option changed after a cancelled parity submit frees the button, the blog filter runs again when the page returns from the back-forward cache, a field the server marked invalid takes the error border, the home page service note link takes the 0.38 line tone, a fold comment says where the deliverables sit, the audit page names the page limit the written scope can set, and the MCP server card moves to 1.15.34.
@@ -135,7 +136,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-1KYCXM2UGw70hwGWfPQtYDY0OtEZ6868JgByu/1yOhY='",
+  "script-src 'self' 'sha256-W2kDJD5C+bmCMUrcV4ZjOT9Uj518nRwlNhtKjM1YP3w='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -3891,7 +3892,7 @@ So that an agent arriving at the domain can learn that a server exists, where it
 
 **How do I check a host myself?**
 
-Run the same public scanner against the domain and read the group the scanner's web page now labels API / Auth / MCP, which was named API, Auth, MCP & A2A Discovery on the day of my scan and is still printed that way in its scan report. The result is a snapshot of that day, mine included, because these specifications move month to month.
+Run the same public scanner against the domain and read the group that the scanner's web page labels API / Auth / MCP as of 2026-12-15, which was named API, Auth, MCP & A2A Discovery on the day of my scan and is still printed that way in its scan report. The result is a snapshot of that day, mine included, because these specifications move month to month.
 
 Corrected 2026-09-27. The title said fourteen code hosts. The table has fourteen surfaces from thirteen hosts, because GitLab was read twice, so the title now says thirteen hosts. A sentence also said every integration has to be hard-coded, and it now keeps to the paths this scan read. No reading changed.
 
@@ -3908,6 +3909,8 @@ Corrected 2026-11-28. Two sentences said a server card is a JSON file at a known
 Corrected 2026-12-04. The sentence on Cursor's description of Origin quoted a phrase from the [product page](https://cursor.com/origin) while linking the [changelog](https://cursor.com/changelog/origin-code-hosting). It now links the product page, where the phrase appears. Cursor's changelog entry describes the first release as designed for agent scale. The FAQ answer on server cards said a card tells an agent what the server does. The [draft extension specification](https://modelcontextprotocol.io/seps/2127-mcp-server-cards) says a card holds identity and connection details with a name, description and version, and does not list tools, resources or prompts, so the answer now says that. The FAQ also named the scanner group as API, Auth, MCP & A2A Discovery. The [scanner's web page](https://isitagentready.com/) now labels it API / Auth / MCP while its scan report still prints the old name, and the answer gives both names. The key figures keep the group name as it was on the day of the scan. No reading changed.
 
 Corrected 2026-12-14. The FAQ answer on server cards called SEP-2127 the draft extension specification. The [SEP-2127 page](https://modelcontextprotocol.io/seps/2127-mcp-server-cards) reads Status: Final, while the README of the [extension repository](https://github.com/modelcontextprotocol/ext-server-card) still labels the extension Experimental, so the answer now names SEP-2127. The notes of 28 November and 4 December keep the word they used then.
+
+Corrected 2026-12-15. The FAQ answer on checking a host said the scanner's web page now labels the group API / Auth / MCP, without a date. It now says the page labels it that way as of 2026-12-15, the day the page was read again, while the scan report still prints API, Auth, MCP & A2A Discovery. The key figures keep the group name as it was on the day of the scan. No reading changed.
 
 ## Related
 
@@ -9660,7 +9663,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.301.0",
+    "version": "3.302.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9697,14 +9700,14 @@ const OPENAPI_SPEC = JSON.stringify({
     },
     "/api/agent/advisory": {
       "get": {
-        "summary": "Monthly advisory, read only. Answers 402 with the same payment description as POST",
+        "summary": "Ongoing advisory, read only. Answers 402 with the same payment description as POST",
         "operationId": "getAdvisoryPaymentDescription",
         "responses": {
           "402": { "description": "Payment Required (x402)", "content": { "application/json": { "schema": { "type": "object" } } } }
         }
       },
       "post": {
-        "summary": "Monthly advisory, three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged. Answers 402: the engagement is agreed by email and a written scope",
+        "summary": "Ongoing advisory, three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged. Answers 402: the engagement is agreed by email and a written scope",
         "operationId": "subscribeAdvisory",
         "x-payment-info": {
           "intent": "charge",
@@ -9982,7 +9985,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.301.0",
+  "version": "3.302.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10201,7 +10204,7 @@ const X402_MANIFEST = JSON.stringify({
       "network": "eip155:8453",
       "amount": "3421000000",
       "resource": "https://turva.dev/api/agent/advisory",
-      "description": "Monthly advisory (€3,000 / 3421 USDC), minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged",
+      "description": "Ongoing advisory (€3,000 / 3421 USDC), minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged",
       "mimeType": "application/json",
       "payTo": X402_PAY_TO,
       "maxTimeoutSeconds": 300,
@@ -10432,7 +10435,7 @@ Use this skill to learn which services turva.dev offers, and which of them carry
 
 ## Services (fixed prices in EUR for the audit, advisory and implementation, VAT not included. Agent operations and MCP server design are quoted on request, and so is the MCP server security test)
 - **Audit.** €4,300. Fixed scope for up to two targets named in the written scope, at one fixed price, delivered within two weeks of the agreed written kickoff. An independent scanner, a record of what selected AI assistants answer about the site and which sources they name, manual review, written report with prioritized fix list.
-- **Advisory.** €3,000 / month. Monthly retainer, three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged. After the minimum, month to month; either party can end it by email before the next month starts. Async-only. Ongoing review and score tracking: a monthly re-scan with the same scanner and profile, and a monthly repeat of the AI question set across the same assistants.
+- **Advisory.** €3,000 / month. Monthly retainer, three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged. After the minimum, month to month; either party can end it by email before the next month starts. Async-only. Ongoing review and score tracking: a monthly re-scan with the same scanner and profile, and a monthly repeat of the AI question set across the same assistants. Written review of shipped work within one business day. A first answer to questions within three working hours between 09:00 and 17:00 Finnish time on business days. Reviews and questions have no monthly limit.
 - **Implementation.** €1,500 / day. Scoped per task. Edge workers, well-known manifests, JSON-LD. A separately scoped day does not include DNS changes, tool declarations inside your application, agent payment flows or building the MCP server itself; these need their own scope.
 - **MCP server security test.** On request. One MCP server, tested from the outside with two test accounts: a scripted walkthrough of every tool its tool table allows to be run, and two test runs with GLM 5.3. It can be bought without an audit and starts only after a signed written authorization and a check that the client controls the target. A test does not certify that a server is safe.
 - **Agent operations.** On request. The data an agent acts on, and the decision envelope of permissions and thresholds that bounds what it is allowed to do. This covers the controls around an agent, not building the agent itself or certifying that it is safe.
@@ -10597,9 +10600,9 @@ const WEBMCP_SCRIPT = `<script>
  {
  name: 'search_content',
  annotations: { readOnlyHint: true },
- description: 'Search the turva.dev page index for guides, blog posts and pages whose title matches a query, and return each match as a title with the page URL and the markdown URL of the same page. A match with no markdown twin, such as the site search itself, carries the same URL in both fields. Read-only, and it reads the published llms.txt index rather than a separate search service.',
+ description: 'Search the turva.dev page index for guides, blog posts and pages whose title matches a query, and return each match as a title with the page URL, the markdown URL of the same page and the path that get_page accepts. A match with no markdown twin, such as the site search itself, carries the same URL in both fields. Read-only, and it reads the published llms.txt index rather than a separate search service.',
  inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to look for, for example llms.txt, Shopify or audit.' }, limit: { type: 'integer', description: 'Maximum number of results, 1 to 50. Defaults to 20.' } }, required: ['query'] },
- outputSchema: { type: 'object', properties: { query: { type: 'string' }, count: { type: 'number' }, results: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, url: { type: 'string' }, markdownUrl: { type: 'string' } }, required: ['title', 'url', 'markdownUrl'] } }, error: { type: 'string' } }, required: ['query', 'count', 'results'] },
+ outputSchema: { type: 'object', properties: { query: { type: 'string' }, count: { type: 'number' }, results: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, url: { type: 'string' }, markdownUrl: { type: 'string' }, path: { type: 'string' } }, required: ['title', 'url', 'markdownUrl', 'path'] } }, error: { type: 'string' } }, required: ['query', 'count', 'results'] },
  execute: async function(args) {
  var raw = args && args.query ? String(args.query) : '';
  var q = raw.toLowerCase();
@@ -10613,7 +10616,12 @@ const WEBMCP_SCRIPT = `<script>
   var line = lines[i];
   if (line.indexOf('- [') !== 0) continue;
   // Only links get_page can read: the last path segment has no extension or ends in .md or .txt.
-  var tgt = line.slice(line.indexOf('(', line.indexOf(']')) + 1, line.lastIndexOf(')'));
+  var t0 = line.indexOf('[') + 1;
+  var t1 = line.indexOf(']', t0);
+  var u0 = line.indexOf('(', t1) + 1;
+  var u1 = line.indexOf(')', u0);
+  if (t1 < 0 || u1 < 0) continue;
+  var tgt = line.slice(u0, u1);
   var sl0 = tgt.indexOf('://');
   if (sl0 >= 0) { var sl1 = tgt.indexOf('/', sl0 + 3); tgt = sl1 < 0 ? '' : tgt.slice(sl1); }
   if (tgt.indexOf('?') >= 0) tgt = tgt.slice(0, tgt.indexOf('?'));
@@ -10621,17 +10629,16 @@ const WEBMCP_SCRIPT = `<script>
   var segm = tgt.slice(tgt.lastIndexOf('/') + 1);
   var dotp = segm.lastIndexOf('.');
   if (dotp >= 0 && segm.slice(dotp).toLowerCase() !== '.md' && segm.slice(dotp).toLowerCase() !== '.txt') continue;
-  var t0 = line.indexOf('[') + 1;
-  var t1 = line.indexOf(']', t0);
-  var u0 = line.indexOf('(', t1) + 1;
-  var u1 = line.indexOf(')', u0);
-  if (t1 < 0 || u1 < 0) continue;
   if (line.slice(t0, t1).toLowerCase().indexOf(q) === -1) continue;
   var mdU = line.slice(u0, u1);
   var pageU = mdU;
   if (pageU.slice(-9) === '/index.md') pageU = pageU.slice(0, -8);
   else if (pageU.slice(-3) === '.md') pageU = pageU.slice(0, -3);
-  out.push({ title: line.slice(t0, t1), url: pageU, markdownUrl: mdU });
+  var pagePath = tgt;
+  if (pagePath.slice(-9) === '/index.md') pagePath = pagePath.slice(0, -8);
+  else if (pagePath.slice(-3) === '.md') pagePath = pagePath.slice(0, -3);
+  if (!pagePath) pagePath = '/';
+  out.push({ title: line.slice(t0, t1), url: pageU, markdownUrl: mdU, path: pagePath });
  }
  return { query: raw, count: out.length, results: out };
  }
@@ -11325,7 +11332,7 @@ const META_BY_PATH = {
     titleTag: "Agent discovery on thirteen code hosts · turva.dev",
     description: "Fourteen code-host surfaces were scanned on one day. The findings concern public discovery paths, not the full capabilities of each hosting service.",
     date: "2026-08-22",
-    modified: "2026-12-14",
+    modified: "2026-12-15",
     kind: "Research",
     image: "/og-agent-readiness-code-hosts.jpg",
     imageAlt: "turva.dev blog card: Fourteen code host surfaces scanned with an independent scanner on one day. Not one served an MCP server card, and the highest reading was Level 1 of 5.",
@@ -12013,6 +12020,7 @@ function serve404(pathname: string, request?: Request | null) {
       "content-type": "text/markdown; charset=utf-8",
       "cache-control": "no-store",
       "content-language": "en",
+      "access-control-allow-origin": "*",
       "vary": "Accept"
     });
     appendAgentLinks(mdHeaders);
@@ -12079,7 +12087,7 @@ ${navMenuHtml(`    <li><a href="/">home</a></li>
 <main id="main" tabindex="-1">
 <h1>Page not found</h1>
 <p>The page at ${escapeHtml(pathname)} does not exist. It may have moved.</p>
-<p>Try the <a href="/">home page</a>, the <a href="/guides">guides</a>, or the <a href="/blog">blog</a>.</p>
+<p>Try the <a href="/">home page</a>, the <a href="/guides">guides</a> or the <a href="/blog">blog</a>.</p>
 </main>
 ${footerHtml()}
 </body>
@@ -12528,7 +12536,7 @@ function renderInline(text: string) {
     // An href that already carries a quote, an angle bracket or whitespace was cut out of markup an
     // autolinker built above (audit R1-1, 2026-10-22): kept, it would close the attribute and let a
     // brief add its own, so the link degrades to its label.
-    const ok = !/["<>\s]/.test(h) && !h.includes(linkMark) && (low.startsWith("https://") || low.startsWith("http://") || low.startsWith("mailto:") || h.startsWith("#") || (h.startsWith("/") && mdSameOrigin(h)));
+    const ok = !/["<>\s]/.test(h) && !h.includes(linkMark) && !label.includes(linkMark) && (low.startsWith("https://") || low.startsWith("http://") || low.startsWith("mailto:") || h.startsWith("#") || (h.startsWith("/") && mdSameOrigin(h)));
     const shown = stripBidi(label);
     return ok ? `<a href="${stripBidi(href)}">${shown}</a>` : escapeHtml(shown);
   });
@@ -13400,7 +13408,7 @@ function buildValidatorAppJsonLd(canonicalUrl: string) {
     "@id": url + "#app",
     "name": "Free llms.txt validator",
     "url": url,
-    "description": "Free llms.txt validator. Fetches a site's /llms.txt and checks the structure: H1 title, blockquote summary, H2 link sections. JSON output for agents.",
+    "description": "Free llms.txt validator. Fetches a site's /llms.txt and runs eight structural checks (HTTP status, content type, H1 title, blockquote summary, H2 link sections, links, size and no HTML) and two v2 discovery checks. JSON output for agents.",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Any",
     "inLanguage": "en",
@@ -13439,7 +13447,7 @@ h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
 .skip{position:absolute;left:-999px;top:-999px;overflow:hidden;}
 .skip:focus{position:fixed;left:14px;top:12px;z-index:20;background:#5DF18F;color:#06100F;font-weight:700;padding:.55rem .95rem;border-radius:8px;text-decoration:none;}
-@media print{*{background:#fff!important;color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb{display:none!important;}}
+@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter{display:none!important;}}
 @media (prefers-contrast:more){
 .next,.rcard,.offer,table.stack tr,.card,.posts .post,.popts{border-color:#647572;}
 .rc-cmp,.offer-covers+.offer-when,.card p+.when,.ocard .cov+.when{border-top-color:#647572;}
@@ -13742,6 +13750,7 @@ ${TOC_SUB_CSS}
 .next p:last-child{margin:0;}
 .next .btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem 1.2rem;border-radius:7px;font-size:.9375rem;font-weight:600;color:#F2F4F3;border:1px solid rgba(255,255,255,0.38);}
 .next .btn-ghost:hover,.next .btn-ghost:active{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
+.btn,.btn-ghost,.next .btn-ghost,.pagefoot .btn-ghost{text-decoration:none;}
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin:.4rem 0 1.6rem;}
 .btn,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;padding:.75rem 1.35rem;border-radius:7px;font-size:.9375rem;font-weight:700;max-width:100%;overflow-wrap:break-word;text-align:center;}
 .btn{background:#5DF18F;color:#06100F;transition:background-color .15s ease;}
@@ -13750,7 +13759,7 @@ ${TOC_SUB_CSS}
 .btn:focus-visible,.btn-ghost:focus-visible{outline-offset:3px;}
 a.skip,a.nv-brand{color:#5DF18F;}
 .btn-ghost:hover,.btn-ghost:active{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
-@media (max-width:560px){.cta{flex-direction:column;}.btn,.btn-ghost{width:100%;}}
+@media (max-width:560px){.cta{flex-direction:column;}.btn,.btn-ghost{width:100%;}.next .btn-ghost+.btn-ghost{margin-top:14px;}}
 .crumb{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.78rem;letter-spacing:.04em;}
 .crumb a{color:#9AA3A0;text-decoration:none;}
 .crumb a::before{content:"\\2039\\20";content:"\\2039\\20" / "";}
@@ -14636,8 +14645,8 @@ function briefHtmlPage(rec: BriefRec, canonicalUrl: string) {
   const language = rec.kieli === "fi" ? "fi" : "en";
   const title = (rec.otsikko || rec.yritys || "agent readiness brief") + " · turva.dev";
   const description = language === "fi"
-    ? "Agent-readiness-briiffi, " + (rec.yritys || "") + ". Sama sisältö markdownina ja JSONina samasta osoitteesta."
-    : "Agent readiness brief, " + (rec.yritys || "") + ". The same content as markdown and JSON at the same address.";
+    ? "Agent-readiness-briiffi" + (rec.yritys ? ", " + rec.yritys : "") + ". Sama sisältö markdownina ja JSONina samasta osoitteesta."
+    : "Agent readiness brief" + (rec.yritys ? ", " + rec.yritys : "") + ". The same content as markdown and JSON at the same address.";
   // OG AND TWITTER, added 2026-09-01. Without og:description LinkedIn's scraper does not
   // fall back to the meta name="description" tag but scrapes the page's visible text from
   // the top, and the page's first visible text is the accessibility link "Skip to content".
@@ -14680,6 +14689,7 @@ function briefHtmlPage(rec: BriefRec, canonicalUrl: string) {
 <meta name="twitter:description" content="${escapeHtml(description)}" />
 <meta name="twitter:image" content="https://turva.dev/og.jpg" />
 <meta name="twitter:image:alt" content="turva.dev" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://turva.dev/logo.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="https://turva.dev/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
@@ -20051,7 +20061,7 @@ const X402_ROUTES = {
   },
   "/api/agent/advisory": {
     label: "Advisory",
-    description: "turva.dev: Continuous advisory (monthly, min 3 months, can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged)",
+    description: "turva.dev: Ongoing advisory (monthly, min 3 months, can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged)",
     amountUsdcMicro: "3421000000",
     amountEurCents: 300000
   },
@@ -20065,7 +20075,7 @@ const X402_ROUTES = {
 
 const ACP_SERVICES = {
   audit: { item: "audit", name: "Agent-readiness audit", amount: 430000, description: "Fixed scope, delivered within two weeks of the agreed written kickoff. Independent scanner sweep, manual review, written report with prioritized fixes. Includes one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. You choose the day, and if you choose no day, the re-scan lapses." },
-  advisory: { item: "advisory", name: "Continuous advisory", amount: 300000, description: "Monthly re-scan, score delta report, written review, roadmap input. Minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged." },
+  advisory: { item: "advisory", name: "Ongoing advisory", amount: 300000, description: "Monthly re-scan, score delta report, written review, roadmap input. Minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged." },
   implementation: { item: "implementation", name: "Implementation day", amount: 150000, description: "Hands-on work at your edge, scoped per task." }
 };
 
@@ -20545,7 +20555,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   // The A2A send and cancel routes answer GET with their own 405 and Allow: POST, OPTIONS,
   // so the gate's 405 for another method names the same set instead of GET and HEAD
   // (Astra repo read 2026-11-17, R4/n2). Which method passes the gate does not change.
-  const a2aPostOnly = pathLower === "/v1/message:send" || (a2aTask !== null && a2aTask.cancel);
+  const a2aPostOnly = pathLower === "/v1/message:send" || pathLower === "/v1/message:send/" || (a2aTask !== null && a2aTask.cancel);
   if (!acpFamily && request.method !== "GET" && request.method !== "OPTIONS" && !(request.method === "POST" && postAllowed)) {
     return serve405(a2aPostOnly ? "POST, OPTIONS" : postAllowed ? "GET, HEAD, POST, OPTIONS" : "GET, HEAD, OPTIONS", pathLower);
   }
@@ -20553,7 +20563,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   // set as that route's 405 Allow header: the collection and the complete and cancel
   // actions take POST, a session takes GET (Astra repo read 2026-11-17, R4/n2).
   const acpMethods = !acpFamily ? ""
-    : pathLower === "/api/acp/checkout_sessions" || /\/(complete|cancel)$/.test(pathLower) ? "POST, OPTIONS"
+    : pathLower === "/api/acp/checkout_sessions" || /\/(complete|cancel)\/?$/.test(pathLower) ? "POST, OPTIONS"
     : "GET, OPTIONS";
   if (request.method === "OPTIONS" && preflightPath && pathLower !== "/v1/message:send" && pathLower !== "/v1/message:send/") {
     const cardPath = pathLower === "/.well-known/mcp/server-card.json" || pathLower === "/.well-known/mcp.json";

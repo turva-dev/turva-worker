@@ -1174,6 +1174,35 @@ console.log('\nService prerequisites and the Advisory first-month exit');
   check(axc.read >= 1 && axc.problems.length === 0, `every og-cards.json line that states the Advisory price also states the first-month exit (${axc.read} read, at least 1 required)${axc.problems.length ? ' :: ' + axc.problems.map((p) => p.replace(/^worker\.ts/, 'og-cards.json')).join(' | ') : ''}`);
 }
 
+console.log('\nOne name for the advisory service on the machine and payment surfaces');
+// Outside audit M2 (2026-12-15, decision of the same day). The service was named "Continuous advisory" in the 402
+// challenge and the ACP catalogue, "Monthly advisory" in the x402 manifest and openapi, and "Ongoing advisory" on the
+// pages. The pages carry the name, so every payment and machine surface that names the service in words must say
+// "Ongoing advisory" and none may say Continuous or Monthly advisory. The short facts.json name "Advisory" is not a
+// variant: it is read as a prefix of the page name, like "Audit" for the audit. Each region is read from worker.ts and
+// must hold at least one occurrence, so a renamed region or a deleted line cannot pass by matching nothing.
+{
+  const w = src.worker.text;
+  const cut = (from: string, to: string) => {
+    const a = w.indexOf(from);
+    const b = a < 0 ? -1 : w.indexOf(to, a + from.length);
+    return a < 0 || b < 0 ? '' : w.slice(a, b);
+  };
+  const oas = cut('const OPENAPI_SPEC', 'const X402_MANIFEST');
+  const oasAdv = oas.slice(oas.indexOf('    "/api/agent/advisory": {'));
+  const surfaces: Array<[string, string]> = [
+    ['openapi /api/agent/advisory operations', oasAdv.slice(0, Math.max(oasAdv.indexOf('\n    "/', 10), 0))],
+    ['x402 manifest advisory entry', cut('"resource": "https://turva.dev/api/agent/advisory"', '"asset"')],
+    ['402 challenge route X402_ROUTES advisory', (() => { const r = cut('const X402_ROUTES', 'const ACP_SERVICES'); const i = r.indexOf('"/api/agent/advisory": {'); return i < 0 ? '' : r.slice(i, r.indexOf('  },', i)); })()],
+    ['ACP_SERVICES advisory entry', cut('  advisory: { item: "advisory"', '\n  implementation:')],
+  ];
+  for (const [name, text] of surfaces) {
+    check(text.length > 100, `the ${name} was located (${text.length} characters)`);
+    check(/Ongoing advisory/.test(text), `the ${name} names the service "Ongoing advisory", as the pages do`);
+    check(!/(Continuous|Monthly) advisory/i.test(text), `the ${name} does not name the service Continuous advisory or Monthly advisory`);
+  }
+}
+
 console.log('\nPricing');
 // Fixed 2026-08-16 (round 12, finding B4-14, surface B2-07). Three keys were hardcoded here
 // while facts.json's services table names FOUR priceKey rows: shopify was never checked on
