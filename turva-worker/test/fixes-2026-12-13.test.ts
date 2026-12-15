@@ -248,12 +248,13 @@ test("K15: the /legal terms date is 2026-12-13 and its lead sentence sends the s
 
 // ---- the modified day of the two corrected posts ----
 
-test("K3 and K6: the two corrected posts carry the modified day 2026-12-13 in the sitemap", async () => {
+// 2026-12-15 (kierros 35 K7): the commerce post gained a Corrected 2026-12-14 line, so its modified day moved to 2026-12-14.
+test("K3 and K6: the two corrected posts carry their modified day in the sitemap", async () => {
   const sm = await (await get("/sitemap.xml")).text();
-  for (const slug of ["website-agent-readiness-567-sites", "finishing-the-optional-commerce-checks"]) {
+  for (const [slug, day] of [["website-agent-readiness-567-sites", "2026-12-13"], ["finishing-the-optional-commerce-checks", "2026-12-14"]]) {
     const at = sm.indexOf(`<loc>https://turva.dev/blog/${slug}</loc>`);
     assert.ok(at > 0, slug);
-    assert.match(sm.slice(at, at + 160), /<lastmod>2026-12-13<\/lastmod>/, slug);
+    assert.ok(sm.slice(at, at + 160).includes(`<lastmod>${day}</lastmod>`), slug);
   }
 });
 

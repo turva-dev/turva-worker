@@ -133,10 +133,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-14: card 1.15.31 (turva-mcp 1.15.31, site 3.293.0, round 34): the add-on is named correction add-on and its purchase window lost the serial comma (length 5637 to 5599).
 // 2026-12-14: card 1.15.32 (turva-mcp 1.15.32, site 3.295.0, Tek-1009 P5 advisory terms; version-only bump, length unchanged at 5599, digest moved).
 // 2026-12-14: card 1.15.33 (turva-mcp 1.15.33, site 3.296.0, Tek-1010 advisory answer time and K27 compatibility date; version-only bump, length unchanged at 5599, digest moved).
+// 2026-12-15: card 1.15.33 unchanged in version (site 3.298.0, audit round 35 K4): four serial commas left the tool descriptions and the card description (length 5599 to 5595, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
-  assert.equal(b.length, 5599);
-  assert.equal(await sha256Hex(b), "f4ff4d351df2a75bac8fbe98be72e82b0f9f4558b25c7e48823f6a9075ae8b26");
+  assert.equal(b.length, 5595);
+  assert.equal(await sha256Hex(b), "7eb40fde86613968327ee63e1b6ff204e64cc38dacbc2f227b09ccc7f286d5df");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -281,7 +282,8 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-12-14 (same release, QA1-2 and QA3-1): the commas that close the F7 relative clause and the F2 list in About this sample and the fix list are back; still revised 14 December 2026.
 // 2026-12-14 (same release, QA4-3 and QA4-4): two table cells keep the comma before an item that itself holds and or or; still revised 14 December 2026.
 // 2026-12-14 (same release, QA5-1): the delivery list keeps the comma before the 60 AI answers; still revised 14 December 2026.
-const SAMPLE_REPORT_PIN = { digest: "ad714ec16fc5c801717bc07109427a067b68688ddddb255cf057e07b6435bb34", revised: "14 December 2026" };
+// 2026-12-15 (site 3.298.0, round 35 K2 and K3): the robots.txt line keeps its comma before "or whichever preference", and the fix list for the sitemap is two sentences without a serial comma; revised 15 December 2026.
+const SAMPLE_REPORT_PIN = { digest: "7d51c7d48ff909fad3f3ee7be1fb20af42690be8f7daf66ba832929b6682cb97", revised: "15 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");
@@ -303,7 +305,8 @@ test("page text: services reply promise, validator implementation sentence, lega
   const validator = await (await get("/llms-txt-validator.md")).text();
   // 2026-11-21 (kierros 29 S1-4): the sentence names both ways implementation is sold, the audit add-on and separately scoped days.
   // 2026-12-14 (Tek-1009 K28): three words shorter to keep the page under its readability cap after the audit sentence gained "recorded AI answers"; both ways stay.
-  assert.ok(validator.includes("To get the findings fixed, [implementation](/services#implementation) is sold as an audit add-on or as separately scoped days."));
+  // 2026-12-15 (kierros 35 K9): the sentence names the correction add-on for the report's fixes and separately scoped days for other implementation work, within the page's readability cap.
+  assert.ok(validator.includes("The correction add-on fixes what the report lists, and other [implementation](/services#implementation) is scoped in days."));
   const legal = await (await get("/legal.md")).text();
   // Tek-782 (P30, 2026-11-08): the 14 days start at the delivery of the written re-scan or retest result.
   assert.ok(legal.includes("You can report a deviation in an earlier deliverable within 14 calendar days of delivery of the written result of the included re-scan or retest in which it first shows."));

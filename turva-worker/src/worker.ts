@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.298.0 - Audit round 35 fixes: the agent access post says Cloudflare's research program will explore change signals, six sentences get back the comma whose removal changed their reading, the remaining serial commas leave the body, the MCP server card, the agent manifests, the A2A card, OpenAPI and WebMCP, the Cloudflare feature post links the documentation it cites, the CVE post records Microsoft's revised December document, the commerce post dates its 14 December correction, and the validator page and the services skill name the correction add-on.
 // turva.dev worker v3.297.0 - The home page's Ongoing advisory card says help is available every business day with a first answer within three working hours, and the parity check's Fill in an example button no longer takes the form button fill on hover, which left its accent label on an accent fill.
 // turva.dev worker v3.296.0 - Ongoing advisory answers questions within three working hours, 09:00 to 17:00 Finnish time on business days, with a first answer and a date for a question that needs a measurement (Tek-1010). The MCP server card is 1.15.33, which also moves turva-mcp's compatibility date to 2026-12-14.
 // turva.dev worker v3.295.0 - Fixes from seven Antigravity skill runs (Tek-1009). Ongoing advisory answers questions sent on a business day the same business day and has no monthly limit on questions or change reviews; the cap of four reviews and its month-end expiry are gone on /services, in the JSON-LD and in the MCP catalogue. On /services the MCP security test's labelled lists sit outside the fold and a leaves-out label gets the nope style. The sample report marks its Finnish table cells with lang. Tables with an empty corner render the corner as a cell and the first column as row headers, which stack on narrow screens. The legal page is linked in the body of /services and the audit page. Guide FAQ headings carry an id. The audit page, the sample report and the two tool pages mark their parent menu item. The parity check names the field an error came from, keeps the typed values on a busy answer and resets its result when the input changes. A whitespace-only validator input gets an error. Result sections take focus. The blog filter splits on whitespace correctly. The WebMCP read-only tools declare readOnlyHint and a same-page link is handled again on a second click, so the CSP hash changed. Placeholder, fold sign, linked value and date line CSS fixes. Number and date forms in two guides, a descriptive link in the authentication guide, the parity page's browser line, the developer list on /tools, source links in the Web Bot Auth post and the recorded AI answers in the tool pages' audit sentence. The MCP server card is 1.15.32.
@@ -131,7 +132,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-fe5GFBT7OcCoQM1w3bVKJSnWu8WUjauE5O7/DqexQqE='",
+  "script-src 'self' 'sha256-1KYCXM2UGw70hwGWfPQtYDY0OtEZ6868JgByu/1yOhY='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -750,6 +751,8 @@ Microsoft's December CVRF document listed 1329 CVEs that Microsoft assigned itse
 
 CISA added it to its Known Exploited Vulnerabilities catalog on 9 December 2026, with a due date of 12 December. Microsoft's own document, read at 20:04 UTC the same day, still listed it as not exploited and rated it "Exploitation More Likely".
 
+Updated 2026-12-15. Microsoft has revised [the December document](https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/2026-Dec) since I pulled it. Read again on 15 December 2026 at 01:26 UTC with the method above, it lists 1335 Microsoft-assigned CVEs, 48 of them marked and 4 marked exploited, and the entry for CVE-2026-142748 now says "Exploited:Yes". The table and the sentences above keep the counts of the 9 December pull.
+
 ## Related
 
 - [Microsoft's own CVE count is up nearly eightfold in a year](/blog/microsofts-own-cve-count)
@@ -1071,23 +1074,23 @@ Every page here is Markdown in the Worker's source file. The Worker renders the 
 
 The Markdown also does more than answer an Accept header. I build llms-full.txt from it, the get_page tool of my MCP server reads it and the search route below searches it. I generate each page's FAQ structured data from it, and the parity test compares the HTML against it on every sitemap page except /auth.md and the two tool pages. Every page also answers at a .md address, and a request for a missing page that asks for Markdown gets a Markdown 404. A converter answers requests for pages. It gives me no source to build the rest from.
 
-The Worker also puts a weak ETag on every cacheable 200 text response. The tag is a hash of the exact body, so a client that holds a page can send If-None-Match and get a 304 without the body. Cloudflare's documentation says a converted response loses its ETag and Last-Modified headers, because conditional requests cannot be honored for it.
+The Worker also puts a weak ETag on every cacheable 200 text response. The tag is a hash of the exact body, so a client that holds a page can send If-None-Match and get a 304 without the body. [Cloudflare's documentation](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) says a converted response loses its ETag and Last-Modified headers, because conditional requests cannot be honored for it.
 
 ## Markdown for Agents on 27 November
 
 I switched it on at 09:39 UTC and compared the full dump of the site with what the Worker renders locally. All 174 HTML and Markdown responses in that dump were byte-identical to the Worker's local output, ETag included. For requests with a mixed Accept header, the Worker's own negotiation chose the response. None of the Markdown responses I probed for headers carried a Content-Signal header, which the documentation says a converted response gets when the origin sets none.
 
-It changed nothing I could measure here, because the Worker answered every Markdown request in the dump itself and Cloudflare converts only HTML. The documentation says: "We only convert from HTML". I switched it off again after the measurement. The one effect I can name is hypothetical. If the Worker ever answered a Markdown request with HTML, the conversion would turn that HTML into Markdown and drop the tag, and a client would get Markdown that looks normal, so the mistake would be easy to miss.
+It changed nothing I could measure here, because the Worker answered every Markdown request in the dump itself and Cloudflare converts only HTML. [The documentation](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) says: "We only convert from HTML". I switched it off again after the measurement. The one effect I can name is hypothetical. If the Worker ever answered a Markdown request with HTML, the conversion would turn that HTML into Markdown and drop the tag, and a client would get Markdown that looks normal, so the mistake would be easy to miss.
 
 ## What a conversion of my pages looks like
 
-The zone switch never showed me its Markdown, because the Worker answers first. So at 10:14 UTC I converted all 87 HTML pages with Workers AI toMarkdown instead. It is a REST API that Cloudflare's documentation lists beside Markdown for Agents as a separate conversion feature. The output had the layout that the Markdown for Agents documentation describes for its own responses: front matter from the meta tags, the body and the JSON-LD as a fenced json block. That documentation also refers to the Workers AI conversion docs for its pre-processing. Neither page says the zone switch calls this API, so this shows what a conversion of my HTML looks like and does not prove what the zone switch would return.
+The zone switch never showed me its Markdown, because the Worker answers first. So at 10:14 UTC I converted all 87 HTML pages with Workers AI toMarkdown instead. It is a REST API that [Cloudflare's documentation](https://developers.cloudflare.com/workers-ai/features/markdown-conversion/) lists beside Markdown for Agents as a separate conversion feature. The output had the layout that the Markdown for Agents documentation describes for its own responses: front matter from the meta tags, the body and the JSON-LD as a fenced json block. That documentation also refers to the Workers AI conversion docs for its pre-processing. Neither page says the zone switch calls this API, so this shows what a conversion of my HTML looks like and does not prove what the zone switch would return.
 
 The result is close to my own Markdown. The heading counts matched, 851 against 851, and so did the table rows, 401 against 401, and the FAQ sections on 58 of 58 pages. I compared each page's body text word by word with its twin. The median similarity was 0,991 and the lowest 0,9529, and 48 pages scored 0,99 or higher. That is expected when the prose of the HTML is rendered from the Markdown.
 
 The differences were additions and small changes. Every page gained its JSON-LD as a json code block. Across the 87 pages that is 29 940 words, about 23 % of the 131 645 words in my twins. Every page also gained front matter and a Skip to content link. Outside the JSON-LD, toMarkdown added 495 backslash escapes on 64 pages. Of those, 345 sit before a period that follows a number, as in Level 2. Another 143, on 16 pages, sit inside field names: agent_auth came back with a backslash inside it, so a literal search for the name would miss. The 87 conversions total 1 112 111 bytes, against 789 368 for the twins.
 
-For a site whose HTML is as clean as mine, this suggests a conversion loses little of the text. It says less about HTML built by hand or by a page builder. Cloudflare's documentation says toMarkdown is free for most format conversions. For a site that already has the source, the same output is a second copy with extra material in it.
+For a site whose HTML is as clean as mine, this suggests a conversion loses little of the text. It says less about HTML built by hand or by a page builder. [Cloudflare's documentation](https://developers.cloudflare.com/workers-ai/features/markdown-conversion/) says toMarkdown is free for most format conversions. For a site that already has the source, the same output is a second copy with extra material in it.
 
 ## Search for Agents on 25 November
 
@@ -1097,7 +1100,7 @@ The ETag was gone. Cloudflare removed the Worker's weak ETag from all 87 HTML pa
 
 I read the reason this way. The tag is a hash of the bytes the Worker sends, and once the edge adds four tags it delivers different bytes, so the tag would describe a body nobody received. Search for Agents converts no response the Worker sends. It does change the body after the Worker has hashed it, so I expect the same reason applies as for a conversion. A client that fetched an HTML page while the feature was on got no tag, so it had nothing to send in If-None-Match. The Worker sends no Last-Modified date either, so If-Modified-Since had nothing to compare against and there was no way to revalidate a stored copy and get a 304 the next time.
 
-The search endpoint was the other problem. /.well-known/search answered 503 with a try-again-later message about the index at 15:27 and again at 15:35, while every page already advertised it. Cloudflare's documentation says to wait for the crawl and indexing before searching, so that is expected for a new index. I switched the feature off at 15:37:35, about twelve minutes in, so I do not know how the endpoint answers once indexing has finished. The home page came back with the same ETag it had before.
+The search endpoint was the other problem. /.well-known/search answered 503 with a try-again-later message about the index at 15:27 and again at 15:35, while every page already advertised it. [Cloudflare's documentation](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) says to wait for the crawl and indexing before searching, so that is expected for a new index. I switched the feature off at 15:37:35, about twelve minutes in, so I do not know how the endpoint answers once indexing has finished. The home page came back with the same ETag it had before.
 
 ## What I built, and what it costs
 
@@ -1105,7 +1108,7 @@ The Worker has its own route at /.well-known/search. It is a keyword search over
 
 I left out the Accept-Query header. It would advertise the QUERY method, and this route answers GET and HEAD and turns QUERY away with a 405. The scanner accepts either that header or the results heading. Mine has the heading. The four agent: tags exist only in the HTML head. The Markdown twins carry no agent: front matter, and the scanner's pass note says so.
 
-Three limits apply. My search is a plain substring match that does not stem words or know synonyms, while Cloudflare's documentation describes hybrid vector and keyword search, which is likely a better fit for a question in natural language. I did not compare the two. Authoring the Markdown is work, and Cloudflare's switch saves it for a site that has none. I also did not measure how many clients send If-None-Match to turva.dev, so I cannot say what the lost tag would have cost.
+Three limits apply. My search is a plain substring match that does not stem words or know synonyms, while [Cloudflare's documentation](https://developers.cloudflare.com/ai-search/) describes hybrid vector and keyword search, which is likely a better fit for a question in natural language. I did not compare the two. Authoring the Markdown is work, and Cloudflare's switch saves it for a site that has none. I also did not measure how many clients send If-None-Match to turva.dev, so I cannot say what the lost tag would have cost.
 
 The scanner's check for search is informational and does not affect the level or the score. Level 5 held with the switch on and with it off.
 
@@ -1132,6 +1135,8 @@ Request an HTML page before and after you turn the switch on and compare the ETa
 Corrected 2026-11-28. The sentence on the missing tag now also says that the Worker sends no Last-Modified date, which is why a conditional request by date could not return a 304 either.
 
 Corrected 2026-11-29. Four sentences said more than the measurements. Where the verify script lists twelve card pages, the post said ten. The sentence "Search for Agents converts nothing" left out that its AI Search index does crawl and convert pages, so it now says the feature converts no response the Worker sends. The sentence that there was "no way to get a 304" left out that a request with If-None-Match: * still gets one without revalidating anything stored, so it now says no stored copy could be revalidated. Hybrid search was called "the better design" for a question in natural language without a comparison, and it is now called likely a better fit.
+
+Updated 2026-12-15. The sentences that cite Cloudflare's documentation now link the pages they cite: [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/), [the Workers AI conversion](https://developers.cloudflare.com/workers-ai/features/markdown-conversion/), [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) and [AI Search](https://developers.cloudflare.com/ai-search/).
 
 ## Related
 
@@ -1589,7 +1594,7 @@ A publisher owes a name that says what the tool acts on, because the name will s
 
 ASD tells the operator to validate tool parameters and outputs. An operator can apply rules of its own, but it can check a result against the publisher's schema only if you publish one. \`outputSchema\` is optional in MCP, and a tool without one leaves the operator no schema to check a structured result against.
 
-A publisher owes an input schema that refuses what the tool does not read, an output schema where the result has a stable shape and a server that enforces both.
+A publisher owes an input schema that refuses what the tool does not read, an output schema where the result has a stable shape, and a server that enforces both.
 
 ### Descriptions
 
@@ -2372,7 +2377,7 @@ That second input is the part I work on: the data an agent acts on and the limit
 
     https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/2026-Oct
 
-Send an Accept: application/json header. The Vulnerability array is the full list. In each entry, the note with Type 8 names the assigning authority, the earliest RevisionHistory date is when the CVE first appeared in the document and Threats with Type 3 carries the severity rating. Change the month to pull another. Your counts will differ from mine if Microsoft has revised the document since 14 October, which is the point of the second section.
+Send an Accept: application/json header. The Vulnerability array is the full list. In each entry, the note with Type 8 names the assigning authority, the earliest RevisionHistory date is when the CVE first appeared in the document, and Threats with Type 3 carries the severity rating. Change the month to pull another. Your counts will differ from mine if Microsoft has revised the document since 14 October, which is the point of the second section.
 
 ## Frequently asked
 
@@ -3529,7 +3534,7 @@ During the series the scanner added a check named ard to its API group. The twel
 
 The sample is my own prospecting list, sites I chose to write to, not a random draw. So 2,0 percent is a fact about these 201 comparable sites and not a rate for the web. Zero movement in thirty days is also the expected result when nobody has decided to act. The fixes are small, a sitemap line, a robots.txt group, a header, but they need a person who owns the website to schedule them, and my own guess, not measured here, is that one unsolicited email rarely does that inside a month.
 
-What the series does show is narrower and still useful. The promise has been kept for 208 of these 210 sites, and the two exceptions are named above. The scanner is stable enough to compare across a month for 201 of them, and where it is not, the reason can be named: on the host side for three of the nine, unresolved among readings that never settled for four more and in my own records for the two that had no address. And the one site that went down is a reminder that agent readiness is not a state a site reaches once: a sitemap that disappears takes the level with it, and nobody notices until something reads the site as a machine.
+What the series does show is narrower and still useful. The promise has been kept for 208 of these 210 sites, and the two exceptions are named above. The scanner is stable enough to compare across a month for 201 of them, and where it is not, the reason can be named: on the host side for three of the nine, unresolved among readings that never settled for four more, and in my own records for the two that had no address. And the one site that went down is a reminder that agent readiness is not a state a site reaches once: a sitemap that disappears takes the level with it, and nobody notices until something reads the site as a machine.
 
 292 promises are still open, the next of them due on 9 September. When the set is larger the same reading will be repeated.
 
@@ -4219,6 +4224,8 @@ Corrected 2026-12-04. The section on settlement said a green check says the surf
 
 Updated 2026-12-04. Revision -01 of the [payment-discovery draft](https://paymentauth.org/draft-payment-discovery-01.pdf), as read on 4 December 2026, says servers publishing new discovery documents should use the multi-offer form and that clients and registries must accept both forms. The single-offer form this post describes is an accepted shorthand in that revision. I did not re-measure how the scanner reads either form.
 
+Corrected 2026-12-14. The update of 4 December said revision -01 of the [payment-discovery draft](https://paymentauth.org/draft-payment-discovery-01.pdf) was "published on 4 December 2026". That is the day I read it, so the update now says "as read on 4 December 2026".
+
 ## Related
 
 - [x402 and HTTP payment flows](/guides/x402-agent-payments)
@@ -4802,7 +4809,7 @@ The measurable part is two weeks of broken pointers. The probable part is worse.
 
 ## Why the move, and why it stuck
 
-I moved the repos to Codeberg on July 2 with full history, updated every public link the same day and deleted the GitHub account once the flag was lifted. Codeberg is run by a non-profit on open-source infrastructure, which I like, but that is not the reason. No host is immune to mistakes. The reason is what the incident showed about the failure mode: a silent flag, no notification, an appeal channel that took two weeks to reach a human and a breakage only visible from outside my own session. A dependency that can fail that way gets treated accordingly. Source hosting now sits in the site's threat model like any other third-party dependency, and the monthly self-audit checks logged-out visibility of every external pointer, because the scanner I measure with does not run that check.
+I moved the repos to Codeberg on July 2 with full history, updated every public link the same day and deleted the GitHub account once the flag was lifted. Codeberg is run by a non-profit on open-source infrastructure, which I like, but that is not the reason. No host is immune to mistakes. The reason is what the incident showed about the failure mode: a silent flag, no notification, an appeal channel that took two weeks to reach a human, and a breakage only visible from outside my own session. A dependency that can fail that way gets treated accordingly. Source hosting now sits in the site's threat model like any other third-party dependency, and the monthly self-audit checks logged-out visibility of every external pointer, because the scanner I measure with does not run that check.
 
 Update, July 7: GitHub is back, in a different role and on my own initiative. The account erekola now exists as a push mirror: every push lands on both hosts, and Codeberg stays canonical for fetch and for every source link on this site. The failure-mode reasoning above is unchanged, and losing the mirror would break nothing.
 
@@ -4915,7 +4922,7 @@ These two v2 checks do not affect the structural result. The format reached v2 i
 
 It tells you the file passed the structural checks, not whether an assistant reads it, mentions your site or answers correctly.
 
-The [website and API audit](/agent-readiness-audit) measures agent readiness with an independent public scanner, published security scans, a manual review and recorded AI answers. To get the findings fixed, [implementation](/services#implementation) is sold as an audit add-on or as separately scoped days.
+The [website and API audit](/agent-readiness-audit) measures agent readiness with an independent public scanner, published security scans, a manual review and recorded AI answers. The correction add-on fixes what the report lists, and other [implementation](/services#implementation) is scoped in days.
 
 ## What is fetched
 
@@ -5214,7 +5221,7 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 
 A July product update illustrates how crawler access, discovery and payment controls can sit at the network edge, before the site's content is reached.
 
-On 1 July 2026 Cloudflare shipped its second Content Independence Day package: crawler controls that split search, agent and training bots for every customer, a research program that tells crawlers which pages actually changed, experiments that turn Pay Per Crawl into Pay Per Use and a waitlist for a gateway that charges for any resource over x402. Read together, they move decisions that used to live in a site's code into the CDN dashboard. That relocation is what matters for agent readiness.
+On 1 July 2026 Cloudflare shipped its second Content Independence Day package: crawler controls that split search, agent and training bots for every customer, a research program that will explore signals telling crawlers which pages actually changed, experiments that turn Pay Per Crawl into Pay Per Use, and a waitlist for a gateway that charges for any resource over x402. Read together, they move decisions that used to live in a site's code into the CDN dashboard. That relocation is what matters for agent readiness.
 
 ## The edge can undo everything the page does right
 
@@ -5249,6 +5256,8 @@ Corrected 2026-11-11. The closing line offered an audit that reads the edge conf
 Updated 2026-11-30. Cloudflare [opened the Monetization Gateway as a beta](https://blog.cloudflare.com/pay-per-use/) on 30 September 2026. The sentence on the gateway called it a waitlist, and it now gives both states with their dates.
 
 Corrected 2026-12-04. The paragraph on citations called the Pew finding Cloudflare's stated reason for the package. [Cloudflare's post](https://blog.cloudflare.com/making-ai-search-smarter/) presents it as independent backing for what it says it sees itself. The paragraph also said Ceramic.ai pays publishers and You.com lets agents buy pages. Cloudflare describes both as experiments, and the paragraph now says so. The note of 2 October said Cloudflare describes the reporting for the Cloudflare/Ceramic program only. The post says content owners participating in that program will get the reporting, describes Ceramic as one of its experiments and calls the reporting the first of many discoverability products. The source does not say the reporting is limited to that program, and the paragraph now uses the source's future tense.
+
+Corrected 2026-12-15. A sentence in the opening said the package included "a research program that tells crawlers which pages actually changed". [Cloudflare's post](https://blog.cloudflare.com/making-ai-search-smarter/) says the research program will explore signals of that kind and that Cloudflare plans to make the capability broadly available later this year, so the sentence now says what the program will explore.
 
 ## Related
 
@@ -5594,7 +5603,7 @@ Corrected 2026-12-04. The closing section said Mastodon's account-move feature a
 
 Northwind Fasteners Oy and all readings in this report are invented. The example shows what a client receives: the finding, its evidence, who makes the correction and how the result is checked.
 
-Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 14 December 2026.
+Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 15 December 2026.
 
 ## What to fix first
 
@@ -5928,7 +5937,7 @@ The fix is accepted when four things hold. Every price row and every availabilit
 
 **Why it matters.** No scanner points. Observed: a sitemap with 14 pages and no product, and two template pages that two search engines index today. Possible and not observed: a reader that starts from the sitemap and reads only what it lists never reaches a product page. The report does not claim any assistant read the sitemap on 2026-09-04.
 
-**What to change.** At the source: let the catalog plugin generate a product sitemap, reference it from a sitemap index, remove the two template pages from the site or from the sitemap, and add one Sitemap line to robots.txt. Four settings, no code. At the edge, when turva.dev implements the list, /sitemap.xml is answered with a sitemap index that references two files and nothing else. The first is /sitemap-products.xml, generated from the API. The second is /sitemap-pages.xml, the content sitemap: the CMS sitemap read from the origin and served without the two template pages, which the edge drops by the exact URLs the company confirms, so the old sitemap never reaches a reader with them in it. The Sitemap line in robots.txt names the index and comes with F5. This lets the acceptance test pass before the source settings are made. Two inputs come from the company first: the exact URLs of the two template pages and decision D4, which fixes the expected product count. The Sitemap line waits on the robots.txt file that F5 serves. The two template pages stay on the site until the source setting removes them, because the edge only takes them out of the sitemap. The origin's own sitemap is still read on its own, as What each party delivers sets out, and it passes only once the source settings are made.
+**What to change.** At the source: let the catalog plugin generate a product sitemap, reference it from a sitemap index and remove the two template pages from the site or from the sitemap. Then add one Sitemap line to robots.txt. Four settings, no code. At the edge, when turva.dev implements the list, /sitemap.xml is answered with a sitemap index that references two files and nothing else. The first is /sitemap-products.xml, generated from the API. The second is /sitemap-pages.xml, the content sitemap: the CMS sitemap read from the origin and served without the two template pages, which the edge drops by the exact URLs the company confirms, so the old sitemap never reaches a reader with them in it. The Sitemap line in robots.txt names the index and comes with F5. This lets the acceptance test pass before the source settings are made. Two inputs come from the company first: the exact URLs of the two template pages and decision D4, which fixes the expected product count. The Sitemap line waits on the robots.txt file that F5 serves. The two template pages stay on the site until the source setting removes them, because the edge only takes them out of the sitemap. The origin's own sitemap is still read on its own, as What each party delivers sets out, and it passes only once the source settings are made.
 
 **Who does it and estimated effort.** The four settings are about half an hour in the CMS. The edge sitemap is about half an hour. Both are on the fix list, and D1 decides who makes them.
 
@@ -5944,7 +5953,7 @@ The fix is accepted when four things hold. Every price row and every availabilit
 
 **Why it matters.** Two scored checks. Observed: the file names no AI crawler and carries no Content-Signal line. That does not leave AI crawlers without a rule. Under section 2.2.1 of RFC 9309, a crawler that finds no group matching its own name obeys the User-agent: * group, so today an AI crawler that follows the standard may fetch everything outside /wp-admin/ plus /wp-admin/admin-ajax.php, the same as any other crawler. What the file does not state is a choice the company made about AI crawlers in particular, or how it wants its content used once it has been fetched. Possible and not observed: a crawler that does not follow the standard ignores the file whatever it says. Two category answers on 2026-09-04 cited a distributor's price list page, and the report records that as an observation only: nothing in the run shows that robots.txt had anything to do with the choice.
 
-**What to change.** Keep the User-agent: * group, because it is the rule for every crawler that has no group of its own, AI crawlers included. Add a named group for each AI crawler the company wants to allow or refuse by name under decision D2. A named group is how the company states a policy for one crawler that is more specific than the wildcard group, and a named AI crawler is what robotsTxtAiRules looks for. A crawler that finds its own group obeys that group and ignores the wildcard one, so the wildcard rules do not carry over to it. Each named group therefore repeats the path rules the company still wants for that crawler, here Disallow: /wp-admin/ and Allow: /wp-admin/admin-ajax.php, and a named group written without them leaves /wp-admin/ open to that crawler. Then add one Content-Signal line that states search yes, ai-input yes, ai-train no or whichever preference the company holds under D2. That line says how the company wants its content used once it has been fetched. The path rules are a separate matter: they say only what a crawler that follows the standard may fetch. Neither one is access control. Both are preferences a crawler follows or ignores, and the file says so in a comment next to the Content-Signal line. The company decides the preference, the report only records what the file says today.
+**What to change.** Keep the User-agent: * group, because it is the rule for every crawler that has no group of its own, AI crawlers included. Add a named group for each AI crawler the company wants to allow or refuse by name under decision D2. A named group is how the company states a policy for one crawler that is more specific than the wildcard group, and a named AI crawler is what robotsTxtAiRules looks for. A crawler that finds its own group obeys that group and ignores the wildcard one, so the wildcard rules do not carry over to it. Each named group therefore repeats the path rules the company still wants for that crawler, here Disallow: /wp-admin/ and Allow: /wp-admin/admin-ajax.php, and a named group written without them leaves /wp-admin/ open to that crawler. Then add one Content-Signal line that states search yes, ai-input yes, ai-train no, or whichever preference the company holds under D2. That line says how the company wants its content used once it has been fetched. The path rules are a separate matter: they say only what a crawler that follows the standard may fetch. Neither one is access control. Both are preferences a crawler follows or ignores, and the file says so in a comment next to the Content-Signal line. The company decides the preference, the report only records what the file says today.
 
 **Who does it and estimated effort.** The company decides, the edge worker serves the file. About half an hour once the preference is decided.
 
@@ -6550,7 +6559,7 @@ Work beyond these limits is agreed in writing before it starts and quoted at the
 
 ### What the test leaves out
 - What active security testing leaves out, including denial of service, social engineering, changes to production data and use of credentials found during the test. Whether the server states a rate limit is recorded as an observation without load.
-- The safeguards of the AI model and agent platform that use the server, MCP client programs, other MCP servers, a third-party identity provider beyond a routine sign-in, and review of source code.
+- The safeguards of the AI model and agent platform that use the server, MCP client programs, other MCP servers, review of source code and a third-party identity provider beyond a routine sign-in.
 - How a model or client program behaves, a certificate and a statement of compliance. The content flow checks show where text travels, and the framework map and observation table do not state that a framework or the specification is met.
 
 [Ask about an MCP security test](mailto:info@turva.dev?subject=MCP%20server%20security%20test&body=MCP%20server%20address%3A%20%0ANumber%20of%20tools%3A%20%0AWhat%20the%20test%20should%20answer%3A%20%0A)
@@ -7886,7 +7895,7 @@ An ETag or a Last-Modified date supports comparison and revalidation. A strong v
 
 A Link header can point a client straight at a site's machine-readable resources, such as an API catalog or a markdown version of the page. The client then finds them without crawling.
 
-A Vary header that includes Accept tells caches that the site can return different formats for the same URL. A cache that honors Vary: Accept does not reuse a markdown response for a client that asked for HTML, or the other way round. The server can still negotiate without it.
+A Vary header that includes Accept tells caches that the site can return different formats for the same URL. A cache that honors Vary: Accept does not reuse a markdown response for a client that asked for HTML, or the other way around. The server can still negotiate without it.
 
 Where a shared cache stores the response, a missing Vary: Accept can let it serve the wrong format to the next client, so check Cache-Control alongside it. A Cache-Control immutable directive set on the wrong response can also keep a client from seeing an update until the stored response goes stale.
 
@@ -8128,7 +8137,7 @@ The /.well-known directory is a standard place at the root of a site where clien
 
 **What files do agents look for under /.well-known?**
 
-An API catalog defined by RFC 9727, an MCP server card, OAuth metadata, payment and agent-payment manifests where a service supports them, and a security contact. Payment discovery is mixed: x402 appears in an individual IETF Internet-Draft, while MPP and AP2 v0.2 define no well-known path. The MCP card is the one whose home is still moving: the isitagentready.com scanner asks for /.well-known/mcp/server-card.json, while the Server Card extension specification recommends the MCP endpoint URL plus /server-card.
+An API catalog defined by RFC 9727, an MCP server card, OAuth metadata, a security contact and payment and agent-payment manifests where a service supports them. Payment discovery is mixed: x402 appears in an individual IETF Internet-Draft, while MPP and AP2 v0.2 define no well-known path. The MCP card is the one whose home is still moving: the isitagentready.com scanner asks for /.well-known/mcp/server-card.json, while the Server Card extension specification recommends the MCP endpoint URL plus /server-card.
 
 **Why do clients use the well-known directory instead of crawling pages?**
 
@@ -8676,7 +8685,7 @@ Publish the surfaces agents read, then measure the result. That means llms.txt, 
 
 **How does the engagement work?**
 
-Async only. No calls, no calendar links, no discovery meetings. First reply within one business day by email or Signal. Fixed scope per engagement, written before payment, and an open-source reference implementation you can read before deciding.
+Async only. No calls, no calendar links, no discovery meetings. First reply within one business day by email or Signal. Fixed scope per engagement, written before payment. The reference implementation is open source, so you can read it before deciding.
 
 ## Sources
 
@@ -9648,7 +9657,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.297.0",
+    "version": "3.298.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9767,7 +9776,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/api/acp/checkout_sessions/{session_id}": { "get": { "summary": "Retrieve an ACP checkout session", "operationId": "acpGetCheckoutSession", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "session", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "GET only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/complete": { "post": { "summary": "Complete an ACP checkout session", "operationId": "acpCompleteCheckoutSession", "description": "Scope is agreed in writing before payment; no API completes it. The response is 422 intervention_required, never 200.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "422": { "description": "intervention_required: human confirmation in writing is required before this session can complete", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/cancel": { "post": { "summary": "Cancel an ACP checkout session", "operationId": "acpCancelCheckoutSession", "description": "Cancels the session in this response only. Sessions are stateless and nothing is stored, so a later GET on the same id returns a session in not_ready_for_payment rather than this one.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "canceled", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/llms-txt-validator": { "get": { "summary": "llms.txt validator, JSON form", "operationId": "validateLlmsTxt", "description": "Send Accept: application/json to get the report as JSON. Without that header the same address answers the HTML page. With Accept: text/markdown it answers the Markdown version of that page instead, which carries no report. The validator always reads /llms.txt at the root of the host, and a path other than / or /llms.txt in the address is reported and not used.", "parameters": [{ "name": "url", "in": "query", "required": true, "description": "A public domain such as example.com.", "schema": { "type": "string" } }], "responses": { "200": { "description": "The report: target, summary and checks", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "No address, an address that is not a public domain, or a file that could not be fetched. The body is { error }, or { error, docs } when url is missing", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Rate limited. The site-wide limiter answers in plain text. The validator also has its own limits, about 10 validations per minute per IP address (the /64 prefix for IPv6) and about 30 per minute per checked site, each counted separately at every Cloudflare location, and answers a JSON request with { error }. Retry-After is 60 seconds", "content": { "text/plain": { "schema": { "type": "string" } }, "application/json": { "schema": { "type": "object" } } } }, "503": { "description": "The validator's rate limiter is unavailable, so nothing was fetched; a JSON request gets { error }", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/llms-txt-validator": { "get": { "summary": "llms.txt validator, JSON form", "operationId": "validateLlmsTxt", "description": "Send Accept: application/json to get the report as JSON. Without that header the same address answers the HTML page. With Accept: text/markdown it answers the Markdown version of that page instead, which carries no report. The validator always reads /llms.txt at the root of the host, and a path other than / or /llms.txt in the address is reported and not used.", "parameters": [{ "name": "url", "in": "query", "required": true, "description": "A public domain such as example.com.", "schema": { "type": "string" } }], "responses": { "200": { "description": "The report: target, summary and checks", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "No address, an address that is not a public domain or a file that could not be fetched. The body is { error }, or { error, docs } when url is missing", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Rate limited. The site-wide limiter answers in plain text. The validator also has its own limits, about 10 validations per minute per IP address (the /64 prefix for IPv6) and about 30 per minute per checked site, each counted separately at every Cloudflare location, and answers a JSON request with { error }. Retry-After is 60 seconds", "content": { "text/plain": { "schema": { "type": "string" } }, "application/json": { "schema": { "type": "object" } } } }, "503": { "description": "The validator's rate limiter is unavailable, so nothing was fetched; a JSON request gets { error }", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/markdown-parity-check": { "post": { "summary": "Compare the main content of a turva.dev page with its Markdown version", "operationId": "checkMarkdownParity", "description": "Checks the published pages of turva.dev only. A well-formed address outside turva.dev's published pages answers 403. An address with credentials or the address of a Markdown page answers 400. Localhost, an IP literal or a Markdown address on another site answers 422. The response is the report in the JSON format of the markdown-parity-check package, and summary.exitCode carries 0, 1 or 2.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string", "description": "Full https address of a published turva.dev page" }, "markdownUrl": { "type": "string", "description": "Optional separate Markdown address on the same site" }, "selector": { "type": "string", "description": "Optional CSS selector for the HTML content" }, "strict": { "type": "boolean", "description": "Count warnings as failures" }, "frontMatter": { "type": "string", "enum": ["keep", "strip"], "description": "Keep or strip front matter at the top of the Markdown" } } } } } }, "responses": { "200": { "description": "A pass or a fail report", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "Malformed request or invalid field", "content": { "application/json": { "schema": { "type": "object" } } } }, "403": { "description": "This version does not check that address", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "Request body larger than 8192 bytes", "content": { "application/json": { "schema": { "type": "object" } } } }, "415": { "description": "Send application/json. The answer is a JSON report when the request sends Accept: application/json, and the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "422": { "description": "The address was refused or the comparison could not finish", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Too many checks; Retry-After says when to retry. The check's own limiter answers with a JSON report when the request sends Accept: application/json or a JSON body, and with the HTML page otherwise; the site-wide limiter answers with plain text", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "500": { "description": "An unhandled error. The check's own 500 is a JSON report when the request sends Accept: application/json or a JSON body, and the HTML page otherwise. The site-wide handler answers with plain text.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "503": { "description": "Busy or unavailable; Retry-After says when to retry. A JSON report when the request sends Accept: application/json or a JSON body, the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } } } } },
     "/api/acp": { "get": { "summary": "ACP base: lists the checkout session routes and points at the discovery manifest", "operationId": "getAcpIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/v1/tasks/{id}": { "get": { "summary": "A2A task lookup", "operationId": "getA2aTask", "description": "message:send answers at once with a message and never creates a task, so every task id is unknown and this answers the A2A error -32001 task not found.", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "404": { "description": "task not found (-32001)", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -9781,7 +9790,7 @@ const AGENT_JSON = JSON.stringify({
   "name_for_human": "turva.dev",
   "name_for_model": "turva_dev",
   "description_for_human": "Agent-readiness audits and advisory for product teams.",
-  "description_for_model": "turva.dev provides agent-readiness audits and advisory for product teams. An independent scanner measures the site or API, a written report names the prioritized fixes, and the follow-up checks each implemented fix with the relevant scanner or a direct test. Async-only engagement. Pricing (EUR, VAT not included): Audit €4,300 (fixed, within two weeks of the agreed written kickoff), Advisory €3,000/month (three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged), Implementation €1,500/day (scoped per task). The audit covers up to two targets named in the written scope, at one fixed price. Pages support Accept: text/markdown.",
+  "description_for_model": "turva.dev provides agent-readiness audits and advisory for product teams. An independent scanner measures the site or API and a written report names the prioritized fixes. The follow-up checks each implemented fix with the relevant scanner or a direct test. Async-only engagement. Pricing (EUR, VAT not included): Audit €4,300 (fixed, within two weeks of the agreed written kickoff), Advisory €3,000/month (three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged), Implementation €1,500/day (scoped per task). The audit covers up to two targets named in the written scope, at one fixed price. Pages support Accept: text/markdown.",
   "contact_email": "info@turva.dev",
   "legal_info_url": "https://turva.dev/legal",
   "logo_url": "https://turva.dev/logo.png",
@@ -9791,7 +9800,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4fNO01CNrXMPYPfEHp9LgkCRMRlJxpb3fG9I5wSIbvyqbaoat8adqq2AXAgkuQIF6A4MsnYlNlQwzo49EFoOCw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"C__71F_x3nHI9nW-NMIr71ZqGIIQ15R6sIyYFuKxymZSp0_ZlTBsWPcSWNSuZV4qpPVJ2oEdgqPmpZvKbDxMDA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Tf29OeIOkSWzkBsu4KbTMn2FnFRUsBFZ9d7unaCNj7yJpFCg4uu55ZHa2RDXjlPwjabjKDEFLl_fS4wsF5cVDQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"fQk5T9A_qpNjD97Vne7P_zEo8tOyw4E8vxJM2iKoXT-EEnS5mxvKJThTn_fyqSQ9_HmYfRnZdIha9nPvMKgkAw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Tf29OeIOkSWzkBsu4KbTMn2FnFRUsBFZ9d7unaCNj7yJpFCg4uu55ZHa2RDXjlPwjabjKDEFLl_fS4wsF5cVDQ\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9815,7 +9824,7 @@ const MCP_SERVER_CARD = JSON.stringify({
     "name": "turva-mcp",
     "title": "turva.dev",
     "version": "1.15.33",
-    "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
+    "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
     "type": "streamable-http",
@@ -9834,11 +9843,11 @@ const MCP_SERVER_CARD = JSON.stringify({
     "tools": { "listChanged": false }
   },
   "tools": [
-    { "name": "get_services", "description": "Service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design), the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, the engagement model, the contract terms, the sample report, and pricing." },
-    { "name": "get_agent_readiness", "description": "turva.dev's own agent-readiness score from an independent public scanner (isitagentready.com), with category sub-scores, measurement date, and a link to the scanner start page." },
+    { "name": "get_services", "description": "Service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design), the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, the engagement model, the contract terms, the sample report and pricing." },
+    { "name": "get_agent_readiness", "description": "turva.dev's own agent-readiness score from an independent public scanner (isitagentready.com), with category sub-scores, measurement date and a link to the scanner start page." },
     { "name": "get_security_evidence", "description": "Latest public web and email security scan results for turva.dev's own domain (Hardenize, Internet.nl site and mail), each with its scan date." },
     { "name": "get_principles", "description": "Engagement principles: async-only, least access, each fix checked with a scanner or a direct test, open and verifiable." },
-    { "name": "get_contact", "description": "Who runs turva.dev, its business details and legal page, the official contact channels, the first-reply time, what access an audit needs, and how personal data is handled." },
+    { "name": "get_contact", "description": "Who runs turva.dev, its business details and legal page, the official contact channels, the first-reply time, what access an audit needs and how personal data is handled." },
     { "name": "get_page_index", "description": "The pages of turva.dev by section, each with its title and a path, read from the site's index when called. Every path works in get_page." },
     { "name": "get_page", "description": "The markdown of one page on turva.dev, read from the site when called, by path. Call get_page_index to find the paths." }
   ],
@@ -9970,7 +9979,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.297.0",
+  "version": "3.298.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10017,7 +10026,7 @@ const A2A_AGENT_CARD = JSON.stringify({
     {
       "id": "services",
       "name": "Service catalog",
-      "description": "List the service offerings of turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design), the fixed €499 correction add-on sold only with the audit, and the active security testing add-on to the audit, which is quoted on request. Fixed prices in EUR for the audit, advisory and implementation.",
+      "description": "List the service offerings of turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design), the active security testing add-on to the audit, which is quoted on request, and the fixed €499 correction add-on sold only with the audit it follows. Fixed prices in EUR for the audit, advisory and implementation.",
       "tags": [
         "services",
         "pricing",
@@ -10426,7 +10435,7 @@ Use this skill to learn which services turva.dev offers, and which of them carry
 - **Agent operations.** On request. The data an agent acts on, and the decision envelope of permissions and thresholds that bounds what it is allowed to do. This covers the controls around an agent, not building the agent itself or certifying that it is safe.
 - **MCP server design.** On request. Read-only discovery tools over Streamable HTTP, plus building the server. Authentication and an audit trail are added where the data and misuse risks call for them. Submission to one agreed MCP registry is included. Writes are scoped separately.
 
-One implementation add-on is sold only with the audit it follows, bought together with the audit or its report, or after the report and before implementation starts, and it cannot be bought on its own. The correction add-on, €499 fixed, is exactly the fixes the audit report lists and requires the audit. It requires that the necessary access is arranged in advance. If that access cannot be arranged, the add-on is not sold and the report still carries the correction instructions.
+The correction add-on, €499 fixed, is sold only with the audit it follows: bought together with the audit or its report, or after the report and before implementation starts. It cannot be bought on its own, and it covers exactly the fixes the audit report lists. It requires that the necessary access is arranged in advance. If that access cannot be arranged, the add-on is not sold and the report still carries the correction instructions.
 
 Active security testing is an add-on to an audit, priced by quote per written scope, and it starts only after a signed written authorization and a check that the client controls every target. The testing runs with GLM 5.3 through Melious AI GmbH, and web test traffic goes through Burp Suite Professional.
 
@@ -10560,7 +10569,7 @@ const WEBMCP_SCRIPT = `<script>
  {
  name: 'get_services',
  annotations: { readOnlyHint: true },
- description: 'Return the services offered by turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) as the full services page in markdown, together with fixed prices in EUR for the three priced services, the fixed €499 correction add-on sold only with the audit, and the active security testing add-on to the audit, which is quoted on request.',
+ description: 'Return the services offered by turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) as the full services page in markdown, together with fixed prices in EUR for the three priced services, the active security testing add-on to the audit, which is quoted on request, and the fixed €499 correction add-on sold only with the audit it follows.',
  inputSchema: { type: 'object', properties: {} },
  outputSchema: { type: 'object', properties: { markdown: { type: 'string' }, pricing: { type: 'object', properties: { currency: { type: 'string' }, vatIncluded: { type: 'boolean' }, audit: { type: 'object' }, advisory: { type: 'object', properties: { price: { type: 'number' }, unit: { type: 'string' }, minimumCommitmentMonths: { type: 'number' }, firstMonthOptOut: { type: 'string' } }, required: ['price', 'unit', 'minimumCommitmentMonths', 'firstMonthOptOut'] }, implementation: { type: 'object' } }, required: ['currency', 'vatIncluded', 'audit', 'advisory', 'implementation'] }, bundledImplementation: { type: 'array', items: { type: 'object' } }, quotedAddOns: { type: 'array', items: { type: 'object' } }, error: { type: 'string' }, status: { type: 'number' } }, required: ['pricing'] },
  execute: async function() {
@@ -10575,7 +10584,7 @@ const WEBMCP_SCRIPT = `<script>
  {
  name: 'get_company',
  annotations: { readOnlyHint: true },
- description: 'Return the registered business details for turva.dev: trading name, the operator who does the work, the Finnish Business ID, the country and city of registration, and the LinkedIn profile.',
+ description: 'Return the registered business details for turva.dev: trading name, the operator who does the work, the Finnish Business ID, the LinkedIn profile and the country and city of registration.',
  inputSchema: { type: 'object', properties: {} },
  outputSchema: { type: 'object', properties: { name: { type: 'string' }, operator: { type: 'string' }, businessId: { type: 'string' }, location: { type: 'string' }, linkedin: { type: 'string' } }, required: ['name', 'operator', 'businessId', 'location'] },
  execute: async function() {
@@ -10704,7 +10713,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-14";
+const SITEMAP_LASTMOD = "2026-12-15";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -11019,6 +11028,7 @@ const META_BY_PATH = {
     titleTag: "December: Microsoft's own CVEs tenfold, warnings threefold · turva.dev",
     description: "In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.",
     date: "2026-12-09",
+    modified: "2026-12-15",
     kind: "Research",
     image: "/og-microsofts-flagged-cves.jpg",
     imageAlt: "Microsoft's own December CVE count was ten times the old level and its warning list three times, a turva.dev research post on Microsoft's security updates.",
@@ -11053,7 +11063,7 @@ const META_BY_PATH = {
     title: "Why I built two Cloudflare agent features myself · turva.dev",
     description: "Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.",
     date: "2026-11-27",
-    modified: "2026-11-29",
+    modified: "2026-12-15",
     kind: "Build notes",
     image: "/og-why-i-built-two-cloudflare-agent-features-myself.jpg",
     imageAlt: "turva.dev blog card: Why I built two Cloudflare agent features myself. One Cloudflare switch removed the ETag from all 87 HTML pages.",
@@ -11357,7 +11367,7 @@ const META_BY_PATH = {
     description: "A dated implementation note separates discoverable payment declarations from settlement. The scanner checks changed, the settlement boundary did not.",
     date: "2026-07-20",
     kind: "Build notes",
-    modified: "2026-12-13",
+    modified: "2026-12-14",
     image: "/og-finishing-the-optional-commerce-checks.jpg",
     imageAlt: "turva.dev blog card: Taking the last two optional commerce checks, x402 and MPP, to green on isitagentready without faking settlement, and what the scanner actually probes."
   },
@@ -11489,7 +11499,7 @@ const META_BY_PATH = {
     title: "Agent access is now a setting · turva.dev",
     description: "A July product update illustrates how crawler access, discovery and payment controls can sit at the network edge, before the site's content is reached.",
     date: "2026-07-02",
-    modified: "2026-12-04",
+    modified: "2026-12-15",
     kind: "Protocol notes",
     image: "/og-agent-access-is-now-a-setting.jpg",
     imageAlt: "turva.dev blog card: Cloudflare moves crawler access, citation payment and x402 rails into CDN configuration."
