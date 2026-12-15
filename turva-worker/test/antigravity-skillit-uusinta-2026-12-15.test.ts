@@ -155,12 +155,28 @@ test("K7: the .svcnote link border uses alpha 0.38", async () => {
   assert.ok(!SRC.includes("rgba(255,255,255,0.25)"), "no 0.25 line tone is left in the source");
 });
 
-// K8 (R1/n3): the fold comment no longer says every section shows its deliverables before the fold.
-test("K8: the Tek-808 fold comment says where the deliverables sit", () => {
+// K8 (R1/n3): the fold comment no longer says every section shows its deliverables before the fold, and the three
+// cases it names hold on the rendered /services page: deliverables before the first subsection stay visible, the MCP
+// server security test keeps its labelled lists outside the folds, and a deliverables list inside another section's
+// subsection folds with it.
+test("K8: the Tek-808 fold comment says where the deliverables sit, and /services renders it so", async () => {
   const at = SRC.indexOf("function mdFoldSec(");
   const comment = SRC.slice(SRC.lastIndexOf("\n\n", at), at);
   assert.ok(!comment.includes("the description and the deliverables first"), "the old claim is gone");
-  assert.ok(/deliverables[^]*fold/.test(comment), "the comment names the sections whose deliverables fold");
+  assert.ok(comment.includes("The MCP server security test section keeps its labelled lists"), "the comment names the section that keeps them outside");
+  const h = await html("/services");
+  const folded = (sid: string, label: string) => {
+    const s = h.split('<section class="sec" id="' + sid + '"')[1]!.split("</section>")[0]!;
+    const k = s.indexOf('<h3 class="lbl">' + label + "</h3>");
+    assert.ok(k >= 0, sid + " has the list " + label);
+    const before = s.slice(0, k);
+    return before.split("<details").length > before.split("</details>").length;
+  };
+  assert.equal(folded("audit", "What the audit delivers"), false, "deliverables before the first subsection stay visible");
+  assert.equal(folded("audit", "What you receive"), true, "deliverables inside a subsection fold with it");
+  for (const label of ["What the test checks", "Standard test scope", "What the test delivers", "What the test leaves out"]) {
+    assert.equal(folded("mcp-server-security-test", label), false, "the MCP server security test keeps " + label + " outside the folds");
+  }
 });
 
 // P1 (R5/n1, Tek-1011): the audit page's coverage sentence names the page limit the written scope can set, on the page

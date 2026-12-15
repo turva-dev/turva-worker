@@ -13003,8 +13003,8 @@ function mdOpenSec(path: string, heading: string, id?: string, extra?: string, l
 // Tek-808: a service section whose "### " subsections fold. Every subsection that markdownToHtml
 // renders as an h3 with an id becomes a <details> whose <summary> is that same h3, so the page
 // shows the price and the description first and the delivery terms on request. A section whose deliverables come
-// before its first subsection shows them too, and a section that keeps them in a subsection folds them with the
-// delivery terms (Tek-1011 K8).
+// before its first subsection shows them too. The MCP server security test section keeps its labelled lists, its
+// deliverables among them, outside the folds (lblOutside below), and every other section that keeps its deliverables in a subsection folds them with the delivery terms (Tek-1011 K8).
 // The words, the heading ids and the Markdown twin stay as they are: a link to a subsection lands
 // on its heading, which is visible while the fold is closed, and the page adds no text the twin
 // does not carry. A closing links-only paragraph, the section's contact link, stays outside the
