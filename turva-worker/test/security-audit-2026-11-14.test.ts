@@ -27,17 +27,25 @@ function parityPost(selector: string) {
 const REFUSAL = /more than 1 general-sibling combinator \(~\)/;
 const rep = (s: string, n: number) => new Array(n).fill(s).join("");
 const chain = (ops: number) => "*" + rep(" ~ *", ops);
+// A refused selector is answered before either page is fetched, and css-select runs only on the two fetched pages,
+// so it never sees the selector. The report shows this in its sources: a fetched page carries its status and its
+// byte count there. These tests read that instead of a limit in milliseconds, which failed on a loaded CI runner.
+const UNFETCHED = { html: { kind: "url", bytes: 0 }, markdown: { kind: "url", bytes: 0 } };
 
-test("the parity check answers a chain of 24 sibling combinators with 422 in under 100 ms, before css-select runs it", async () => {
-  const started = performance.now();
+test("the parity check answers a chain of 24 sibling combinators with 422 before either page is fetched, so css-select never runs it", async () => {
   const res = await parityPost(chain(24));
-  const ms = performance.now() - started;
   assert.equal(res.status, 422);
   const report = JSON.parse(await res.text());
   assert.equal(report.summary.result, "error");
   assert.match(report.summary.error, REFUSAL);
   assert.equal(report.summary.errorValue, chain(24));
-  assert.ok(ms < 100, "took " + ms.toFixed(0) + " ms");
+  assert.deepEqual(report.sources, UNFETCHED);
+  // The control: a selector that runs leaves both fetched pages in sources.
+  const ran = JSON.parse(await (await parityPost("main")).text());
+  assert.equal(ran.sources.html.status, 200);
+  assert.equal(ran.sources.markdown.status, 200);
+  assert.ok(ran.sources.html.bytes > 0 && ran.sources.markdown.bytes > 0);
+  assert.notDeepEqual(ran.sources, UNFETCHED);
 });
 
 test("the parity check refuses two sibling combinators, in every place a selector can hold them", async () => {
@@ -53,11 +61,11 @@ test("the parity check refuses two sibling combinators, in every place a selecto
     "*:has(~ * ~ *)",
   ];
   for (const sel of refused) {
-    const started = performance.now();
     const res = await parityPost(sel);
     assert.equal(res.status, 422, sel);
-    assert.match(JSON.parse(await res.text()).summary.error, REFUSAL, sel);
-    assert.ok(performance.now() - started < 100, sel);
+    const report = JSON.parse(await res.text());
+    assert.match(report.summary.error, REFUSAL, sel);
+    assert.deepEqual(report.sources, UNFETCHED, sel);
   }
 });
 
@@ -94,7 +102,7 @@ test("the parity check limit is one sibling combinator, and ordinary selectors a
 const HAS_REFUSAL = /^The CSS selector uses the :has\(\) pseudo-class, which this hosted version does not run\.$/;
 const B1 = String.fromCharCode(92);
 
-test("the parity check refuses every selector that holds :has(, in any case, escape or position, fast and in its own sentence", async () => {
+test("the parity check refuses every selector that holds :has(, in any case, escape or position, before any fetch and in its own sentence", async () => {
   const refused = [
     ":has(+ .zz)",
     "main:has(h1)",
@@ -117,13 +125,12 @@ test("the parity check refuses every selector that holds :has(, in any case, esc
     ':contains(":has(")',
   ];
   for (const sel of refused) {
-    const started = performance.now();
     const res = await parityPost(sel);
     assert.equal(res.status, 422, sel);
     const report = JSON.parse(await res.text());
     assert.match(report.summary.error, HAS_REFUSAL, sel);
     assert.equal(report.summary.errorValue, sel);
-    assert.ok(performance.now() - started < 100, sel);
+    assert.deepEqual(report.sources, UNFETCHED, sel);
   }
 });
 
@@ -132,7 +139,7 @@ test("the parity check refuses every selector that holds :has(, in any case, esc
 const NEST_REFUSAL = /^The CSS selector puts a functional pseudo-class inside the argument of another one, which this hosted version does not run\.$/;
 const nest = (inner: string, depth: number, wrap: string) => (wrap + "(").repeat(depth) + inner + ")".repeat(depth);
 
-test("the parity check refuses a functional pseudo-class inside the argument of another one, fast and in its own sentence", async () => {
+test("the parity check refuses a functional pseudo-class inside the argument of another one, before any fetch and in its own sentence", async () => {
   const refused = [
     ":nth-child(n of :nth-child(n of :nth-child(n of *)))",
     ":nth-child(n of :nth-child(n of :nth-child(n of :nth-child(n of *))))",
@@ -152,14 +159,13 @@ test("the parity check refuses a functional pseudo-class inside the argument of 
     ":not(:is(\\)))",
   ];
   for (const sel of refused) {
-    const started = performance.now();
     const res = await parityPost(sel);
     assert.equal(res.status, 422, sel);
     const report = JSON.parse(await res.text());
     // An nth pseudo-class is refused before the nesting depth is counted, so a chain that holds one gets that sentence.
     assert.match(report.summary.error, /:nth-/.test(sel) ? NTH_REFUSAL : NEST_REFUSAL, sel);
     assert.equal(report.summary.errorValue, sel);
-    assert.ok(performance.now() - started < 100, sel);
+    assert.deepEqual(report.sources, UNFETCHED, sel);
   }
 });
 
@@ -177,7 +183,7 @@ test("pseudo-classes at depth one, side by side, are not refused for nesting, an
 
 const NTH_REFUSAL = /^The CSS selector uses an :nth-child\(\), :nth-last-child\(\), :nth-of-type\(\) or :nth-last-of-type\(\) pseudo-class, which this hosted version does not run\.$/;
 
-test("the parity check refuses every :nth-child() style pseudo-class, in any case, escape or position, fast and in its own sentence", async () => {
+test("the parity check refuses every :nth-child() style pseudo-class, in any case, escape or position, before any fetch and in its own sentence", async () => {
   const refused = [
     ":nth-child(2)",
     "li:nth-child(2n+1)",
@@ -194,13 +200,12 @@ test("the parity check refuses every :nth-child() style pseudo-class, in any cas
     "div *:not(.zz) [class]:nth-child(2)+.zz:nth-child(2)+*:not(.zz):is(*) ~ *:not(.zz) *:not(.zz):is(*, li)",
   ];
   for (const sel of refused) {
-    const started = performance.now();
     const res = await parityPost(sel);
     assert.equal(res.status, 422, sel);
     const report = JSON.parse(await res.text());
     assert.match(report.summary.error, /^The CSS selector (uses an :nth-child|puts a functional pseudo-class)/, sel);
     assert.equal(report.summary.errorValue, sel);
-    assert.ok(performance.now() - started < 100, sel);
+    assert.deepEqual(report.sources, UNFETCHED, sel);
   }
   assert.match(JSON.parse(await (await parityPost("li:nth-child(2)")).text()).summary.error, NTH_REFUSAL);
   // First, last and only child, text matching and an nth name inside text that is no pseudo-class are not refused for it.
