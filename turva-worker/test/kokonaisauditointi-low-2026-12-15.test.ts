@@ -193,3 +193,69 @@ test("M2: the x402 manifest, the advisory 402 challenge and openapi name the ser
   assert.ok(acp.includes('name: "Ongoing advisory"'));
   assert.doesNotMatch(acp, /(Continuous|Monthly) advisory/i);
 });
+
+// ---------------------------------------------------------------- Erik's decisions of 2026-12-15 (site 3.303.0)
+
+test("M5: ai.txt, the api-catalog and the /api/v1 index name poppy.json and the site search, and the Link headers carry poppy", async () => {
+  const ai = await (await call("/.well-known/ai.txt")).text();
+  assert.match(ai, /^Poppy: https:\/\/turva\.dev\/\.well-known\/poppy\.json$/m);
+  assert.match(ai, /^Search: https:\/\/turva\.dev\/\.well-known\/search\?q=agent-readiness$/m);
+  const catalog = JSON.parse(await (await call("/.well-known/api-catalog")).text());
+  const hrefs = Object.values(catalog.linkset[0]).flatMap((v) => (Array.isArray(v) ? (v as { href?: string }[]).map((l) => l.href) : []));
+  assert.ok(hrefs.includes("https://turva.dev/.well-known/poppy.json"));
+  assert.ok(hrefs.includes("https://turva.dev/.well-known/search?q=agent-readiness"));
+  const index = JSON.parse(await (await call("/api/v1")).text());
+  assert.equal(index.endpoints.poppy, "https://turva.dev/.well-known/poppy.json");
+  assert.equal(index.endpoints.search, "https://turva.dev/.well-known/search?q=agent-readiness");
+  // Every address the three files now name answers (the search one with its query, so with 200).
+  for (const u of ["/.well-known/poppy.json", "/.well-known/search?q=agent-readiness"]) assert.equal((await call(u)).status, 200, u);
+  const link = (await call("/openapi.json")).headers.get("link") || "";
+  assert.ok(link.includes('</.well-known/poppy.json>; rel="poppy"; type="application/json"'), link);
+  // The signed surfaces and the signature key directory are left out on purpose (Tek-910 point 4).
+  for (const text of [ai, JSON.stringify(catalog), JSON.stringify(index), link]) assert.ok(!text.includes("http-message-signatures-directory"));
+  const llms = await (await call("/llms.txt")).text();
+  assert.ok(!llms.includes("poppy.json"));
+});
+
+test("L11: security.txt prefers English and Finnish and keeps its other lines", async () => {
+  const text = await (await call("/.well-known/security.txt")).text();
+  assert.match(text, /^Preferred-Languages: en, fi$/m);
+  assert.match(text, /^Contact: mailto:/m);
+  assert.match(text, /^Expires: 2027-05-28T00:00:00\.000Z$/m);
+  assert.match(text, /^Encryption: https:\/\/turva\.dev\/pgp-key\.asc$/m);
+  assert.doesNotMatch(text, /pgp-key-v6/);
+});
+
+test("L15 part 1: an Accept tie of JSON and Markdown on the validator with a url parameter answers JSON, and without one still answers Markdown", async () => {
+  const tie = { accept: "application/json, text/markdown" };
+  const withUrl = await call("/llms-txt-validator?url=localhost", { headers: tie });
+  assert.match(withUrl.headers.get("content-type") || "", /^application\/json/);
+  assert.equal(withUrl.headers.get("access-control-allow-origin"), "*");
+  assert.equal(typeof JSON.parse(await withUrl.text()), "object");
+  const reversed = await call("/llms-txt-validator?url=localhost", { headers: { accept: "text/markdown, application/json" } });
+  assert.match(reversed.headers.get("content-type") || "", /^application\/json/);
+  // A higher q-value for Markdown still wins, and a request without the parameter keeps its answer.
+  const md = await call("/llms-txt-validator?url=localhost", { headers: { accept: "application/json;q=0.5, text/markdown" } });
+  assert.match(md.headers.get("content-type") || "", /^text\/markdown/);
+  const bare = await call("/llms-txt-validator", { headers: tie });
+  assert.match(bare.headers.get("content-type") || "", /^text\/markdown/);
+  const empty = await call("/llms-txt-validator?url=", { headers: tie });
+  assert.match(empty.headers.get("content-type") || "", /^text\/markdown/);
+  // The home page breaks the same tie the same way.
+  const home = await call("/", { headers: tie });
+  assert.match(home.headers.get("content-type") || "", /^application\/json/);
+});
+
+test("L15 part 3b: a rejected link target leaves its label escaped once, and no markup gets through", () => {
+  assert.equal(renderInline("[<a&b>](ftp://x)"), "&lt;a&amp;b&gt;");
+  assert.equal(renderInline("[a &amp; b](ftp://x)"), "a &amp;amp; b");
+  assert.equal(renderInline("[a & b](ftp://x)"), "a &amp; b");
+  const script = renderInline("[<script>alert(1)</script>](javascript:x)");
+  assert.equal(script, "&lt;script&gt;alert(1)&lt;/script&gt;");
+  assert.ok(!/<script/i.test(script));
+  const attr = renderInline('["onmouseover="x](ftp://x)');
+  assert.ok(!attr.includes('"'), attr);
+  assert.ok(!/<[a-z]/i.test(renderInline("[<img src=x onerror=alert(1)>](//evil.example)")));
+  // Controls: an accepted link keeps its label and href as before.
+  assert.equal(renderInline("[a & b](https://turva.dev/x?a=1&b=2)"), '<a href="https://turva.dev/x?a=1&amp;b=2">a &amp; b</a>');
+});

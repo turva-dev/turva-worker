@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.303.0 - Decisions of 2026-12-15 on the outside audit: /.well-known/poppy.json and the Site search URL join ai.txt, the api-catalog and the /api/v1 index, poppy.json joins the Link headers as rel poppy, security.txt prefers English and Finnish, an Accept tie of application/json and text/markdown on /llms-txt-validator with a url parameter answers JSON as it does on the home page and a brief, and a rejected link label is escaped once.
 // turva.dev worker v3.302.0 - Remaining low findings of the whole-codebase outside audit of 2026-12-15: the ghost buttons of guide and blog pages are no longer underlined at rest and the two buttons of a blog post's next step have a gap on a phone, print hides the page foot, forms, copy buttons and blog filter and gives borders a visible colour, the A2A send and ACP cancel and complete routes advertise POST with and without a trailing slash, the WebMCP search_content result carries a path that get_page accepts and reads the link target up to its first closing parenthesis (CSP hash moved), a link label that holds an angle-bracket autolink no longer produces a nested link, the 404 markdown answer carries the CORS grant of the other markdown answers, the validator JSON-LD describes its current checks, the services skill states the advisory response time, and a dated scanner label in the code host post.
 // turva.dev worker v3.301.0 - Fixes from the whole-codebase outside audit of 2026-12-15: the hosted parity check refuses the css-what parent combinator (<) and column combinator (||) anywhere in a selector, and the :selected and :checked pseudo-classes that css-select expands into :has(), before any page is fetched, and a followed redirect Location is cleaned of invisible characters before it is masked, so a zero-width character between two slashes no longer shows a password in the validator report.
 // turva.dev worker v3.300.0 - Follow-up of the outside check of the 3.299.0 fixes: the validator result writes 1 byte and 1 link that is not a valid http or https URL in the singular, as the parity result already does, and the home page mail link and report card link underlines take the line-38 and accent-line-45 tones, 3,56:1 and 3,40:1 on their backgrounds.
@@ -9227,13 +9228,15 @@ X402: https://turva.dev/x402
 X402-Manifest: https://turva.dev/.well-known/x402
 Mpp: https://turva.dev/.well-known/mpp
 Ucp: https://turva.dev/.well-known/ucp
+Poppy: https://turva.dev/.well-known/poppy.json
+Search: https://turva.dev/.well-known/search?q=agent-readiness
 Openapi: https://turva.dev/openapi.json
 `;
 
 const SECURITY_TXT = `Contact: mailto:info@turva.dev
 Expires: 2027-05-28T00:00:00.000Z
 Encryption: https://turva.dev/pgp-key.asc
-Preferred-Languages: en
+Preferred-Languages: en, fi
 Canonical: https://turva.dev/.well-known/security.txt
 Canonical: https://turva.dev/security.txt
 Policy: https://turva.dev/legal#reporting-a-vulnerability
@@ -9635,6 +9638,7 @@ const API_CATALOG = JSON.stringify({
       { "href": "https://turva.dev/llms.txt", "type": "text/plain" },
       { "href": "https://turva.dev/llms-full.txt", "type": "text/plain" },
       { "href": "https://turva.dev/auth.md", "type": "text/markdown", "title": "Agent registration" },
+      { "href": "https://turva.dev/.well-known/search?q=agent-readiness", "type": "text/markdown", "title": "Site search (keyword search over the pages, answered in Markdown)" },
       { "href": "https://turva.dev/", "type": "text/html" }
     ],
     "service-meta": [
@@ -9651,6 +9655,7 @@ const API_CATALOG = JSON.stringify({
       { "href": "https://turva.dev/.well-known/x402", "type": "application/json", "title": "x402 manifest" },
       { "href": "https://turva.dev/.well-known/mpp", "type": "application/json", "title": "MPP discovery" },
       { "href": "https://turva.dev/.well-known/ucp", "type": "application/json", "title": "UCP profile" },
+      { "href": "https://turva.dev/.well-known/poppy.json", "type": "application/json", "title": "Poppy discovery document (Personal Agent Protocol 0.1, website only)" },
       { "href": "https://turva.dev/.well-known/jwks.json", "type": "application/json", "title": "Signing keys (JWKS)" },
       { "href": "https://turva.dev/.well-known/signatures.json", "type": "application/json", "title": "Manifest signatures" }
     ],
@@ -9663,7 +9668,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.302.0",
+    "version": "3.303.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9985,7 +9990,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.302.0",
+  "version": "3.303.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11885,6 +11890,7 @@ function appendAgentLinks(headers: Headers) {
   headers.append("Link", '</.well-known/x402>; rel="x402"; type="application/json"');
   headers.append("Link", '</.well-known/mpp>; rel="mpp"; type="application/json"');
   headers.append("Link", '</.well-known/ucp>; rel="ucp"; type="application/json"');
+  headers.append("Link", '</.well-known/poppy.json>; rel="poppy"; type="application/json"');
   headers.append("Link", '</agent/auth/register>; rel="agent-auth-register"; type="application/json"');
   headers.append("Link", '<mailto:info@turva.dev?subject=Quote%20request>; rel="payment"; title="Request a quote"');
   headers.append("Link", '<https://social.turva.dev/@erik>; rel="me"');
@@ -12308,7 +12314,7 @@ function serveMtaStsPolicy() {
 }
 
 const HOME_JSON = JSON.stringify({ "name": "turva.dev", "url": "https://turva.dev/", "description": "Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.", "founder": "Erik Rekola", "location": { "city": "Tampere", "country": "FI" }, "businessId": "3600281-7", "email": "info@turva.dev", "signal": "https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK", "sameAs": ["https://www.wikidata.org/wiki/Q140276251", "https://www.linkedin.com/in/erikrekola/", "https://github.com/turva-dev", "https://tietopalvelu.ytj.fi/yritys/3600281-7"], "services": [{ "name": "Audit", "price": 4300, "currency": "EUR", "unit": "fixed", "duration": "2 weeks", "durationFrom": "agreed written kickoff", "vatIncluded": false }, { "name": "Advisory", "price": 3000, "currency": "EUR", "unit": "month", "minimumCommitment": "3 months", "firstMonthOptOut": "The retainer can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged.", "vatIncluded": false }, { "name": "Implementation", "price": 1500, "currency": "EUR", "unit": "day", "vatIncluded": false }, { "name": "MCP server security test", "pricing": "on request" }, { "name": "Agent operations", "pricing": "on request" }, { "name": "MCP server design", "pricing": "on request" }], "bundledImplementation": [{ "name": "Correction add-on", "price": 499, "currency": "EUR", "unit": "fixed", "vatIncluded": false, "requires": "audit", "scope": "Exactly the fixes the audit report lists.", "soldSeparately": false, "purchaseWindow": "Bought together with the audit or its report, or after the report and before implementation starts." }], "quotedAddOns": [{ "name": "Active security testing", "pricing": "on request", "requires": "audit", "scope": "Tests the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so, with GLM 5.3 and Burp Suite Professional for web traffic, and starts only after you sign a written authorization.", "soldSeparately": false, "url": "https://turva.dev/services#active-security-testing" }], "engagement": "Async only. No calls, no calendar links. First reply within one business day by email or Signal. LinkedIn has no set reply time. Fixed scope written before payment.", "useCases": ["Reading a product catalog and completing a checkout for a buyer", "Watching an API and acting when a threshold is crossed", "Guiding a field technician from the same data an expert would use", "Triaging incoming requests and resolving the routine ones", "Operating a remote system over an unreliable link", "Reconciling records across systems and flagging mismatches", "Making a time-critical decision locally when no human can respond in time"], "resources": { "guides": "https://turva.dev/guides", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "openapi": "https://turva.dev/openapi.json", "mcp": "https://mcp.turva.dev/mcp", "apiCatalog": "https://turva.dev/.well-known/api-catalog" }, "lastVerified": "2026-12-08" }, null, 2);
-const API_INDEX_JSON = JSON.stringify({ "service": "turva.dev", "version": "v1", "description": "Agent endpoint index for turva.dev. The machine-readable surfaces an AI agent can read and call.", "endpoints": { "a2aMessageSend": "https://turva.dev/v1/message:send", "agentCard": "https://turva.dev/.well-known/agent-card.json", "openapi": "https://turva.dev/openapi.json", "apiCatalog": "https://turva.dev/.well-known/api-catalog", "mcp": "https://mcp.turva.dev/mcp", "mcpServerCard": "https://turva.dev/.well-known/mcp/server-card.json", "aiPlugin": "https://turva.dev/.well-known/ai-plugin.json", "agentJson": "https://turva.dev/.well-known/agent.json", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "signatures": "https://turva.dev/.well-known/signatures.json", "jwks": "https://turva.dev/.well-known/jwks.json" }, "homepage": "https://turva.dev/", "contact": "info@turva.dev" }, null, 2);
+const API_INDEX_JSON = JSON.stringify({ "service": "turva.dev", "version": "v1", "description": "Agent endpoint index for turva.dev. The machine-readable surfaces an AI agent can read and call.", "endpoints": { "a2aMessageSend": "https://turva.dev/v1/message:send", "agentCard": "https://turva.dev/.well-known/agent-card.json", "openapi": "https://turva.dev/openapi.json", "apiCatalog": "https://turva.dev/.well-known/api-catalog", "mcp": "https://mcp.turva.dev/mcp", "mcpServerCard": "https://turva.dev/.well-known/mcp/server-card.json", "aiPlugin": "https://turva.dev/.well-known/ai-plugin.json", "agentJson": "https://turva.dev/.well-known/agent.json", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "signatures": "https://turva.dev/.well-known/signatures.json", "jwks": "https://turva.dev/.well-known/jwks.json", "poppy": "https://turva.dev/.well-known/poppy.json", "search": "https://turva.dev/.well-known/search?q=agent-readiness" }, "homepage": "https://turva.dev/", "contact": "info@turva.dev" }, null, 2);
 
 // RFC 9110 12.5.1: a q-value is a preference and q=0 is a refusal. Splitting on ";"
 // and keeping only the media type discarded both. "Accept: text/html, text/markdown;q=0.1"
@@ -12538,7 +12544,9 @@ function renderInline(text: string) {
     // brief add its own, so the link degrades to its label.
     const ok = !/["<>\s]/.test(h) && !h.includes(linkMark) && !label.includes(linkMark) && (low.startsWith("https://") || low.startsWith("http://") || low.startsWith("mailto:") || h.startsWith("#") || (h.startsWith("/") && mdSameOrigin(h)));
     const shown = stripBidi(label);
-    return ok ? `<a href="${stripBidi(href)}">${shown}</a>` : escapeHtml(shown);
+    // A rejected target degrades to its label. The label comes out of the escaped text, so it is returned as it is: a
+    // second escapeHtml turned "&amp;" into "&amp;amp;" and showed "&lt;a&amp;b&gt;" as literal entities (outside audit 2026-12-15, L15).
+    return ok ? `<a href="${stripBidi(href)}">${shown}</a>` : shown;
   });
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   // The three autolinkers below run only OUTSIDE anchors already built above. Before
@@ -20744,6 +20752,13 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
   if (wantsMarkdown(request, true) && pathname === "/") {
     return serveMarkdown(HOME_MARKDOWN, "https://turva.dev/");
+  }
+
+  // A tie of application/json and text/markdown on the validator with a url parameter is a JSON request, as it is on the
+  // home page above and on a brief: the validator is the one route that has both forms and a JSON answer to give. Without
+  // the parameter the page still follows wantsMarkdown below (outside audit 2026-12-15, L15).
+  if (pathname === "/llms-txt-validator" && (url.searchParams.get("url") || "").trim() !== "" && wantsJson(request)) {
+    return serveLlmsValidatorHtml(request, "https://turva.dev/llms-txt-validator", env);
   }
 
   if (wantsMarkdown(request, pathname === "/llms-txt-validator") && PAGE_MARKDOWN[pathname as keyof typeof PAGE_MARKDOWN]) {

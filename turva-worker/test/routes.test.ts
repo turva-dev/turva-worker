@@ -217,8 +217,8 @@ test("every path listed in the API index resolves", async () => {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ message: { role: "user", parts: [], messageId: "idx" } })
         }), env, {})
-      : await get(u.pathname);
-    assert.ok(r.status === 200 || r.status === 402, u.pathname + " -> " + r.status);
+      : await get(u.pathname + u.search);
+    assert.ok(r.status === 200 || r.status === 402, u.pathname + u.search + " -> " + r.status);
   }
 });
 
