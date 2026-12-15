@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.301.0 - Fixes from the whole-codebase outside audit of 2026-12-15: the hosted parity check refuses the css-what parent combinator (<) and column combinator (||) anywhere in a selector, and the :selected and :checked pseudo-classes that css-select expands into :has(), before any page is fetched, and a followed redirect Location is cleaned of invisible characters before it is masked, so a zero-width character between two slashes no longer shows a password in the validator report.
 // turva.dev worker v3.300.0 - Follow-up of the outside check of the 3.299.0 fixes: the validator result writes 1 byte and 1 link that is not a valid http or https URL in the singular, as the parity result already does, and the home page mail link and report card link underlines take the line-38 and accent-line-45 tones, 3,56:1 and 3,40:1 on their backgrounds.
 // turva.dev worker v3.299.0 - Fixes from the second run of the outside skill reviews: the validator result no longer promises a next step it does not give, the parity result writes one byte, one redirect and one block in the singular, /badge marks Tools in the navigation, an option changed after a cancelled parity submit frees the button, the blog filter runs again when the page returns from the back-forward cache, a field the server marked invalid takes the error border, the home page service note link takes the 0.38 line tone, a fold comment says where the deliverables sit, the audit page names the page limit the written scope can set, and the MCP server card moves to 1.15.34.
 // turva.dev worker v3.298.0 - Audit round 35 fixes: the agent access post says Cloudflare's research program will explore change signals, six sentences get back the comma whose removal changed their reading, the remaining serial commas leave the body, the MCP server card, the agent manifests, the A2A card, OpenAPI and WebMCP, the Cloudflare feature post links the documentation it cites, the CVE post records Microsoft's revised December document, the commerce post dates its 14 December correction, and the validator page and the services skill name the correction add-on.
@@ -9659,7 +9660,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.300.0",
+    "version": "3.301.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9981,7 +9982,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.300.0",
+  "version": "3.301.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -15573,7 +15574,8 @@ async function fetchLlmsTxt(host: string, path?: string, accept?: string, sign?:
       // marked address did not reach it. Bases one segment deep let ".." and "../x" clear the mark while the hidden
       // segments stayed (F1 of the seventh check, 2026-11-22).
       const inheritsBase = (() => { const u0 = new URL(url); let n = 0; const alt = u0.origin + u0.pathname.replace(/[^\/]+/g, () => "zz9q" + n++) + (u0.search ? "?zz9q" : ""); try { return new URL(locUrl, url).href !== new URL(locUrl, alt).href; } catch { return true; } })();
-      hidden = maskLocation(shown, url) !== maskLocation(parsedHref) || maskLocation(next.href, undefined, shown) !== maskLocation(next.href) || (hidden && inheritsBase);
+      const cleanedShown = cleanSiteText(shown);
+      hidden = maskLocation(cleanedShown, url) !== maskLocation(parsedHref) || maskLocation(next.href, undefined, cleanedShown) !== maskLocation(next.href) || (hidden && inheritsBase);
       if (!redirectedFrom) redirectedFrom = url;
       url = next.href;
       continue;
@@ -19275,15 +19277,20 @@ function parityNestDepth(selector: string): number {
 // text, and then css-select cannot run it either. css-what's parser reads the text once, and the walk visits each parsed
 // token once. Audit 2026-12-05 (W1, turva-worker/F4): the text counters above skipped every "~" after "[a=b='" and
 // after "/*[*/", and css-select ran four and more of them, 70 s for eight on /blog in Node.js 26.
-function parityParsedShape(selector: string): { siblings: number; has: number; nth: number; depth: number } | null {
+function parityParsedShape(selector: string): { siblings: number; has: number; nth: number; depth: number; parent: number; alias: number } | null {
   let parsed: CssWhatSelector[][];
   try { parsed = cssWhatParse(selector); } catch { return null; }
-  const shape = { siblings: 0, has: 0, nth: 0, depth: 0 };
+  const shape = { siblings: 0, has: 0, nth: 0, depth: 0, parent: 0, alias: 0 };
   const walk = (list: CssWhatSelector[][], level: number) => {
     for (const sequence of list) for (const token of sequence) {
       if (token.type === "sibling") shape.siblings++;
+      // The parent combinator (<) and the column combinator (||) are css-what traversals that css-select runs; a chain of
+      // "<" and ">" grew exponentially on /blog (Tek-1012, H1), so every one in the tree is counted, in any argument.
+      else if (token.type === "parent" || token.type === "column-combinator") shape.parent++;
       else if (token.type === "pseudo" || token.type === "pseudo-element") {
         if (token.name === "has") shape.has++;
+        // css-select aliases whose expansion holds :has(): :selected, and :checked through :selected (Tek-1012, L14).
+        if (token.name === "selected" || token.name === "checked") shape.alias++;
         if (/^nth-(?:last-)?(?:child|of-type)$/.test(token.name)) shape.nth++;
         if (token.data === null || token.data === undefined) continue;
         if (level + 1 > shape.depth) shape.depth = level + 1;
@@ -19303,6 +19310,8 @@ function parityRefuseSelector(selector: string | undefined): ParityError | null 
   const has = () => new ParityError("selector_too_complex", 422, "The CSS selector uses the :has() pseudo-class, which this hosted version does not run.", "selector");
   const nth = () => new ParityError("selector_too_complex", 422, "The CSS selector uses an :nth-child(), :nth-last-child(), :nth-of-type() or :nth-last-of-type() pseudo-class, which this hosted version does not run.", "selector");
   const nest = () => new ParityError("selector_too_complex", 422, "The CSS selector puts a functional pseudo-class inside the argument of another one, which this hosted version does not run.", "selector");
+  const parent = () => new ParityError("selector_too_complex", 422, "The CSS selector uses the parent combinator (<) or the column combinator (||), which this hosted version does not run.", "selector");
+  const alias = () => new ParityError("selector_too_complex", 422, "The CSS selector uses the :selected or :checked pseudo-class, which css-select expands into :has() and this hosted version does not run.", "selector");
   // The cheap counters run first and the nesting depth last: it is also one linear pass, and an nth pseudo-class is refused
   // before it, so it never has to read inside an " of " clause.
   if (parityCountSiblingCombinators(selector) > PARITY_MAX_SIBLING_COMBINATORS) return siblings();
@@ -19318,6 +19327,8 @@ function parityRefuseSelector(selector: string | undefined): ParityError | null 
   if (shape.has > PARITY_MAX_HAS) return has();
   if (shape.nth > PARITY_MAX_NTH) return nth();
   if (shape.depth > PARITY_MAX_NEST) return nest();
+  if (shape.parent > 0) return parent();
+  if (shape.alias > 0) return alias();
   return null;
 }
 
