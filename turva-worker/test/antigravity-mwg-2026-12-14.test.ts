@@ -228,7 +228,8 @@ test("K9: the form inputs have a :user-invalid border in the error colour, and n
 async function webmcpScript() {
   const res = await get("/");
   const html = await res.text();
-  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!).find((s) => s.includes("function readOwn"));
+  // Plain string splits on the served page's own exact tags; no regex tag filter (CodeQL js/bad-tag-filter).
+  const script = html.split("<script>").slice(1).filter((s) => s.includes("</script>")).map((s) => s.split("</script>")[0]!).find((s) => s.includes("function readOwn"));
   assert.ok(script, "the home page carries the WebMCP script");
   const hash = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(script!))).toString("base64");
   assert.ok((res.headers.get("content-security-policy") || "").includes("'sha256-" + hash + "'"), "the CSP carries the served script's hash " + hash);
@@ -303,7 +304,12 @@ const htmlOf = async (path: string) => {
   const res = await get(path, { headers: { accept: "text/html" } });
   return res.text();
 };
-const stripTags = (h: string) => h.replace(/<[^>]*>/g, "").replace(/&#8249;/g, "‹").replace(/\s+/g, " ").trim();
+// Strip tags until nothing changes, so a tag rebuilt by one pass cannot survive (CodeQL js/incomplete-multi-character-sanitization).
+const stripTags = (h: string) => {
+  let prev: string;
+  do { prev = h; h = h.replace(/<[^>]*>/g, ""); } while (h !== prev);
+  return h.replace(/&#8249;/g, "‹").replace(/\s+/g, " ").trim();
+};
 
 // K12 (A4, B6): a dark-only page declares it before the first style element.
 test("K12: each of the five HTML templates carries color-scheme dark right after the charset and viewport metas", async () => {

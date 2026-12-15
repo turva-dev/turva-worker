@@ -165,7 +165,8 @@ test("K15: the blog filter treats a tab and a no-break space as word breaks", as
 // The served WebMCP script, run with stubs that keep its click listener and its tools.
 async function webmcp(pathname: string) {
   const page = await html("/");
-  const script = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!).find((s) => s.includes("function readOwn"));
+  // Plain string splits on the served page's own exact tags; no regex tag filter (CodeQL js/bad-tag-filter).
+  const script = page.split("<script>").slice(1).filter((s) => s.includes("</script>")).map((s) => s.split("</script>")[0]!).find((s) => s.includes("function readOwn"));
   assert.ok(script, "the home page carries the WebMCP script");
   let tools: Array<{ name: string; annotations?: { readOnlyHint?: boolean } }> = [];
   let click: (ev: object) => void = () => {};
