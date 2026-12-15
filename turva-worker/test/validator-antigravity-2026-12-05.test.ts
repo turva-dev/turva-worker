@@ -210,7 +210,7 @@ test("F6: a link destination with a character reference for tab or line feed ins
   for (const dest of ["java&#10;script:alert(1)", "java&#9;script:alert(1)", "java&#13;script:alert(1)", "\tjavascript:alert(1)"]) {
     const c = check(checks(head + "\n- [x](" + dest + ")\n"), "links");
     assert.equal(c.status, "warn", dest + " -> " + c.detail);
-    assert.match(c.detail, /not valid http or https URLs/, dest);
+    assert.match(c.detail, /\b1 that is not a valid http or https URL\./, dest);
   }
   // Controls: a relative destination keeps its reading.
   const rel = check(checks(head + "\n- [x](docs/a.md)\n- [y](/docs/b&#10;c.md)\n"), "links");

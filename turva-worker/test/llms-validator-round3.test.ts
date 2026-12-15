@@ -500,7 +500,7 @@ test("Tek-747: the report's sentences are separated by a period, checked as the 
     ["sections", "# T\n\n# Early\n\n> s\n\n## Docs\n\n" + link, "1 section, 1 carrying a file list. The heading at line 3 is out of place, because the format has one H1"],
     ["links", head + "- [](https://example.com/a)\n", "1 link, 1 with an empty link name. An entry needs a name an agent can show"],
     ["links", head + link + "- [b](/rel)\n", "2 links, 1 relative and 1 absolute. The relative links resolve against the address the file was fetched from and break when the file is read from disk or a mirror. A Base URL line keeps them working"],
-    ["links", head + link + "- [b](https://)\n", "2 links, 0 relative and 1 that are not valid http or https URLs. Absolute URLs travel better when the file is read out of context"],
+    ["links", head + link + "- [b](https://)\n", "2 links, 0 relative and 1 that is not a valid http or https URL. Absolute URLs travel better when the file is read out of context"],
     ["links", head + link + "- [b](https://example.com/b: notes)\n", "1 link, all absolute URLs. 1 list line looks like a link entry but is not a Markdown link (line 8)"],
     ["links", head + link + "\u2013 [b](https://example.com/b)\n", "2 links, all absolute URLs. 1 list line opens with a dash or bullet that is not a Markdown list marker (line 8)"],
     ["no-html", head + link + "\n<div>x</div>\n", "HTML tags found. llms.txt should be plain markdown"],

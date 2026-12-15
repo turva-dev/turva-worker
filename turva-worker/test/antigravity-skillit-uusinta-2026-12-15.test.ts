@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.ts";
+import { validatorEnv } from "../test-support/validator-env.ts";
 
 // Fixes from the second run of the seven Antigravity skill prompts over turva-worker (2026-12-15, Tek-1011, site 3.299.0).
 // Offline, against the module itself. K3 extends the K10 test in antigravity-skillit-2026-12-14.test.ts; the rest are here.
@@ -94,10 +95,16 @@ test("K4: changing the strict box or a front matter choice after a submit frees 
     await t.start();
     t.els["mpc-form"].on.submit({ preventDefault() {} });
     assert.equal(t.els["mpc-submit"].getAttribute("aria-disabled"), "true", id + ": the submit locks the button");
+    assert.notEqual(t.els["mpc-status"].textContent, "", id + ": the submit writes a busy message");
+    t.els["mpc-json-status"].textContent = "Copied.";
     assert.equal(typeof t.els[id].on.change, "function", id + ": a change listener");
     t.els[id].on.change();
     assert.equal(t.els["mpc-submit"].getAttribute("aria-disabled"), null, id + ": the button is free again");
     assert.equal(t.els["mpc-submit"].textContent, "Check parity", id + ": with its own label");
+    // The second half of the fix, which the Antigravity follow-up check of 2026-12-15 found untested: the change also
+    // clears the busy message and the stale note under the JSON report.
+    assert.equal(t.els["mpc-status"].textContent, "", id + ": the busy message is cleared");
+    assert.equal(t.els["mpc-json-status"].textContent, "", id + ": the stale note is cleared");
   }
   const bare = parityRun(false);
   await bare.start();
@@ -185,4 +192,59 @@ test("P1: the audit coverage sentence names the page limit of the written scope"
   const s = "On a large site, structured data, prices and availability are read on every page reachable from the sitemap and the API, unless the written scope agreed before kickoff sets a page limit.";
   assert.ok((await md("/agent-readiness-audit")).includes(s), "the twin");
   assert.ok((await html("/agent-readiness-audit")).includes(s), "the page");
+});
+
+// Siblings that the Antigravity follow-up check of these fixes found (2026-12-15, objects 11 to 14 of its report):
+// two fixed plurals in the validator result, as K2 fixed in the parity result, and two more link underlines on the home
+// page under 3:1, as K7 fixed for .svcnote.
+const venv = validatorEnv();
+async function vcheck(text: string, id: string): Promise<{ status: string; detail: string }> {
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const u = new URL(typeof input === "string" ? input : (input as Request).url);
+    if (u.pathname === "/llms.txt") return new Response(text, { status: 200, headers: { "content-type": "text/plain; charset=utf-8" } });
+    if (u.pathname === "/") return new Response("<!doctype html><html><head></head><body></body></html>", { status: 200, headers: { "content-type": "text/html" } });
+    return new Response("not found", { status: 404 });
+  }) as typeof fetch;
+  try {
+    const res = await worker.fetch(new Request("https://turva.dev/llms-txt-validator?url=example.com", { headers: { accept: "application/json" } }), venv, {} as ExecutionContext);
+    return (JSON.parse(await res.text()).checks as { id: string; status: string; detail: string }[]).find((c) => c.id === id)!;
+  } finally {
+    globalThis.fetch = orig;
+  }
+}
+test("J1: the validator's size line writes 1 byte and 2 bytes", async () => {
+  assert.equal((await vcheck("#", "size")).detail, "1 byte");
+  assert.equal((await vcheck("#\n", "size")).detail, "2 bytes");
+});
+test("J2: the validator's link line writes 1 link that is not valid and 2 that are not", async () => {
+  const head = "# Site\n\n> summary\n\n## Docs\n\n- [a](https://example.com/a): x\n";
+  assert.equal((await vcheck(head + "- [b](https://)\n", "links")).detail, "2 links, 0 relative and 1 that is not a valid http or https URL. Absolute URLs travel better when the file is read out of context");
+  assert.equal((await vcheck(head + "- [b](https://)\n- [c](https://)\n", "links")).detail, "3 links, 0 relative and 2 that are not valid http or https URLs. Absolute URLs travel better when the file is read out of context");
+});
+const contrast = (fg: [number, number, number, number], bg: [number, number, number]) => {
+  const mix = fg.slice(0, 3).map((c, i) => c * fg[3] + bg[i]! * (1 - fg[3]));
+  const lum = (rgb: number[]) => {
+    const [r, g, b] = rgb.map((c) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const [a, b] = [lum(mix), lum(bg)].sort((x, y) => y - x);
+  return (a! + 0.05) / (b! + 0.05);
+};
+test("J3: the home page mail link underline takes the line-38 tone, 3:1 or more on the page background", async () => {
+  const r = rules(await html("/"), ".mail-link");
+  assert.ok(r.length >= 2, "the base rule and the coarse pointer rule");
+  assert.ok(r.some((x) => x.includes("border-bottom:1px solid rgba(255,255,255,0.38)")), "the border");
+  assert.ok(r.some((x) => x.includes("text-decoration-color:rgba(255,255,255,0.38)")), "the coarse pointer underline");
+  assert.ok(!SRC.includes("rgba(255,255,255,0.3)"), "no 0.3 line tone is left in the source");
+  assert.ok(contrast([255, 255, 255, 0.38], [10, 19, 22]) >= 3, "3:1 on #0A1316");
+});
+test("J4: the report card's link underline takes the accent-line-45 tone, 3:1 or more on the card", async () => {
+  const h = await html("/");
+  const r = rules(h, ".rc-more");
+  assert.equal(r.length, 1);
+  assert.ok(r[0]!.includes("border-bottom:1px solid rgba(93,241,143,0.45)"), r[0]);
+  assert.ok(rules(h, ".rcard")[0]!.includes("background:#111F21"), "the card background the ratio is read against");
+  assert.ok(contrast([93, 241, 143, 0.45], [17, 31, 33]) >= 3, "3:1 on #111F21");
+  assert.ok(contrast([93, 241, 143, 0.4], [17, 31, 33]) < 3, "negative control: the old 0.4 tone is under 3:1");
 });

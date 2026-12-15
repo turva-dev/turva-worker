@@ -65,7 +65,7 @@ test("v2.1: a hostless link with a scheme still warns, with or without a Base UR
   const text = "# Site\n\n> summary\n\n## Docs\n\n" + A + "- [Rel](guide.md): y\n- [Bad](https://): z\n";
   const l = await check(text, "links");
   assert.equal(l.status, "warn");
-  assert.equal(l.detail, "3 links, 1 relative and 1 that are not valid http or https URLs. Absolute URLs travel better when the file is read out of context");
+  assert.equal(l.detail, "3 links, 1 relative and 1 that is not a valid http or https URL. Absolute URLs travel better when the file is read out of context");
   const l2 = await check(text.replace("## Docs", "Base URL: https://example.com/\n\n## Docs"), "links");
   assert.equal(l2.status, "warn");
 });

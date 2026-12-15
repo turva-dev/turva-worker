@@ -102,7 +102,7 @@ test("Tek-496, links: a target the URL parser refuses is not an absolute URL", a
   for (const u of ["https://%", "https://example.com:99999/", "https://[", "https://user@", "https://example.com:bogus/"]) {
     const body = await check(base.replace("https://example.com/guide", u));
     assert.equal(status(body, "links"), "warn", u);
-    assert.match(body.checks.find((c: { id: string }) => c.id === "links").detail, /not valid http or https URLs/, u);
+    assert.match(body.checks.find((c: { id: string }) => c.id === "links").detail, /\b1 that is not a valid http or https URL\./, u);
   }
   assert.equal(status(await check(base.replace("https://example.com/guide", "HTTPS://EXAMPLE.COM/guide")), "links"), "pass");
 });

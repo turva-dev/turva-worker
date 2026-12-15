@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.300.0 - Follow-up of the outside check of the 3.299.0 fixes: the validator result writes 1 byte and 1 link that is not a valid http or https URL in the singular, as the parity result already does, and the home page mail link and report card link underlines take the line-38 and accent-line-45 tones, 3,56:1 and 3,40:1 on their backgrounds.
 // turva.dev worker v3.299.0 - Fixes from the second run of the outside skill reviews: the validator result no longer promises a next step it does not give, the parity result writes one byte, one redirect and one block in the singular, /badge marks Tools in the navigation, an option changed after a cancelled parity submit frees the button, the blog filter runs again when the page returns from the back-forward cache, a field the server marked invalid takes the error border, the home page service note link takes the 0.38 line tone, a fold comment says where the deliverables sit, the audit page names the page limit the written scope can set, and the MCP server card moves to 1.15.34.
 // turva.dev worker v3.298.0 - Audit round 35 fixes: the agent access post says Cloudflare's research program will explore change signals, six sentences get back the comma whose removal changed their reading, the remaining serial commas leave the body, the MCP server card, the agent manifests, the A2A card, OpenAPI and WebMCP, the Cloudflare feature post links the documentation it cites, the CVE post records Microsoft's revised December document, the commerce post dates its 14 December correction, and the validator page and the services skill name the correction add-on.
 // turva.dev worker v3.297.0 - The home page's Ongoing advisory card says help is available every business day with a first answer within three working hours, and the parity check's Fill in an example button no longer takes the form button fill on hover, which left its accent label on an accent fill.
@@ -9658,7 +9659,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.299.0",
+    "version": "3.300.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9980,7 +9981,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.299.0",
+  "version": "3.300.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -13947,7 +13948,7 @@ main{max-width:none;margin:0;padding:0;}
 .rc-fix{margin:0 0 8px;font-size:1rem;line-height:1.5;color:#C9D1CE;}
 .rc-fix b{color:#5DF18F;font-weight:700;}
 .rc-foot{margin:12px 0 0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.8125rem;letter-spacing:0;line-height:1.5;color:#C9D1CE;}
-.rc-more{display:inline-block;margin:16px 0 0;font-size:.9rem;font-weight:600;color:#5DF18F;border-bottom:1px solid rgba(93,241,143,0.4);padding:.1rem 0;}
+.rc-more{display:inline-block;margin:16px 0 0;font-size:.9rem;font-weight:600;color:#5DF18F;border-bottom:1px solid rgba(93,241,143,0.45);padding:.1rem 0;}
 .rc-more:hover{border-color:#5DF18F;text-decoration:none;}
 .offers{max-width:68rem;margin:0 auto;padding:2.2rem clamp(24px,5vw,72px) 2rem;border-top:0;box-sizing:content-box;}
 .sec.offers{padding-left:clamp(24px,5vw,72px);padding-right:clamp(24px,5vw,72px);}
@@ -13967,9 +13968,9 @@ main{max-width:none;margin:0;padding:0;}
 .offer-covers{font-size:.95rem;line-height:1.55;color:#C9D1CE;}
 .offer-when{font-size:.95rem;line-height:1.55;color:#C9D1CE;}.offer-covers+.offer-when{border-top:1px solid #2D3D3D;padding-top:10px;}
 .muted{font-size:.9rem;color:#9AA3A0;}
-.mail-link{display:inline-block;margin-left:14px;color:#F2F4F3;font-weight:600;border-bottom:1px solid rgba(255,255,255,0.3);padding:.15rem 0;}
+.mail-link{display:inline-block;margin-left:14px;color:#F2F4F3;font-weight:600;border-bottom:1px solid rgba(255,255,255,0.38);padding:.15rem 0;}
 .mail-link:hover,.mail-link:active{color:#5DF18F;border-color:#5DF18F;text-decoration:none;}
-@media (pointer:coarse){.mail-link{display:inline-flex;align-items:center;min-height:44px;border-bottom:0;padding:0;text-decoration:underline;text-decoration-color:rgba(255,255,255,0.3);text-underline-offset:.25em;}.mail-link:hover,.mail-link:active{text-decoration:underline;text-decoration-color:#5DF18F;}}
+@media (pointer:coarse){.mail-link{display:inline-flex;align-items:center;min-height:44px;border-bottom:0;padding:0;text-decoration:underline;text-decoration-color:rgba(255,255,255,0.38);text-underline-offset:.25em;}.mail-link:hover,.mail-link:active{text-decoration:underline;text-decoration-color:#5DF18F;}}
 .board{margin:.7rem 0 1rem;border:1px solid rgba(255,255,255,0.12);border-radius:14px;background:rgba(255,255,255,0.02);padding:1.15rem 1.15rem 1.25rem;}
 .board-top{display:flex;flex-wrap:wrap;gap:.4rem;align-items:baseline;justify-content:space-between;margin:0 0 .9rem;}
 .board-top p{margin:0;}
@@ -17606,7 +17607,7 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
     const relativeCount = named.filter((m) => !hasScheme(m.target)).length;
     const hostless = named.length - absolute - relativeCount;
     if (hostless > 0) {
-      add("links", "warn", "Markdown links an agent can follow", named.length + " link" + (named.length === 1 ? "" : "s") + ", " + relativeCount + " relative and " + hostless + " that are not valid http or https URLs. Absolute URLs travel better when the file is read out of context");
+      add("links", "warn", "Markdown links an agent can follow", named.length + " link" + (named.length === 1 ? "" : "s") + ", " + relativeCount + " relative and " + hostless + (hostless === 1 ? " that is not a valid http or https URL" : " that are not valid http or https URLs") + ". Absolute URLs travel better when the file is read out of context");
     } else if (baseValid) {
       add("links", "pass", "Markdown links an agent can follow", named.length + " link" + (named.length === 1 ? "" : "s") + ", " + relativeCount + " relative and " + absolute + " absolute. The relative links resolve against the Base URL line");
     } else {
@@ -17635,7 +17636,7 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   if (f.truncated) {
     add("size", "warn", "Small enough to be cheap to read", "over 256 KiB, read truncated");
   } else if (f.bytes <= 51200) {
-    add("size", "pass", "Small enough to be cheap to read", f.bytes + " bytes");
+    add("size", "pass", "Small enough to be cheap to read", f.bytes + (f.bytes === 1 ? " byte" : " bytes"));
   } else {
     add("size", "warn", "Small enough to be cheap to read", f.bytes + " bytes. Consider moving detail to llms-full.txt");
   }
