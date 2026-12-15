@@ -54,7 +54,8 @@ test("K9: the guide FAQ heading has the twin's id and the contents list links it
 // as posts and guides already do; the page's own item keeps aria-current="page". Each nav renders its list twice
 // (the wide list and the Menu), so each mark occurs twice.
 test("K10: the audit page and the sample report mark Services, the two tool pages mark Tools", async () => {
-  const cases: [string, string][] = [["/agent-readiness-audit", "/services"], ["/samples/audit-report", "/services"], ["/llms-txt-validator", "/tools"], ["/markdown-parity-check", "/tools"]];
+  // Tek-1011 K3 (2026-12-15): /badge is a page under /tools too.
+  const cases: [string, string][] = [["/agent-readiness-audit", "/services"], ["/samples/audit-report", "/services"], ["/llms-txt-validator", "/tools"], ["/markdown-parity-check", "/tools"], ["/badge", "/tools"]];
   for (const [p, parent] of cases) {
     const h = await html(p);
     const label = parent.slice(1);

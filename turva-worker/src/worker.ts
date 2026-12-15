@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.299.0 - Fixes from the second run of the outside skill reviews: the validator result no longer promises a next step it does not give, the parity result writes one byte, one redirect and one block in the singular, /badge marks Tools in the navigation, an option changed after a cancelled parity submit frees the button, the blog filter runs again when the page returns from the back-forward cache, a field the server marked invalid takes the error border, the home page service note link takes the 0.38 line tone, a fold comment says where the deliverables sit, the audit page names the page limit the written scope can set, and the MCP server card moves to 1.15.34.
 // turva.dev worker v3.298.0 - Audit round 35 fixes: the agent access post says Cloudflare's research program will explore change signals, six sentences get back the comma whose removal changed their reading, the remaining serial commas leave the body, the MCP server card, the agent manifests, the A2A card, OpenAPI and WebMCP, the Cloudflare feature post links the documentation it cites, the CVE post records Microsoft's revised December document, the commerce post dates its 14 December correction, and the validator page and the services skill name the correction add-on.
 // turva.dev worker v3.297.0 - The home page's Ongoing advisory card says help is available every business day with a first answer within three working hours, and the parity check's Fill in an example button no longer takes the form button fill on hover, which left its accent label on an accent fill.
 // turva.dev worker v3.296.0 - Ongoing advisory answers questions within three working hours, 09:00 to 17:00 Finnish time on business days, with a first answer and a date for a question that needs a measurement (Tek-1010). The MCP server card is 1.15.33, which also moves turva-mcp's compatibility date to 2026-12-14.
@@ -6720,7 +6721,7 @@ I compare information across your pages, structured data and API and report wher
 
 I ask 20 recorded questions across three assistants named in the written scope. The questions test both what assistants say about your product by name and whether they mention it when asked about its category. They contain only the public product name and the question text, never client material. The synthetic sample report illustrates the format with a different run, 15 questions across four assistants. Assistants can answer differently from day to day, so a changed answer after the fixes is an observation.
 
-On a large site, structured data, prices and availability are read on every page reachable from the sitemap and the API. The sample report does this for all 138 of its product pages, found through the API. Head metadata and response headers are read on a sample of page templates, and the report lists every page it read.
+On a large site, structured data, prices and availability are read on every page reachable from the sitemap and the API, unless the written scope agreed before kickoff sets a page limit. The sample report does this for all 138 of its product pages, found through the API. Head metadata and response headers are read on a sample of page templates, and the report lists every page it read.
 
 ### Technical coverage
 
@@ -9657,7 +9658,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.298.0",
+    "version": "3.299.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9800,7 +9801,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"fQk5T9A_qpNjD97Vne7P_zEo8tOyw4E8vxJM2iKoXT-EEnS5mxvKJThTn_fyqSQ9_HmYfRnZdIha9nPvMKgkAw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Tf29OeIOkSWzkBsu4KbTMn2FnFRUsBFZ9d7unaCNj7yJpFCg4uu55ZHa2RDXjlPwjabjKDEFLl_fS4wsF5cVDQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WKXHECof1xIkG480nVwpG2XO-qvfH7a8-AtSKlEyES9mYEu6gLPMcOL1eoDE96sNTygLDBKt-HcYdGH3Q3U3Dg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Tf29OeIOkSWzkBsu4KbTMn2FnFRUsBFZ9d7unaCNj7yJpFCg4uu55ZHa2RDXjlPwjabjKDEFLl_fS4wsF5cVDQ\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9814,7 +9815,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.33",
+  "version": "1.15.34",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9823,7 +9824,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.33",
+    "version": "1.15.34",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -9979,7 +9980,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.298.0",
+  "version": "3.299.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -13001,7 +13002,9 @@ function mdOpenSec(path: string, heading: string, id?: string, extra?: string, l
 }
 // Tek-808: a service section whose "### " subsections fold. Every subsection that markdownToHtml
 // renders as an h3 with an id becomes a <details> whose <summary> is that same h3, so the page
-// shows the price, the description and the deliverables first and the delivery terms on request.
+// shows the price and the description first and the delivery terms on request. A section whose deliverables come
+// before its first subsection shows them too, and a section that keeps them in a subsection folds them with the
+// delivery terms (Tek-1011 K8).
 // The words, the heading ids and the Markdown twin stay as they are: a link to a subsection lands
 // on its heading, which is visible while the fold is closed, and the page adds no text the twin
 // does not carry. A closing links-only paragraph, the section's contact link, stays outside the
@@ -13929,7 +13932,7 @@ main{max-width:none;margin:0;padding:0;}
 .btn-ghost:hover,.btn-ghost:active{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
 .btn:focus-visible,.btn-ghost:focus-visible,.hero a:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
 .svcnote{margin:18px 0 0;font-size:.8125rem;color:#9AA3A0;letter-spacing:.01em;}
-.svcnote a{color:#C9D1CE;border-bottom:1px solid rgba(255,255,255,0.25);}
+.svcnote a{color:#C9D1CE;border-bottom:1px solid rgba(255,255,255,0.38);}
 .svcnote a:hover{color:#5DF18F;border-color:#5DF18F;text-decoration:none;}
 .rcard{box-sizing:border-box;min-width:0;background:#111F21;border:1px solid #2D3D3D;border-radius:10px;padding:24px;color:#C9D1CE;box-shadow:0 18px 40px rgba(0,0,0,0.28);}
 .rc-top{display:block;margin:0 0 14px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#9AA3A0;}
@@ -14398,6 +14401,7 @@ search.bfilter:not([hidden]){display:block;}
 .pradio legend{font-size:.95rem;color:#F2F4F3;font-weight:600;padding:0;}
 .vform input:focus-visible,.popts>summary:focus-visible,#result pre:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
 .vform input:user-invalid{border-color:#F17F5D;}
+.vform input[aria-invalid="true"]{border-color:#F17F5D;}
 .vform button[aria-disabled="true"]{opacity:.75;cursor:progress;}
 #result h3{margin:1.4rem 0 .6rem;}
 #result:focus{outline:none;}
@@ -14884,7 +14888,7 @@ ${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 function serveBadgeHtml(canonicalUrl: string) {
   const head = cardPageHead(buildMetaBlock("/badge", canonicalUrl), buildGuideJsonLd("/badge", canonicalUrl), canonicalUrl);
   const body = `${head}
-${cardPageNav("/badge")}
+${cardPageNav("/badge", "", "/tools")}
 <main id="main" tabindex="-1">
   ${mdPageStart("/badge")}
   ${mdOpenSec("/badge", "Who can use it?", "eligibility")}
@@ -18892,7 +18896,7 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
     <p class="aview-cmd">${escapeHtml(result.target)}</p>
     <p class="result-sum">${counts}</p>
     ${rows}
-    <p class="fine">The result shows what each check found and what to do next.</p>
+    <p class="fine">The result shows what each check found.</p>
     <p class="fine">The two v2 discovery checks are informational and do not change the structural result.</p>
     <p class="fine">A structure check against the llms.txt format, not an agent-readiness score.</p>
   </section>`;
@@ -19606,8 +19610,11 @@ function parityResultHtml(input: ParityReport, status: number | undefined) {
   const sev = { error: "Error", warning: "Warning", info: "Information" };
   const cls = { error: "fail", warning: "warn", info: "info" };
   const dir = { html_only: "HTML only", markdown_only: "Markdown only", both: "both versions" };
+  // Tek-1011 K2: a count of one takes the singular and every other count, zero included, the plural. The JSON report
+  // and the npm package's own report keep their own wording.
+  const countOf = (n: number | undefined, one: string) => n + " " + (n === 1 ? one : one + "s");
   const src = (label: string, m: ParityReport["sources"]["html"]) => (m && m.kind === "url" && m.url
-    ? `<p class="aview-cmd">${label}: ${escapeHtml(m.url)}, HTTP ${escapeHtml(String(m.status))}, ${escapeHtml(m.contentType || "no content type")}, ${m.bytes} bytes, ${m.redirects} redirect(s)</p>`
+    ? `<p class="aview-cmd">${label}: ${escapeHtml(m.url)}, HTTP ${escapeHtml(String(m.status))}, ${escapeHtml(m.contentType || "no content type")}, ${countOf(m.bytes, "byte")}, ${countOf(m.redirects, "redirect")}</p>`
     : "");
   const where = (label: string, side: ParityReport["findings"][number]["html"]) => {
     if (!side) return "";
@@ -19626,7 +19633,7 @@ function parityResultHtml(input: ParityReport, status: number | undefined) {
   out += src("HTML", r.sources.html) + src("Markdown", r.sources.markdown);
   if (r.extraction) {
     const e = r.extraction;
-    out += `<p>HTML content from ${escapeHtml(e.html.strategy)}, ${escapeHtml(e.html.confidence)} confidence, ${e.html.blockCount} blocks. Markdown ${e.markdown.blockCount} blocks.</p>`;
+    out += `<p>HTML content from ${escapeHtml(e.html.strategy)}, ${escapeHtml(e.html.confidence)} confidence, ${countOf(e.html.blockCount, "block")}. Markdown ${countOf(e.markdown.blockCount, "block")}.</p>`;
     const notes = [...e.html.notes, ...e.markdown.notes];
     if (notes.length) out += `<ul>${notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}</ul>`;
   } else if (s.result === "fail") {
@@ -19634,7 +19641,7 @@ function parityResultHtml(input: ParityReport, status: number | undefined) {
   }
   if (s.coverage) {
     const c = s.coverage;
-    out += `<p>Aligned: ${c.htmlMatched} of ${c.htmlBlocks} HTML blocks and ${c.markdownMatched} of ${c.markdownBlocks} Markdown blocks.</p>`;
+    out += `<p>Aligned: ${c.htmlMatched} of ${countOf(c.htmlBlocks, "HTML block")} and ${c.markdownMatched} of ${countOf(c.markdownBlocks, "Markdown block")}.</p>`;
   }
   const shown = r.findings.slice(0, PARITY_FINDINGS_SHOWN);
   // The JSON report is embedded only up to PARITY_JSON_EMBED_MAX characters, so the pointer to the full list follows that choice.
@@ -19731,6 +19738,14 @@ const PARITY_JS = `(function () {
     if (field) field.addEventListener("input", function () { clearError(name); tell(""); reset(); });
   }
   for (var w = 0; w < FIELDS.length; w++) watch(FIELDS[w]);
+  // Tek-1011 K4: changing an option after a submit whose navigation was cancelled is a retry too, so the strict box and the
+  // two front matter choices free the button like the text fields. Each is checked first, because a page may lack them.
+  // A new press after Stop alone still does not free it: the page gets no event from the cancelled navigation.
+  var OPTIONS = ["mpc-strict", "mpc-fm-keep", "mpc-fm-strip"];
+  for (var o = 0; o < OPTIONS.length; o++) {
+    var opt = document.getElementById(OPTIONS[o]);
+    if (opt) opt.addEventListener("change", function () { tell(""); reset(); });
+  }
   if (example && url) {
     example.hidden = false;
     example.addEventListener("click", function () {
@@ -19941,6 +19956,11 @@ const BLOG_FILTER_JS = `(function () {
     apply();
     input.focus();
   });
+  // Tek-1011 K5: a page restored from the back-forward cache keeps the list as it was left, while the browser empties the
+  // search field, so the list is filtered again from what the field and the chosen kind hold now. A fresh load is left alone.
+  if (typeof window !== "undefined") {
+    window.addEventListener("pageshow", function (e) { if (e.persisted) { clearTimeout(timer); apply(); } });
+  }
   box.hidden = false;
 })();
 `;
