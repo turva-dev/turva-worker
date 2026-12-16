@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.307.0 - round 36 fixes: the llms.txt guide describes the linked agent endpoints of turva.dev's own llms.txt, the Shopify post narrows its EU conclusion to three channels and names Meta's Muse launch, the TRACE post gives the trust levels page's Level 1 wording, the commerce post names Ongoing advisory, serial commas leave auth.md, the A2A card, the WebMCP get_services description, openapi.json and five page lines, three unused guide sources are removed and four wordings are made exact.
 // turva.dev worker v3.306.1 - the link of the home page scan card opens the scanner's own page, where a visitor can run the same check, in place of the raw JSON response; the raw response stays linked from the My own site card.
 // turva.dev worker v3.306.0 - the home page hero card shows this site's own scanner result in place of the fictional example finding (Tek-1018): the score, the level, the five category rows, the scanner, the measurement date, a note that Cloudflare runs the scanner and also hosts the site, and the link to the raw response. A second hero button opens the sample audit report. The scan board further down the page is gone, so the result stands in one place, and the My own site card and the security paragraph point to the top of the page. The Markdown view carries the same text. No signed surface changed.
 // turva.dev worker v3.305.2 - guide source check of 2026-12-16 (ChatGPT agent runs O1 to O8, six Sonnet verifiers): 100 wording fixes in 22 guides. The ARD guide, the MCP server card guide, the llms.txt label, the Link header title and the OpenAPI summary follow the ARD revision of 2026-12-15 (a consumer fetches both ai-catalog.json and ard.json); AIPREF vocabulary revision 09; MCP DNS discovery draft 11 with SVCB and TXT; ACP supported_versions and a scoped not_ready_for_payment reading; x402 Foundation governance; checked 2026-12-16 on all 24 guides. llms.txt re-signed.
@@ -146,7 +147,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-THVjFoT3QfuwgQCTMNck9ZoXa/jMHjR3qzbBZdvSoMQ='",
+  "script-src 'self' 'sha256-evr0W2+6IjB5/9OKdgMaGcO09PR7u55vi/JYhAXW4yg='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -400,7 +401,7 @@ The only credential this domain issues is an optional api_key,
 provided out-of-band on request; it attributes correspondence and
 grants no additional access. This document describes how an
 operator can register an agent identity, request metadata
-corrections, and revoke prior correspondence.
+corrections and revoke prior correspondence.
 
 Both roles live on one host. The resource server is
 https://turva.dev and the authorization server is
@@ -475,7 +476,7 @@ A written acknowledgment is sent within one business day.
 To claim an existing identifier, use https://turva.dev/agent/auth/claim
 or email <mailto:info@turva.dev?subject=agent%20claim>. Include proof of
 operator control (DNS TXT, signed message from a known code hosting
-account, or a verified company email).
+account or a verified company email).
 
 ## Revocation
 
@@ -1044,10 +1045,6 @@ A delta read covers only what changed. I have not measured whether it left an ol
 
 The prompt and the package format changed between rounds, and rounds 7 and 8 read only changes, so the eight rounds are not one series under the same conditions.
 
-Updated 2026-12-02. The post gained a Frequently asked section.
-
-Corrected 2026-12-07. The first sentence under the heading What does this not show said the model is an upper bound on what the code may do, as a fact. It is what a model is meant to be, and I did not prove it for each tool, so the sentence now says so.
-
 ## Frequently asked
 
 **How many outside reads were there in rounds 5 to 8?**
@@ -1065,6 +1062,10 @@ No. In an October pair test the verifiers refuted none of 26 claims, and they co
 **Where did several of the faults sit?**
 
 At the edge of an earlier fix, in rounds 5, 6 and 8. In round 8 a guard that round 7 had fixed for one form of a folder name was still case-sensitive, and Windows treats a folder name with a capital letter as the same folder.
+
+Updated 2026-12-02. The post gained a Frequently asked section.
+
+Corrected 2026-12-07. The first sentence under the heading What does this not show said the model is an upper bound on what the code may do, as a fact. It is what a model is meant to be, and I did not prove it for each tool, so the sentence now says so.
 
 ## Related
 
@@ -2157,7 +2158,7 @@ On the same day, Shopify announced that the [Global Catalog REST API would stop 
 
 In the admin, agent channels are managed under Sales channels > Agentic. The default setting, Manage for me, keeps every channel active and enrolls the store in new channels automatically. When you switch to Manual, you get a Shopify Catalog access setting for third-party agentic storefronts, a setting for automatic enrollment, controls for each channel and one group setting for smaller platforms. According to [Shopify](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/agentic-home), after you turn off Catalog access it can take up to 7 days before your product data is no longer shared.
 
-Four channels set regional conditions. Shopify calls the checkout inside these channels agentic checkout, the name that replaced direct checkout on 23 November 2026. [Google AI Mode and Gemini](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/google) need a store that sells to customers in the United States, Canada or Australia, and the store can be based in any country. Agentic checkout there is rolling out to customers in those three countries, and a customer without it is sent to your online store to complete the purchase. [Microsoft Copilot](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/microsoft) needs a store that sells to customers in the United States, and its agentic checkout is shown only to customers there. [Meta](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/meta) needs a store that sells to customers in a country where Meta's Muse is available. Meta shows its agentic checkout only to customers in those countries, and Shopify says Meta is expanding to more countries over time. [ChatGPT](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/chatgpt) needs a store that sells to customers in the United States, and the store can be based elsewhere. Since 23 November 2026 ChatGPT also has an agentic checkout setting next to its Catalog access setting. It is on by default for eligible stores unless Catalog access for ChatGPT or Automatically enable new channels is off, or the store is on the Agentic plan. A store that sells only in Finland or elsewhere in the EU meets none of these four conditions, so the absence of agentic checkout there is not a fault to fix.
+Four channels set regional conditions. Shopify calls the checkout inside these channels agentic checkout, the name that replaced direct checkout on 23 November 2026. [Google AI Mode and Gemini](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/google) need a store that sells to customers in the United States, Canada or Australia, and the store can be based in any country. Agentic checkout there is rolling out to customers in those three countries, and a customer without it is sent to your online store to complete the purchase. [Microsoft Copilot](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/microsoft) needs a store that sells to customers in the United States, and its agentic checkout is shown only to customers there. [Meta](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/meta) needs a store that sells to customers in a country where Meta's Muse is available. Meta shows its agentic checkout only to customers in those countries, and Shopify says Meta is expanding to more countries over time. [ChatGPT](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/chatgpt) needs a store that sells to customers in the United States, and the store can be based elsewhere. Since 23 November 2026 ChatGPT also has an agentic checkout setting next to its Catalog access setting. It is on by default for eligible stores unless Catalog access for ChatGPT or Automatically enable new channels is off, or the store is on the Agentic plan. A store that sells only in Finland or elsewhere in the EU meets none of the Google, Microsoft and ChatGPT conditions. Meta's condition depends on where Muse is available, and [Meta announced](https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/) on 7 December 2026 that Muse is available in the EU. Check Shopify's Meta page for your store before you treat a missing agentic checkout there as expected.
 
 Corrected 2026-10-31. Before the 30 November update, the paragraph above said Google AI Mode and Gemini needed a store based in the United States that sells there, and that Meta covered the United States, Canada and Mexico. Shopify's channel pages read differently on 31 October 2026. [Google AI Mode and Gemini](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/google) need a store that sells to customers in the United States, Canada or Australia, and the store can be based in any country. Direct checkout there is rolling out to customers in those three countries. [Meta](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/meta) now lists the United States, Canada, Mexico, Brazil, Japan and Singapore. I did not record whether Shopify changed these pages after this post was written. The other Shopify statements in this post now link to their pages.
 
@@ -2168,6 +2169,8 @@ Corrected 2026-11-13. The 31 October correction said Meta now lists the United S
 Updated 2026-11-30. On 23 November 2026 Shopify [renamed direct checkout to agentic checkout and made it available for ChatGPT](https://changelog.shopify.com/posts/manage-whether-ai-agents-can-buy-your-products-for-shoppers-through-chatgpt). I read Shopify's four channel pages again on 30 November 2026, and the paragraph on regional conditions now says what they say. It supersedes the country lists of the notes of 31 October and 13 November, which stay as a dated record. The Meta page now lists seven countries, and the ChatGPT page asks for a store that sells to customers in the United States. The sentence on the Global Catalog REST API now reports what Shopify announced, because 2 November has passed.
 
 Updated 2026-12-14. [Shopify's Meta page](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/meta) no longer lists countries. On 14 December 2026 it asks for a store that sells to customers in a country where Muse is available, so the sentence on Meta now says that instead of naming seven countries.
+
+Corrected 2026-12-16. The last sentence of the paragraph on regional conditions said a store that sells only in Finland or elsewhere in the EU "meets none of these four conditions". [Meta announced](https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/) on 7 December 2026 that Muse is available in the EU, and [Shopify's Meta page](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/meta) asks for a store that sells where Muse is available, so the sentence now names the three conditions an EU store does not meet and points to Shopify's page for Meta.
 
 Two limits hold whatever you choose. You cannot opt out of Shopify Catalog itself in the Agentic settings, and turning off Catalog access does not remove your products from it, because Shopify keeps using Catalog for other purposes, Shop among them. Shopify's [requirements page](https://help.shopify.com/en/manual/shopify-catalog/requirements) also lists a separate store-level state, opted out of sharing products with AI channels, which it says is unrelated to the Catalog access setting and tells the merchant to take to Shopify Support. To hide a product from Shopify Catalog and search engines, [Shopify's instruction](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/products) is to set its status to Unlisted, which also removes it from sitemaps, from Google and from your online store search. An Unlisted product stays reachable by its direct address, and Shopify says it cannot control other ways in which AI channels might list or reference a product.
 
@@ -2215,7 +2218,7 @@ Corrected 2026-11-28. Two sentences gave the dates of Shopify's changelog posts 
 
 Corrected 2026-12-04. The paragraph on Agentic settings called the default setting Allow Shopify to manage for me. [Shopify's agentic storefronts page](https://help.shopify.com/en/manual/online-sales-channels/agentic-storefronts/agentic-home) calls it Manage for me, with Manual as the alternative, and the paragraph now uses those names. The sentence on Unlisted said a product could be hidden from AI channels completely. Shopify's instruction hides a product from Shopify Catalog and search engines, keeps it reachable by its direct address and says Shopify cannot control other ways in which AI channels might list or reference it. The sentence now says so. The same paragraph now says Catalog itself cannot be opted out of in the Agentic settings, and names the store-level state that Shopify's requirements page lists as opted out of sharing products with AI channels.
 
-Updated 2026-12-04. The statement above that agent support for WebMCP is limited to Chromium-based browsers through an origin trial is what I found when this post was written, and it no longer covers every agent. On 4 December 2026 the [WebMCP implementation status page](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md) lists an origin trial in Chrome 149 and in Edge 150, support in ChatGPT Desktop, and Leo AI chat in Brave 1.102.2, which it expects on 5 January 2027.
+Updated 2026-12-04. The statement above that agent support for WebMCP is limited to Chromium-based browsers through an origin trial is what I found when this post was written, and it no longer covers every agent. On 4 December 2026 the [WebMCP implementation status page](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md) lists an origin trial in Chrome 149 and in Edge 150 and support in ChatGPT Desktop. It also lists Leo AI chat in Brave 1.102.2, which it expects on 5 January 2027.
 
 ## Related
 
@@ -2971,7 +2974,7 @@ Corrected 2026-11-28. A sentence said llms.txt published its second version on 1
 
 Corrected 2026-12-04. One sentence said work on AP2 continues in FIDO Alliance working groups. The [FIDO Alliance announcement of 28 April 2026](https://fidoalliance.org/fido-alliance-to-develop-standards-for-trusted-ai-agent-interactions/) says Google contributed AP2 and that the Payments Technical Working Group is developing agentic payment specifications, so the sentence now names that group and the contributions from Google and Mastercard it builds on.
 
-Updated 2026-12-04. The sentence in the section on what changed that says a request on the new revision needs its protocol version and method as headers, and a tool call the tool's name, records what I found on my own client on those days, and it stays as written. [The 2026-07-28 revision](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) defines these headers in its Streamable HTTP transport: MCP-Protocol-Version on every POST request to the endpoint, Mcp-Method on all requests, and Mcp-Name on tools/call, resources/read and prompts/get requests. The finding therefore applies to servers that use that transport, as mine does.
+Updated 2026-12-04. The sentence in the section on what changed that says a request on the new revision needs its protocol version and method as headers, and a tool call the tool's name, records what I found on my own client on those days, and it stays as written. [The 2026-07-28 revision](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) defines these headers in its Streamable HTTP transport: MCP-Protocol-Version on every POST request to the endpoint and Mcp-Method on all requests. Mcp-Name goes on tools/call, resources/read and prompts/get requests. The finding therefore applies to servers that use that transport, as mine does.
 
 ## Related
 
@@ -3249,7 +3252,7 @@ No. It means the implemented checks found nothing to reject in the blocks that w
 
 **Can I run it against a site I do not own?**
 
-Yes, from the command line. The package takes any public address with --url and compares what that address returns for Accept: text/html and for Accept: text/markdown. The hosted page on this site is the exception. It checks turva.dev pages only. It answers 403 for a well-formed public address on another host, 400 for an address that is not https or that carries a user name, a password or a port, and 422 for localhost or an IP address.
+Yes, from the command line. The package takes any public address with --url and compares what that address returns for Accept: text/html and for Accept: text/markdown. The hosted page on this site is the exception. It checks turva.dev pages only. It answers 403 for a well-formed public address on another host and 422 for localhost or an IP address. It answers 400 for an address that is not https or that carries a user name, a password or a port.
 
 **What should I fix first when the report is long?**
 
@@ -3761,7 +3764,9 @@ Level 0 is software-only signing. The project writes that a privileged operator 
 
 Corrected 2026-10-31. The project has since revised that page, which now says Level 0 is suitable for development and audit-trail tooling only. The sentence above gives its wording of August 2026.
 
-Level 1 requires the record to be signed by a key generated inside a verified TEE, with a non-zero measurement of the launch state and a verifier that has actually checked the quote. This is where hardware-rooted starts meaning something.
+Level 1 adds evidence from the hardware the record was produced on: a signed report from the processor, called a quote or attestation, that a verifier checks against the manufacturer's keys. The project's trust levels page asks for authenticated evidence tying the record-signing key to the expected environment, and it says that copying a nonzero digest or setting the appraisal status does not establish that evidence. This is where hardware-rooted starts meaning something.
+
+Corrected 2026-12-16. The paragraph on Level 1 said it requires "a key generated inside a verified TEE, with a non-zero measurement of the launch state". The [trust levels page](https://trace.agentrust-io.com/docs/trust-levels/) read on 16 December 2026 does not say that. It asks for authenticated evidence tying the record-signing key to the expected environment, so the paragraph now follows the page's wording.
 
 Level 2 adds a SCITT transparency log entry. An address for that entry is only a reference, so a third party needs an inclusion proof bound to the record and a log it independently trusts before it can check later that the record has not been altered since it was logged. It still does not prove that every field in the record was correct in the first place.
 
@@ -3920,7 +3925,7 @@ Corrected 2026-12-04. The sentence on Cursor's description of Origin quoted a ph
 
 Corrected 2026-12-14. The FAQ answer on server cards called SEP-2127 the draft extension specification. The [SEP-2127 page](https://modelcontextprotocol.io/seps/2127-mcp-server-cards) reads Status: Final, while the README of the [extension repository](https://github.com/modelcontextprotocol/ext-server-card) still labels the extension Experimental, so the answer now names SEP-2127. The notes of 28 November and 4 December keep the word they used then.
 
-Corrected 2026-12-15. The FAQ answer on checking a host said the scanner's web page now labels the group API / Auth / MCP, without a date. It now says the page labels it that way as of 2026-12-15, the day the page was read again, while the scan report still prints API, Auth, MCP & A2A Discovery. The key figures keep the group name as it was on the day of the scan. No reading changed.
+Corrected 2026-12-15. The FAQ answer on checking a host said the [scanner's web page](https://isitagentready.com/) now labels the group API / Auth / MCP, without a date. It now says the page labels it that way as of 2026-12-15, the day the page was read again, while the scan report still prints API, Auth, MCP & A2A Discovery. The key figures keep the group name as it was on the day of the scan. No reading changed.
 
 ## Related
 
@@ -4223,7 +4228,7 @@ Corrected 2026-12-13. The settlement paragraph said the 402 challenge and the Op
 The three fixed offerings have a card checkout link each, prices ex VAT:
 
 - [Agent-readiness audit, €4,300](https://buy.stripe.com/bJe5kD5Tu0dBcFG9o75EY03)
-- [Monthly advisory, €3,000, minimum three months](https://buy.stripe.com/7sYcN5eq04tRfRSeIr5EY01). If you are not satisfied, you can end it by email during the first month, so only that month is charged.
+- [Ongoing advisory, €3,000, minimum three months](https://buy.stripe.com/7sYcN5eq04tRfRSeIr5EY01). If you are not satisfied, you can end it by email during the first month, so only that month is charged.
 - [Implementation day, €1,500](https://buy.stripe.com/6oUaEX81C0dBfRSbwf5EY02)
 
 Scope is agreed in writing before any of the three is paid. That is what the terms say, and it is what the OpenAPI spec says about these same three links. The link is how the card payment is made once scope is settled, not a way around settling it. VAT is added on the invoice rather than by the link, so an EU business buying under reverse charge sends its VAT ID with the scope.
@@ -5273,7 +5278,7 @@ Updated 2026-11-30. Cloudflare [opened the Monetization Gateway as a beta](https
 
 Corrected 2026-12-04. The paragraph on citations called the Pew finding Cloudflare's stated reason for the package. [Cloudflare's post](https://blog.cloudflare.com/making-ai-search-smarter/) presents it as independent backing for what it says it sees itself. The paragraph also said Ceramic.ai pays publishers and You.com lets agents buy pages. Cloudflare describes both as experiments, and the paragraph now says so. The note of 2 October said Cloudflare describes the reporting for the Cloudflare/Ceramic program only. The post says content owners participating in that program will get the reporting, describes Ceramic as one of its experiments and calls the reporting the first of many discoverability products. The source does not say the reporting is limited to that program, and the paragraph now uses the source's future tense.
 
-Corrected 2026-12-15. A sentence in the opening said the package included "a research program that tells crawlers which pages actually changed". [Cloudflare's post](https://blog.cloudflare.com/making-ai-search-smarter/) says the research program will explore signals of that kind and that Cloudflare plans to make the capability broadly available later this year, so the sentence now says what the program will explore.
+Corrected 2026-12-15. A sentence in the opening said the package included "a research program that tells crawlers which pages actually changed". [Cloudflare's post](https://blog.cloudflare.com/making-ai-search-smarter/) says the research program will explore signals of that kind. The post is dated 1 July 2026 and said then that Cloudflare planned to make the capability broadly available later that year, so the sentence now says only what the program will explore.
 
 ## Related
 
@@ -6541,7 +6546,7 @@ The report follows a fixed template from turva.dev that holds no client material
 
 ### What the test checks
 - Access without authorization, between accounts and within one, and token handling. Checks with expired, revoked or other-resource tokens run when you provide them or a way to revoke one.
-- Input handling with up to 20 arguments per tool, indirect prompt injection through content flows, and tool descriptions, schemas and names.
+- Input handling with up to 20 arguments per tool and indirect prompt injection through content flows, plus tool descriptions, schemas and names.
 - State-changing tools, protocol and transport, data leaks and external fetches.
 - The authorization server, only when you run it and the authorization names it.
 
@@ -7555,7 +7560,7 @@ The file opens with the site name as an H1, then a short summary as a blockquote
 
 Some sites also publish llms-full.txt, a single file that bundles the content of the site, or a section of it, as text. An agent can read it in one request.
 
-The llms.txt of turva.dev departs from the file-list format on purpose. It lists its agent endpoints as plain addresses, for two reasons. First, two of them answer a plain GET with something other than 200 by design, the MCP endpoint with 405 and the x402 endpoint with 402. Second, the whole group keeps one plain format, with no mix of linked and unlinked lines. Its pricing, business details, engagement model and contact sections also carry plain values, so those lines were never links.
+The llms.txt of turva.dev lists its agent endpoints as markdown links too. Two of them answer a plain GET with something other than 200 by design: the MCP endpoint answers with 405 and the x402 endpoint with 402, so an agent that follows those links gets a protocol answer and not a page. Its pricing, business details, engagement model and contact sections carry plain values, so those lines are not links.
 
 The proposal reached v2 in August 2026 without a change to the file syntax. The main change is how an agent finds the machine-readable forms. A page now names them with two standard link relations, given as HTML link elements or as an HTTP Link header. The relation rel="alternate" type="text/markdown" is for the markdown version of the page, and rel="describedby" is for the llms.txt that covers it.
 
@@ -7620,6 +7625,8 @@ The file syntax did not change. v2 added two standard link relations so an agent
 **What changed in v2.1 of llms.txt?**
 
 Version 2.1, published in November 2026, allows relative links in file lists, with an optional Base URL line that names the address they resolve against. Version 2.1 also allows H3 subheadings in the top section and a summary paragraph at the start of each H2 section, and it dropped the Optional section convention.
+
+Corrected 2026-12-16. The paragraph on turva.dev's own file said it "lists its agent endpoints as plain addresses". The [llms.txt of turva.dev](/llms.txt) lists them as markdown links, so the paragraph now says that and names the two endpoints that answer a plain GET with 405 and 402.
 
 ## Sources
 
@@ -7787,7 +7794,6 @@ No. The two files answer different questions, so a site can publish both. Neithe
 ## Sources
 
 - [agents.json specification repository](https://github.com/wild-card-ai/agents-json)
-- [Well-known URIs, RFC 8615](https://www.rfc-editor.org/rfc/rfc8615.html)
 - [OpenAPI Specification v3.2.1](https://spec.openapis.org/oas/v3.2.1.html)
 - [OpenAPI specification versions](https://spec.openapis.org/oas/)
 - [OpenAI, Getting started with GPT Actions](https://developers.openai.com/api/docs/actions/getting-started)
@@ -7815,7 +7821,7 @@ A micropayment is a small charge, for example one per request to a paid API. The
 
 ## How the flow works
 
-When an agent requests a resource that requires payment, the server responds with 402 and a PaymentRequired object, which x402 v2 carries in the PAYMENT-REQUIRED response header. In some EVM flows the server answers 412 when a Permit2 approval is needed. The object states what is being sold and how to pay. The agent reads the terms, prepares a payment payload for a supported scheme and network, and retries the request with the payload. The server or its facilitator then settles the payment.
+When an agent requests a resource that requires payment, the server responds with 402 and a PaymentRequired object, which x402 v2 carries in the PAYMENT-REQUIRED response header. In some EVM flows the server answers 412 when a Permit2 approval is needed. The object states what is being sold and how to pay. The agent reads the terms and prepares a payment payload for a supported scheme and network. It then retries the request with the payload. The server or its facilitator then settles the payment.
 
 ## x402, AP2 and a2a-x402 are separate specifications
 
@@ -8109,7 +8115,7 @@ The /.well-known directory is a standard place at the root of a site where clien
 | /.well-known/security.txt | States where to report a security problem | RFC 9116 |
 | /.well-known/mcp/server-card.json | Describes an MCP server and how to reach it | Convention the isitagentready.com scanner checks, not yet standardized |
 | /.well-known/agent-skills/index.json | Lists the agent skills a publisher offers, with a type, a URL and a SHA-256 digest for each | Draft in a Cloudflare GitHub repository, version 0.2.0, not yet standardized |
-| /.well-known/x402, plus /.well-known/mpp and /.well-known/ap2 as served by turva.dev, not defined by MPP or AP2 | Payment and agent-payment manifests: how a service advertises its payment offers, while for MPP the runtime 402 challenge remains the authoritative source of terms | As of November 2026, /.well-known/x402 is described in an individual IETF Internet-Draft. MPP's discovery documentation names /openapi.json with x-payment-info, not a well-known path. AP2 v0.1 declares itself in the A2A Agent Card and v0.2 no longer defines that extension. turva.dev also serves /.well-known/mpp and /.well-known/ap2. |
+| /.well-known/x402 | Payment and agent-payment manifests: how a service advertises its payment offers, while for MPP the runtime 402 challenge remains the authoritative source of terms | As of November 2026, /.well-known/x402 is described in an individual IETF Internet-Draft. MPP's discovery documentation names /openapi.json with x-payment-info, not a well-known path. AP2 v0.1 declares itself in the A2A Agent Card and v0.2 no longer defines that extension. turva.dev also serves /.well-known/mpp and /.well-known/ap2, which neither specification defines. |
 
 ## What each file establishes
 
@@ -8215,7 +8221,7 @@ The separate MCP Server Card discovery document, from the extension repository t
 
 **What is an ai-catalog.json?**
 
-An ai-catalog.json is a JSON manifest at /.well-known/ai-catalog.json, or wherever a host serves it. It lists the agentic resources a site offers, such as its MCP server, A2A agent and API. Each entry has an identifier and a type, and a display name that AI Catalog v0.9 makes optional and ARD v0.91 recommends. It carries either a url to the artifact or the artifact inline as data. ARD v0.91, as revised on 2026-12-15, accepts the same manifest at /.well-known/ard.json and resolves both paths as equal names.
+An ai-catalog.json is a JSON manifest at /.well-known/ai-catalog.json, or wherever a host serves it. It lists the agentic resources a site offers, such as its MCP server, A2A agent and API. Each entry has an identifier and a type, and a display name that AI Catalog v0.9 makes optional and ARD v0.91 recommends. It carries either a url to the artifact or the artifact inline as data. ARD v0.91, as revised on 2026-12-15, accepts the same manifest at /.well-known/ard.json, and a consumer resolves the two paths the same way.
 
 **Does Agentic Resource Discovery affect search ranking?**
 
@@ -8426,7 +8432,6 @@ No. Serving a Markdown version of the page on request also works, and it skips r
 ## Sources
 
 - [Google Search Central, JavaScript SEO basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics)
-- [OpenAI crawler and user-agent documentation](https://developers.openai.com/api/docs/bots)
 - [The text/markdown media type, RFC 7763](https://www.rfc-editor.org/rfc/rfc7763.html)
 - [Cloudflare, Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/)
 
@@ -8620,7 +8625,7 @@ It depends on the gap. Discovery and content work often fits in a few small file
 
 **Which gap costs a company site the most?**
 
-In my reading, the costliest is client-side rendering that returns an empty shell to non-browser agents. The measured sample did not record rendering. Even so, a client that reads only the first response cannot see content added later by JavaScript.
+In my reading, the costliest is client-side rendering that can return only an app shell to non-browser agents. The measured sample did not record rendering. Even so, a client that reads only the first response cannot see content added later by JavaScript.
 
 ## Sources
 
@@ -8691,7 +8696,7 @@ Publish the surfaces agents read, then measure the result. That means llms.txt, 
 
 **How does the engagement work?**
 
-Async only. No calls, no calendar links, no discovery meetings. First reply within one business day by email or Signal. Fixed scope per engagement, written before payment. The reference implementation is open source, so you can read it before deciding.
+Async only. No calls, no calendar links, no discovery meetings. First reply within one business day by email or Signal. Fixed scope per engagement, written before payment. The source code of this site is public in the turva-dev organization on GitHub, so you can read it before deciding.
 
 ## Sources
 
@@ -8815,7 +8820,7 @@ Shopify's [Catalog requirements page](https://help.shopify.com/en/manual/shopify
 
 Products need a title, at least one product image and a price greater than 0, and cannot have Unlisted status or be hidden from search engines. A store that only serves B2B customers cannot include products, and categories such as alcohol, tobacco and event tickets are not allowed. The page also lists a store opt-out from sharing products with AI channels that is separate from the Shopify Catalog access setting in Sales channels > Agentic.
 
-Shopify's changelog of 11 May 2026 says products are automatically accessible to ChatGPT, Shop and Copilot through Shopify Catalog. On 9 October 2026 Shopify announced that the Global Catalog REST API would stop serving traffic on 2 November 2026. It pointed apps to [Global Catalog MCP](https://shopify.dev/changelog/posts/global-catalog-rest-api-stops-serving-traffic-on-november-2-2026), which provides \`search_catalog\`, \`lookup_catalog\` for up to 50 identifiers per request and \`get_product\`.
+Shopify's changelog of 11 May 2026 says products are automatically accessible to ChatGPT, Shop and Copilot through Shopify Catalog. On 9 October 2026 Shopify announced that the Global Catalog REST API would stop serving traffic on 2 November 2026. That date has passed. The announcement points apps to [Global Catalog MCP](https://shopify.dev/changelog/posts/global-catalog-rest-api-stops-serving-traffic-on-november-2-2026), which provides \`search_catalog\`, \`lookup_catalog\` for up to 50 identifiers per request and \`get_product\`.
 
 ## Where the protocol draws the line
 
@@ -8939,8 +8944,6 @@ A log of what it decided and why, an envelope that is explicit rather than impli
 
 ## Sources
 
-- [Model Context Protocol specification, 2026-07-28 revision](https://modelcontextprotocol.io/specification/2026-07-28)
-- [A2A protocol specification](https://a2a-protocol.org/latest/specification/)
 - [Agent Payments Protocol (AP2) repository](https://github.com/google-agentic-commerce/AP2)
 - [Universal Commerce Protocol (UCP)](https://ucp.dev/)
 
@@ -9667,7 +9670,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.306.1",
+    "version": "3.307.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9782,7 +9785,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/.well-known/mpp": { "get": { "summary": "MPP discovery", "operationId": "getMpp", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/ucp": { "get": { "summary": "UCP profile", "operationId": "getUcp", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/v1": { "get": { "summary": "Agent endpoint index", "operationId": "getApiIndex", "description": "Free JSON index of the main agent entrypoints, with links to the full catalogs. No payment, no authentication.", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/api/acp/checkout_sessions": { "post": { "summary": "Create an ACP checkout session", "operationId": "acpCreateCheckoutSession", "description": "Agentic Commerce Protocol, api-version 2026-01-16. Body: { items: [{ id, quantity }] } with id one of audit, advisory, implementation (omit id for the default service, but id must not be null) and quantity, if present, exactly 1. Sessions are stateless and the response status is not_ready_for_payment: the engagement is confirmed in writing before any payment.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "description": "A JSON object of at most 16384 bytes. An empty object creates the default audit session.", "properties": { "items": { "type": "array", "maxItems": 1, "description": "At most one item, because one checkout session buys one unit of one service. Omit items for the default audit session.", "items": { "type": "object", "properties": { "id": { "type": "string", "enum": ["audit", "advisory", "implementation"], "description": "The service, matched without regard to letter case. Omit it for the default service; null is refused." }, "quantity": { "type": "integer", "enum": [1], "description": "Exactly 1 when present." } } } } } } } } }, "responses": { "201": { "description": "session", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "body is not a JSON object, items is not an array of item objects, more than one item, an item id is null, an item quantity is present and not exactly 1, or an unknown item id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "body larger than 16384 bytes", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/api/acp/checkout_sessions": { "post": { "summary": "Create an ACP checkout session", "operationId": "acpCreateCheckoutSession", "description": "Agentic Commerce Protocol, api-version 2026-01-16. Body: { items: [{ id, quantity }] } with id one of audit, advisory, implementation (omit id for the default service, but id must not be null) and quantity, if present, exactly 1. Sessions are stateless and the response status is not_ready_for_payment: the engagement is confirmed in writing before any payment.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "description": "A JSON object of at most 16384 bytes. An empty object creates the default audit session.", "properties": { "items": { "type": "array", "maxItems": 1, "description": "At most one item, because one checkout session buys one unit of one service. Omit items for the default audit session.", "items": { "type": "object", "properties": { "id": { "type": "string", "enum": ["audit", "advisory", "implementation"], "description": "The service, matched without regard to letter case. Omit it for the default service; null is refused." }, "quantity": { "type": "integer", "enum": [1], "description": "Exactly 1 when present." } } } } } } } } }, "responses": { "201": { "description": "session", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "any of these: body is not a JSON object; items is not an array of item objects; more than one item; an item id is null; an item quantity is present and not exactly 1; an unknown item id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "body larger than 16384 bytes", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}": { "get": { "summary": "Retrieve an ACP checkout session", "operationId": "acpGetCheckoutSession", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "session", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "GET only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/complete": { "post": { "summary": "Complete an ACP checkout session", "operationId": "acpCompleteCheckoutSession", "description": "Scope is agreed in writing before payment; no API completes it. The response is 422 intervention_required, never 200.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "422": { "description": "intervention_required: human confirmation in writing is required before this session can complete", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/cancel": { "post": { "summary": "Cancel an ACP checkout session", "operationId": "acpCancelCheckoutSession", "description": "Cancels the session in this response only. Sessions are stateless and nothing is stored, so a later GET on the same id returns a session in not_ready_for_payment rather than this one.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "canceled", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -9989,7 +9992,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.306.1",
+  "version": "3.307.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10041,7 +10044,7 @@ const A2A_AGENT_CARD = JSON.stringify({
     {
       "id": "services",
       "name": "Service catalog",
-      "description": "List the service offerings of turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design), the active security testing add-on to the audit, which is quoted on request, and the fixed €499 correction add-on sold only with the audit it follows. Fixed prices in EUR for the audit, advisory and implementation.",
+      "description": "List the service offerings of turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) and the fixed €499 correction add-on sold only with the audit it follows. The active security testing add-on to the audit is quoted on request. Fixed prices in EUR for the audit, advisory and implementation.",
       "tags": [
         "services",
         "pricing",
@@ -10589,7 +10592,7 @@ const WEBMCP_SCRIPT = `<script>
  {
  name: 'get_services',
  annotations: { readOnlyHint: true },
- description: 'Return the services offered by turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) as the full services page in markdown, together with fixed prices in EUR for the three priced services, the active security testing add-on to the audit, which is quoted on request, and the fixed €499 correction add-on sold only with the audit it follows.',
+ description: 'Return the services offered by turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) as the full services page in markdown, together with fixed prices in EUR for the three priced services and the fixed €499 correction add-on sold only with the audit it follows. The active security testing add-on to the audit is quoted on request.',
  inputSchema: { type: 'object', properties: {} },
  outputSchema: { type: 'object', properties: { markdown: { type: 'string' }, pricing: { type: 'object', properties: { currency: { type: 'string' }, vatIncluded: { type: 'boolean' }, audit: { type: 'object' }, advisory: { type: 'object', properties: { price: { type: 'number' }, unit: { type: 'string' }, minimumCommitmentMonths: { type: 'number' }, firstMonthOptOut: { type: 'string' } }, required: ['price', 'unit', 'minimumCommitmentMonths', 'firstMonthOptOut'] }, implementation: { type: 'object' } }, required: ['currency', 'vatIncluded', 'audit', 'advisory', 'implementation'] }, bundledImplementation: { type: 'array', items: { type: 'object' } }, quotedAddOns: { type: 'array', items: { type: 'object' } }, error: { type: 'string' }, status: { type: 'number' } }, required: ['pricing'] },
  execute: async function() {
@@ -11186,7 +11189,7 @@ const META_BY_PATH = {
     titleTag: "What Shopify changed for agent shopping · turva.dev",
     description: "Shopify moved store agent tools to /api/ucp/mcp and opened checkout to agents. What a merchant can check publicly and what stays hidden.",
     date: "2026-10-18",
-    modified: "2026-12-14",
+    modified: "2026-12-16",
     kind: "Protocol notes",
     image: "/og-what-shopify-changed-for-agent-shopping.jpg",
     imageAlt: "What Shopify changed for agent shopping since August, a turva.dev protocol note for merchants on the new agent tools, checkout and catalog data.",
@@ -11352,7 +11355,7 @@ const META_BY_PATH = {
     titleTag: "TRACE runtime attestation and its limits · turva.dev",
     description: "This article examines what a TRACE Trust Record attests to, and why runtime evidence does not itself establish the right permissions or correct decisions.",
     date: "2026-08-30",
-    modified: "2026-12-04",
+    modified: "2026-12-16",
     kind: "Protocol notes",
     image: "/og-trace-runtime-attestation.jpg",
     imageAlt: "turva.dev blog card: The Linux Foundation now governs TRACE. Its own documentation is where the limits are: three trust levels, and Level 0 records a privileged operator can forge.",

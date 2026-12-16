@@ -72,7 +72,8 @@ test("K5 and K11: the hosted tool page says it runs a pinned release and lists t
 
 test("K1: the commerce post states the first-month exit beside the advisory payment link and carries a dated correction", async () => {
   const md = await text("/blog/finishing-the-optional-commerce-checks.md");
-  const line = md.split("\n").find((l) => l.includes("Monthly advisory, €3,000")) || "";
+  // Round 36 K3 (2026-12-16): the link text names the service Ongoing advisory, as every other surface does (Tek-1013).
+  const line = md.split("\n").find((l) => l.includes("Ongoing advisory, €3,000, minimum three months")) || "";
   assert.match(line, /first month/);
   assert.match(md, /^Corrected 2026-12-07\. The monthly advisory link/m);
 });
