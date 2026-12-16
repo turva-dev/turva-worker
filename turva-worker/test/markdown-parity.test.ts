@@ -634,7 +634,7 @@ test("Tek-1018: the hero scan card shows the twin's own rows, and its labels are
   assert.ok(md.includes("\n100/100 Level 5 Agent-Native\n") && html.includes('<p class="rc-sum"><span class="rc-score">100/100</span> <span class="rc-lv"><span class="pill">Level 5</span> <span class="pill">Agent-Native</span></span></p>'), "the summary line is the twin's");
 });
 
-test("Tek-1018: the scan card names the scanner, its date, who runs it and the raw response, once on the page", async () => {
+test("Tek-1018: the scan card names the scanner, its date, who runs it and where to run it, and the raw response stays below", async () => {
   const facts = JSON.parse(readFileSync(new URL("../../tools/facts.json", import.meta.url), "utf8"));
   const date = facts.agentReadiness.measuredAt;
   const md = (await served("/", "text/markdown")).body.replace(/\r\n/g, "\n");
@@ -646,7 +646,9 @@ test("Tek-1018: the scan card names the scanner, its date, who runs it and the r
   assert.ok(md.includes("\n\nisitagentready.com " + dot + " Measured " + date + "\n\n") && html.includes('<p class="rc-src">isitagentready.com&nbsp;' + dot + " <span>Measured " + date + "</span></p>"), "the scanner and the date");
   const note = "Cloudflare runs the scanner and also hosts this site. Scanner results can change.";
   assert.ok(md.includes("\n\n" + note + "\n\n") && html.includes('<p class="rc-foot">' + note + "</p>"), "who runs the scanner");
-  assert.ok(html.includes('<a class="rc-more" href="' + evidence + '">'), "the raw response of the same day");
+  // The card is read by people, so its link opens the scanner's own page; the raw JSON is named as such further down.
+  assert.ok(md.includes("\n\n[Run the scan yourself](https://isitagentready.com/)\n\n") && html.includes('<a class="rc-more" href="https://isitagentready.com/">Run the scan yourself</a>'), "the card links the scanner");
+  assert.equal(html.split('href="' + evidence + '"').length - 1, 1, "the raw response of the same day is linked once, from the My own site card");
   assert.ok(md.includes("\n\n[Request an audit](/contact) [Read a sample audit report](/samples/audit-report)\n\n") && html.includes('<a class="btn-ghost" href="/samples/audit-report">Read a sample audit report</a>'), "the second hero button opens the sample report");
   // The result stands in one place: the old board and the fictional finding are gone from both versions.
   for (const gone of ["board-grid", "board-sum", "rc-flag", "One product. Three different answers.", "Example from a fictional audit"]) assert.ok(!html.includes(gone) && !md.includes(gone), gone);

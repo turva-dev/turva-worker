@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.306.1 - the link of the home page scan card opens the scanner's own page, where a visitor can run the same check, in place of the raw JSON response; the raw response stays linked from the My own site card.
 // turva.dev worker v3.306.0 - the home page hero card shows this site's own scanner result in place of the fictional example finding (Tek-1018): the score, the level, the five category rows, the scanner, the measurement date, a note that Cloudflare runs the scanner and also hosts the site, and the link to the raw response. A second hero button opens the sample audit report. The scan board further down the page is gone, so the result stands in one place, and the My own site card and the security paragraph point to the top of the page. The Markdown view carries the same text. No signed surface changed.
 // turva.dev worker v3.305.2 - guide source check of 2026-12-16 (ChatGPT agent runs O1 to O8, six Sonnet verifiers): 100 wording fixes in 22 guides. The ARD guide, the MCP server card guide, the llms.txt label, the Link header title and the OpenAPI summary follow the ARD revision of 2026-12-15 (a consumer fetches both ai-catalog.json and ard.json); AIPREF vocabulary revision 09; MCP DNS discovery draft 11 with SVCB and TXT; ACP supported_versions and a scoped not_ready_for_payment reading; x402 Foundation governance; checked 2026-12-16 on all 24 guides. llms.txt re-signed.
 // turva.dev worker v3.305.1 - fixes after the Antigravity reruns 5r and 3r of 2026-12-16 (Tek-1017): /openapi.json declares the form body of POST /oauth/token and of /markdown-parity-check, names the 415 forms of the parity check and every JSON-RPC code /v1/message:send answers with 400; the K22 comments on the x402 challenge and the A2A card interfaces say what x402 v1 and v2 and A2A v1.0.0 require; MCP server card 1.15.37.
@@ -6269,7 +6270,7 @@ isitagentready.com · Measured 2026-12-08
 
 Cloudflare runs the scanner and also hosts this site. Scanner results can change.
 
-[Read the scanner's raw response](/evidence/isitagentready-turva-dev-2026-12-08.json)
+[Run the scan yourself](https://isitagentready.com/)
 
 ## Start with the audit
 
@@ -9666,7 +9667,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.306.0",
+    "version": "3.306.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9988,7 +9989,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.306.0",
+  "version": "3.306.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
