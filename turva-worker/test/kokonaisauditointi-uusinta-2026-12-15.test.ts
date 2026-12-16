@@ -213,12 +213,12 @@ test("U14: the Limits of the parity page name every selector the hosted version 
 
 // ---------------------------------------------------------------- M4
 
-test("M4: the scanner group reads API / Auth / MCP on the home board and the evidence twin, as the scanner's page names it", async () => {
+test("M4: the scanner group reads API / Auth / MCP on the home scan card and the evidence twin, as the scanner's page names it", async () => {
   const home = await (await call("/")).text();
-  assert.ok(home.includes('<span class="cat">API / Auth / MCP:</span>'));
-  assert.ok(!home.includes("Skill Discovery:</span>"));
+  assert.ok(home.includes('<span class="rc-k">API / Auth / MCP</span>'));
+  assert.ok(!home.includes("Skill Discovery</span>"));
   const src = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
-  assert.ok(src.includes("- API / Auth / MCP: 100/100."));
+  assert.ok(src.includes("- API / Auth / MCP 100/100"));
   const facts = JSON.parse(readFileSync(new URL("../../tools/facts.json", import.meta.url), "utf8"));
   const labels = JSON.stringify(facts.agentReadiness.isitagentready.categories.map((c: { label: string }) => c.label));
   assert.ok(labels.includes('"API / Auth / MCP"'), labels);

@@ -618,33 +618,44 @@ test("Tek-488: the home, company and contact pages pass in full, with no warning
   assert.ok(html.includes('<ul class="kvs" role="list">') && html.includes('<li class="kv"><span class="k">Business ID:</span> '), "a key-value row is the twin's list item, colon included");
 });
 
-test("Tek-488: the scan board shows the twin's own rows, and its labels are the facts.json labels", async () => {
+test("Tek-1018: the hero scan card shows the twin's own rows, and its labels are the facts.json labels", async () => {
   const facts = JSON.parse(readFileSync(new URL("../../tools/facts.json", import.meta.url), "utf8"));
   const cats = facts.agentReadiness.isitagentready.categories;
   const md = (await served("/", "text/markdown")).body.replace(/\r\n/g, "\n");
   const html = (await served("/", "text/html")).body;
   // Tek-911: a category that does not count toward the score is listed with the suffix from facts.json.
   const display = (c: { label: string; countsInScore?: boolean }) => c.label + (c.countsInScore === false ? facts.agentReadiness.isitagentready.commerceSuffix : "");
-  const rows = [...md.matchAll(/\n- ([^:\n]+): (\d+\/100)\.(?=\n)/g)].filter((m) => cats.some((c: { label: string; countsInScore?: boolean }) => display(c) === m[1]));
+  const rows = [...md.matchAll(/\n- ([^:\n]+) (\d+\/100)(?=\n)/g)].filter((m) => cats.some((c: { label: string; countsInScore?: boolean }) => display(c) === m[1]));
   assert.deepEqual(rows.map((m) => m[1]), cats.map(display), "the twin lists every category by its display label, in order");
   for (const [, label, score] of rows) {
-    assert.ok(html.includes('<li class="cell"><span class="cat">' + esc(label) + ':</span> <span class="val">' + score + ".</span></li>"), label);
+    assert.ok(html.includes('<li class="rc-row"><span class="rc-k">' + esc(label) + '</span> <span class="rc-v">' + score + "</span></li>"), label);
   }
-  assert.ok(md.includes("\nVerified 100/100, Level 5, Agent-Native.\n") && html.includes('<p class="board-sum">Verified <b>100/100</b>, <span class="pill">Level 5</span>, <span class="pill">Agent-Native</span>.</p>'), "the summary line is the twin's");
+  assert.equal(html.split('<li class="rc-row">').length - 1, cats.length, "the card carries one row per category and no other");
+  assert.ok(md.includes("\n100/100 Level 5 Agent-Native\n") && html.includes('<p class="rc-sum"><span class="rc-score">100/100</span> <span class="rc-lv"><span class="pill">Level 5</span> <span class="pill">Agent-Native</span></span></p>'), "the summary line is the twin's");
 });
 
-test("Tek-488: the finding card, the offers, the work cards and the steps read as the twin's blocks", async () => {
+test("Tek-1018: the scan card names the scanner, its date, who runs it and the raw response, once on the page", async () => {
+  const facts = JSON.parse(readFileSync(new URL("../../tools/facts.json", import.meta.url), "utf8"));
+  const date = facts.agentReadiness.measuredAt;
   const md = (await served("/", "text/markdown")).body.replace(/\r\n/g, "\n");
   const html = (await served("/", "text/html")).body;
   const dot = String.fromCharCode(183);
-  assert.ok(md.includes("\n\nExample from a fictional audit, finding F1.\n\n## One product.") && html.includes('<p class="rc-top">Example from a fictional audit, finding F1.</p>'), "the card label is the twin's line above its heading");
-  const bad = [...md.matchAll(new RegExp("\\n- ([^:\\n]+): ([^\\n]+) " + dot + " conflict(?=\\n)", "g"))];
-  assert.equal(bad.length, 2, "two readings in conflict");
-  for (const [, k, v] of bad) assert.ok(html.includes('<span class="rc-k">' + k + ':</span> <span class="rc-v">' + v.replaceAll(" " + dot + " ", "&nbsp;" + dot + " ") + "&nbsp;" + dot + '</span> <span class="rc-flag">conflict</span></li>'), k);
-  const values = [...html.matchAll(/<span class="rc-v">([^<]*)<\/span>/g)];
-  assert.equal(values.length, 3, "three readings in the card");
-  for (const [, value] of values) assert.ok(!value.includes(" " + dot), "no width can start a line with a dot: " + value);
-  assert.ok(html.includes(".board{margin:.7rem 0 1rem;"), "the scan board keeps the card grid's gap");
+  const evidence = "/evidence/isitagentready-turva-dev-" + date + ".json";
+  assert.ok(md.includes("\n\nIndependent scan of turva.dev\n\n## This site on the audit's scanner.\n\n"), "the label stands above the heading in the twin");
+  assert.ok(html.includes('<p class="rc-top">Independent scan of turva.dev</p>'), "the card label");
+  assert.ok(md.includes("\n\nisitagentready.com " + dot + " Measured " + date + "\n\n") && html.includes('<p class="rc-src">isitagentready.com&nbsp;' + dot + " <span>Measured " + date + "</span></p>"), "the scanner and the date");
+  const note = "Cloudflare runs the scanner and also hosts this site. Scanner results can change.";
+  assert.ok(md.includes("\n\n" + note + "\n\n") && html.includes('<p class="rc-foot">' + note + "</p>"), "who runs the scanner");
+  assert.ok(html.includes('<a class="rc-more" href="' + evidence + '">'), "the raw response of the same day");
+  assert.ok(md.includes("\n\n[Request an audit](/contact) [Read a sample audit report](/samples/audit-report)\n\n") && html.includes('<a class="btn-ghost" href="/samples/audit-report">Read a sample audit report</a>'), "the second hero button opens the sample report");
+  // The result stands in one place: the old board and the fictional finding are gone from both versions.
+  for (const gone of ["board-grid", "board-sum", "rc-flag", "One product. Three different answers.", "Example from a fictional audit"]) assert.ok(!html.includes(gone) && !md.includes(gone), gone);
+});
+
+test("Tek-488: the offers, the work cards and the steps read as the twin's blocks", async () => {
+  const md = (await served("/", "text/markdown")).body.replace(/\r\n/g, "\n");
+  const html = (await served("/", "text/html")).body;
+
   assert.ok(!html.includes("See the Shopify check") && !html.includes("See the audit") && html.includes('<span class="offer-name"><a href="/agent-readiness-audit">'), "the offer name is the link");
   for (const t of ["Sample report", "Research", "My own site"]) assert.ok(html.includes('<p><span class="svc-t">' + t + ".</span> "), t);
   assert.ok(!html.includes('class="step-n"') && html.includes("counter(step,decimal-leading-zero)"), "the step number is a CSS counter, not text the twin lacks");

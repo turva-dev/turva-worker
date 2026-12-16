@@ -402,12 +402,13 @@ test("K11: card, grid and key-value lists carry role=\"list\"; markdown lists, m
       else unroled.add(cls);
     }
   }
-  for (const c of ["rc-cmp", "offer-grid", "cards", "kvs", "posts", "board-grid"]) assert.ok(roled.has(c), "role=list on ul." + c);
-  for (const c of roled) assert.ok(["rc-cmp", "offer-grid", "cards", "kvs", "posts", "board-grid"].includes(c), "unexpected role=list on ul." + c);
+  for (const c of ["rc-cmp", "offer-grid", "cards", "kvs", "posts"]) assert.ok(roled.has(c), "role=list on ul." + c);
+  for (const c of roled) assert.ok(["rc-cmp", "offer-grid", "cards", "kvs", "posts"].includes(c), "unexpected role=list on ul." + c);
   for (const c of ["", "nope", "get", "toc-g", "nv-menu", "nv-menu nv-list", "evlist"]) assert.ok(c === "" || !roled.has(c), "no role on ul." + c);
   assert.ok(unroled.has(""), "markdown lists stay plain");
-  assert.ok(!unroled.has("board-grid"), "the board grid carries the role on every page that renders it");
-  assert.equal(SRC.split('role="list"').length - 1, 6, "six emitters carry the role");
+  assert.ok(!unroled.has("rc-cmp"), "the scan card's rows carry the role on every page that renders them");
+  // Five since Tek-1018: the scan board's grid left with the board, and its rows are the scan card's .rc-cmp list.
+  assert.equal(SRC.split('role="list"').length - 1, 5, "five emitters carry the role");
 });
 
 // K19 (B21): the Finnish excerpt in the sample report's table cells is marked, the words are unchanged and the twin is untouched.

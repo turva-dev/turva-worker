@@ -452,15 +452,12 @@ test("K5-2: the ten removed classes carry no CSS rule and no class attribute any
   }
 });
 
-// ---- K5-P4: the home page's .rc-flag rule sets font-size .75rem ----
+// ---- K5-P4: the .rc-flag label left the home page with the fictional finding (Tek-1018) ----
 
-test("K5-P4: the home page's .rc-flag rule sets font-size:.75rem", async () => {
+test("K5-P4: the home page carries no .rc-flag rule and no text at the old .68rem size", async () => {
   const html = await (await get("/")).text();
-  const idx = html.indexOf(".rc-flag{");
-  assert.notEqual(idx, -1, "the home page must carry a .rc-flag rule");
-  const rule = html.slice(idx, html.indexOf("}", idx) + 1);
-  assert.ok(rule.includes("font-size:.75rem"), rule);
-  assert.ok(!rule.includes("font-size:.68rem"), rule);
+  assert.ok(!html.includes("rc-flag"), "the flag left with the finding card");
+  assert.ok(!html.includes("font-size:.68rem"), "the size K5-P4 removed does not return");
 });
 
 // ---- K5-P5: mdOfferCards and mdToolCards escape href before writing it into the card ----

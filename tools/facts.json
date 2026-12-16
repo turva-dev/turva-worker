@@ -3,7 +3,7 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.305.2",
+    "site": "3.306.0",
     "mcp": "1.15.37"
   },
   "mtaSts": {
@@ -175,8 +175,8 @@
       "_surfaceWordingComment": "Added 2026-08-16. On three surfaces the gate OWNED the wording: the sentence shape was hardcoded in tools/verify.mts and read from nowhere, so verify.mts was both the rule and the only record of the rule. Published wording belongs next to the published data, the same way category.label does. verify.mts now reads these fields and fails if one is missing, so this is not a second copy of a value: it is the only copy, and the gate is the reader.",
       "surfaceWording": {
         "evidenceTwin": {
-          "spanFrom": "Scanner: isitagentready.com, third party, Cloudflare.",
-          "spanTo": "Agent-Native.",
+          "spanFrom": "This site on the audit's scanner.",
+          "spanTo": "isitagentready.com · Measured",
           "spellingIndex": [
             0,
             0,
@@ -184,7 +184,7 @@
             0,
             1
           ],
-          "template": "scanner: isitagentready.com, third party, cloudflare. - {0}: {score}. - {1}: {score}. - {2}: {score}. - {3}: {score}. - {4}: {score}. verified {score}, {level}, "
+          "template": "this site on the audit's scanner. {score} {level} agent-native - {0} {score} - {1} {score} - {2} {score} - {3} {score} - {4} {score} "
         },
         "auditGuide": {
           "introVerb": "covers",

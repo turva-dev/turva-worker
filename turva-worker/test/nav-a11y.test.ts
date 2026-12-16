@@ -130,10 +130,10 @@ test("K1 and K2: the 900px nav rule lets the row wrap and declares no horizontal
   assert.ok(nm && /margin-left:\s*auto/.test(nm[1]), "the 900px .nv-mobile rule carries margin-left:auto: " + (nm && nm[1]));
 });
 
-test("K3: .board-src may break the scanner host name", () => {
-  const m = /\.board-src\{([^}]*)\}/.exec(workerSrc);
-  assert.ok(m, ".board-src rule exists");
-  assert.ok(/overflow-wrap:\s*anywhere|min-width:\s*0/.test(m[1]), ".board-src carries overflow-wrap:anywhere or min-width:0");
+test("K3: .rc-src may break the scanner host name", () => {
+  const m = /\.rc-src\{([^}]*)\}/.exec(workerSrc);
+  assert.ok(m, ".rc-src rule exists");
+  assert.ok(/overflow-wrap:\s*anywhere|min-width:\s*0/.test(m[1]), ".rc-src carries overflow-wrap:anywhere or min-width:0");
 });
 
 test("K8: .kvs, .posts and .bempty are written in the .sec-qualified form that beats .sec ul and .sec p", () => {

@@ -537,8 +537,10 @@ check(wm.length>0 && wm.every(d=>allowed.has(d)), `worker.ts "Measured <date>" a
 // attributing a date to the nearest anchor on the wrong side, so the anchors
 // are adjacent, with minimum counts so an empty match set cannot pass.
 // Floors reflect prose living once in PAGE_MARKDOWN: the security phrase
-// appears n=1 and agent-readiness n=3 (twin plus two guides).
-const arNear = [...src.worker.text.matchAll(/isitagentready\.com\. Measured (\d{4}-\d{2}-\d{2})/g)].map(m=>m[1]);
+// appears n=1 and agent-readiness n=3 (twin plus two guides). Since Tek-1018 the home twin writes
+// its claim as the scan card's source line, "isitagentready.com · Measured <date>", so the
+// separator is a period or a spaced middle dot and the floor stays at three.
+const arNear = [...src.worker.text.matchAll(/isitagentready\.com(?:\.| \u00b7) Measured (\d{4}-\d{2}-\d{2})/g)].map(m=>m[1]);
 check(arNear.length>=3 && arNear.every(d=>d===ar), `worker.ts agent-readiness "Measured" all == ${ar} (saw ${[...new Set(arNear)].join(', ')||'none'}, n=${arNear.length})`);
 // Tek-725: the sentence may name a later Internet.nl run after the date of all three, and then that later date is
 // facts.security.measuredAt; without it the date of all three is.
@@ -1588,13 +1590,12 @@ const twMdTwin = (path: string) => {
 // the run fails. The home page has none left (see the comment inside the table);
 // the one exception in use is the /llms-txt-validator note.
 const twConverted: Record<string, any> = {
-  // 'Independent agent-readiness scan of turva.dev' is hand-rendered as the scan board, not as prose.
-  // It was previously 'covered' by a mdParas() call in serveHomeHtml whose result nothing interpolated,
+  // The home scan result is hand-rendered as the hero's scan card (Tek-1018; a board further down
+  // the page until then), not as prose. It was previously 'covered' by a mdParas() call in serveHomeHtml whose result nothing interpolated,
   // so this gate read a no-op as proof the section was rendered (2026-08-01).
   // Since Tek-357 (2026-09-06) every home section reads its prose from the twin: the scan
-  // board is rendered by hand INSIDE the twin's "Work you can inspect" section, the report
-  // card and the measurement row are hero markup with no paragraph over 80 characters, and
-  // the two prose exceptions (the curl demo intro and the contact lead) left with their text.
+  // card is hero markup with no paragraph over 80 characters, and the two prose exceptions
+  // (the curl demo intro and the contact lead) left with their text.
   // Since Tek-488 the home page shows the twin's own FAQ heading and renders its Markdown views
   // section, so no display alias is left (Tek-357 had two).
   '/': { fn: 'serveHomeHtml', mdOnly: ['More', 'Guides'], hand: [], prose: [] },
@@ -2821,11 +2822,11 @@ const boardProblems = (source: string, categories: unknown, totalScore: unknown,
   // reader gets "content 100/100" and not "content100/100". The separator is whitespace either way;
   // the label, the value, their order and the count are compared exactly as before.
   const faults = [];
-  // Since Tek-488 round 3 the board is a list whose cells read as the twin's rows, "Label: 100/100.",
-  // so the colon and the period are part of the shape and the label and the value are read between them.
-  const gridM = source.match(/<ul class="board-grid" role="list">([\s\S]*?)<\/ul>\s*<p class="board-sum">([\s\S]*?)<\/p>/);
-  if (!gridM) return ['board-grid / board-sum not found in worker.ts source'];
-  const cells = [...gridM[1].matchAll(/<li class="cell"><span class="cat">([^<]*):<\/span>\s*<span class="val">([^<]*)\.<\/span><\/li>/g)]
+  // Since Tek-1018 the board is the hero's scan card: the summary line comes first and the rows
+  // follow it, each a label and a value with no colon or period, as the twin's rows read.
+  const gridM = source.match(/<p class="rc-sum">([\s\S]*?)<\/p>\s*<ul class="rc-cmp" role="list">([\s\S]*?)<\/ul>/);
+  if (!gridM) return ['rc-sum / rc-cmp not found in worker.ts source'];
+  const cells = [...gridM[2].matchAll(/<li class="rc-row"><span class="rc-k">([^<]*)<\/span>\s*<span class="rc-v">([^<]*)<\/span><\/li>/g)]
     .map((m) => ({ cat: twDecode(m[1]).trim(), val: twDecode(m[2]).trim() }));
   const want = (Array.isArray(categories) ? categories : []);
   if (!want.length) faults.push('facts.json declares no categories, so the board would be compared against nothing');
@@ -2842,8 +2843,8 @@ const boardProblems = (source: string, categories: unknown, totalScore: unknown,
     const w = (byLabel.get(c.cat) || {}).score;
     if (typeof w !== 'string' || !w.trim() || c.val !== w) faults.push(`cell "${c.cat}" reads ${JSON.stringify(c.val)}, facts.json says ${JSON.stringify(w)}`);
   }
-  const sum = twSquash(twDecode(h1Strip(gridM[2])));
-  const wantSum = `Verified ${totalScore}, ${level}, Agent-Native.`;
+  const sum = twSquash(twDecode(h1Strip(gridM[1])));
+  const wantSum = `${totalScore} ${level} Agent-Native`;
   if (sum !== wantSum) faults.push(`board summary reads ${JSON.stringify(sum)}, want ${JSON.stringify(wantSum)}`);
   return faults;
 };
@@ -2854,8 +2855,8 @@ const boardProblems = (source: string, categories: unknown, totalScore: unknown,
   // whose result does not depend on what is on disk, and the control set is asymmetric
   // on purpose: the surface drifting from the data, and the data losing its value.
   const cBoard = (rows: string, total: string) =>
-    `<ul class="board-grid" role="list">${rows}</ul>\n<p class="board-sum">Verified <b>${total}</b>, <span class="pill">Level 5</span>, <span class="pill">Agent-Native</span>.</p>`;
-  const cCell = (cat: string, val: string) => `<li class="cell"><span class="cat">${cat}:</span> <span class="val">${val}.</span></li>`;
+    `<p class="rc-sum"><span class="rc-score">${total}</span> <span class="rc-lv"><span class="pill">Level 5</span> <span class="pill">Agent-Native</span></span></p>\n<ul class="rc-cmp" role="list">${rows}</ul>`;
+  const cCell = (cat: string, val: string) => `<li class="rc-row"><span class="rc-k">${cat}</span> <span class="rc-v">${val}</span></li>`;
   const cCats = [{ id: 'a', label: 'alpha', score: '100/100' }, { id: 'b', label: 'beta', score: '90/100' }];
   const cGood = cBoard(cCell('alpha', '100/100') + cCell('beta', '90/100'), '100/100');
   const cDrifted = cBoard(cCell('alpha', '100/100') + cCell('beta', '80/100'), '100/100');   // the surface drifted from the data
@@ -3107,8 +3108,7 @@ console.log('\nEuro amounts in the page prose (PAGE_MARKDOWN), bound to facts.js
     ['/blog/finishing-the-optional-commerce-checks', null, 'dated blog history, quotes the price before the 2026-08-21 correction'],
     // The fictional example report: the product prices in it belong to an invented shop, not to turva.dev.
     ['/samples/audit-report', ['0,42', '0,00'], 'fictional sample report, prices of an invented shop'],
-    // The home page teases the same invented example.
-    ['/', ['0,42', '0,00'], 'home page teaser of the fictional sample report, prices of an invented shop'],
+
   ];
   // Workspace audit E4 (2026-12-04): the euro sign before the figure, EUR before it and the euro sign after it are all
   // read, and a decimal part such as .50 stays in the captured text, so '€4,300.50' is read as 4,300.50 and not as 4,300.
@@ -3515,10 +3515,10 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
   // to equal the other would change the page to suit the gate.
   try {
     const homeHtml = await (await fetch(base + '/')).text();
-    const gridM = homeHtml.match(/<ul class="board-grid" role="list">([\s\S]*?)<\/ul>\s*<p class="board-sum">([\s\S]*?)<\/p>/);
-    if (!gridM) bad('board: board-grid / board-sum not found in the served homepage');
+    const gridM = homeHtml.match(/<p class="rc-sum">([\s\S]*?)<\/p>\s*<ul class="rc-cmp" role="list">([\s\S]*?)<\/ul>/);
+    if (!gridM) bad('board: rc-sum / rc-cmp not found in the served homepage');
     else {
-      const cells = [...gridM[1].matchAll(/<li class="cell"><span class="cat">([^<]*):<\/span>\s*<span class="val">([^<]*)\.<\/span><\/li>/g)]
+      const cells = [...gridM[2].matchAll(/<li class="rc-row"><span class="rc-k">([^<]*)<\/span>\s*<span class="rc-v">([^<]*)<\/span><\/li>/g)]
         .map((m) => ({ cat: twDecode(m[1]).trim(), val: twDecode(m[2]).trim() }));
       const wantLabels = CATS.map((c) => catDisplay(c));
       // Both sides can go empty at once, and then two empty joins compare equal. The
@@ -3548,8 +3548,8 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       // whole string rather than as two independent substring searches: "100/100" and
       // "Level 5" both appearing somewhere in the block does not prove they are the
       // claim the block makes.
-      const sum = twSquash(twDecode(h1Strip(gridM[2])));
-      const wantSum = `Verified ${iar.score}, ${lvl}, Agent-Native.`;
+      const sum = twSquash(twDecode(h1Strip(gridM[1])));
+      const wantSum = `${iar.score} ${lvl} Agent-Native`;
       check(sum === wantSum, `board summary reads "${wantSum}" (saw "${sum}")`);
     }
   } catch (e) { bad('board: ' + (errWhy(e))); }
@@ -3584,7 +3584,7 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
     // The category count the sentence is written for is read from the template's own placeholders.
     const tplSlots = new Set([...String(ET.template || '').matchAll(/\{(\d)\}/g)].map((m) => m[1])).size;
     const want = String(ET.template || '').replace(/\{(\d)\}/g, (_, k) => (ET.spellingIndex || []).map((ix: number, n: number) => sp[n][ix])[Number(k)])
-      .replace(/\{score\}/g, sc).replace(/\{level\}/g, lv) + 'agent-native.';
+      .replace(/\{score\}/g, sc).replace(/\{level\}/g, lv) + String(ET.spanTo || '\u0000').toLowerCase();
     const i = md.toLowerCase().replace(/\s+/g, ' ').indexOf(String(ET.spanFrom || '\u0000').toLowerCase());
     const gotMd = i < 0 ? '' : md.toLowerCase().replace(/\s+/g, ' ').slice(i, i + want.length);
     check(tplSlots > 0 && CATS.length === tplSlots && gotMd === want,

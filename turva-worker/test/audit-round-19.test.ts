@@ -314,15 +314,15 @@ test("V4-U1: ownPath in the served WebMCP script refuses a path that starts with
   assert.equal(ownPath("/guides"), "/guides", "an ordinary own path must still resolve");
 });
 
-// ---- K5-1: reduced motion turns off the hover transform on cell, step and svc cards ----
+// ---- K5-1: reduced motion turns off the hover transform on step and svc cards (the cells left with the scan board, Tek-1018) ----
 
-test("K5-1: a prefers-reduced-motion rule names .cell:hover, .step:hover and .svc:hover on the home page", async () => {
+test("K5-1: a prefers-reduced-motion rule names .step:hover and .svc:hover on the home page", async () => {
   const res = await get("/");
   const html = await res.text();
   const idx = html.indexOf("@media (prefers-reduced-motion:reduce)");
   assert.notEqual(idx, -1, "the page must carry a prefers-reduced-motion rule");
   const chunk = html.slice(idx, idx + 300);
-  for (const sel of [".cell:hover", ".step:hover", ".svc:hover"]) {
+  for (const sel of [".step:hover", ".svc:hover"]) {
     assert.ok(chunk.includes(sel), "the reduced-motion rule must name " + sel + ": " + chunk);
   }
 });

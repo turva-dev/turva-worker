@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.306.0 - the home page hero card shows this site's own scanner result in place of the fictional example finding (Tek-1018): the score, the level, the five category rows, the scanner, the measurement date, a note that Cloudflare runs the scanner and also hosts the site, and the link to the raw response. A second hero button opens the sample audit report. The scan board further down the page is gone, so the result stands in one place, and the My own site card and the security paragraph point to the top of the page. The Markdown view carries the same text. No signed surface changed.
 // turva.dev worker v3.305.2 - guide source check of 2026-12-16 (ChatGPT agent runs O1 to O8, six Sonnet verifiers): 100 wording fixes in 22 guides. The ARD guide, the MCP server card guide, the llms.txt label, the Link header title and the OpenAPI summary follow the ARD revision of 2026-12-15 (a consumer fetches both ai-catalog.json and ard.json); AIPREF vocabulary revision 09; MCP DNS discovery draft 11 with SVCB and TXT; ACP supported_versions and a scoped not_ready_for_payment reading; x402 Foundation governance; checked 2026-12-16 on all 24 guides. llms.txt re-signed.
 // turva.dev worker v3.305.1 - fixes after the Antigravity reruns 5r and 3r of 2026-12-16 (Tek-1017): /openapi.json declares the form body of POST /oauth/token and of /markdown-parity-check, names the 415 forms of the parity check and every JSON-RPC code /v1/message:send answers with 400; the K22 comments on the x402 challenge and the A2A card interfaces say what x402 v1 and v2 and A2A v1.0.0 require; MCP server card 1.15.37.
 // turva.dev worker v3.305.0 - fixes from the Antigravity skill runs of 2026-12-16 (Tek-1016): the ACP checkout session fits the 2026-01-16 schema it declares (the selected fulfillment option is nested and the message has no resolution field) and echoes Idempotency-Key and Request-Id, the A2A route answers a body that is not JSON with -32700, PAYMENT-SIGNATURE joins X-PAYMENT in the preflight and in the x402 note, the OpenAPI document describes the body of the ACP create, the hosted parity check refuses a selector whose total budget is above 24 and moves to markdown-parity-check 0.2.67, whose maskEnteredValue now masks the typed values its errors and form repeat, a long link target is masked before it is cut, the typed-address masking mirrors llms-txt-validator 0.10.15, and the Agent endpoints of llms.txt are links (llms.txt re-signed).
@@ -6246,29 +6247,29 @@ A UCP profile at /.well-known/ucp lists the services the business offers. It als
 
 I'm Erik. I compare what your web page, its structured data and your API say about the same product. An AI assistant may read any of the three and get a different answer from each. I also record what selected assistants say about your product. You get a written report of what I found and what to fix first, with a way to check each change.
 
-[Request an audit](/contact)
+[Request an audit](/contact) [Read a sample audit report](/samples/audit-report)
 
 We work in writing. [Why?](/company#my-background) I send a first reply within one business day by email or Signal. [Scope and pricing](/services).
 
-Technical agent-readiness of turva.dev: 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-12-08. Business ID 3600281-7, registered in Finland, based in Tampere and run by Erik Rekola.
+Business ID 3600281-7, registered in Finland, based in Tampere and run by Erik Rekola.
 
-Example from a fictional audit, finding F1.
+Independent scan of turva.dev
 
-## One product. Three different answers.
+## This site on the audit's scanner.
 
-- Visible product page: 0,42 EUR per piece · excl. VAT · Lead time six weeks
-- Structured product data: 0,00 EUR · InStock · conflict
-- Product API: Empty price · Marked purchasable · conflict
+100/100 Level 5 Agent-Native
 
-An assistant may find a different price or availability depending on which source it reads.
+- Discoverability 100/100
+- Content Accessibility 100/100
+- Bot Access Control 100/100
+- API / Auth / MCP 100/100
+- Commerce (optional) 100/100
 
-What to fix: make the published product facts agree.
+isitagentready.com · Measured 2026-12-08
 
-How to check: compare the product page, structured data and API with the same product record.
+Cloudflare runs the scanner and also hosts this site. Scanner results can change.
 
-This example uses an invented business and invented readings. The sample's scanner does not score this issue.
-
-[See the finding and its evidence](/samples/audit-report#f1-product-prices-and-availability-disagree-across-the-page-structured-data-and-api)
+[Read the scanner's raw response](/evidence/isitagentready-turva-dev-2026-12-08.json)
 
 ## Start with the audit
 
@@ -6289,21 +6290,9 @@ Sample report. See how I explain a finding, show the evidence and describe the f
 
 Research. Read what I measured across company websites and AI assistants. Each study includes its methods, dates and limits. These are research observations, not client results. [Website agent-readiness study](/blog/website-agent-readiness-567-sites), [What AI assistants call an agent-readiness audit](/blog/what-ai-assistants-call-an-agent-readiness-audit) and [Thirty days after the brief](/blog/thirty-days-after-the-brief).
 
-My own site. I publish [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-12-08.json) for this site from a run on 2026-12-08, unedited, made with the check list the scanner's own page sends by default. It shows Level 5 with every scored check passing. Cloudflare runs the scanner and also hosts this site. You can run a new check of your own on the [public scanner](https://isitagentready.com/) or [read the source](https://github.com/turva-dev/turva-worker).
+My own site. The scan result at the top of this page is from a run on 2026-12-08, made with the check list the scanner's own page sends by default. I publish [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-12-08.json), unedited. It shows Level 5 with every scored check passing. You can run a new check of your own on the [public scanner](https://isitagentready.com/) or [read the source](https://github.com/turva-dev/turva-worker).
 
-Independent agent-readiness scan of turva.dev. Measured 2026-12-08.
-
-Scanner: isitagentready.com, third party, Cloudflare.
-
-- Discoverability: 100/100.
-- Content Accessibility: 100/100.
-- Bot Access Control: 100/100.
-- API / Auth / MCP: 100/100.
-- Commerce (optional): 100/100.
-
-Verified 100/100, Level 5, Agent-Native.
-
-I also publish the site's security checks. Hardenize reads the domain's security configuration. Internet.nl tests the website and the mail against current internet standards. They measure different things from the agent-readiness scan, and like it they are measurable rather than asserted. I measured all three on 2026-12-08. The scanner reading shown above was taken on the same day.
+I also publish the site's security checks. Hardenize reads the domain's security configuration. Internet.nl tests the website and the mail against current internet standards. They measure different things from the agent-readiness scan, and like it they are measurable rather than asserted. I measured all three on 2026-12-08. The scanner reading at the top of this page was taken on the same day.
 
 - Hardenize: all 24 categories passed. [hardenize.com/report/turva.dev](https://www.hardenize.com/report/turva.dev)
 - Internet.nl website test: 98/100. [internet.nl/site/turva.dev](https://internet.nl/site/turva.dev/)
@@ -9677,7 +9666,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.305.2",
+    "version": "3.306.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9999,7 +9988,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.305.2",
+  "version": "3.306.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -13493,7 +13482,7 @@ const FOOTER_CSS = `${READ_CSS}pre:focus-visible{outline:2px solid #5DF18F;outli
 a:focus-visible,button:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
 a:not([class]):focus-visible{border-radius:2px;}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
-@media (prefers-reduced-motion:reduce){:root .cell,:root .step,:root .svc{transition:none;}:root .cell:hover,:root .step:hover,:root .svc:hover{transform:none;}*,*::before,*::after{transition:none!important;}}
+@media (prefers-reduced-motion:reduce){:root .step,:root .svc{transition:none;}:root .step:hover,:root .svc:hover{transform:none;}*,*::before,*::after{transition:none!important;}}
 ::selection{background:#5DF18F;color:#06100F;}
 h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
@@ -13504,8 +13493,8 @@ p,li{text-wrap:pretty;}
 .next,.rcard,.offer,table.stack tr,.card,.posts .post,.popts{border-color:#647572;}
 .rc-cmp,.offer-covers+.offer-when,.card p+.when,.ocard .cov+.when{border-top-color:#647572;}
 .rc-row{border-bottom-color:#647572;}
-.next .btn-ghost,.btn-ghost,.turva-nav .nv-mobile summary,.bkind,.bclear,.copy-btn,.pform .copy-btn,.scard,.board,.step,.svc{border-color:rgba(255,255,255,.4);}
-.turva-nav .nv-menu a,.tv-foot .foot-meta,article p.date,.crumb a,.pagehead p.date,.svcnote,.rc-top,.rc-row .rc-k,.muted,.board-head .bh-date,.board-src,.cell .cat,.step p,.svc p,.toc p,.toc li li a,table.stack td::before,.sec .lbl,.sec ul.nope li,.sec .fine,.fine,.price-line .terms,.kv .k,.sigqr-txt .hint,.sigqr-user,.scard .sub,.post .pm,.bcount,.sec .bcount,.feed a{color:#A6AFAC;}
+.next .btn-ghost,.btn-ghost,.turva-nav .nv-mobile summary,.bkind,.bclear,.copy-btn,.pform .copy-btn,.scard,.step,.svc{border-color:rgba(255,255,255,.4);}
+.turva-nav .nv-menu a,.tv-foot .foot-meta,article p.date,.crumb a,.pagehead p.date,.svcnote,.rc-top,.rc-row .rc-k,.rc-src,.muted,.step p,.svc p,.toc p,.toc li li a,table.stack td::before,.sec .lbl,.sec ul.nope li,.sec .fine,.fine,.price-line .terms,.kv .k,.sigqr-txt .hint,.sigqr-user,.scard .sub,.post .pm,.bcount,.sec .bcount,.feed a{color:#A6AFAC;}
 #bsearch::placeholder{color:#A6AFAC;}
 #vurl::placeholder,#mpc-url::placeholder{color:#A6AFAC;opacity:1;}
 .sec ul.nope li::before{color:#9AA3A0;}
@@ -13881,13 +13870,9 @@ function serveHomeHtml(canonicalUrl: string) {
   const metaBlock = buildMetaBlock("/", canonicalUrl);
   const lead = mdLeadCta("/", "cta", ["btn", "btn-ghost"]);
   if (!lead.eyebrow) throw new Error("the home twin carries no eyebrow line above its H1");
-  // The measured date comes from the twin's own agent-readiness sentence, so the hero row and
-  // the markdown agree by construction and the Measured-date gate in verify.mts reads one copy.
-  // Tek-488 round 3: the lead carries four paragraphs, the lede, the service note, the
-  // agent-readiness sentence and the label of the finding card, and the page shows all four.
+  // The lead carries four paragraphs, the lede, the service note, the business line and the
+  // label of the scan card, and the page shows all four (Tek-488 round 3, Tek-1018).
   if (lead.paras.length !== 4) throw new Error("home lead carries " + lead.paras.length + " paragraphs, want 4");
-  const evMeasured = ((lead.paras[2] || "").match(/Measured (\d{4}-\d{2}-\d{2})/) || [])[1] || "";
-  if (!evMeasured) throw new Error("home lead carries no Measured date for the scan row");
   // The hero H1 is the twin's title. The words "AI assistants" are the one green highlight the
   // layout guide (2026-09-06, Tek-354) allows in the heading; if the title stops carrying them,
   // the heading renders plain and nothing breaks.
@@ -13909,43 +13894,26 @@ function serveHomeHtml(canonicalUrl: string) {
     // stretched link over the card, as on /services.
     return `<li class="offer"><span class="offer-top"><span class="offer-name"><a href="${escapeHtml(href)}">${escapeHtml(name)}</a>.</span> <span class="offer-price${/^€/.test(price) ? "" : " price-note"}">${escapeHtml(price)}.</span></span> <span class="offer-covers">${escapeHtml(covers)}</span>${when ? ` <span class="offer-when">${escapeHtml(when)}</span>` : ""}${retest ? ` <span class="offer-when">${escapeHtml(retest)}</span>` : ""}</li>`;
   }).join("\n      ");
-  // The hero card is one finding from the synthetic sample report (2026-09-08 brief, point 1).
-  // Its text is the twin section "One product. Three different answers.": three "Source:
-  // reading" rows, four short paragraphs and the link line. Fail closed on the shape, so a twin
-  // edit cannot render an empty row or drop the link.
-  const findHead = "One product. Three different answers.";
-  const findParas = mdParas("/", findHead, 5);
-  const findRows = mdLists("/", findHead)[0] || [];
-  if (findRows.length !== 3) throw new Error("home finding card does not carry exactly three source rows: " + findRows.length);
-  const findRowHtml = findRows.map((r, k) => {
-    const c = r.indexOf(": ");
-    if (c < 0) throw new Error("home finding row has no label: " + r);
-    // The page is the reference reading; the other two disagree with it. The word carries the
-    // meaning and the colour only repeats it (brief: colour never carries meaning alone).
-    // Since Tek-488 round 3 the twin's row ends in "· conflict" for the two readings that
-    // disagree, and the row is one list item with the twin's own words, the flag included.
-    const v = r.slice(c + 2);
-    const bad = / · conflict$/.test(v);
-    if (bad !== (k !== 0)) throw new Error("home finding row " + (k + 1) + (k === 0 ? " is the reference reading and carries no conflict: " : " does not end in · conflict: ") + r);
-    // A no-break space ties each dot to the word before it, so no width can start a line with a dot. The parity check reads it as a space.
-    return `<li class="rc-row${bad ? " rc-bad" : ""}"><span class="rc-k">${r.slice(0, c + 1)}</span> <span class="rc-v">${(bad ? v.replace(/ conflict$/, "") : v).replace(/ ·(?= |$)/g, "&nbsp;·")}</span>${bad ? ' <span class="rc-flag">conflict</span>' : ""}</li>`;
-  }).join("\n          ");
-  const findLink = findParas[4].match(/^<a href="([^"]+)">([^<]+)<\/a>$/);
-  if (!findLink) throw new Error("home finding card does not end in a link line");
-  // Tek-488 round 3: the section carries the three work cards, the scan board's three lines and
-  // the security paragraph, and the board's five category rows are its first list. The board
-  // itself stays hand-written HTML: its head, scanner and summary lines are bound to the twin
-  // here and its rows are counted, and the static and live board gates in verify.mts bind every
-  // cell to facts.json, which the evidence twin gate binds the twin's rows to.
-  const work = mdParas("/", "See what the work looks like", 7);
-  const boardHead = "Independent agent-readiness scan of turva.dev. Measured " + evMeasured + ".";
-  if (work[3] !== boardHead || work[4] !== "Scanner: isitagentready.com, third party, Cloudflare." || work[5] !== "Verified 100/100, Level 5, Agent-Native.") throw new Error("home scan board lines differ from the twin");
-  const boardRows = mdLists("/", "See what the work looks like")[0] || [];
-  if (boardRows.length !== 5) throw new Error("home scan board twin does not carry five category rows: " + boardRows.length);
+  // The hero card is this site's own scanner result (Tek-1018). Its heading, source line, note and
+  // link are read from the twin section. The score, the level and the five category rows are
+  // hand-written in the HTML below, as the scan board was: the static and live board gates in
+  // verify.mts bind every cell to facts.json and the evidence twin gate binds the twin's section to
+  // the same file. Here the twin's shape is checked, so a twin edit cannot leave the card behind.
+  const scanHead = "This site on the audit's scanner.";
+  const scan = mdParas("/", scanHead, 4);
+  if (scan[0] !== "100/100 Level 5 Agent-Native") throw new Error("home scan card summary differs from the twin: " + scan[0]);
+  const scanSrc = scan[1].match(/^(isitagentready\.com) · (Measured \d{4}-\d{2}-\d{2})$/);
+  if (!scanSrc) throw new Error("home scan card carries no scanner and Measured date line: " + scan[1]);
+  const scanLink = scan[3].match(/^<a href="([^"]+)">([^<]+)<\/a>$/);
+  if (!scanLink) throw new Error("home scan card does not end in a link line");
+  const scanRows = mdLists("/", scanHead)[0] || [];
+  if (scanRows.length !== 5) throw new Error("home scan card twin does not carry five category rows: " + scanRows.length);
+  // The section carries the three work cards and the security paragraph.
+  const work = mdParas("/", "See what the work looks like", 4);
   // Tek-488 round 3: a titled card is one paragraph, the title and its period first, so the card
   // reads as the twin's "Title. Body." paragraph.
   const workCards = work.slice(0, 3).map((t: string) => titled(t, "inspect")).map((c: { t: string; b: string }) => `<div class="svc"><p><span class="svc-t">${c.t}.</span> ${c.b}</p></div>`).join("\n      ");
-  const secList = mdLists("/", "See what the work looks like")[1].map((x) => `<li>${mdTidyUrlText(x)}</li>`).join("\n      ");
+  const secList = mdLists("/", "See what the work looks like")[0].map((x) => `<li>${mdTidyUrlText(x)}</li>`).join("\n      ");
   const proc = mdParas("/", "How we work", 4);
   // The step numbers are a CSS counter: the order is the twin's paragraph order, and the number
   // only repeats it (Tek-488 round 3).
@@ -14001,15 +13969,15 @@ main{max-width:none;margin:0;padding:0;}
 .rc-top{display:block;margin:0 0 14px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#9AA3A0;}
 .rcard h2.rc-title{margin:0 0 14px;font-size:1.25rem;line-height:1.25;letter-spacing:-0.01em;font-weight:700;color:#F2F4F3;}
 .rc-cmp{list-style:none;padding:0;margin:0 0 14px;border-top:1px solid #2D3D3D;}
-.rc-row{padding:8px 0;border-bottom:1px solid #2D3D3D;}
-.rc-row .rc-k{display:block;margin:0 0 2px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:#9AA3A0;}
-.rc-row .rc-v{margin:0;font-size:.95rem;line-height:1.4;color:#F2F4F3;overflow-wrap:anywhere;}
-.rc-bad .rc-v{color:#F2F4F3;}
-.rc-flag{display:inline-block;margin-left:8px;vertical-align:baseline;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;color:#F1B27F;border:1px solid rgba(241,178,127,0.45);border-radius:999px;padding:.05rem .5rem;}
-.rc-impact{margin:0 0 10px;font-size:.98rem;line-height:1.45;color:#F2F4F3;font-weight:600;}
-.rc-fix{margin:0 0 8px;font-size:1rem;line-height:1.5;color:#C9D1CE;}
-.rc-fix b{color:#5DF18F;font-weight:700;}
-.rc-foot{margin:12px 0 0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.8125rem;letter-spacing:0;line-height:1.5;color:#C9D1CE;}
+.rc-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8125rem;line-height:1.4;}
+.rc-score{font-size:2.25rem;line-height:1.1;font-weight:700;color:#5DF18F;}
+.rc-lv{display:flex;flex-wrap:wrap;gap:6px;}
+.rc-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid #2D3D3D;}
+.rc-row .rc-k{min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:#9AA3A0;}
+.rc-row .rc-v{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.02rem;font-weight:700;color:#5DF18F;}
+.rc-src{margin:0 0 10px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;line-height:1.6;letter-spacing:.04em;color:#9AA3A0;overflow-wrap:anywhere;}
+.rc-src span{white-space:nowrap;}
+.rc-foot{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.8125rem;letter-spacing:0;line-height:1.5;color:#C9D1CE;}
 .rc-more{display:inline-block;margin:16px 0 0;font-size:.9rem;font-weight:600;color:#5DF18F;border-bottom:1px solid rgba(93,241,143,0.45);padding:.1rem 0;}
 .rc-more:hover{border-color:#5DF18F;text-decoration:none;}
 .offers{max-width:68rem;margin:0 auto;padding:2.2rem clamp(24px,5vw,72px) 2rem;border-top:0;box-sizing:content-box;}
@@ -14033,19 +14001,6 @@ main{max-width:none;margin:0;padding:0;}
 .mail-link{display:inline-block;margin-left:14px;color:#F2F4F3;font-weight:600;border-bottom:1px solid rgba(255,255,255,0.38);padding:.15rem 0;}
 .mail-link:hover,.mail-link:active{color:#5DF18F;border-color:#5DF18F;text-decoration:none;}
 @media (pointer:coarse){.mail-link{display:inline-flex;align-items:center;min-height:44px;border-bottom:0;padding:0;text-decoration:underline;text-decoration-color:rgba(255,255,255,0.38);text-underline-offset:.25em;}.mail-link:hover,.mail-link:active{text-decoration:underline;text-decoration-color:#5DF18F;}}
-.board{margin:.7rem 0 1rem;border:1px solid rgba(255,255,255,0.12);border-radius:14px;background:rgba(255,255,255,0.02);padding:1.15rem 1.15rem 1.25rem;}
-.board-top{display:flex;flex-wrap:wrap;gap:.4rem;align-items:baseline;justify-content:space-between;margin:0 0 .9rem;}
-.board-top p{margin:0;}
-.board-head{font-size:.92rem;color:#F2F4F3;font-weight:600;}
-.board-head .bh-date{color:#9AA3A0;font-weight:400;}
-.board-src{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8125rem;color:#9AA3A0;overflow-wrap:anywhere;}
-.board-grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:0 0 1rem;}
-.cell{background:rgba(93,241,143,0.06);border:1px solid rgba(93,241,143,0.18);border-radius:9px;padding:.6rem .65rem;transition:border-color .15s ease,transform .15s ease;}
-.cell:hover{border-color:rgba(93,241,143,0.45);transform:translateY(-1px);}
-.cell .cat{display:block;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:#9AA3A0;margin:0 0 .25rem;}
-.cell .val{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.02rem;color:#5DF18F;font-weight:700;}
-.board-sum{display:block;margin:0;line-height:1.9;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.82rem;color:#C9D1CE;border-top:1px solid rgba(255,255,255,0.1);padding-top:.85rem;}
-.board-sum b{color:#5DF18F;}
 .pill{display:inline-block;line-height:1.4;background:#5DF18F;color:#06100F;font-weight:700;border-radius:6px;padding:.1rem .5rem;}
 .sec{padding:1.9rem 0;border-top:0.5px solid rgba(255,255,255,0.07);}
 ${FAQ_CSS}
@@ -14057,7 +14012,7 @@ ${FAQ_CSS}
 .step::before{counter-increment:step;content:counter(step,decimal-leading-zero);display:block;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;color:#5DF18F;font-weight:700;margin:0 0 .3rem;}
 .step-t{display:block;font-size:1rem;font-weight:700;color:#F2F4F3;margin:0 0 .45rem;}
 .step p{font-size:.86rem;margin:0;color:#9AA3A0;line-height:1.55;}
-.svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:.7rem;margin:.2rem 0 0;}
+.svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:.7rem;margin:.2rem 0 1.4rem;}
 .svc{background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.12);border-radius:12px;padding:1.05rem 1.05rem 1.1rem;transition:border-color .15s ease,transform .15s ease;}
 .svc:hover{border-color:rgba(93,241,143,0.4);transform:translateY(-1px);}
 .svc-t{display:block;font-size:1.05rem;font-weight:700;color:#5DF18F;margin:0 0 .45rem;min-width:0;}
@@ -14067,7 +14022,6 @@ ${FAQ_CSS}
 .cta-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;transition:background-color .15s ease;}
 .cta-btn:hover,.cta-btn:active{background:#7df7a6;text-decoration:none;}
 @media (max-width:700px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:32px;}.hero{padding-top:44px;}.hero h1{font-size:clamp(2.125rem,calc(1.875rem + 1.4vw),2.375rem);line-height:1.1;}.lede{font-size:clamp(1rem,calc(1rem + 0.15vw),1.125rem);}}
-@media (max-width:640px){.board-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media (max-width:430px){.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}.rcard,.offer{padding:20px;}.mail-link{margin-left:0;margin-top:.5rem;}}
 ${FOOTER_CSS}
 </style>
@@ -14104,17 +14058,20 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
         <p class="svcnote">${renderInline(lead.paras[1])}</p>
         <p class="svcnote">${renderInline(lead.paras[2])}</p>
       </div>
-      <div class="rcard" role="group" aria-label="One finding from the synthetic sample audit report">
+      <div class="rcard" role="group" aria-label="Agent-readiness scan result of turva.dev">
         <p class="rc-top">${renderInline(lead.paras[3])}</p>
-        <h2 class="rc-title">${renderInline(findHead)}</h2>
+        <h2 class="rc-title">${renderInline(scanHead)}</h2>
+        <p class="rc-sum"><span class="rc-score">100/100</span> <span class="rc-lv"><span class="pill">Level 5</span> <span class="pill">Agent-Native</span></span></p>
         <ul class="rc-cmp" role="list">
-          ${findRowHtml}
+          <li class="rc-row"><span class="rc-k">Discoverability</span> <span class="rc-v">100/100</span></li>
+          <li class="rc-row"><span class="rc-k">Content Accessibility</span> <span class="rc-v">100/100</span></li>
+          <li class="rc-row"><span class="rc-k">Bot Access Control</span> <span class="rc-v">100/100</span></li>
+          <li class="rc-row"><span class="rc-k">API / Auth / MCP</span> <span class="rc-v">100/100</span></li>
+          <li class="rc-row"><span class="rc-k">Commerce (optional)</span> <span class="rc-v">100/100</span></li>
         </ul>
-        <p class="rc-impact">${findParas[0]}</p>
-        <p class="rc-fix">${findParas[1].replace(/^What to fix:/, "<b>What to fix:</b>")}</p>
-        <p class="rc-fix">${findParas[2].replace(/^How to check:/, "<b>How to check:</b>")}</p>
-        <p class="rc-foot">${findParas[3]}</p>
-        <a class="rc-more" href="${findLink[1]}">${findLink[2]}</a>
+        <p class="rc-src">${scanSrc[1]}&nbsp;· <span>${scanSrc[2]}</span></p>
+        <p class="rc-foot">${scan[2]}</p>
+        <a class="rc-more" href="${scanLink[1]}">${scanLink[2]}</a>
       </div>
     </div>
   </section>
@@ -14132,21 +14089,7 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
     <div class="svcgrid">
       ${workCards}
     </div>
-  <section class="board" aria-label="agent-readiness scan result">
-    <div class="board-top">
-      <p class="board-head">Independent agent-readiness scan of turva.dev. <span class="bh-date">Measured ${evMeasured}.</span></p>
-      <p class="board-src">Scanner: isitagentready.com, third party, Cloudflare.</p>
-    </div>
-    <ul class="board-grid" role="list">
-      <li class="cell"><span class="cat">Discoverability:</span> <span class="val">100/100.</span></li>
-      <li class="cell"><span class="cat">Content Accessibility:</span> <span class="val">100/100.</span></li>
-      <li class="cell"><span class="cat">Bot Access Control:</span> <span class="val">100/100.</span></li>
-      <li class="cell"><span class="cat">API / Auth / MCP:</span> <span class="val">100/100.</span></li>
-      <li class="cell"><span class="cat">Commerce (optional):</span> <span class="val">100/100.</span></li>
-    </ul>
-    <p class="board-sum">Verified <b>100/100</b>, <span class="pill">Level 5</span>, <span class="pill">Agent-Native</span>.</p>
-  </section>
-    <p>${work[6]}</p>
+    <p>${work[3]}</p>
     <ul class="evlist">
       ${secList}
     </ul>
