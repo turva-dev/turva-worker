@@ -1,4 +1,6 @@
 // src/worker.ts
+// turva.dev worker v3.304.0 - Fixes of the 2026-12-15 re-audit (Tek-1015): the hosted parity check refuses :lang() and more than 6 descendant combinators, its JSON errorValue hides a selector with an at sign as the package does, a link target loses bidi controls before the same-origin test and keeps ** and code marks out of its href, the WebMCP search_content keeps the query string of a result path and drops targets get_page cannot read (CSP hash moved), the two buttons of a blog next step keep a 14 px gap at every width, U+2800 and any gap between two slashes leave a shown address and an ambiguous scheme word is shown only when it is a known scheme (mirror of llms-txt-validator 0.10.14), the scanner group reads API / Auth / MCP, the Limits of the parity page list every refused selector, and the MCP server is 1.15.35.
+// turva.dev worker v3.303.1 - hosted Markdown parity check moves to markdown-parity-check 0.2.65: a paragraph that leaves 528 or more inline elements open (the hosted depth limit of 512 plus 16) now gets the MARKDOWN_INLINE_HTML_UNSUPPORTED warning; the package's stricter link rule for pages without a base URL does not reach the route, which always resolves against the fetched address (no page text changed)
 // turva.dev worker v3.303.0 - Decisions of 2026-12-15 on the outside audit: /.well-known/poppy.json and the Site search URL join ai.txt, the api-catalog and the /api/v1 index, poppy.json joins the Link headers as rel poppy, security.txt prefers English and Finnish, an Accept tie of application/json and text/markdown on /llms-txt-validator with a url parameter answers JSON as it does on the home page and a brief, and a rejected link label is escaped once.
 // turva.dev worker v3.302.0 - Remaining low findings of the whole-codebase outside audit of 2026-12-15: the ghost buttons of guide and blog pages are no longer underlined at rest and the two buttons of a blog post's next step have a gap on a phone, print hides the page foot, forms, copy buttons and blog filter and gives borders a visible colour, the A2A send and ACP cancel and complete routes advertise POST with and without a trailing slash, the WebMCP search_content result carries a path that get_page accepts and reads the link target up to its first closing parenthesis (CSP hash moved), a link label that holds an angle-bracket autolink no longer produces a nested link, the 404 markdown answer carries the CORS grant of the other markdown answers, the validator JSON-LD describes its current checks, the services skill states the advisory response time, and a dated scanner label in the code host post.
 // turva.dev worker v3.301.0 - Fixes from the whole-codebase outside audit of 2026-12-15: the hosted parity check refuses the css-what parent combinator (<) and column combinator (||) anywhere in a selector, and the :selected and :checked pseudo-classes that css-select expands into :has(), before any page is fetched, and a followed redirect Location is cleaned of invisible characters before it is masked, so a zero-width character between two slashes no longer shows a password in the validator report.
@@ -137,7 +139,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-W2kDJD5C+bmCMUrcV4ZjOT9Uj518nRwlNhtKjM1YP3w='",
+  "script-src 'self' 'sha256-pEqouM4ad2BNOlpSdzEnZekiejU6F51gV9Wvh29Wzdc='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -5026,7 +5028,7 @@ The [website and API audit](/agent-readiness-audit) measures agent readiness wit
 - HTML up to 512 KiB and Markdown up to 128 KiB.
 - Up to 250 000 block pairs. A larger page ends with an error, never with a partial result.
 - A link target over 8192 characters ends the check with a 422 and no comparison. The error names the length.
-- A CSS selector of up to 300 characters. The hosted version answers 422 for a selector that is not valid, uses more than one ~ combinator or puts a functional pseudo-class inside another one. It also answers 422 for :has(), :nth-child(), :nth-last-child(), :nth-of-type() and :nth-last-of-type().
+- A CSS selector of up to 300 characters. The hosted version answers 422 for invalid selectors, more than one ~, over 6 descendant combinators per comma-separated part or nested functional pseudo-classes. Also refused: :has(), :lang(), :selected, :checked, :nth-child(), :nth-last-child(), :nth-of-type(), :nth-last-of-type() and the combinators < and ||.
 - About 10 checks per minute from one IP address at each Cloudflare location. An IPv6 client counts by its /64 prefix.
 
 The command-line tool accepts larger pages and runs those selectors.
@@ -6289,7 +6291,7 @@ Scanner: isitagentready.com, third party, Cloudflare.
 - Discoverability: 100/100.
 - Content Accessibility: 100/100.
 - Bot Access Control: 100/100.
-- API, Auth, MCP & Skill Discovery: 100/100.
+- API / Auth / MCP: 100/100.
 - Commerce (optional): 100/100.
 
 Verified 100/100, Level 5, Agent-Native.
@@ -9668,7 +9670,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.303.0",
+    "version": "3.304.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9811,7 +9813,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WKXHECof1xIkG480nVwpG2XO-qvfH7a8-AtSKlEyES9mYEu6gLPMcOL1eoDE96sNTygLDBKt-HcYdGH3Q3U3Dg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Tf29OeIOkSWzkBsu4KbTMn2FnFRUsBFZ9d7unaCNj7yJpFCg4uu55ZHa2RDXjlPwjabjKDEFLl_fS4wsF5cVDQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"2v0VS8BBWg5sU5UvAeuzM6EY2WxGCujJQCR6PuwxkzQf-iV8_CTYdQ3T31ogZRsT1twwL77XuOaIg04wWRwEDw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Tf29OeIOkSWzkBsu4KbTMn2FnFRUsBFZ9d7unaCNj7yJpFCg4uu55ZHa2RDXjlPwjabjKDEFLl_fS4wsF5cVDQ\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9825,7 +9827,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.34",
+  "version": "1.15.35",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9834,7 +9836,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.34",
+    "version": "1.15.35",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -9990,7 +9992,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.303.0",
+  "version": "3.304.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10620,30 +10622,42 @@ const WEBMCP_SCRIPT = `<script>
  for (var i = 0; i < lines.length && out.length < max; i++) {
   var line = lines[i];
   if (line.indexOf('- [') !== 0) continue;
-  // Only links get_page can read: the last path segment has no extension or ends in .md or .txt.
+  // Only links get_page can read: a link on this origin whose last path segment has no extension or ends in .md. A .txt
+  // file is plain text, which get_page refuses, and a link to another origin is no page of this site.
   var t0 = line.indexOf('[') + 1;
   var t1 = line.indexOf(']', t0);
-  var u0 = line.indexOf('(', t1) + 1;
+  if (t1 < 0 || line.charAt(t1 + 1) !== '(') continue;
+  var u0 = t1 + 2;
   var u1 = line.indexOf(')', u0);
-  if (t1 < 0 || u1 < 0) continue;
-  var tgt = line.slice(u0, u1);
-  var sl0 = tgt.indexOf('://');
-  if (sl0 >= 0) { var sl1 = tgt.indexOf('/', sl0 + 3); tgt = sl1 < 0 ? '' : tgt.slice(sl1); }
-  if (tgt.indexOf('?') >= 0) tgt = tgt.slice(0, tgt.indexOf('?'));
-  if (tgt.indexOf('#') >= 0) tgt = tgt.slice(0, tgt.indexOf('#'));
+  if (u1 < 0) continue;
+  var mdU = line.slice(u0, u1);
+  var tgt = mdU;
+  if (tgt.indexOf('://') >= 0) {
+   if (tgt.indexOf(ORIGIN + '/') !== 0) continue;
+   tgt = tgt.slice(ORIGIN.length);
+  } else if (tgt.charAt(0) !== '/' || tgt.charAt(1) === '/') continue;
+  var hashAt = tgt.indexOf('#');
+  if (hashAt >= 0) tgt = tgt.slice(0, hashAt);
+  var query = '';
+  var queryAt = tgt.indexOf('?');
+  if (queryAt >= 0) { query = tgt.slice(queryAt); tgt = tgt.slice(0, queryAt); }
   var segm = tgt.slice(tgt.lastIndexOf('/') + 1);
   var dotp = segm.lastIndexOf('.');
-  if (dotp >= 0 && segm.slice(dotp).toLowerCase() !== '.md' && segm.slice(dotp).toLowerCase() !== '.txt') continue;
+  if (dotp >= 0 && segm.slice(dotp).toLowerCase() !== '.md') continue;
   if (line.slice(t0, t1).toLowerCase().indexOf(q) === -1) continue;
-  var mdU = line.slice(u0, u1);
+  // The .md of a page is its markdown twin and is dropped. A .md file that is no page twin (auth.md) keeps its name,
+  // because get_page answers 404 for the name without it.
+  var ownMd = tgt.toLowerCase() === '/auth.md';
   var pageU = mdU;
-  if (pageU.slice(-9) === '/index.md') pageU = pageU.slice(0, -8);
-  else if (pageU.slice(-3) === '.md') pageU = pageU.slice(0, -3);
   var pagePath = tgt;
-  if (pagePath.slice(-9) === '/index.md') pagePath = pagePath.slice(0, -8);
-  else if (pagePath.slice(-3) === '.md') pagePath = pagePath.slice(0, -3);
+  if (!ownMd) {
+   if (pageU.slice(-9) === '/index.md') pageU = pageU.slice(0, -8);
+   else if (pageU.slice(-3) === '.md') pageU = pageU.slice(0, -3);
+   if (pagePath.slice(-9) === '/index.md') pagePath = pagePath.slice(0, -8);
+   else if (pagePath.slice(-3) === '.md') pagePath = pagePath.slice(0, -3);
+  }
   if (!pagePath) pagePath = '/';
-  out.push({ title: line.slice(t0, t1), url: pageU, markdownUrl: mdU, path: pagePath });
+  out.push({ title: line.slice(t0, t1), url: pageU, markdownUrl: mdU, path: pagePath + query });
  }
  return { query: raw, count: out.length, results: out };
  }
@@ -10728,7 +10742,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-15";
+const SITEMAP_LASTMOD = "2026-12-16";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -12537,16 +12551,20 @@ function renderInline(text: string) {
     // re-escape. A root-relative target must resolve to this origin (mdSameOrigin), which refuses
     // "//host" and "/\host" alike, and bidirectional controls leave the visible label as well as
     // the href (round 19, K4-1 and K4-2).
-    const h = href.trim();
+    // The bidirectional controls leave the target before any test reads it: "/<U+202E>/evil.example" passed the same-origin
+    // test as a path and the strip afterwards made it "//evil.example" (re-audit 2026-12-15, U8, Tek-1015).
+    const h = stripBidi(href).trim();
     const low = h.toLowerCase();
     // An href that already carries a quote, an angle bracket or whitespace was cut out of markup an
     // autolinker built above (audit R1-1, 2026-10-22): kept, it would close the attribute and let a
     // brief add its own, so the link degrades to its label.
-    const ok = !/["<>\s]/.test(h) && !h.includes(linkMark) && !label.includes(linkMark) && (low.startsWith("https://") || low.startsWith("http://") || low.startsWith("mailto:") || h.startsWith("#") || (h.startsWith("/") && mdSameOrigin(h)));
+    const ok = !/["<>\s]/.test(h) && !h.includes(linkMark) && !label.includes(linkMark) && !h.includes(mark) && (low.startsWith("https://") || low.startsWith("http://") || low.startsWith("mailto:") || h.startsWith("#") || (h.startsWith("/") && mdSameOrigin(h)));
     const shown = stripBidi(label);
     // A rejected target degrades to its label. The label comes out of the escaped text, so it is returned as it is: a
     // second escapeHtml turned "&amp;" into "&amp;amp;" and showed "&lt;a&amp;b&gt;" as literal entities (outside audit 2026-12-15, L15).
-    return ok ? `<a href="${stripBidi(href)}">${shown}</a>` : shown;
+    // A held code mark in the target would turn into <code> inside the attribute, so such a target degrades above. A "**"
+    // pair in a target would turn into <strong> inside the attribute at the bold rule below, so it is written as entities.
+    return ok ? `<a href="${h.replace(/\*\*/g, "&#42;&#42;")}">${shown}</a>` : shown;
   });
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   // The three autolinkers below run only OUTSIDE anchors already built above. Before
@@ -13754,7 +13772,7 @@ article .eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",C
 .toc{margin:0 0 1.6rem;padding:.9rem 1.1rem;border:1px solid rgba(255,255,255,0.1);border-radius:10px;}
 ${TOC_SUB_CSS}
 .next{margin:clamp(36px,5vw,56px) 0 0;padding:1.4rem 1.5rem;border:1px solid #2D3D3D;border-radius:10px;background:#111F21;}
-.next p{margin:0 0 .8rem;}
+.next p{margin:0 0 .8rem;display:flex;flex-wrap:wrap;align-items:center;gap:14px;}
 .next p:last-child{margin:0;}
 .next .btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem 1.2rem;border-radius:7px;font-size:.9375rem;font-weight:600;color:#F2F4F3;border:1px solid rgba(255,255,255,0.38);}
 .next .btn-ghost:hover,.next .btn-ghost:active{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
@@ -13767,7 +13785,7 @@ ${TOC_SUB_CSS}
 .btn:focus-visible,.btn-ghost:focus-visible{outline-offset:3px;}
 a.skip,a.nv-brand{color:#5DF18F;}
 .btn-ghost:hover,.btn-ghost:active{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
-@media (max-width:560px){.cta{flex-direction:column;}.btn,.btn-ghost{width:100%;}.next .btn-ghost+.btn-ghost{margin-top:14px;}}
+@media (max-width:560px){.cta{flex-direction:column;}.btn,.btn-ghost{width:100%;}}
 .crumb{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.78rem;letter-spacing:.04em;}
 .crumb a{color:#9AA3A0;text-decoration:none;}
 .crumb a::before{content:"\\2039\\20";content:"\\2039\\20" / "";}
@@ -14097,7 +14115,7 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
       <li class="cell"><span class="cat">Discoverability:</span> <span class="val">100/100.</span></li>
       <li class="cell"><span class="cat">Content Accessibility:</span> <span class="val">100/100.</span></li>
       <li class="cell"><span class="cat">Bot Access Control:</span> <span class="val">100/100.</span></li>
-      <li class="cell"><span class="cat">API, Auth, MCP &amp; Skill Discovery:</span> <span class="val">100/100.</span></li>
+      <li class="cell"><span class="cat">API / Auth / MCP:</span> <span class="val">100/100.</span></li>
       <li class="cell"><span class="cat">Commerce (optional):</span> <span class="val">100/100.</span></li>
     </ul>
     <p class="board-sum">Verified <b>100/100</b>, <span class="pill">Level 5</span>, <span class="pill">Agent-Native</span>.</p>
@@ -15165,9 +15183,16 @@ function maskLocation(href: string, base?: string, written?: string): string {
     if (ambiguous(w) || shapeOf(w).invalid || (w !== parserOwn && w.includes("@"))) return maskLocation(written, base);
   }
   if (ambiguous(text)) {
-    // The scheme is shown when a slash follows its colon; with no slash the text before the colon may be a user name.
+    // The scheme is shown when it is one of the well-known schemes and a slash follows its colon, or when two slashes follow
+    // its colon, which is the shape of a scheme and no other. Any other word before a colon and one slash or a backslash may
+    // be a user name ("user_x:/pw@host", "CANARY:\pw@host"), and a word is a valid scheme name by RFC 3986 whatever it
+    // is, so no pattern can tell the two apart (outside audit 2026-12-15, U5; Tek-1015).
     const scheme = /^([\w+.-]{1,32}):[\/\\]/.exec(text);
-    return (scheme ? scheme[1] + ":" : "") + "//***";
+    // The set sits in the function itself: tests run this function from a slice of the source (the package keeps it in a
+    // module constant, KNOWN_SCHEMES, with the same nine names).
+    const knownSchemes = ["http", "https", "ftp", "ftps", "sftp", "ws", "wss", "file", "mailto"];
+    const shownScheme = scheme !== null && (knownSchemes.includes(scheme[1].toLowerCase()) || text.startsWith(scheme[1] + "://"));
+    return (shownScheme ? scheme[1] + ":" : "") + "//***";
   }
   const shape = shapeOf(text);
   // The reading from the text alone. It is the answer when the URL parser finds no host, and for a text with no
@@ -15295,13 +15320,23 @@ function maskLocation(href: string, base?: string, written?: string): string {
 // an invisible character cannot hide the start of "//user:password@host" from the mask or push a different path out of
 // the cut (V2 of the Antigravity run, 2026-12-05). It is no part of stripInvisible(), which the page renderer and the
 // rest of the report use. The package mirrors this as cleanSiteText().
+// U+2800, the Braille blank, is in the list too: it is no format character and no default-ignorable code point, so it stood
+// between two slashes in a Location or a Link header and hid the user information (U4 of the outside audit of 2026-12-15,
+// Tek-1015). White space, U+FFFD and the combining marks stay in the text, which is prose too.
 function cleanSiteText(s: unknown): string {
-  return String(s).replace(/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\p{Zl}\p{Zp}\p{Noncharacter_Code_Point}\uFFFC]/gu, "");
+  return String(s).replace(/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\p{Zl}\p{Zp}\p{Noncharacter_Code_Point}\uFFFC\u2800]/gu, "");
+}
+// The same characters isUrlEdge() lists, found in a run between two slashes. A reader sees "//" there and reads what follows
+// as an authority, so "/<U+200A>/user:pw@host" is masked as "//user:pw@host" is. This is for addresses only: the text of
+// the report is not touched (U4 of the outside audit of 2026-12-15, Tek-1015).
+const SLASH_GAP = /([\/\\])[\s\p{Cc}\p{Cf}\p{Z}\p{Default_Ignorable_Code_Point}\p{Noncharacter_Code_Point}\uFFFC\u0085\u180e\u200b\u2800\ufffd]+(?=[\/\\])/gu;
+function cleanAddress(s: unknown): string {
+  return cleanSiteText(s).replace(SLASH_GAP, "$1");
 }
 // The one place an address from the checked site becomes text of a check's detail: cleaned, then masked, then cut to 120.
 // Every Location, Link header, href and final address goes through it (K2 of the fix plan, 2026-12-06).
 function shownTarget(raw: string, base?: string, written?: string): string {
-  return cut(maskLocation(cleanSiteText(raw), base, written === undefined ? undefined : cleanSiteText(written)), 120);
+  return cut(maskLocation(cleanAddress(raw), base, written === undefined ? undefined : cleanAddress(written)), 120);
 }
 // The validator form repeats what was typed. An entry with an @, a ? or a # can carry a user name,
 // a password or a query value, so for such an entry the field shows only the host that
@@ -15592,7 +15627,7 @@ async function fetchLlmsTxt(host: string, path?: string, accept?: string, sign?:
       // marked address did not reach it. Bases one segment deep let ".." and "../x" clear the mark while the hidden
       // segments stayed (F1 of the seventh check, 2026-11-22).
       const inheritsBase = (() => { const u0 = new URL(url); let n = 0; const alt = u0.origin + u0.pathname.replace(/[^\/]+/g, () => "zz9q" + n++) + (u0.search ? "?zz9q" : ""); try { return new URL(locUrl, url).href !== new URL(locUrl, alt).href; } catch { return true; } })();
-      const cleanedShown = cleanSiteText(shown);
+      const cleanedShown = cleanAddress(shown);
       hidden = maskLocation(cleanedShown, url) !== maskLocation(parsedHref) || maskLocation(next.href, undefined, cleanedShown) !== maskLocation(next.href) || (hidden && inheritsBase);
       if (!redirectedFrom) redirectedFrom = url;
       url = next.href;
@@ -19004,7 +19039,18 @@ const PARITY_MAX_SELECTOR_CHARS = 300;
 //   scored the four times page, the worst through the whole handler took 86 ms on the page ("* * * * * * ~ * * * *") and
 //   1 396 ms on the four times page ("* > p + strong + *:parent *:parent *:parent *:not(:first-child) ~ *:parent * *").
 // Cost still grows with the square of the longest sibling run for the one ~ that is allowed.
+// Re-audit of 2026-12-15 (Tek-1015, U1 and U2), css-select 7.0.0 alone in Node.js 26, on /samples/audit-report (longest
+// descendant depth 11) and on a synthetic page of depth 24: the samples above predate both readings and their worst case of
+// 86 ms on the page does not hold. "*:lang(x) * * ~ * * *" with 135 :lang() values took 280 to 293 ms on the page: :lang()
+// walks the ancestors of every candidate, and it multiplies with two or three descendants and the one ~ (one value 57 ms; the
+// same shape without :lang() 0.4 ms). A chain of k descendant combinators on the depth 24 page took under 10 ms at k = 6,
+// 50 ms at k = 8 and 396 ms at k = 12, about four times more per two steps. So :lang() is refused and one chain of descendant
+// combinators is limited to 6: each comma-separated part is counted on its own, and the longest part of an :is(), :not()
+// or :where() argument adds to the chain it sits in. A comma list runs its parts one after another, so its cost adds up
+// part by part and does not grow with the product of the chains (Tek-1015, independent check). The ordinary root
+// selectors ("main article p", "body main section div p a", "#content .post", "article") stay inside both limits.
 const PARITY_MAX_SIBLING_COMBINATORS = 1;
+const PARITY_MAX_DESCENDANTS = 6;
 const PARITY_MAX_HAS = 0;
 const PARITY_MAX_NEST = 1;
 const PARITY_MAX_NTH = 0;
@@ -19295,10 +19341,10 @@ function parityNestDepth(selector: string): number {
 // text, and then css-select cannot run it either. css-what's parser reads the text once, and the walk visits each parsed
 // token once. Audit 2026-12-05 (W1, turva-worker/F4): the text counters above skipped every "~" after "[a=b='" and
 // after "/*[*/", and css-select ran four and more of them, 70 s for eight on /blog in Node.js 26.
-function parityParsedShape(selector: string): { siblings: number; has: number; nth: number; depth: number; parent: number; alias: number } | null {
+function parityParsedShape(selector: string): { siblings: number; has: number; nth: number; depth: number; parent: number; alias: number; lang: number; descendants: number } | null {
   let parsed: CssWhatSelector[][];
   try { parsed = cssWhatParse(selector); } catch { return null; }
-  const shape = { siblings: 0, has: 0, nth: 0, depth: 0, parent: 0, alias: 0 };
+  const shape = { siblings: 0, has: 0, nth: 0, depth: 0, parent: 0, alias: 0, lang: 0, descendants: 0 };
   const walk = (list: CssWhatSelector[][], level: number) => {
     for (const sequence of list) for (const token of sequence) {
       if (token.type === "sibling") shape.siblings++;
@@ -19307,6 +19353,8 @@ function parityParsedShape(selector: string): { siblings: number; has: number; n
       else if (token.type === "parent" || token.type === "column-combinator") shape.parent++;
       else if (token.type === "pseudo" || token.type === "pseudo-element") {
         if (token.name === "has") shape.has++;
+        // :lang() walks the ancestors of every candidate and made the costliest allowed shape (Tek-1015, U2).
+        if (token.name === "lang") shape.lang++;
         // css-select aliases whose expansion holds :has(): :selected, and :checked through :selected (Tek-1012, L14).
         if (token.name === "selected" || token.name === "checked") shape.alias++;
         if (/^nth-(?:last-)?(?:child|of-type)$/.test(token.name)) shape.nth++;
@@ -19317,6 +19365,22 @@ function parityParsedShape(selector: string): { siblings: number; has: number; n
     }
   };
   walk(parsed, 0);
+  // Descendant combinators are counted per comma-separated part, not summed over the list: the cost grows with the length
+  // of one chain, and a list such as "main article p, main section p" runs each part on its own. A pseudo-class argument
+  // adds its longest part to the chain it sits in, so "a b :is(c d e)" counts 4 (Tek-1015, U1; independent check).
+  const chain = (list: CssWhatSelector[][]): number => {
+    let longest = 0;
+    for (const sequence of list) {
+      let n = 0;
+      for (const token of sequence) {
+        if (token.type === "descendant") n++;
+        else if ((token.type === "pseudo" || token.type === "pseudo-element") && Array.isArray(token.data)) n += chain(token.data);
+      }
+      if (n > longest) longest = n;
+    }
+    return longest;
+  };
+  shape.descendants = chain(parsed);
   return shape;
 }
 
@@ -19330,6 +19394,8 @@ function parityRefuseSelector(selector: string | undefined): ParityError | null 
   const nest = () => new ParityError("selector_too_complex", 422, "The CSS selector puts a functional pseudo-class inside the argument of another one, which this hosted version does not run.", "selector");
   const parent = () => new ParityError("selector_too_complex", 422, "The CSS selector uses the parent combinator (<) or the column combinator (||), which this hosted version does not run.", "selector");
   const alias = () => new ParityError("selector_too_complex", 422, "The CSS selector uses the :selected or :checked pseudo-class, which css-select expands into :has() and this hosted version does not run.", "selector");
+  const lang = () => new ParityError("selector_too_complex", 422, "The CSS selector uses the :lang() pseudo-class, which this hosted version does not run.", "selector");
+  const descendants = () => new ParityError("selector_too_complex", 422, "The CSS selector has more than " + PARITY_MAX_DESCENDANTS + " descendant combinators in one comma-separated part. A descendant combinator is a space between two selectors. This hosted version runs at most " + PARITY_MAX_DESCENDANTS + " in each part. Use fewer.", "selector");
   // The cheap counters run first and the nesting depth last: it is also one linear pass, and an nth pseudo-class is refused
   // before it, so it never has to read inside an " of " clause.
   if (parityCountSiblingCombinators(selector) > PARITY_MAX_SIBLING_COMBINATORS) return siblings();
@@ -19347,6 +19413,8 @@ function parityRefuseSelector(selector: string | undefined): ParityError | null 
   if (shape.depth > PARITY_MAX_NEST) return nest();
   if (shape.parent > 0) return parent();
   if (shape.alias > 0) return alias();
+  if (shape.lang > 0) return lang();
+  if (shape.descendants > PARITY_MAX_DESCENDANTS) return descendants();
   return null;
 }
 
@@ -19484,6 +19552,20 @@ function parityOptions(input: ParityInput | null): ParityRunOptions {
   return { selector: input ? input.selector : undefined, frontMatter: input ? input.frontMatter : "keep", strict: input ? input.strict : false, mode: "url" as const, limits: PARITY_LIMITS };
 }
 
+// The selector as an error names it, the package's own rule (html.ts selectorValue, 0.2.43): a selector that holds an at
+// sign may be a pasted address with a password, so it is read as an address, and when that reading hides nothing,
+// everything up to its last at sign becomes ***. The package's address reading is not exported; maskUrl is its public
+// form and hides what the package's reading hides for an address-shaped selector, and the fallback hides the rest, so the
+// result hides at least as much. The JSON errorValue takes this; the form field keeps the typed selector, because a
+// masked value would lose the selector on a resubmit (Tek-1015, U7).
+function paritySelectorValue(selector: unknown): string {
+  if (typeof selector !== "string") return "";
+  const cutValue = cut(selector, PARITY_MAX_SELECTOR_CHARS);
+  if (!cutValue.includes("@")) return cutValue;
+  const masked = mpcMaskUrl(cutValue);
+  return masked !== cutValue ? masked : "***@" + cutValue.slice(cutValue.lastIndexOf("@") + 1);
+}
+
 async function parityRunCheck(input: ParityInput, env: Env): Promise<{ status: number; report: ParityReport; field: string | null }> {
   const options = parityOptions(input);
   let html = null;
@@ -19531,10 +19613,10 @@ async function parityRunCheck(input: ParityInput, env: Env): Promise<{ status: n
     // two fixed ones (Tek-561), chosen by the package's own error text and never built from the input.
     let selectorValue;
     if (field === "selector" && err instanceof ParityError && (err.kind === "selector_too_complex" || err.kind === "selector_invalid")) {
-      selectorValue = typeof options.selector === "string" ? cut(options.selector, PARITY_MAX_SELECTOR_CHARS) : "";
+      selectorValue = paritySelectorValue(options.selector);
     }
     if (field === "selector" && err instanceof MpcRunError) {
-      selectorValue = typeof options.selector === "string" ? cut(options.selector, PARITY_MAX_SELECTOR_CHARS) : "";
+      selectorValue = paritySelectorValue(options.selector);
       message = /^Invalid selector/.test(err.message)
         ? "The CSS selector is not valid."
         : "The CSS selector matched nothing on the page. Clear it to compare the default content.";

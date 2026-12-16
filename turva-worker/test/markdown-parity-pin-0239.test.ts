@@ -181,9 +181,52 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // foreign content, reports a deep nesting under a hidden element as a depth error, and shows a relative link against an
 // absolute target on another host as LINK_TARGET_CHANGED without --strict. Every page of the site still passes its own
 // check with no finding (test/markdown-parity.test.ts).
-test("pin 0.2.62: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.62");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.62");
+// 2026-12-15: the pin moved from 0.2.62 to 0.2.65. 0.2.63 and 0.2.64 are documentation and package metadata only. 0.2.65
+// is the package's share of the outside audit of 2026-12-15 (findings M8 and M9, both decided by the maintainer): the
+// inline HTML fallback always gives a MARKDOWN_INLINE_HTML_UNSUPPORTED warning once a paragraph leaves the depth limit plus
+// 16 elements open (528 with the hosted maxNestingDepth of 512), and without a base URL a network-path or empty link
+// reference against another host, another port or a non-http(s) scheme is LINK_TARGET_CHANGED. Only M8 reaches the route:
+// the route always gives both sides a base (the fetched address), so M9's no-base rule never applies here and its test
+// below is a regression guard that was green on 0.2.62 too. Every page of the site still passes its own check with no
+// finding (test/markdown-parity.test.ts).
+test("pin 0.2.65: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.65");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.65");
+});
+
+// 0.2.65 (M8): a paragraph that leaves 528 inline elements open (the hosted limit of 512 plus 16) is read without its inline
+// tags and now says so with one MARKDOWN_INLINE_HTML_UNSUPPORTED warning, where 0.2.64 gave no finding. 527 stays quiet.
+test("pin 0.2.65: 528 open inline elements in a paragraph give MARKDOWN_INLINE_HTML_UNSUPPORTED, 527 give none, through the route", async () => {
+  const htmlBody = `<main><h1>Tools</h1><p>Read the guide.</p></main>`;
+  const codesFor = async (n: number) => {
+    const markdown = `# Tools\n\nRead the guide.${"<span>".repeat(n)}\n`;
+    const r = await viaRoute(htmlBody, markdown, { url: PAGE }, "json");
+    assert.equal(r.status, 200, r.text.slice(0, 300));
+    return (JSON.parse(r.text).findings as { code: string }[]).map((f) => f.code);
+  };
+  const at528 = await codesFor(528);
+  assert.equal(at528.filter((c) => c === "MARKDOWN_INLINE_HTML_UNSUPPORTED").length, 1, JSON.stringify(at528));
+  const at527 = await codesFor(527);
+  assert.ok(!at527.includes("MARKDOWN_INLINE_HTML_UNSUPPORTED"), JSON.stringify(at527));
+});
+
+// Regression guard for the link rule, not a pin of M9: the route resolves both sides against the fetched address, so a
+// network-path reference against an absolute address on another host is LINK_TARGET_CHANGED (an error, result fail) on
+// 0.2.62 as on 0.2.65. M9 itself, the case without any base URL, is tested in the package. The same host and path in
+// both forms is no LINK_TARGET_CHANGED.
+test("pin 0.2.65: a //host link against another host is LINK_TARGET_CHANGED, the same host stays LINK_UNVERIFIED, through the route", async () => {
+  const htmlWith = (href: string) => `<main><h1>Tools</h1><p>Read <a href="${href}">the guide</a>.</p></main>`;
+  const mdWith = (dest: string) => `# Tools\n\nRead [the guide](${dest}).\n`;
+  const changed = await viaRoute(htmlWith("//evil.example/p"), mdWith("https://good.example/p"), { url: PAGE }, "json");
+  assert.equal(changed.status, 200);
+  const changedReport = JSON.parse(changed.text);
+  const changedCodes = changedReport.findings.map((f: { code: string }) => f.code);
+  assert.ok(changedCodes.includes("LINK_TARGET_CHANGED"), JSON.stringify(changedCodes));
+  assert.equal(changedReport.summary.result, "fail", JSON.stringify(changedCodes));
+  const same = await viaRoute(htmlWith("//good.example/p"), mdWith("https://good.example/p"), { url: PAGE }, "json");
+  assert.equal(same.status, 200);
+  const sameCodes = JSON.parse(same.text).findings.map((f: { code: string }) => f.code);
+  assert.ok(!sameCodes.includes("LINK_TARGET_CHANGED"), JSON.stringify(sameCodes));
 });
 
 // 0.2.62: a stray end tag inside a comment of a raw HTML block of the Markdown no longer cuts the comment short. Up to

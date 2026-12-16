@@ -56,9 +56,9 @@ node tools/verify.mts --live
 
 ### Continuous integration
 
-[The workflow](.github/workflows/ci.yml) runs on every push and pull request, can also be started by hand (`workflow_dispatch`), and has read-only permissions. It has two jobs and does not deploy the site.
+[The workflow](.github/workflows/ci.yml) runs on every push to main and on every pull request, and it can also be started by hand with `workflow_dispatch`. It has read-only permissions and two jobs, and it does not deploy the site.
 
-- `test` runs on Node.js 22, 24 and 26. It installs with `npm ci --omit=dev --ignore-scripts` in `turva-worker`, runs `node --test` there and then runs `node tools/verify.mts` from the repository root.
+- `test` runs on Node.js 22, 24 and 26. It installs with `npm ci --omit=dev --ignore-scripts` in `turva-worker` and runs `npm audit --omit=dev --audit-level=moderate` there, which fails the build on a runtime dependency with a moderate or worse advisory. It then runs `node --test`, and after that `node tools/verify.mts` from the repository root.
 - `typecheck` runs on Node.js 24. It installs with `npm ci --ignore-scripts` and runs `npm run typecheck`. It is a separate job because it needs the development dependencies, which the `test` job leaves out.
 
 ## Command-line tools
@@ -133,7 +133,7 @@ isitagentready.com groups its checks into five categories. In the recorded snaps
 | Discoverability | 100/100 |
 | Content | 100/100 |
 | Bot Access Control | 100/100 |
-| API, Auth, MCP & Skill Discovery | 100/100 |
+| API / Auth / MCP | 100/100 |
 | Commerce (optional) | 100/100 |
 
 Commerce is shown for information and passes. Individual check counts are omitted because the scanner's public page and MCP interface report different check sets.

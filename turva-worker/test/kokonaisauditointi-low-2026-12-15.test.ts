@@ -20,7 +20,9 @@ test("M1: guide and blog pages take the underline off the ghost and primary butt
   for (const path of ["/guides/llms-txt", "/blog/html-and-markdown-can-disagree"]) {
     const html = await (await call(path)).text();
     assert.ok(html.includes(".btn,.btn-ghost,.next .btn-ghost,.pagefoot .btn-ghost{text-decoration:none;}"), path);
-    assert.ok(html.includes(".next .btn-ghost+.btn-ghost{margin-top:14px;}"), path);
+    // Since 3.304.0 (Tek-1015, U10) the two buttons wrap with a 14 px gap at every width, not only below 560 px.
+    assert.ok(html.includes(".next p{margin:0 0 .8rem;display:flex;flex-wrap:wrap;align-items:center;gap:14px;}"), path);
+    assert.ok(!html.includes(".next .btn-ghost+.btn-ghost{margin-top:14px;}"), path);
   }
 });
 

@@ -591,7 +591,7 @@ check(COMMERCE_SUFFIX.trim().length > 0 && /\boptional\b/i.test(COMMERCE_SUFFIX)
   `facts.json commerceSuffix marks the category optional (saw ${JSON.stringify(iar.commerceSuffix)})`);
 {
   const disc = CATS.find((c) => c.id === 'api_auth_mcp_a2a_discovery');
-  check(!!disc && !/a2a/i.test(disc.label) && /skill discovery$/i.test(disc.label),
+  check(!!disc && !/a2a/i.test(disc.label) && disc.label.endsWith(' / MCP'),
     `the discovery group is labelled the way the scanner's page labels it, without A2A (saw ${JSON.stringify(disc && disc.label)})`);
   // The raw-output link of the evidence sentences carries the measurement date, so a date that moves without the
   // link (or the link without the date) fails here, and the file it names has to exist in public/evidence.
@@ -2636,7 +2636,8 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     // the check below pins that body, so a field counted here is still masked (K2 of the 2026-12-06 fix plan).
     const maskedFields = (fetchLlmsTxtSrc.match(/location: shownTarget[(]/g) || []).length;
     const shownTargetSrc = region('function shownTarget(', '\n}');
-    check(/return cut[(]maskLocation[(]cleanSiteText[(]raw[)], base, written === undefined [?] undefined : cleanSiteText[(]written[)][)], 120[)];/.test(shownTargetSrc),
+    // Since 3.304.0 (Tek-1015, U4) the address goes through cleanAddress(), which is cleanSiteText() plus the removal of any gap between two slashes.
+    check(/return cut[(]maskLocation[(]cleanAddress[(]raw[)], base, written === undefined [?] undefined : cleanAddress[(]written[)][)], 120[)];/.test(shownTargetSrc),
       'shownTarget cleans the site text, masks it with maskLocation and cuts it to 120');
     const emptyFields = (fetchLlmsTxtSrc.match(/location: ""/g) || []).length;
     check(locFields > 0 && maskedFields + emptyFields === locFields,

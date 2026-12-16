@@ -57,7 +57,7 @@ turva.dev is the reference build maintained alongside this repository. Measured 
 
 - isitagentready.com (Cloudflare’s agent-readiness scanner): 100 / 100, Level 5 Agent-Native.
 
-isitagentready.com groups its checks into five categories. Four count toward the score: Discoverability, Content Accessibility, Bot Access Control and the category named API, Auth, MCP & Skill Discovery. The fifth, Commerce, is optional on the scanner's page and does not count. turva.dev passes every check the scanner's default run includes, optional rows and commerce included. Commerce checks have passed since 2026-07-20, and the [README](../README.md#scanner-results) explains what a Commerce pass means. Settlement is still quote-on-request rather than automatic, which the checks do not test.
+isitagentready.com groups its checks into five categories. Four count toward the score: Discoverability, Content Accessibility, Bot Access Control and the category the page names API / Auth / MCP. The fifth, Commerce, is optional on the scanner's page and does not count. turva.dev passes every check the scanner's default run includes, optional rows and commerce included. Commerce checks have passed since 2026-07-20, and the [README](../README.md#scanner-results) explains what a Commerce pass means. Settlement is still quote-on-request rather than automatic, which the checks do not test.
 
 Cloudflare runs the scanner and also hosts turva.dev. The scanner's default run leaves out two checks, A2A Agent Card and AP2, and the raw response lists them as neutral, so they do not count.
 
@@ -78,4 +78,4 @@ The site also signs several of its machine-readable manifests. An Ed25519 public
 
 ## Source and contact
 
-Maintained by Erik Rekola, turva.dev. Services, async only: Audit, Advisory, Implementation, MCP server security test, Agent operations and MCP server design. Add-ons to the audit: the Correction add-on and Active security testing, priced by quote. Email info@turva.dev, web https://turva.dev, LinkedIn https://www.linkedin.com/in/erikrekola/. Licensed for reuse under the repository's MIT license.
+Maintained by Erik Rekola, turva.dev. Services, async only: Audit, Advisory, Implementation, MCP server security test, Agent operations and MCP server design. Add-ons to the audit are the €499 Correction add-on and Active security testing, which is priced by quote. Email info@turva.dev, web https://turva.dev, LinkedIn https://www.linkedin.com/in/erikrekola/. Licensed for reuse under the repository's MIT license.

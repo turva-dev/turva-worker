@@ -109,8 +109,9 @@ test("third and fourth independent checks: a Unicode space before the scheme, a 
     }
     assert.equal(maskLocation(String.fromCharCode(0xa0) + "https://user:" + CANARY + "@example.com/p", base), "https://example.com/p");
     assert.equal(maskLocation(String.fromCharCode(0x2003) + "https://user:" + CANARY + "@example.com/p?q=1", base), "https://example.com/p?q=***");
-    assert.equal(maskLocation("my_app:/user:" + CANARY + "@example.com", base), "my_app://***");
-    assert.equal(maskLocation("my_app:" + BS + "user:" + CANARY + "@example.com", base), "my_app://***");
+    // Since 3.304.0 (Tek-1015, U5) an unknown word before a colon and one slash may be a user name, so it is not shown.
+    assert.equal(maskLocation("my_app:/user:" + CANARY + "@example.com", base), "//***");
+    assert.equal(maskLocation("my_app:" + BS + "user:" + CANARY + "@example.com", base), "//***");
     assert.equal(maskLocation("ht tps:/user:" + CANARY + "@example.com", base), "//***");
     assert.equal(maskLocation("https://user:pa/ss?" + CANARY + "@example.com/x", base), "https://***");
     assert.equal(maskLocation("https://example.com:99999/a?x@b", base), "https://***");

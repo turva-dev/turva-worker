@@ -85,7 +85,7 @@ test("L14: :selected and :checked, the css-select aliases that expand into :has(
   ]) await refused(sel, ALIAS_SENTENCE);
 });
 
-test("L14 control: aliases that do not expand into :has() or deeper nesting are not refused", async () => {
+test("L14 control: aliases whose expansion holds no :has() are not refused", async () => {
   for (const sel of ["a:any-link", "input:disabled", "p:empty", "h1:header"]) await passesGuard(sel);
 });
 
