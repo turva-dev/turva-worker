@@ -189,9 +189,45 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // the route always gives both sides a base (the fetched address), so M9's no-base rule never applies here and its test
 // below is a regression guard that was green on 0.2.62 too. Every page of the site still passes its own check with no
 // finding (test/markdown-parity.test.ts).
-test("pin 0.2.65: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.65");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.65");
+// 2026-12-16: the pin moved from 0.2.65 to 0.2.66, the package's share of finding U3 of the outside re-audit of
+// 2026-12-15. 0.2.66 changes only the text a report shows, never a finding code, a comparison key or a result. Through
+// this route one shape changes: a link target made of a slash, an invisible character and a slash before
+// user:password@host (a path to the URL parser that reads as an authority) is shown as //***, where 0.2.65 showed it in
+// full in both answers (measured 2026-12-16 with 0.2.65 swapped in: the JSON link finding showed the target with the
+// password). A target with user information behind a leading U+2800, U+FFFC or noncharacter was already shown as ***
+// through the route on 0.2.65, so that test below is a regression guard. Every page of the site still passes its own
+// check with no finding (test/markdown-parity.test.ts).
+test("pin 0.2.66: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.66");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.66");
+});
+
+test("pin 0.2.66: a target of a slash, an invisible character and a slash before user information is shown as //*** in both answers of the route", async () => {
+  const markdown = `# Tools\n\nRead the [guide](</${String.fromCharCode(0x200b)}/user:${SECRET}@host.tld/x>).\n`;
+  for (const accept of ["json", "html"] as const) {
+    const r = await viaRoute(shapeHtml, markdown, { url: PAGE }, accept);
+    assert.equal(r.status, 200, accept);
+    assert.ok(!r.text.includes(SECRET), accept + ": the secret is not in the answer");
+    if (accept === "json") {
+      const link = JSON.parse(r.text).findings.find((f: { code: string }) => f.code === "LINK_ADDED");
+      assert.equal(link && link.after, "//***", "the link finding shows //***: " + JSON.stringify(link ?? JSON.parse(r.text)).slice(0, 600));
+    }
+  }
+});
+
+test("pin 0.2.66: a target with user information behind a leading U+2800, U+FFFC or noncharacter is masked in both answers of the route", async () => {
+  for (const lead of [0x2800, 0xfffc, 0xfdd0, 0xffff]) {
+    const markdown = `# Tools\n\nRead the [guide](<${String.fromCharCode(lead)}user:${SECRET}@host.tld/x>).\n`;
+    for (const accept of ["json", "html"] as const) {
+      const r = await viaRoute(shapeHtml, markdown, { url: PAGE }, accept);
+      assert.equal(r.status, 200, accept);
+      assert.ok(!r.text.includes(SECRET), accept + ": the secret is not in the answer for U+" + lead.toString(16));
+      if (accept === "json") {
+        const link = JSON.parse(r.text).findings.find((f: { code: string }) => f.code === "LINK_ADDED");
+        assert.equal(link && link.after, "***", "the link finding shows ***: " + JSON.stringify(link ?? JSON.parse(r.text)).slice(0, 600));
+      }
+    }
+  }
 });
 
 // 0.2.65 (M8): a paragraph that leaves 528 inline elements open (the hosted limit of 512 plus 16) is read without its inline

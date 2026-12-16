@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.304.1 - hosted Markdown parity check moves to markdown-parity-check 0.2.66: a link target made of a slash, an invisible character and a slash before user information is now shown as //*** in both answers of the route, where 0.2.65 showed the password; a target with user information behind a leading U+2800, U+FFFC or noncharacter was already masked through the route; no finding code, result or page text changed
 // turva.dev worker v3.304.0 - Fixes of the 2026-12-15 re-audit (Tek-1015): the hosted parity check refuses :lang() and more than 6 descendant combinators, its JSON errorValue hides a selector with an at sign as the package does, a link target loses bidi controls before the same-origin test and keeps ** and code marks out of its href, the WebMCP search_content keeps the query string of a result path and drops targets get_page cannot read (CSP hash moved), the two buttons of a blog next step keep a 14 px gap at every width, U+2800 and any gap between two slashes leave a shown address and an ambiguous scheme word is shown only when it is a known scheme (mirror of llms-txt-validator 0.10.14), the scanner group reads API / Auth / MCP, the Limits of the parity page list every refused selector, and the MCP server is 1.15.35.
 // turva.dev worker v3.303.1 - hosted Markdown parity check moves to markdown-parity-check 0.2.65: a paragraph that leaves 528 or more inline elements open (the hosted depth limit of 512 plus 16) now gets the MARKDOWN_INLINE_HTML_UNSUPPORTED warning; the package's stricter link rule for pages without a base URL does not reach the route, which always resolves against the fetched address (no page text changed)
 // turva.dev worker v3.303.0 - Decisions of 2026-12-15 on the outside audit: /.well-known/poppy.json and the Site search URL join ai.txt, the api-catalog and the /api/v1 index, poppy.json joins the Link headers as rel poppy, security.txt prefers English and Finnish, an Accept tie of application/json and text/markdown on /llms-txt-validator with a url parameter answers JSON as it does on the home page and a brief, and a rejected link label is escaped once.
@@ -9670,7 +9671,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.304.0",
+    "version": "3.304.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9992,7 +9993,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.304.0",
+  "version": "3.304.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
