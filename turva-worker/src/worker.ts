@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.304.2 - print and narrow-screen fixes from the Codex WebKit and iPhone run of 2026-12-15: in print a wide table no longer loses its right edge (the .tbl wrapper stops scrolling, the table may shrink and its cells wrap) and a code block wraps instead of being cut, the heading inside a collapsible section of /services wraps at 320 px with a large root font instead of widening the page, and the title tag of /blog/microsofts-flagged-cves is shortened to 60 characters; no page text changed
 // turva.dev worker v3.304.1 - hosted Markdown parity check moves to markdown-parity-check 0.2.66: a link target made of a slash, an invisible character and a slash before user information is now shown as //*** in both answers of the route, where 0.2.65 showed the password; a target with user information behind a leading U+2800, U+FFFC or noncharacter was already masked through the route; no finding code, result or page text changed
 // turva.dev worker v3.304.0 - Fixes of the 2026-12-15 re-audit (Tek-1015): the hosted parity check refuses :lang() and more than 6 descendant combinators, its JSON errorValue hides a selector with an at sign as the package does, a link target loses bidi controls before the same-origin test and keeps ** and code marks out of its href, the WebMCP search_content keeps the query string of a result path and drops targets get_page cannot read (CSP hash moved), the two buttons of a blog next step keep a 14 px gap at every width, U+2800 and any gap between two slashes leave a shown address and an ambiguous scheme word is shown only when it is a known scheme (mirror of llms-txt-validator 0.10.14), the scanner group reads API / Auth / MCP, the Limits of the parity page list every refused selector, and the MCP server is 1.15.35.
 // turva.dev worker v3.303.1 - hosted Markdown parity check moves to markdown-parity-check 0.2.65: a paragraph that leaves 528 or more inline elements open (the hosted depth limit of 512 plus 16) now gets the MARKDOWN_INLINE_HTML_UNSUPPORTED warning; the package's stricter link rule for pages without a base URL does not reach the route, which always resolves against the fetched address (no page text changed)
@@ -9671,7 +9672,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.304.1",
+    "version": "3.304.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9993,7 +9994,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.304.1",
+  "version": "3.304.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11055,7 +11056,7 @@ const META_BY_PATH = {
   },
   "/blog/microsofts-flagged-cves": {
     title: "Microsoft's own December CVE count was ten times the old level. Its warning list was three times. · turva.dev",
-    titleTag: "December: Microsoft's own CVEs tenfold, warnings threefold · turva.dev",
+    titleTag: "Microsoft's own CVEs tenfold, warnings threefold · turva.dev",
     description: "In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.",
     date: "2026-12-09",
     modified: "2026-12-15",
@@ -13474,7 +13475,7 @@ h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
 .skip{position:absolute;left:-999px;top:-999px;overflow:hidden;}
 .skip:focus{position:fixed;left:14px;top:12px;z-index:20;background:#5DF18F;color:#06100F;font-weight:700;padding:.55rem .95rem;border-radius:8px;text-decoration:none;}
-@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter{display:none!important;}}
+@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter{display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;overflow-wrap:anywhere;}}
 @media (prefers-contrast:more){
 .next,.rcard,.offer,table.stack tr,.card,.posts .post,.popts{border-color:#647572;}
 .rc-cmp,.offer-covers+.offer-when,.card p+.when,.ocard .cov+.when{border-top-color:#647572;}
@@ -14297,7 +14298,7 @@ ${NAV_CORE_CSS}
 .sec details.fold>summary::-webkit-details-marker{display:none;}
 .sec details.fold>summary::before{content:"+";content:"+" / "";order:1;flex:none;color:#5DF18F;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.25rem;line-height:1.4;}
 .sec details.fold[open]>summary::before{content:"\\2212";content:"\\2212" / "";}
-.sec details.fold>summary h3{display:inline;margin:0;scroll-margin-top:1rem;}
+.sec details.fold>summary h3{display:inline;margin:0;scroll-margin-top:1rem;min-width:0;overflow-wrap:anywhere;}
 .sec details.fold>summary:hover h3{color:#5DF18F;}
 .sec details.fold>summary:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
 .sec details.fold[open]{padding-bottom:.4rem;}
