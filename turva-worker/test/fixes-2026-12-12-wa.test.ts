@@ -100,13 +100,15 @@ test("K5: the ai-catalog.json answer names that file first, then ard.json and th
   assert.ok(at > 0);
   const answer = md.slice(at, md.indexOf("\n## ", at));
   const first = answer.split("\n\n")[1].trim();
-  assert.match(first, /^At \/\.well-known\/ai-catalog\.json, the predecessor path\. Under ARD v0\.91 the file is \/\.well-known\/ard\.json/);
+  // 2026-12-16 (ChatGPT guide source check, K1): the ARD revision of 2026-12-15 makes a consumer fetch both
+  // paths, so the answer no longer calls ai-catalog.json the predecessor path.
+  assert.match(first, /^At \/\.well-known\/ai-catalog\.json\. ARD v0\.91, as revised on 2026-12-15, also accepts \/\.well-known\/ard\.json/);
   assert.ok(first.indexOf("ai-catalog.json") < first.indexOf("ard.json"));
-  assert.match(first, /Publish both: ard\.json for ARD clients, and ai-catalog\.json for clients and scanners that still read it\.$/);
+  assert.match(first, /Serving both, as turva\.dev does, also reaches a client that reads only one of them\.$/);
   assert.doesNotMatch(md, /Under ARD v0\.91 at \/\.well-known\/ard\.json/);
   const text = await htmlText("/guides/agentic-resource-discovery");
-  assert.match(text, /At \/\.well-known\/ai-catalog\.json, the predecessor path\./);
-  assert.match(text, /Publish both: ard\.json for ARD clients/);
+  assert.match(text, /At \/\.well-known\/ai-catalog\.json\. ARD v0\.91, as revised on 2026-12-15/);
+  assert.match(text, /Serving both, as turva\.dev does/);
 });
 
 // ---- K6: both 30 day rules stay, and the buyer who continues without corrections has a path ----

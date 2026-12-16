@@ -358,7 +358,8 @@ const AGENT_ENDPOINTS: Array<[string, string]> = [
   ["Agent registration", "https://turva.dev/auth.md"],
   ["API catalog", "https://turva.dev/.well-known/api-catalog"],
   ["ARD manifest (v0.91)", "https://turva.dev/.well-known/ard.json"],
-  ["AI catalog (ARD predecessor path)", "https://turva.dev/.well-known/ai-catalog.json"],
+  // 2026-12-16 (guide source check K1): the label no longer calls the AI Catalog path the ARD predecessor.
+  ["AI catalog (AI Catalog path, also read by ARD)", "https://turva.dev/.well-known/ai-catalog.json"],
   ["OpenAPI", "https://turva.dev/openapi.json"],
   ["MCP Server Card", "https://turva.dev/.well-known/mcp/server-card.json"],
   ["MCP Endpoint", "https://mcp.turva.dev/mcp"],

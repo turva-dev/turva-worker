@@ -64,7 +64,8 @@ test("SK4 and SK5: the audit guide states the redirect rule and the neutral resu
 
 test("SK8: the commerce FAQ says the embedded session is loaded from the continue_url", async () => {
   const md = await text("/guides/agentic-commerce-readiness.md");
-  assert.match(md, /the platform loads the continue_url in an embedded session/);
+  // 2026-12-16 (guide source check O1/n174): UCP ECP says a platform MAY load the continue_url, so "may load".
+  assert.match(md, /the platform may load the continue_url in an embedded session/);
   assert.doesNotMatch(md, /the buyer can complete the blocking step in the embedded session/);
 });
 

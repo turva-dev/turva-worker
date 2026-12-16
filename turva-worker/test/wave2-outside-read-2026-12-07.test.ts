@@ -86,7 +86,7 @@ const WORDING: Array<[string, RegExp, RegExp]> = [
   ["/guides/prerendering-for-agents.md", /usually costs a fraction/, /It does not promise the same for every client and every page/],
   ["/guides/response-headers-for-agents.md", /ETag marked with W\/ or a Last-Modified date/, /when used as a validator in a request, is implicitly weak unless it can be deduced to be strong/],
   ["/guides/json-ld-structured-data.md", /It also tells an agent the whole catalog is free/, /could then read the whole catalog as free/],
-  ["/guides/get-cited-by-ai-assistants.md", /and find corroboration elsewhere\. None/, /My working assumption, which this guide does not measure, is that corroboration elsewhere helps too/],
+  ["/guides/get-cited-by-ai-assistants.md", /and find corroboration elsewhere\. None/, /My working assumption is that a site is more likely to be cited when the assistant can reach its content, read it cheaply and confirm the facts\. I assume corroboration elsewhere helps too\. This guide does not measure either\./],
   ["/blog/what-a-publisher-owes-someone-elses-agent.md", /check a result against a schema only if you publish one/, /against the publisher's schema only if you publish one/],
   ["/blog/everyone-has-the-same-models.md", /Its listing gives/, /When I read it, its listing gave/],
   ["/blog/four-more-outside-reads-of-my-tla-plus-models.md", /the model is an upper bound on what the code may do\. When/, /the model is meant to be an upper bound on what the code may do\. I did not prove that for each tool/],
