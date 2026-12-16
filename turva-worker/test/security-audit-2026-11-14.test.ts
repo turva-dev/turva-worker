@@ -1126,7 +1126,7 @@ test("a redirect to a host the report does not name says how to find it, and a n
 });
 
 test("the x402 note says that neither funds nor a signed payment authorization change the answer", async () => {
-  const note = "No facilitator is configured. X-PAYMENT is not verified and this resource answers 402 regardless of payment, so neither sending funds nor sending a signed payment authorization changes that answer. Ask for a quote and settle against the written scope.";
+  const note = "No facilitator is configured. The x402 v2 payment header PAYMENT-SIGNATURE and the v1 header X-PAYMENT are not verified, and this resource answers 402 whatever the payment: sending funds or a signed payment authorization does not change that answer. Ask for a quote and settle against the written scope.";
   const body = await (await worker.fetch(new Request("https://turva.dev/api", { headers: { accept: "application/json" } }), validatorEnv())).text();
   assert.ok(body.includes(note), "the 402 body carries the note");
   assert.ok(!/achieves nothing/.test(body));

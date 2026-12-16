@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.305.0 - fixes from the Antigravity skill runs of 2026-12-16 (Tek-1016): the ACP checkout session fits the 2026-01-16 schema it declares (the selected fulfillment option is nested and the message has no resolution field) and echoes Idempotency-Key and Request-Id, the A2A route answers a body that is not JSON with -32700, PAYMENT-SIGNATURE joins X-PAYMENT in the preflight and in the x402 note, the OpenAPI document describes the body of the ACP create, the hosted parity check refuses a selector whose total budget is above 24 and moves to markdown-parity-check 0.2.67, whose maskEnteredValue now masks the typed values its errors and form repeat, a long link target is masked before it is cut, the typed-address masking mirrors llms-txt-validator 0.10.15, and the Agent endpoints of llms.txt are links (llms.txt re-signed).
 // turva.dev worker v3.304.2 - print and narrow-screen fixes from the Codex WebKit and iPhone run of 2026-12-15: in print a wide table no longer loses its right edge (the .tbl wrapper stops scrolling, the table may shrink and its cells wrap) and a code block wraps instead of being cut, the heading inside a collapsible section of /services wraps at 320 px with a large root font instead of widening the page, and the title tag of /blog/microsofts-flagged-cves is shortened to 60 characters; no page text changed
 // turva.dev worker v3.304.1 - hosted Markdown parity check moves to markdown-parity-check 0.2.66: a link target made of a slash, an invisible character and a slash before user information is now shown as //*** in both answers of the route, where 0.2.65 showed the password; a target with user information behind a leading U+2800, U+FFFC or noncharacter was already masked through the route; no finding code, result or page text changed
 // turva.dev worker v3.304.0 - Fixes of the 2026-12-15 re-audit (Tek-1015): the hosted parity check refuses :lang() and more than 6 descendant combinators, its JSON errorValue hides a selector with an at sign as the package does, a link target loses bidi controls before the same-origin test and keeps ** and code marks out of its href, the WebMCP search_content keeps the query string of a result path and drops targets get_page cannot read (CSP hash moved), the two buttons of a blog next step keep a 14 px gap at every width, U+2800 and any gap between two slashes leave a shown address and an ambiguous scheme word is shown only when it is a known scheme (mirror of llms-txt-validator 0.10.14), the scanner group reads API / Auth / MCP, the Limits of the parity page list every refused selector, and the MCP server is 1.15.35.
@@ -73,7 +74,7 @@
 // The Markdown parity check's comparison core: the npm package's library entry, bundled by wrangler at
 // deploy time and pinned with its integrity in package-lock.json. See the parity block above
 // serveToolsHtml for how the hosted check uses it.
-import { run as mpcRun, errorReport as mpcErrorReport, renderJson as mpcRenderJson, redactReport as mpcRedactReport, RunError as MpcRunError, maskUrl as mpcMaskUrl } from "markdown-parity-check";
+import { run as mpcRun, errorReport as mpcErrorReport, renderJson as mpcRenderJson, redactReport as mpcRedactReport, RunError as MpcRunError, maskUrl as mpcMaskUrl, maskEnteredValue as mpcMaskEnteredValue } from "markdown-parity-check";
 // The parser css-select runs a selector through (css-what 8, pinned in package.json beside markdown-parity-check, which
 // brings the same version through css-select): the hosted parity check counts its selector limits on the parsed tree
 // (audit 2026-12-05, W1).
@@ -141,7 +142,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-pEqouM4ad2BNOlpSdzEnZekiejU6F51gV9Wvh29Wzdc='",
+  "script-src 'self' 'sha256-THVjFoT3QfuwgQCTMNck9ZoXa/jMHjR3qzbBZdvSoMQ='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -358,26 +359,26 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 - [Signing keys](https://turva.dev/.well-known/jwks.json): The public key set that checks those signatures.
 
 ## Agent endpoints
-- Agent registration: https://turva.dev/auth.md
-- API catalog: https://turva.dev/.well-known/api-catalog
-- ARD manifest (v0.91): https://turva.dev/.well-known/ard.json
-- AI catalog (ARD predecessor path): https://turva.dev/.well-known/ai-catalog.json
-- OpenAPI: https://turva.dev/openapi.json
-- MCP Server Card: https://turva.dev/.well-known/mcp/server-card.json
-- MCP Endpoint: https://mcp.turva.dev/mcp
-- A2A Agent Card: https://turva.dev/.well-known/agent-card.json
-- Agent Skills index: https://turva.dev/.well-known/agent-skills/index.json
-- OAuth Authorization Server: https://turva.dev/.well-known/oauth-authorization-server
-- OAuth Protected Resource: https://turva.dev/.well-known/oauth-protected-resource
-- AP2: https://turva.dev/.well-known/ap2
-- ACP: https://turva.dev/.well-known/acp
-- x402 endpoint: https://turva.dev/x402
-- x402 manifest: https://turva.dev/.well-known/x402
-- MPP: https://turva.dev/.well-known/mpp
-- UCP: https://turva.dev/.well-known/ucp
-- Full content: https://turva.dev/llms-full.txt
-- Security contact: https://turva.dev/.well-known/security.txt
-- AI policy: https://turva.dev/.well-known/ai.txt
+- [Agent registration](https://turva.dev/auth.md)
+- [API catalog](https://turva.dev/.well-known/api-catalog)
+- [ARD manifest (v0.91)](https://turva.dev/.well-known/ard.json)
+- [AI catalog (ARD predecessor path)](https://turva.dev/.well-known/ai-catalog.json)
+- [OpenAPI](https://turva.dev/openapi.json)
+- [MCP Server Card](https://turva.dev/.well-known/mcp/server-card.json)
+- [MCP Endpoint](https://mcp.turva.dev/mcp)
+- [A2A Agent Card](https://turva.dev/.well-known/agent-card.json)
+- [Agent Skills index](https://turva.dev/.well-known/agent-skills/index.json)
+- [OAuth Authorization Server](https://turva.dev/.well-known/oauth-authorization-server)
+- [OAuth Protected Resource](https://turva.dev/.well-known/oauth-protected-resource)
+- [AP2](https://turva.dev/.well-known/ap2)
+- [ACP](https://turva.dev/.well-known/acp)
+- [x402 endpoint](https://turva.dev/x402)
+- [x402 manifest](https://turva.dev/.well-known/x402)
+- [MPP](https://turva.dev/.well-known/mpp)
+- [UCP](https://turva.dev/.well-known/ucp)
+- [Full content](https://turva.dev/llms-full.txt)
+- [Security contact](https://turva.dev/.well-known/security.txt)
+- [AI policy](https://turva.dev/.well-known/ai.txt)
 `;
 
 const AUTH_MD = `# Auth.md
@@ -4992,13 +4993,13 @@ It does not score the page. A pass does not prove that both versions mean the sa
 
 ## What this version checks
 
-The site's own Worker renders both versions of the page, so a check sends no request over the network. It does not check the site's two tool pages, this page and the llms.txt validator, because a check must never start another check or a fetch.
+The site's own Worker renders both versions, so a check sends no network request. It does not check the site's two tool pages, this page and the llms.txt validator, because a check must never start another check or a fetch.
 
 To check another site, run the same comparison on your own machine:
 
     npx --yes markdown-parity-check --url https://example.com/page
 
-The hosted page runs a pinned release of the open npm package, and the toolVersion field of its report names that release. The npx command installs the latest release, which can be newer. The report format is the same.
+The hosted page runs a pinned release of the open npm package, named in its report's toolVersion field. npx installs the latest release, which can be newer. The report format is the same.
 
 ## What the check compares
 
@@ -5012,15 +5013,15 @@ The hosted page runs a pinned release of the open npm package, and the toolVersi
 
 ## What a result tells you
 
-Pass means no rejecting difference was found in the compared blocks. Fail lists the differences. Error means the comparison could not finish, for example because the main content was empty or the page went over a limit.
+Pass means no rejecting difference was found in the compared blocks. Fail lists the differences. Error means the comparison could not finish, for example on empty main content or a page over a limit.
 
 A missing Markdown version is a failure, never a pass. When the Markdown request returns HTML or an error page, the report says so and compares nothing.
 
 JavaScript is not run. Content built in the browser is compared as the server sent it.
 
-Every page in the turva.dev sitemap that this check accepts passes with no error and no warning, and the site's release checks stop a release while any fails. [My own site is my proof of work](/blog/my-own-site-is-my-proof-of-work) tells how the pages got there.
+Every page in the turva.dev sitemap that this check accepts passes with no error and no warning, and a failing page stops the site's release. [My own site is my proof of work](/blog/my-own-site-is-my-proof-of-work) tells how the pages got there.
 
-A check of the example address, turva.dev's tools page, recorded on 11 September 2026 found a Related heading and four links in its Markdown that the HTML page leaves out. It returned five errors. [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree) reads that finding in full. That page passed again on 2 October 2026.
+A check of the example address, turva.dev's tools page, on 11 September 2026 found a Related heading and four links in its Markdown that the HTML leaves out. It returned five errors. [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree) reads that finding in full. That page passed again on 2 October 2026.
 
 The [website and API audit](/agent-readiness-audit) measures agent readiness with an independent public scanner, published security scans, a manual review and recorded AI answers.
 
@@ -5030,7 +5031,7 @@ The [website and API audit](/agent-readiness-audit) measures agent readiness wit
 - HTML up to 512 KiB and Markdown up to 128 KiB.
 - Up to 250 000 block pairs. A larger page ends with an error, never with a partial result.
 - A link target over 8192 characters ends the check with a 422 and no comparison. The error names the length.
-- A CSS selector of up to 300 characters. The hosted version answers 422 for invalid selectors, more than one ~, over 6 descendant combinators per comma-separated part or nested functional pseudo-classes. Also refused: :has(), :lang(), :selected, :checked, :nth-child(), :nth-last-child(), :nth-of-type(), :nth-last-of-type() and the combinators < and ||.
+- A CSS selector of up to 300 characters. The hosted version answers 422 for invalid selectors, more than one ~, over 6 descendant combinators per comma-separated part, nested functional pseudo-classes or a total cost of more than 24. Each comma-separated part and each branch of an :is(), :where(), :not() or :matches() argument counts 1, and each descendant combinator and each ~ in it adds 1. Also refused: :has(), :lang(), :selected, :checked, :nth-child(), :nth-last-child(), :nth-of-type(), :nth-last-of-type() and the combinators < and ||.
 - About 10 checks per minute from one IP address at each Cloudflare location. An IPv6 client counts by its /64 prefix.
 
 The command-line tool accepts larger pages and runs those selectors.
@@ -5045,16 +5046,16 @@ Send a JSON request:
 
     {"url": "https://turva.dev/tools", "strict": false, "frontMatter": "keep"}
 
-The optional fields are markdownUrl, selector, strict and frontMatter. The response is the report in the same JSON format as the command's --format json output. Its summary.exitCode carries the same 0, 1 or 2.
+The optional fields are markdownUrl, selector, strict and frontMatter. The response has the same JSON format as the command's --format json output. Its summary.exitCode carries the same 0, 1 or 2.
 
 - HTTP 200 carries a pass or a fail.
-- 400, 413 and 415 mean that the request was malformed. A 400 is also the answer for an address with credentials and for the address of a Markdown page.
-- 403 means this version does not check the address: turva.dev's two tool pages, an address outside turva.dev's published pages and another site.
-- 422 means that the address was refused or that the comparison could not finish. For example, the host is an IP address or not a public domain, the page redirects to another host or the Markdown URL is on another site.
+- 400, 413 and 415 mean the request was malformed. A 400 also answers an address with credentials or the address of a Markdown page.
+- 403 means this version does not check the address: the two tool pages, an address outside the published pages and another site.
+- 422 means the address was refused or the comparison could not finish. For example, the host is an IP address or not a public domain, the page redirects to another host or the Markdown URL is on another site.
 - 429 and 503 ask you to try again later. The Retry-After header says when.
-- 500 means that the service itself failed.
+- 500 means the service itself failed.
 
-A 429 from the site-wide limiter and a 500 from an unhandled error can arrive as plain text with the content type text/plain, and not as a JSON report.
+A 429 from the site-wide limiter and a 500 from an unhandled error can arrive as text/plain, not as a JSON report.
 
 In CI, run the package with --strict. Source and releases are on [GitHub](https://github.com/turva-dev/markdown-parity-check) and the package is on [npm](https://www.npmjs.com/package/markdown-parity-check).
 
@@ -9672,7 +9673,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.304.2",
+    "version": "3.305.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9787,7 +9788,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/.well-known/mpp": { "get": { "summary": "MPP discovery", "operationId": "getMpp", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/ucp": { "get": { "summary": "UCP profile", "operationId": "getUcp", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/v1": { "get": { "summary": "Agent endpoint index", "operationId": "getApiIndex", "description": "Free JSON index of the main agent entrypoints, with links to the full catalogs. No payment, no authentication.", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/api/acp/checkout_sessions": { "post": { "summary": "Create an ACP checkout session", "operationId": "acpCreateCheckoutSession", "description": "Agentic Commerce Protocol, api-version 2026-01-16. Body: { items: [{ id, quantity }] } with id one of audit, advisory, implementation (omit id for the default service, but id must not be null) and quantity, if present, exactly 1. Sessions are stateless and the response status is not_ready_for_payment: the engagement is confirmed in writing before any payment.", "responses": { "201": { "description": "session", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "body is not a JSON object, items is not an array of item objects, more than one item, an item id is null, an item quantity is present and not exactly 1, or an unknown item id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "body larger than 16384 bytes", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/api/acp/checkout_sessions": { "post": { "summary": "Create an ACP checkout session", "operationId": "acpCreateCheckoutSession", "description": "Agentic Commerce Protocol, api-version 2026-01-16. Body: { items: [{ id, quantity }] } with id one of audit, advisory, implementation (omit id for the default service, but id must not be null) and quantity, if present, exactly 1. Sessions are stateless and the response status is not_ready_for_payment: the engagement is confirmed in writing before any payment.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "description": "A JSON object of at most 16384 bytes. An empty object creates the default audit session.", "properties": { "items": { "type": "array", "maxItems": 1, "description": "At most one item, because one checkout session buys one unit of one service. Omit items for the default audit session.", "items": { "type": "object", "properties": { "id": { "type": "string", "enum": ["audit", "advisory", "implementation"], "description": "The service, matched without regard to letter case. Omit it for the default service; null is refused." }, "quantity": { "type": "integer", "enum": [1], "description": "Exactly 1 when present." } } } } } } } } }, "responses": { "201": { "description": "session", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "body is not a JSON object, items is not an array of item objects, more than one item, an item id is null, an item quantity is present and not exactly 1, or an unknown item id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "body larger than 16384 bytes", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}": { "get": { "summary": "Retrieve an ACP checkout session", "operationId": "acpGetCheckoutSession", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "session", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "GET only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/complete": { "post": { "summary": "Complete an ACP checkout session", "operationId": "acpCompleteCheckoutSession", "description": "Scope is agreed in writing before payment; no API completes it. The response is 422 intervention_required, never 200.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "422": { "description": "intervention_required: human confirmation in writing is required before this session can complete", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/cancel": { "post": { "summary": "Cancel an ACP checkout session", "operationId": "acpCancelCheckoutSession", "description": "Cancels the session in this response only. Sessions are stateless and nothing is stored, so a later GET on the same id returns a session in not_ready_for_payment rather than this one.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "canceled", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -9815,7 +9816,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"2v0VS8BBWg5sU5UvAeuzM6EY2WxGCujJQCR6PuwxkzQf-iV8_CTYdQ3T31ogZRsT1twwL77XuOaIg04wWRwEDw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Tf29OeIOkSWzkBsu4KbTMn2FnFRUsBFZ9d7unaCNj7yJpFCg4uu55ZHa2RDXjlPwjabjKDEFLl_fS4wsF5cVDQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"ig7_W3gx1j9ejrkwWGNeRFOf6-UGLrflHjzX7X0xknDQk2Br2sFKyASx5fmfH3HeJ3agX8Y78gy1xMkPaD6vAg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"yRKDqfSOxhtoh42XljguNQ440ECRrz3hp64R9uvWwOlFKGIbsjOWH0RYpABx9JSkZF7WVouQBV74ifImPaaWCg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9829,7 +9830,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.35",
+  "version": "1.15.36",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9838,7 +9839,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.35",
+    "version": "1.15.36",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -9994,13 +9995,16 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.304.2",
+  "version": "3.305.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
   },
   "documentationUrl": "https://turva.dev/llms.txt",
   "iconUrl": "https://turva.dev/logo.png",
+  // Both interface lists name the same interface on purpose: additionalInterfaces is the field of protocol version 0.3.0, which this card
+  // declares, and supportedInterfaces is the field the later specification uses in its place. A reader of either version finds its field.
+  // Do not drop one of them (agent-memory/project-do-not-fix.md, the A2A card row; Tek-28).
   "supportedInterfaces": [
     {
       "url": "https://turva.dev",
@@ -10152,7 +10156,7 @@ const ARD_MANIFEST = JSON.stringify(Object.assign({}, JSON.parse(AI_CATALOG), {
 
 // A conformant x402 client reads the challenge body and acts on it. It never reads
 // the source comment six lines into the route handler, so the fact that nothing here
-// verifies an X-PAYMENT header, and that there is no facilitator and no on-chain
+// verifies a payment header (PAYMENT-SIGNATURE in x402 v2, X-PAYMENT in v1), and that there is no facilitator and no on-chain
 // settlement, has to be stated in the body itself. Without it the challenge reads as
 // an instruction to send real USDC to a real wallet on Base for a resource that will
 // answer 402 again afterwards, with no refund path. The manifest carries it too: an
@@ -10160,7 +10164,7 @@ const ARD_MANIFEST = JSON.stringify(Object.assign({}, JSON.parse(AI_CATALOG), {
 const X402_SETTLEMENT_NOTE = {
   "mode": "out-of-band",
   "verified": false,
-  "note": "No facilitator is configured. X-PAYMENT is not verified and this resource answers 402 regardless of payment, so neither sending funds nor sending a signed payment authorization changes that answer. Ask for a quote and settle against the written scope.",
+  "note": "No facilitator is configured. The x402 v2 payment header PAYMENT-SIGNATURE and the v1 header X-PAYMENT are not verified, and this resource answers 402 whatever the payment: sending funds or a signed payment authorization does not change that answer. Ask for a quote and settle against the written scope.",
   "quote": "mailto:info@turva.dev?subject=Quote%20request"
 };
 
@@ -10269,6 +10273,10 @@ const X402_INDEX_402 = JSON.stringify({
   "error": "x402 payment is declared but not verified, so this resource answers 402 regardless of payment"
 }, null, 2);
 
+// The challenge keeps the x402 v1 fields (resource, description, mimeType and maxTimeoutSeconds inside accepts) beside the v2 resource object,
+// and serve402 sets accept-payment and x-payment-required next to PAYMENT-REQUIRED. They are compatibility for clients that read the v1 form and
+// for the independent scanner, which probes this surface (R5/n18 of the Antigravity run of 2026-12-16): a v2 reader ignores members it does not
+// know. Removing one changes the served 402, so it waits for a scanner read first.
 function build402Body(resource: string, label: string, amountUsdcMicro: string, amountEurCents: number, description: string) {
   const extra = { "name": X402_USDC_NAME, "version": "2", "label": label } as { name: string; version: string; label: any; eurCents?: number; settlement?: any };
   // /api is a discovery probe with no EUR equivalent. Writing "eurCents": 0 into the
@@ -10620,10 +10628,14 @@ const WEBMCP_SCRIPT = `<script>
  var got = await readOwn('/llms.txt', 'text/plain');
  if (got.error) return { query: raw, count: 0, results: [], error: got.error };
  var lines = got.text.split(NL);
+ // The Agent endpoints section of llms.txt lists machine documents and endpoints, and get_page answers most of them with
+ // UNSUPPORTED_CONTENT_TYPE or an HTTP error, so none of its rows is a result.
+ var machineSection = false;
  var out = [];
  for (var i = 0; i < lines.length && out.length < max; i++) {
   var line = lines[i];
-  if (line.indexOf('- [') !== 0) continue;
+  if (line.indexOf('## ') === 0) { machineSection = line.slice(3).trim() === 'Agent endpoints'; continue; }
+  if (machineSection || line.indexOf('- [') !== 0) continue;
   // Only links get_page can read: a link on this origin whose last path segment has no extension or ends in .md. A .txt
   // file is plain text, which get_page refuses, and a link to another origin is no page of this site.
   var t0 = line.indexOf('[') + 1;
@@ -12244,13 +12256,15 @@ async function readAgentJson(request: Request) {
   try {
     read = await parityReadCapped(request.body, AGENT_JSON_MAX_BYTES);
   } catch {
-    return { tooLarge: false, unreadable: true, value: undefined };
+    return { tooLarge: false, unreadable: true, invalidJson: false, value: undefined };
   }
-  if (read.over) return { tooLarge: true, unreadable: false, value: undefined };
+  if (read.over) return { tooLarge: true, unreadable: false, invalidJson: false, value: undefined };
   try {
-    return { tooLarge: false, unreadable: false, value: JSON.parse(new TextDecoder("utf-8").decode(read.buf)) };
+    return { tooLarge: false, unreadable: false, invalidJson: false, value: JSON.parse(new TextDecoder("utf-8").decode(read.buf)) };
   } catch {
-    return { tooLarge: false, unreadable: false, value: undefined };
+    // Text that is not JSON is told apart from JSON of the wrong shape: the A2A route answers it with -32700 (R5/n11). The ACP routes
+    // read the missing value as before and answer their own invalid_body.
+    return { tooLarge: false, unreadable: false, invalidJson: true, value: undefined };
   }
 }
 
@@ -12264,6 +12278,9 @@ async function serveA2AMessageSend(request: Request) {
   }
   if (body.unreadable) {
     return a2aError(-32600, "invalid request: the request body could not be read", null, 400);
+  }
+  if (body.invalidJson) {
+    return a2aError(-32700, "parse error: the request body is not valid JSON", null, 400);
   }
   const payload = body.value;
   const msg = payload && payload.message;
@@ -15007,6 +15024,10 @@ interface FetchRedirect { redirect: true; reason: "no-location" | "too-many" | "
 function enteredPath(raw: unknown): string {
   // Mirrors the package's enteredPath(): remove tab, CR and LF first, as normalizeHostInput does.
   let s = String(raw || "").replace(/[\t\r\n]/g, "").trim();
+  // The address as typed, before the scheme below is added: with the scheme added, "turva.dev:/user:pw@other.example/x" reads as a host and
+  // a path that maskLocation shows, while the typed text reads as an ambiguous scheme that maskLocation hides (n8 of the Antigravity run
+  // of 2026-12-16). Mirrors llms-txt-validator 0.10.15.
+  const typed = s;
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = "https://" + s;
   let u;
   try { u = new URL(s); } catch { return ""; }
@@ -15016,7 +15037,16 @@ function enteredPath(raw: unknown): string {
   // https://corp.example\erik:password@host.example, read as host corp.example and path
   // /erik:password@host.example, repeated the password in this value (n7, independent rerun
   // 2026-11-22). The path is shown only when maskLocation shows it for the whole typed address.
-  return s.includes("@") && !maskLocation(s).includes(path) ? "/***" : path;
+  // The typed address is tested by its shape and not by comparing maskLocation of the typed text with the path, because the
+  // parser percent-encodes the path and a comparison hid every ordinary path with a space or a letter outside ASCII (D3 of the
+  // check of 2026-12-16). The shape is a word, a colon and a slash or a backslash at the start of an address to which the
+  // https:// was added, with a second colon before the last @. Every other typed address keeps the value of 0.10.14.
+  // Mirrors llms-txt-validator 0.10.15.
+  const readAsTyped = cleanAddress(typed);
+  const lastAt = readAsTyped.lastIndexOf("@");
+  const schemeAndAuthority = typed !== s && lastAt >= 0 && /^[^\/\\?#@:]+:[\/\\]/.test(readAsTyped)
+    && readAsTyped.slice(readAsTyped.indexOf(":") + 1, lastAt).includes(":");
+  return s.includes("@") && (!maskLocation(s).includes(path) || schemeAndAuthority) ? "/***" : path;
 }
 type LlmsFetchResult = FetchedLlmsTxt | FetchRedirect;
 function isValidPublicHost(host: string): boolean {
@@ -15068,6 +15098,29 @@ function isUrlEdge(c: number): boolean {
   if (c <= 0x20 || c === 0x85 || c === 0x180e || c === 0x200b || c === 0x2800 || c === 0xfffd) return true;
   if (c >= 0xd800 && c <= 0xdfff) return false;
   return URL_EDGE_CLASS.test(String.fromCodePoint(c));
+}
+// The three helpers below stand here, above maskLocation(), because maskLocation() calls cleanAddress() and the tests that read
+// maskLocation() from the source slice it from trimEnds() to its closing brace (Tek-1016, K21).
+// The characters no address, redirect target or quoted link of a report shows, whatever their source: the control
+// characters, the format characters, the default-ignorable code points, the line and paragraph separators, the Unicode
+// noncharacters and U+FFFC. They are removed from every string that comes from the checked site before it is masked, so
+// an invisible character cannot hide the start of "//user:password@host" from the mask or push a different path out of
+// the cut (V2 of the Antigravity run, 2026-12-05). It is no part of stripInvisible(), which the page renderer and the
+// rest of the report use. The package mirrors this as cleanSiteText().
+// U+2800, the Braille blank, is in the list too: it is no format character and no default-ignorable code point, so it stood
+// between two slashes in a Location or a Link header and hid the user information (U4 of the outside audit of 2026-12-15,
+// Tek-1015). White space, U+FFFD and the combining marks stay in the text, which is prose too.
+function cleanSiteText(s: unknown): string {
+  return String(s).replace(/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\p{Zl}\p{Zp}\p{Noncharacter_Code_Point}\uFFFC\u2800]/gu, "");
+}
+// The same characters isUrlEdge() lists, found in a run between two slashes. A reader sees "//" there and reads what follows
+// as an authority, so "/<U+200A>/user:pw@host" is masked as "//user:pw@host" is. This is for addresses only: the text of
+// the report is not touched (U4 of the outside audit of 2026-12-15, Tek-1015).
+// A combining mark, an enclosing mark and a lone surrogate in that run are read the same way (n4 of the Antigravity run of 2026-12-16,
+// Tek-1016): they are drawn on or beside the slash and hid the user information from the mask. A mark inside a name is not in a run.
+const SLASH_GAP = /([\/\\])[\s\p{Mn}\p{Me}\ud800-\udfff\p{Cc}\p{Cf}\p{Z}\p{Default_Ignorable_Code_Point}\p{Noncharacter_Code_Point}\uFFFC\u0085\u180e\u200b\u2800\ufffd]+(?=[\/\\])/gu;
+function cleanAddress(s: unknown): string {
+  return cleanSiteText(s).replace(SLASH_GAP, "$1");
 }
 // A header value reaches this code as one code unit per byte (fetch hands out a ByteString), so a Location whose bytes are
 // UTF-8 text shows each character as two or three Latin-1 characters, and an invisible character at its start (U+3000 as
@@ -15139,6 +15192,11 @@ function maskLocation(href: string, base?: string, written?: string): string {
   // The same reading also removes, at either end, the invisible characters that a URL parser keeps: the Unicode
   // white space, U+0085, U+180E, U+200B and U+FFFD. A reader does not see them, so a value that starts with U+2003
   // and then https:/user:pw@host is read as the address it shows (L3 of the third independent check).
+  // A run of invisible characters or of marks between two slashes is collapsed first, as shownTarget() does for an address from the checked
+  // site, so a direct call hides what a call through shownTarget() hides (n4 and n25 of the Antigravity run of 2026-12-16). Only the run
+  // between slashes is touched: a control character inside a scheme word stays, because it makes the word a scheme the parser refuses.
+  // Mirrors llms-txt-validator 0.10.15.
+  href = String(href).replace(SLASH_GAP, "$1");
   const parserInput = (t: string) => trimEnds(t.replace(/[\t\n\r]/g, ""), isUrlEdge);
   const text = parserInput(String(href));
   // Where an authority starts in a text, read from the text and not from the parser: after a scheme and two slashes, the
@@ -15316,25 +15374,6 @@ function maskLocation(href: string, base?: string, written?: string): string {
   return fromText();
 }
 
-// The characters no address, redirect target or quoted link of a report shows, whatever their source: the control
-// characters, the format characters, the default-ignorable code points, the line and paragraph separators, the Unicode
-// noncharacters and U+FFFC. They are removed from every string that comes from the checked site before it is masked, so
-// an invisible character cannot hide the start of "//user:password@host" from the mask or push a different path out of
-// the cut (V2 of the Antigravity run, 2026-12-05). It is no part of stripInvisible(), which the page renderer and the
-// rest of the report use. The package mirrors this as cleanSiteText().
-// U+2800, the Braille blank, is in the list too: it is no format character and no default-ignorable code point, so it stood
-// between two slashes in a Location or a Link header and hid the user information (U4 of the outside audit of 2026-12-15,
-// Tek-1015). White space, U+FFFD and the combining marks stay in the text, which is prose too.
-function cleanSiteText(s: unknown): string {
-  return String(s).replace(/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\p{Zl}\p{Zp}\p{Noncharacter_Code_Point}\uFFFC\u2800]/gu, "");
-}
-// The same characters isUrlEdge() lists, found in a run between two slashes. A reader sees "//" there and reads what follows
-// as an authority, so "/<U+200A>/user:pw@host" is masked as "//user:pw@host" is. This is for addresses only: the text of
-// the report is not touched (U4 of the outside audit of 2026-12-15, Tek-1015).
-const SLASH_GAP = /([\/\\])[\s\p{Cc}\p{Cf}\p{Z}\p{Default_Ignorable_Code_Point}\p{Noncharacter_Code_Point}\uFFFC\u0085\u180e\u200b\u2800\ufffd]+(?=[\/\\])/gu;
-function cleanAddress(s: unknown): string {
-  return cleanSiteText(s).replace(SLASH_GAP, "$1");
-}
 // The one place an address from the checked site becomes text of a check's detail: cleaned, then masked, then cut to 120.
 // Every Location, Link header, href and final address goes through it (K2 of the fix plan, 2026-12-06).
 function shownTarget(raw: string, base?: string, written?: string): string {
@@ -15350,7 +15389,7 @@ function shownTarget(raw: string, base?: string, written?: string): string {
 function validatorEcho(typed: string, shown: string): string {
   // Invisible, control and bidi characters, the noncharacters and U+FFFC do not come back in the form either: the same
   // cleanSiteText() every address from a checked site goes through (V7 of the Antigravity run, 2026-12-05).
-  if (!/[@?#]/.test(typed)) return cleanSiteText(shown);
+  if (!/[@?#]/.test(typed)) return cleanAddress(shown);
   // The parsed host is named only when it is the text right after the last @, or the text has no @: with a ? or #
   // before the @ the parser reads the user name as the host, and //user?@example.com echoed "user" (n8, independent
   // rerun 2026-11-22). Mirrors the package's typedHostEcho().
@@ -19051,8 +19090,19 @@ const PARITY_MAX_SELECTOR_CHARS = 300;
 // or :where() argument adds to the chain it sits in. A comma list runs its parts one after another, so its cost adds up
 // part by part and does not grow with the product of the chains (Tek-1015, independent check). The ordinary root
 // selectors ("main article p", "body main section div p a", "#content .post", "article") stay inside both limits.
+// Re-read of 2026-12-16 (Tek-1016, K18), css-select 7.0.0 alone in Node.js 26, on /samples/audit-report (1133 elements, longest descendant
+// depth 10, longest sibling run 216). The 280 to 293 ms of the paragraph above were the worst of the shapes that audit tried, not of the shapes
+// that were allowed: ":is(z, z, ... 130 branches) * * * ~ * * * *" (280 characters, 6 descendant combinators and one ~, so every limit above
+// passed it) took 938 ms (median of 5), and a hill climb over the shapes that passed every limit found 1 425 ms. The cost of the branches of
+// an :is() or :where() multiplies with the combinators after it, and no limit above counted the branches. One total budget now bounds both:
+// every branch of a comma list and of an :is(), :where(), :not() or :matches() argument counts 1, every descendant combinator and every ~ in a
+// branch adds 1, and a nested argument is added in; above PARITY_MAX_BUDGET the selector is refused. The limits above stay. The report's
+// three worst shapes count 138, 147 and 141, none of the 35 selectors that the tests and documents admitted before counts above 12 (the
+// largest are "main article p, main section p, main div p, main li p" and "a b c, d e f, g h i, j k l"), and a hill climb over shapes that pass
+// every limit and the budget of 24 found 171 ms at worst (a sample, not a bound).
 const PARITY_MAX_SIBLING_COMBINATORS = 1;
 const PARITY_MAX_DESCENDANTS = 6;
+const PARITY_MAX_BUDGET = 24;
 const PARITY_MAX_HAS = 0;
 const PARITY_MAX_NEST = 1;
 const PARITY_MAX_NTH = 0;
@@ -19140,7 +19190,9 @@ async function parityParseInput(request: Request) {
     try { raw = JSON.parse(text); } catch { throw fail("invalid_json", 400, "The request body is not valid JSON."); }
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw fail("invalid_json", 400, "The request body must be a JSON object.");
   }
-  for (const k of ["url", "markdownUrl", "selector"] as const) if (typeof raw[k] === "string") values[k] = cut(raw[k], PARITY_MAX_URL_CHARS);
+  // A link target longer than the cap is masked before it is cut: the cut can drop the at sign, and the user name before it would then
+  // stay in the text that the answer shows to the sender (R1/n7). The selector keeps its typed text, as in the form of U7.
+  for (const k of ["url", "markdownUrl", "selector"] as const) if (typeof raw[k] === "string") values[k] = cut(k !== "selector" && raw[k].length > PARITY_MAX_URL_CHARS ? mpcMaskEnteredValue(raw[k], "address") : raw[k], PARITY_MAX_URL_CHARS);
   if (typeof raw.strict === "boolean") values.strict = raw.strict;
   if (raw.frontMatter === "strip") values.frontMatter = "strip";
   const str = (v: unknown, field: string, max: number, label: string) => {
@@ -19343,10 +19395,10 @@ function parityNestDepth(selector: string): number {
 // text, and then css-select cannot run it either. css-what's parser reads the text once, and the walk visits each parsed
 // token once. Audit 2026-12-05 (W1, turva-worker/F4): the text counters above skipped every "~" after "[a=b='" and
 // after "/*[*/", and css-select ran four and more of them, 70 s for eight on /blog in Node.js 26.
-function parityParsedShape(selector: string): { siblings: number; has: number; nth: number; depth: number; parent: number; alias: number; lang: number; descendants: number } | null {
+function parityParsedShape(selector: string): { siblings: number; has: number; nth: number; depth: number; parent: number; alias: number; lang: number; descendants: number; budget: number } | null {
   let parsed: CssWhatSelector[][];
   try { parsed = cssWhatParse(selector); } catch { return null; }
-  const shape = { siblings: 0, has: 0, nth: 0, depth: 0, parent: 0, alias: 0, lang: 0, descendants: 0 };
+  const shape = { siblings: 0, has: 0, nth: 0, depth: 0, parent: 0, alias: 0, lang: 0, descendants: 0, budget: 0 };
   const walk = (list: CssWhatSelector[][], level: number) => {
     for (const sequence of list) for (const token of sequence) {
       if (token.type === "sibling") shape.siblings++;
@@ -19383,6 +19435,20 @@ function parityParsedShape(selector: string): { siblings: number; has: number; n
     return longest;
   };
   shape.descendants = chain(parsed);
+  // The total budget (Tek-1016, K18): 1 for every branch, that is every comma-separated part and every part of the argument of a
+  // pseudo-class that holds a selector list, plus 1 for every descendant combinator and every ~ in it, nested arguments added in.
+  const weigh = (list: CssWhatSelector[][]): number => {
+    let sum = 0;
+    for (const sequence of list) {
+      sum += 1;
+      for (const token of sequence) {
+        if (token.type === "descendant" || token.type === "sibling") sum += 1;
+        else if ((token.type === "pseudo" || token.type === "pseudo-element") && Array.isArray(token.data)) sum += weigh(token.data);
+      }
+    }
+    return sum;
+  };
+  shape.budget = weigh(parsed);
   return shape;
 }
 
@@ -19398,6 +19464,7 @@ function parityRefuseSelector(selector: string | undefined): ParityError | null 
   const alias = () => new ParityError("selector_too_complex", 422, "The CSS selector uses the :selected or :checked pseudo-class, which css-select expands into :has() and this hosted version does not run.", "selector");
   const lang = () => new ParityError("selector_too_complex", 422, "The CSS selector uses the :lang() pseudo-class, which this hosted version does not run.", "selector");
   const descendants = () => new ParityError("selector_too_complex", 422, "The CSS selector has more than " + PARITY_MAX_DESCENDANTS + " descendant combinators in one comma-separated part. A descendant combinator is a space between two selectors. This hosted version runs at most " + PARITY_MAX_DESCENDANTS + " in each part. Use fewer.", "selector");
+  const budget = () => new ParityError("selector_too_complex", 422, "This selector's total cost is more than " + PARITY_MAX_BUDGET + ", the limit of this hosted version. Each comma-separated part and each branch of an :is(), :where(), :not() or :matches() argument counts 1, and each descendant combinator and each ~ in it adds 1. Use a smaller selector.", "selector");
   // The cheap counters run first and the nesting depth last: it is also one linear pass, and an nth pseudo-class is refused
   // before it, so it never has to read inside an " of " clause.
   if (parityCountSiblingCombinators(selector) > PARITY_MAX_SIBLING_COMBINATORS) return siblings();
@@ -19417,6 +19484,7 @@ function parityRefuseSelector(selector: string | undefined): ParityError | null 
   if (shape.alias > 0) return alias();
   if (shape.lang > 0) return lang();
   if (shape.descendants > PARITY_MAX_DESCENDANTS) return descendants();
+  if (shape.budget > PARITY_MAX_BUDGET) return budget();
   return null;
 }
 
@@ -19492,11 +19560,11 @@ async function parityFetchSelf(start: URL, accept: string, env: Env, field = "ur
   let redirects = 0;
   const visited = new Set();
   for (;;) {
-    if (visited.has(url.href)) throw new ParityError("redirect_loop", 422, "Redirect loop at " + mpcMaskUrl(url.href) + ".");
+    if (visited.has(url.href)) throw new ParityError("redirect_loop", 422, "Redirect loop at " + mpcMaskEnteredValue(url.href, "address") + ".");
     visited.add(url.href);
-    if (!parityIsSelf(url)) throw new ParityError("off_host", 422, "The address redirects to another host, " + mpcMaskUrl(url.href) + ". Redirects are followed within the same site only.");
-    if (!paritySelfPathAllowed(url.pathname) && parityToolPage(url.pathname)) throw new ParityError("tool_page", 403, mpcMaskUrl(url.href) + " is one of turva.dev's two tool pages. This version does not check them, because a check must never start another check or a fetch.", field);
-    if (!paritySelfPathAllowed(url.pathname)) throw new ParityError("not_published", 403, mpcMaskUrl(url.href) + " is not one of turva.dev's published pages, so this version does not check it.", field);
+    if (!parityIsSelf(url)) throw new ParityError("off_host", 422, "The address redirects to another host, " + mpcMaskEnteredValue(url.href, "address") + ". Redirects are followed within the same site only.");
+    if (!paritySelfPathAllowed(url.pathname) && parityToolPage(url.pathname)) throw new ParityError("tool_page", 403, mpcMaskEnteredValue(url.href, "address") + " is one of turva.dev's two tool pages. This version does not check them, because a check must never start another check or a fetch.", field);
+    if (!paritySelfPathAllowed(url.pathname)) throw new ParityError("not_published", 403, mpcMaskEnteredValue(url.href, "address") + " is not one of turva.dev's published pages, so this version does not check it.", field);
     const res: Response = await handleRequest(new Request(url.href, { method: "GET", headers: { accept } }), env);
     if (res.status >= 300 && res.status < 400) {
       try { await res.body?.cancel(); } catch { /* nothing to release */ }
@@ -19554,18 +19622,16 @@ function parityOptions(input: ParityInput | null): ParityRunOptions {
   return { selector: input ? input.selector : undefined, frontMatter: input ? input.frontMatter : "keep", strict: input ? input.strict : false, mode: "url" as const, limits: PARITY_LIMITS };
 }
 
-// The selector as an error names it, the package's own rule (html.ts selectorValue, 0.2.43): a selector that holds an at
-// sign may be a pasted address with a password, so it is read as an address, and when that reading hides nothing,
-// everything up to its last at sign becomes ***. The package's address reading is not exported; maskUrl is its public
-// form and hides what the package's reading hides for an address-shaped selector, and the fallback hides the rest, so the
-// result hides at least as much. The JSON errorValue takes this; the form field keeps the typed selector, because a
-// masked value would lose the selector on a resubmit (Tek-1015, U7).
+// The selector as an error names it: the package's own rule through its export maskEnteredValue with the kind "selector"
+// (markdown-parity-check 0.2.67, K6; Tek-1016 K20). A selector that holds an at sign may be a pasted address with a
+// password, so it is read as an address, and when that reading hides nothing, everything up to its last at sign becomes
+// ***. Up to 3.305.0 this was a copy of that rule built on maskUrl. The JSON errorValue takes this; the form field keeps
+// the typed selector, because a masked value would lose the selector on a resubmit (Tek-1015, U7).
 function paritySelectorValue(selector: unknown): string {
   if (typeof selector !== "string") return "";
   const cutValue = cut(selector, PARITY_MAX_SELECTOR_CHARS);
   if (!cutValue.includes("@")) return cutValue;
-  const masked = mpcMaskUrl(cutValue);
-  return masked !== cutValue ? masked : "***@" + cutValue.slice(cutValue.lastIndexOf("@") + 1);
+  return mpcMaskEnteredValue(cutValue, "selector");
 }
 
 async function parityRunCheck(input: ParityInput, env: Env): Promise<{ status: number; report: ParityReport; field: string | null }> {
@@ -19688,8 +19754,9 @@ function parityFormHtml(state: ParityState | null) {
   const desc = (f: string) => (field === f ? ` aria-invalid="true" aria-describedby="mpc-${f}-hint mpc-${f}-err"` : ` aria-describedby="mpc-${f}-hint"`);
   const open = v.markdownUrl || v.selector || v.strict || v.frontMatter === "strip" || field === "markdownUrl" || field === "selector";
   // The addresses come back masked, like everything else a check answers with: a secret in a query
-  // string is not repeated in the response, even to the person who sent it.
-  const shown = (s: string | undefined) => (s ? stripBidi(mpcMaskUrl(s)) : "");
+  // string is not repeated in the response, even to the person who sent it. The typed address is read with the package's
+  // rule for a value that was typed in (maskEnteredValue, kind "address", Tek-1016 K20), the same rule as the command line.
+  const shown = (s: string | undefined) => (s ? stripBidi(mpcMaskEnteredValue(s, "address")) : "");
   return `<form class="vform pform" id="mpc-form" method="post" action="/markdown-parity-check#result" novalidate>
     <label for="mpc-url">Page URL</label>
     <input type="url" id="mpc-url" name="url" inputmode="url" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" required placeholder="https://turva.dev/tools" value="${escapeHtml(shown(v.url))}"${desc("url")}>
@@ -20195,7 +20262,10 @@ function buildAcpCheckoutSession(serviceId: string, sessionId: string) {
       "description": "Delivered in writing. No calls, no calendar links.",
       "totals": [{ "type": "total", "display_text": "Delivery", "amount": 0 }]
     }],
-    "selected_fulfillment_options": [{ "type": "digital", "option_id": "fulfillment_digital", "item_ids": [svc.item] }],
+    // The shape of the 2026-01-16 schema (SelectedDigitalFulfillmentOption): the option and its items sit in a nested "digital" object. The flat
+    // form is the 2026-01-30 shape, and the message field "resolution" below it belongs to 2026-04-17; both made a session fail the schema of the
+    // version this surface declares (R5/n21 and n22 of the Antigravity run of 2026-12-16).
+    "selected_fulfillment_options": [{ "type": "digital", "digital": { "option_id": "fulfillment_digital", "item_ids": [svc.item] } }],
     "totals": [
       { "type": "items_base_amount", "display_text": "Item(s) total", "amount": svc.amount },
       { "type": "subtotal", "display_text": "Subtotal", "amount": svc.amount },
@@ -20204,7 +20274,6 @@ function buildAcpCheckoutSession(serviceId: string, sessionId: string) {
     ],
     "messages": [{
       "type": "info",
-      "resolution": "requires_buyer_review",
       "content_type": "plain",
       "content": "First written reply within one business day by email or Signal. Scope and a fixed quote are confirmed in writing before payment. Engagement is async only, with no calls and no calendar links. Agent-initiated instant payment is not available."
     }, {
@@ -20219,7 +20288,11 @@ function buildAcpCheckoutSession(serviceId: string, sessionId: string) {
   };
 }
 
-function acpHeaders(allow?: string) {
+// The two request headers the declared version says to echo when the client sent them (ACP 2026-01-16, section 2: "echo if provided"). Only a
+// visible ASCII value of at most 255 characters is echoed, so a value that could split or stuff a header never reaches the answer.
+const ACP_ECHOED_HEADERS = ["idempotency-key", "request-id"];
+const ACP_ECHO_VALUE = /^[\x21-\x7e]{1,255}$/;
+function acpHeaders(allow?: string, request?: Request) {
   const h = new Headers({
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
@@ -20231,7 +20304,16 @@ function acpHeaders(allow?: string) {
   // cannot see either unless it is exposed. a2aJson set allow and exposed nothing, so its
   // 405 had the same gap; both are fixed together.
   if (allow) h.set("allow", allow);
-  h.set("access-control-expose-headers", "api-version" + (allow ? ", allow" : ""));
+  let exposed = "api-version" + (allow ? ", allow" : "");
+  // The checkout routes pass their request and so echo and expose the two headers; the ACP index passes none and echoes nothing.
+  if (request) {
+    for (const name of ACP_ECHOED_HEADERS) {
+      const value = request.headers.get(name);
+      if (value !== null && ACP_ECHO_VALUE.test(value)) h.set(name, value);
+    }
+    exposed += ", " + ACP_ECHOED_HEADERS.join(", ");
+  }
+  h.set("access-control-expose-headers", exposed);
   appendAgentLinks(h);
   applySecurityHeaders(h, "agent-api");
   return h;
@@ -20267,14 +20349,14 @@ async function serveAcpCheckout(request: Request, pathLower: string) {
   const base = "/api/acp/checkout_sessions";
   if (pathLower === base) {
     if (method !== "POST") {
-      return new Response(JSON.stringify({ "type": "invalid_request", "code": "method_not_allowed", "message": "Use POST to create a checkout session." }, null, 2), { status: 405, headers: acpHeaders("POST, OPTIONS") });
+      return new Response(JSON.stringify({ "type": "invalid_request", "code": "method_not_allowed", "message": "Use POST to create a checkout session." }, null, 2), { status: 405, headers: acpHeaders("POST, OPTIONS", request) });
     }
     const body = await readAgentJson(request);
     if (body.tooLarge) {
-      return new Response(JSON.stringify({ "type": "invalid_request", "code": "request_too_large", "message": "The request body is larger than " + AGENT_JSON_MAX_BYTES + " bytes." }, null, 2), { status: 413, headers: acpHeaders() });
+      return new Response(JSON.stringify({ "type": "invalid_request", "code": "request_too_large", "message": "The request body is larger than " + AGENT_JSON_MAX_BYTES + " bytes." }, null, 2), { status: 413, headers: acpHeaders(undefined, request) });
     }
     if (body.unreadable) {
-      return new Response(JSON.stringify({ "type": "invalid_request", "code": "request_unreadable", "message": "The request body could not be read." }, null, 2), { status: 400, headers: acpHeaders() });
+      return new Response(JSON.stringify({ "type": "invalid_request", "code": "request_unreadable", "message": "The request body could not be read." }, null, 2), { status: 400, headers: acpHeaders(undefined, request) });
     }
     const reqBody = body.value;
     // A parse error used to become an empty object, so a body of `{`, `null`, `[]` or `""`
@@ -20284,7 +20366,7 @@ async function serveAcpCheckout(request: Request, pathLower: string) {
     // the default, which is what test/routes.test.ts R16 S1-1 sends and what the comment
     // under it explains.
     if (!reqBody || typeof reqBody !== "object" || Array.isArray(reqBody)) {
-      return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_body", "message": "The request body must be a JSON object, for example {\"items\":[{\"id\":\"audit\"}]}." }, null, 2), { status: 400, headers: acpHeaders() });
+      return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_body", "message": "The request body must be a JSON object, for example {\"items\":[{\"id\":\"audit\"}]}." }, null, 2), { status: 400, headers: acpHeaders(undefined, request) });
     }
     if (reqBody.items !== undefined) {
       // The list was read at index 0 and nowhere else, so a second entry was dropped
@@ -20292,22 +20374,22 @@ async function serveAcpCheckout(request: Request, pathLower: string) {
       // buys one service, because the session id this route returns encodes which one, so
       // a longer list has no honest answer and gets a 400 rather than a silent truncation.
       if (!Array.isArray(reqBody.items)) {
-        return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_items", "message": "items must be an array of item objects." }, null, 2), { status: 400, headers: acpHeaders() });
+        return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_items", "message": "items must be an array of item objects." }, null, 2), { status: 400, headers: acpHeaders(undefined, request) });
       }
       for (const it of reqBody.items) {
         if (!it || typeof it !== "object" || Array.isArray(it)) {
-          return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_item", "message": "Each entry in items must be an object. Omit id to use the default service." }, null, 2), { status: 400, headers: acpHeaders() });
+          return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_item", "message": "Each entry in items must be an object. Omit id to use the default service." }, null, 2), { status: 400, headers: acpHeaders(undefined, request) });
         }
         // F09 (Tek-496 audit round): one checkout session is one unit of one service.
         // An absent quantity keeps that default; a quantity present and not exactly 1
         // used to be accepted and silently rewritten to 1, which answers a buyer's
         // "ten" or "minus one" as if it meant "one" instead of rejecting the request.
         if (it.quantity !== undefined && it.quantity !== 1) {
-          return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_quantity", "message": "quantity must be exactly 1 when present. One checkout session buys one unit of one service." }, null, 2), { status: 400, headers: acpHeaders() });
+          return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_quantity", "message": "quantity must be exactly 1 when present. One checkout session buys one unit of one service." }, null, 2), { status: 400, headers: acpHeaders(undefined, request) });
         }
       }
       if (reqBody.items.length > 1) {
-        return new Response(JSON.stringify({ "type": "invalid_request", "code": "too_many_items", "message": "One service per checkout session. Send a single item and create another session for the second service." }, null, 2), { status: 400, headers: acpHeaders() });
+        return new Response(JSON.stringify({ "type": "invalid_request", "code": "too_many_items", "message": "One service per checkout session. Send a single item and create another session for the second service." }, null, 2), { status: 400, headers: acpHeaders(undefined, request) });
       }
     }
     let serviceId = "audit";
@@ -20328,39 +20410,39 @@ async function serveAcpCheckout(request: Request, pathLower: string) {
     // not the same as an absent id. Absent keeps the "audit" default below; null is
     // rejected rather than silently treated as if nothing had been sent.
     if (rawItemId === null) {
-      return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_item", "message": "id must not be null. Omit id to use the default service, or provide a valid item id." }, null, 2), { status: 400, headers: acpHeaders() });
+      return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_item", "message": "id must not be null. Omit id to use the default service, or provide a valid item id." }, null, 2), { status: 400, headers: acpHeaders(undefined, request) });
     }
     if (rawItemId !== undefined) {
       serviceId = typeof rawItemId === "string" ? rawItemId.toLowerCase() : "";
     }
     if (!["audit", "advisory", "implementation"].includes(serviceId)) {
-      return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_item", "message": "Unknown item id. Valid item ids: audit, advisory, implementation." }, null, 2), { status: 400, headers: acpHeaders() });
+      return new Response(JSON.stringify({ "type": "invalid_request", "code": "invalid_item", "message": "Unknown item id. Valid item ids: audit, advisory, implementation." }, null, 2), { status: 400, headers: acpHeaders(undefined, request) });
     }
     const session = buildAcpCheckoutSession(serviceId, "acp_sess_" + serviceId + "_" + crypto.randomUUID());
-    return new Response(JSON.stringify(session, null, 2), { status: 201, headers: acpHeaders() });
+    return new Response(JSON.stringify(session, null, 2), { status: 201, headers: acpHeaders(undefined, request) });
   }
   const rest = pathLower.slice(base.length + 1);
   const parts = rest.split("/").filter((s: string) => s !== "");
   const sessionId = parts[0] || "";
   const action = parts[1] || "";
   if (!sessionId || parts.length > 2 || (action && action !== "cancel" && action !== "complete")) {
-    return new Response(JSON.stringify({ "type": "invalid_request", "code": "not_found", "message": "Unknown checkout session route." }, null, 2), { status: 404, headers: acpHeaders() });
+    return new Response(JSON.stringify({ "type": "invalid_request", "code": "not_found", "message": "Unknown checkout session route." }, null, 2), { status: 404, headers: acpHeaders(undefined, request) });
   }
   const idMatch = sessionId.match(/^acp_sess_(audit|advisory|implementation)_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
   if (!idMatch) {
-    return new Response(JSON.stringify({ "type": "invalid_request", "code": "not_found", "message": "Unknown checkout session id. Sessions are stateless: create one with POST " + base + " and reuse the id it returns, which encodes the service." }, null, 2), { status: 404, headers: acpHeaders() });
+    return new Response(JSON.stringify({ "type": "invalid_request", "code": "not_found", "message": "Unknown checkout session id. Sessions are stateless: create one with POST " + base + " and reuse the id it returns, which encodes the service." }, null, 2), { status: 404, headers: acpHeaders(undefined, request) });
   }
   const sessionService = idMatch[1];
   if (!action) {
     if (method !== "GET") {
-      return new Response(JSON.stringify({ "type": "invalid_request", "code": "method_not_allowed", "message": "Use GET to retrieve a checkout session." }, null, 2), { status: 405, headers: acpHeaders("GET, OPTIONS") });
+      return new Response(JSON.stringify({ "type": "invalid_request", "code": "method_not_allowed", "message": "Use GET to retrieve a checkout session." }, null, 2), { status: 405, headers: acpHeaders("GET, OPTIONS", request) });
     }
     const session = buildAcpCheckoutSession(sessionService, sessionId);
-    return new Response(JSON.stringify(session, null, 2), { status: 200, headers: acpHeaders() });
+    return new Response(JSON.stringify(session, null, 2), { status: 200, headers: acpHeaders(undefined, request) });
   }
   if (action === "cancel") {
     if (method !== "POST") {
-      return new Response(JSON.stringify({ "type": "invalid_request", "code": "method_not_allowed", "message": "Use POST to cancel a checkout session." }, null, 2), { status: 405, headers: acpHeaders("POST, OPTIONS") });
+      return new Response(JSON.stringify({ "type": "invalid_request", "code": "method_not_allowed", "message": "Use POST to cancel a checkout session." }, null, 2), { status: 405, headers: acpHeaders("POST, OPTIONS", request) });
     }
     const session = buildAcpCheckoutSession(sessionService, sessionId);
     session.status = "canceled";
@@ -20368,15 +20450,15 @@ async function serveAcpCheckout(request: Request, pathLower: string) {
       { "type": "info", "content_type": "plain", "content": "Checkout session has been canceled." },
       { "type": "info", "content_type": "plain", "content": "Sessions are stateless. Nothing is stored, so this cancellation applies to this response only, and a later GET on the same id returns a session in not_ready_for_payment rather than this one." }
     ];
-    return new Response(JSON.stringify(session, null, 2), { status: 200, headers: acpHeaders() });
+    return new Response(JSON.stringify(session, null, 2), { status: 200, headers: acpHeaders(undefined, request) });
   }
   if (action === "complete") {
     if (method !== "POST") {
-      return new Response(JSON.stringify({ "type": "invalid_request", "code": "method_not_allowed", "message": "Use POST to complete a checkout session." }, null, 2), { status: 405, headers: acpHeaders("POST, OPTIONS") });
+      return new Response(JSON.stringify({ "type": "invalid_request", "code": "method_not_allowed", "message": "Use POST to complete a checkout session." }, null, 2), { status: 405, headers: acpHeaders("POST, OPTIONS", request) });
     }
-    return new Response(JSON.stringify({ "type": "processing_error", "code": "intervention_required", "message": "First written reply within one business day by email or Signal. Scope and a fixed quote are confirmed in writing before payment, then turva invoices directly. Agent-initiated instant completion is not available. Contact info@turva.dev.", "param": "$.payment_data" }, null, 2), { status: 422, headers: acpHeaders() });
+    return new Response(JSON.stringify({ "type": "processing_error", "code": "intervention_required", "message": "First written reply within one business day by email or Signal. Scope and a fixed quote are confirmed in writing before payment, then turva invoices directly. Agent-initiated instant completion is not available. Contact info@turva.dev.", "param": "$.payment_data" }, null, 2), { status: 422, headers: acpHeaders(undefined, request) });
   }
-  return new Response(JSON.stringify({ "type": "invalid_request", "code": "not_found", "message": "Unknown checkout session route." }, null, 2), { status: 404, headers: acpHeaders() });
+  return new Response(JSON.stringify({ "type": "invalid_request", "code": "not_found", "message": "Unknown checkout session route." }, null, 2), { status: 404, headers: acpHeaders(undefined, request) });
 }
 
 function serveOauthClosed(kind: string) {
@@ -20662,7 +20744,9 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     const headers = new Headers({
       "access-control-allow-origin": "*",
       "access-control-allow-methods": cardPath ? "GET" : acpFamily ? acpMethods : postAllowed ? "GET, POST, OPTIONS" : "GET, OPTIONS",
-      "access-control-allow-headers": cardPath ? "Content-Type, If-None-Match" : "Content-Type, Accept, X-PAYMENT",
+      // PAYMENT-SIGNATURE is the x402 v2 payment header and X-PAYMENT the v1 one (R5/n17). The three names after them are the request
+      // headers the ACP checkout routes name in the declared version, so only those paths allow them (R5/n23).
+      "access-control-allow-headers": cardPath ? "Content-Type, If-None-Match" : "Content-Type, Accept, X-PAYMENT, PAYMENT-SIGNATURE" + (acpFamily ? ", Idempotency-Key, Request-Id, API-Version" : ""),
       "access-control-max-age": "86400"
     });
     if (cardPath) headers.set("access-control-expose-headers", "ETag");
@@ -20721,10 +20805,10 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   if (X402_ROUTES[pathLower as keyof typeof X402_ROUTES]) {
     const route = X402_ROUTES[pathLower as keyof typeof X402_ROUTES];
     // x402 settlement is not wired up: this is a quote-on-request service with
-    // no facilitator or on-chain settlement, so an X-PAYMENT header cannot be
+    // no facilitator or on-chain settlement, so a payment header (PAYMENT-SIGNATURE or X-PAYMENT) cannot be
     // verified here. We must never report an unverified payment as paid, so every
     // request to a payable route returns the 402 challenge until real facilitator
-    // verification exists, whether or not an X-PAYMENT header is present.
+    // verification exists, whether or not a payment header is present.
     return serve402(pathLower, route);
   }
 

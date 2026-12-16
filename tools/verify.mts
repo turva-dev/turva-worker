@@ -2309,7 +2309,10 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
         const j = w.indexOf('\n  "/', i + 5);
         return w.slice(i, j < 0 ? undefined : j);
       };
-      const llmsPageLinks = [...llms.matchAll(/\n- \[[^\]]*\]\(https:\/\/turva\.dev(\/[a-z0-9\/-]*)\.md\)([^\n]*)/g)];
+      // The Agent endpoints section is the last one and lists machine documents as bare links, "- [Name](url)" with no description
+      // (Tek-1016, K24): auth.md in it is no page of META_BY_PATH, so the description rule reads only what stands before it.
+      const llmsPages = llms.split('\n## Agent endpoints\n')[0]!;
+      const llmsPageLinks = [...llmsPages.matchAll(/\n- \[[^\]]*\]\(https:\/\/turva\.dev(\/[a-z0-9\/-]*)\.md\)([^\n]*)/g)];
       const llmsOff = llmsPageLinks.filter((m) => {
         const want = metaStr(metaEntry(m[1]), 'description');
         return want === undefined || m[2] !== ': ' + want;

@@ -1,6 +1,6 @@
 {
   "name": "turva-worker",
-  "version": "3.304.2",
+  "version": "3.305.0",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "css-what": "8.1.0",
-    "markdown-parity-check": "0.2.66"
+    "markdown-parity-check": "0.2.67"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260523.1",

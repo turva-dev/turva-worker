@@ -136,10 +136,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-15: card 1.15.33 unchanged in version (site 3.298.0, audit round 35 K4): four serial commas left the tool descriptions and the card description (length 5599 to 5595, digest moved).
 // 2026-12-15: card 1.15.34 (turva-mcp 1.15.34, site 3.299.0, Tek-1011 K9 and K9b; version-only bump, length unchanged at 5595, digest moved).
 // 2026-12-16: card 1.15.35 (turva-mcp 1.15.35, site 3.304.0, Tek-1015; version-only bump, length unchanged at 5595, digest moved).
+// 2026-12-16: card 1.15.36 (turva-mcp 1.15.36, site 3.305.0, Tek-1016 K24; version-only bump, length unchanged at 5595, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5595);
-  assert.equal(await sha256Hex(b), "6ee890e92e8572ca9a7ab2981d0f024cb25a523e7db1b8f94d737551df16bf6c");
+  assert.equal(await sha256Hex(b), "a6dee5e53d8de875ccb5be36853f6735ab458692e1a63a5b9c69c49bc4333ded");
 });
 
 // ---------------------------------------------------------------- PGP v6 key

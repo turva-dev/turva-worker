@@ -65,7 +65,8 @@ test("K5 and K11: the hosted tool page says it runs a pinned release and lists t
   assert.match(md, /:has\(\)/);
   assert.match(md, /300 characters/);
   // QA 1 (2026-12-07): localhost is refused with 422 like an IP literal (parityTarget, test/markdown-parity.test.ts), so neither text may list it under 400.
-  assert.match(md, /A 400 is also the answer for an address with credentials and for the address of a Markdown page/);
+  // Shortened in v3.305.0 to keep the page under its readability word limit; the two cases are the same.
+  assert.match(md, /A 400 also answers an address with credentials or the address of a Markdown page/);
   assert.doesNotMatch(md, /400[^.]*localhost/i);
 });
 

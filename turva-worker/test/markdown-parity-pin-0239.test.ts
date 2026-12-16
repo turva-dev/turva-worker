@@ -1,7 +1,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, rmSync } from "node:fs";
-import { run as mpcRun, errorReport as mpcErrorReport, renderJson, RunError as MpcRunError, maskUrl as mpcMaskUrl, TOOL_VERSION } from "markdown-parity-check";
+import { run as mpcRun, errorReport as mpcErrorReport, renderJson, RunError as MpcRunError, maskUrl as mpcMaskUrl, maskEnteredValue as mpcMaskEnteredValue, TOOL_VERSION } from "markdown-parity-check";
 import { parse as cssWhatParse } from "css-what";
 import { stripTypes } from "../test-support/strip-types.ts";
 
@@ -38,8 +38,9 @@ function checker(htmlBody: string, markdownBody: string): (input: Record<string,
   });
   const parityFetchSelf = async (start: URL, accept: string) => page(accept, accept === "text/html" ? htmlBody : markdownBody, start.href);
   // Since v3.284.0 the selector guard parses the selector with css-what (parityParsedShape), so the real parser is passed in too.
-  const make = new Function("mpcRun", "mpcErrorReport", "MpcRunError", "mpcMaskUrl", "isValidPublicHost", "paritySelfPathAllowed", "parityFetchSelf", "parityRemote", "cssWhatParse", code);
-  const parityRunCheck = make(mpcRun, mpcErrorReport, MpcRunError, mpcMaskUrl, () => true, () => true, parityFetchSelf, async () => { throw new Error("remote path is off"); }, cssWhatParse) as (i: Record<string, unknown>, e: unknown) => Promise<Check>;
+  // Since v3.305.0 (Tek-1016 K20) the selector shown apart is the package's own maskEnteredValue, so that export is passed in too.
+  const make = new Function("mpcRun", "mpcErrorReport", "MpcRunError", "mpcMaskUrl", "mpcMaskEnteredValue", "isValidPublicHost", "paritySelfPathAllowed", "parityFetchSelf", "parityRemote", "cssWhatParse", code);
+  const parityRunCheck = make(mpcRun, mpcErrorReport, MpcRunError, mpcMaskUrl, mpcMaskEnteredValue, () => true, () => true, parityFetchSelf, async () => { throw new Error("remote path is off"); }, cssWhatParse) as (i: Record<string, unknown>, e: unknown) => Promise<Check>;
   return (input) => parityRunCheck({ markdownUrl: undefined, selector: undefined, frontMatter: "keep", strict: false, ...input }, {});
 }
 
@@ -197,12 +198,28 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // password). A target with user information behind a leading U+2800, U+FFFC or noncharacter was already shown as ***
 // through the route on 0.2.65, so that test below is a regression guard. Every page of the site still passes its own
 // check with no finding (test/markdown-parity.test.ts).
-test("pin 0.2.66: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.66");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.66");
+// 2026-12-16 (Tek-1016 K23): the pin moved from 0.2.66 to 0.2.67, the package's share of the Antigravity skill runs of
+// 2026-12-16. 0.2.67 changes only the text a report, an error or a log line shows, never a finding code, a comparison key or
+// a result. It decides the shape of a link target after every character outside printable ASCII is removed, also right
+// after two slashes, and it exports maskEnteredValue, which the route now uses for the selector, the typed addresses of
+// the form and the errors of its own fetch (K20). Every page of the site still passes its own check with no finding.
+test("pin 0.2.67: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.67");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.67");
 });
 
-test("pin 0.2.66: a target of a slash, an invisible character and a slash before user information is shown as //*** in both answers of the route", async () => {
+test("pin 0.2.67: a gap right after two slashes before user information is masked in both answers of the route", async () => {
+  for (const gap of [0x2800, 0x345, 0x3000]) {
+    const markdown = `# Tools\n\nRead the [guide](<//${String.fromCharCode(gap)}/user:${SECRET}@host.tld/x>).\n`;
+    for (const accept of ["json", "html"] as const) {
+      const r = await viaRoute(shapeHtml, markdown, { url: PAGE }, accept);
+      assert.equal(r.status, 200, accept);
+      assert.ok(!r.text.includes(SECRET), accept + ": the secret is not in the answer for U+" + gap.toString(16));
+    }
+  }
+});
+
+test("pin 0.2.66, kept on 0.2.67: a target of a slash, an invisible character and a slash before user information is shown as //*** in both answers of the route", async () => {
   const markdown = `# Tools\n\nRead the [guide](</${String.fromCharCode(0x200b)}/user:${SECRET}@host.tld/x>).\n`;
   for (const accept of ["json", "html"] as const) {
     const r = await viaRoute(shapeHtml, markdown, { url: PAGE }, accept);
@@ -215,7 +232,7 @@ test("pin 0.2.66: a target of a slash, an invisible character and a slash before
   }
 });
 
-test("pin 0.2.66: a target with user information behind a leading U+2800, U+FFFC or noncharacter is masked in both answers of the route", async () => {
+test("pin 0.2.66, kept on 0.2.67: a target with user information behind a leading U+2800, U+FFFC or noncharacter is masked in both answers of the route", async () => {
   for (const lead of [0x2800, 0xfffc, 0xfdd0, 0xffff]) {
     const markdown = `# Tools\n\nRead the [guide](<${String.fromCharCode(lead)}user:${SECRET}@host.tld/x>).\n`;
     for (const accept of ["json", "html"] as const) {
@@ -357,7 +374,11 @@ test("pin 0.2.40: an invalid selector that holds the shape answers 422 with the 
     if (accept === "html") assert.notEqual(reply, r.text, "the selector input is found");
     assert.ok(!reply.includes(SECRET), accept + ": the secret is not in the answer");
     assert.ok(r.text.includes("The CSS selector is not valid."), accept + ": the fixed sentence");
-    if (accept === "json") assert.equal(JSON.parse(r.text).summary.errorValue, `a[href="user:***@host.tld/p`, "the value shown apart is the masked one");
+    // Since v3.305.0 (Tek-1016 K20) the value shown apart is the package's maskEnteredValue(value, "selector"), the same
+    // value the command line names. On 0.2.67 it reads this selector as an address and shows *** in place of the
+    // a[href="user:***@host.tld/p of the earlier copy of the rule: more is hidden, never less.
+    if (accept === "json") assert.equal(JSON.parse(r.text).summary.errorValue, mpcMaskEnteredValue(selector, "selector"), "the value shown apart is the package's masked one");
+    if (accept === "json") assert.equal(JSON.parse(r.text).summary.errorValue, "***", "on 0.2.67 the whole selector is hidden");
   }
 });
 

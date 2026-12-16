@@ -86,7 +86,7 @@ test("U-1: OPTIONS on every kind of markdown twin answers the CORS preflight, a 
     assert.equal(r.status, 204, path);
     assert.equal(r.headers.get("access-control-allow-origin"), "*", path + " ACAO");
     assert.equal(r.headers.get("access-control-allow-methods"), "GET, OPTIONS", path + " methods");
-    assert.equal(r.headers.get("access-control-allow-headers"), "Content-Type, Accept, X-PAYMENT", path + " headers");
+    assert.equal(r.headers.get("access-control-allow-headers"), "Content-Type, Accept, X-PAYMENT, PAYMENT-SIGNATURE", path + " headers");
   }
   const page = await call("https://turva.dev/company", { method: "OPTIONS" });
   assert.equal(page.status, 204);

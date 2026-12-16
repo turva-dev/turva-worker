@@ -716,8 +716,10 @@ function parityParts(handleRequest: (r: Request, e: unknown) => Promise<Response
     paritySlice("async function parityFetchSelf(", "\n// Phase 2: the remote transport"),
     "return { PARITY_LIMITS, PARITY_MAX_HTML_BYTES, PARITY_MAX_MARKDOWN_BYTES, PARITY_MAX_REDIRECTS, paritySource, parityFetchSelf };"
   ].join("\n");
-  const make = new Function("mpcMaskUrl", "handleRequest", "paritySelfPathAllowed", "parityToolPage", code);
-  return make((u: string) => u, handleRequest, () => true, () => false) as {
+  // Since v3.305.0 (Tek-1016 K20) parityFetchSelf names an address through the package's maskEnteredValue, passed in here
+  // as the identity like mpcMaskUrl: these tests read the error kinds and limits, not the masking.
+  const make = new Function("mpcMaskUrl", "mpcMaskEnteredValue", "handleRequest", "paritySelfPathAllowed", "parityToolPage", code);
+  return make((u: string) => u, (u: string) => u, handleRequest, () => true, () => false) as {
     PARITY_LIMITS: { maxAlignmentPairs: number }; PARITY_MAX_HTML_BYTES: number; PARITY_MAX_MARKDOWN_BYTES: number; PARITY_MAX_REDIRECTS: number;
     paritySource: (requested: string, final: string, res: Response, accept: string, redirects: number) => Promise<{ meta: { bytes: number } }>;
     parityFetchSelf: (start: URL, accept: string, env: unknown) => Promise<{ meta: { redirects: number } }>;

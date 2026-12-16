@@ -379,7 +379,8 @@ test("LV-21 and U-3: the page and its markdown twin say how www.turva.dev is rea
 test("MP-22: the parity page and its markdown twin say that a 429 or a 500 can arrive as plain text", async () => {
   const page = await (await worker.fetch(new Request("https://turva.dev/markdown-parity-check"), env)).text();
   const twin = await (await worker.fetch(new Request("https://turva.dev/markdown-parity-check.md"), env)).text();
-  for (const text of [page, twin]) assert.match(text, /A 429 from the site-wide limiter and a 500 from an unhandled error can arrive as plain text with the content type text\/plain, and not as a JSON report\./);
+  // Shortened in v3.305.0 to keep the page under its readability word limit (tools/luettavuus-rajat.json); the fact is the same.
+  for (const text of [page, twin]) assert.match(text, /A 429 from the site-wide limiter and a 500 from an unhandled error can arrive as text\/plain, not as a JSON report\./);
 });
 
 test("LV-30: the page and its markdown twin say that a Link value with a foreign anchor is not used", async () => {
