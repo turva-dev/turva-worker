@@ -1,6 +1,7 @@
 // src/worker.ts
+// turva.dev worker v3.308.2 - print and cleanup follow-up: an opened JSON report prints in full, the closed JSON report row and the blog's clear button stay off paper, the home page offers section takes its own padding without a second rule above it, unused eyebrow, hint, strong, focus and FAQ CSS rules are removed, the validator's JSON error for a blank address is marked noindex, a failed remote parity check sends Retry-After like the other 503 answers, the parity form shows no Limits or JSON report after any error that ran no comparison, the OpenAPI text gives the validator's Retry-After, and three comments are corrected.
 // turva.dev worker v3.308.1 - review follow-up: the parity form's button timer no longer clears a status message written after it, an error answered before either page was fetched shows no Limits or JSON report, the empty status line leaves no extra gap, unused list, note and definition CSS rules are removed, section headings with their own id carry the Markdown twin's anchor, the validator sends Retry-After on its 503 answers, the badge page links the scanner, two legal links point at their section, and the brief date line follows the high-contrast setting.
-// turva.dev worker v3.308.0 - review fixes: unused card and scan-card CSS rules are removed, the step counter has an empty alt text, the parity form keeps its Limits and JSON report off a field error, frees its button after 30 seconds and keeps the hint and error above the submit button on narrow screens, the validator links its input to the error it shows, the contact page names the operator and links the email retention and transfer terms, the audit page names who does the work, and the services and tools pages link the terms they summarise.
+// turva.dev worker v3.308.0 - review fixes: unused card and scan-card CSS rules are removed, the step counter has an empty alt text, the parity form keeps its Limits and JSON report off a field error, frees its button after 30 seconds and keeps the hint and error above the submit button on narrow screens, the validator links its input to the error it shows, the contact page names the operator and links the email retention and transfer terms, the audit page names who does the work, the services page links the cancellation and privacy terms it summarises, and the tools page's Related list no longer repeats its cards.
 // turva.dev worker v3.307.0 - round 36 fixes: the llms.txt guide describes the linked agent endpoints of turva.dev's own llms.txt, the Shopify post narrows its EU conclusion to three channels and names Meta's Muse launch, the TRACE post gives the trust levels page's Level 1 wording, the commerce post names Ongoing advisory, serial commas leave auth.md, the A2A card, the WebMCP get_services description, openapi.json and five page lines, three unused guide sources are removed and four wordings are made exact.
 // turva.dev worker v3.306.1 - the link of the home page scan card opens the scanner's own page, where a visitor can run the same check, in place of the raw JSON response; the raw response stays linked from the My own site card.
 // turva.dev worker v3.306.0 - the home page hero card shows this site's own scanner result in place of the fictional example finding (Tek-1018): the score, the level, the five category rows, the scanner, the measurement date, a note that Cloudflare runs the scanner and also hosts the site, and the link to the raw response. A second hero button opens the sample audit report. The scan board further down the page is gone, so the result stands in one place, and the My own site card and the security paragraph point to the top of the page. The Markdown view carries the same text. No signed surface changed.
@@ -9675,7 +9676,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.308.1",
+    "version": "3.308.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9794,7 +9795,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/api/acp/checkout_sessions/{session_id}": { "get": { "summary": "Retrieve an ACP checkout session", "operationId": "acpGetCheckoutSession", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "session", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "GET only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/complete": { "post": { "summary": "Complete an ACP checkout session", "operationId": "acpCompleteCheckoutSession", "description": "Scope is agreed in writing before payment; no API completes it. The response is 422 intervention_required, never 200.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "422": { "description": "intervention_required: human confirmation in writing is required before this session can complete", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/cancel": { "post": { "summary": "Cancel an ACP checkout session", "operationId": "acpCancelCheckoutSession", "description": "Cancels the session in this response only. Sessions are stateless and nothing is stored, so a later GET on the same id returns a session in not_ready_for_payment rather than this one.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "canceled", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/llms-txt-validator": { "get": { "summary": "llms.txt validator, JSON form", "operationId": "validateLlmsTxt", "description": "Send Accept: application/json to get the report as JSON. Without that header the same address answers the HTML page. With Accept: text/markdown it answers the Markdown version of that page instead, which carries no report. The validator always reads /llms.txt at the root of the host, and a path other than / or /llms.txt in the address is reported and not used.", "parameters": [{ "name": "url", "in": "query", "required": true, "description": "A public domain such as example.com.", "schema": { "type": "string" } }], "responses": { "200": { "description": "The report: target, summary and checks", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "No address, an address that is not a public domain or a file that could not be fetched. The body is { error }, or { error, docs } when url is missing", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Rate limited. The site-wide limiter answers in plain text. The validator also has its own limits, about 10 validations per minute per IP address (the /64 prefix for IPv6) and about 30 per minute per checked site, each counted separately at every Cloudflare location, and answers a JSON request with { error }. Retry-After is 60 seconds", "content": { "text/plain": { "schema": { "type": "string" } }, "application/json": { "schema": { "type": "object" } } } }, "503": { "description": "The validator's rate limiter is unavailable, so nothing was fetched; a JSON request gets { error }", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/llms-txt-validator": { "get": { "summary": "llms.txt validator, JSON form", "operationId": "validateLlmsTxt", "description": "Send Accept: application/json to get the report as JSON. Without that header the same address answers the HTML page. With Accept: text/markdown it answers the Markdown version of that page instead, which carries no report. The validator always reads /llms.txt at the root of the host, and a path other than / or /llms.txt in the address is reported and not used.", "parameters": [{ "name": "url", "in": "query", "required": true, "description": "A public domain such as example.com.", "schema": { "type": "string" } }], "responses": { "200": { "description": "The report: target, summary and checks", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "No address, an address that is not a public domain or a file that could not be fetched. The body is { error }, or { error, docs } when url is missing", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Rate limited. The site-wide limiter answers in plain text. The validator also has its own limits, about 10 validations per minute per IP address (the /64 prefix for IPv6) and about 30 per minute per checked site, each counted separately at every Cloudflare location, and answers a JSON request with { error }. Retry-After is 60 seconds", "content": { "text/plain": { "schema": { "type": "string" } }, "application/json": { "schema": { "type": "object" } } } }, "503": { "description": "The validator's rate limiter is unavailable, so nothing was fetched; a JSON request gets { error }. Retry-After is 60 seconds", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/markdown-parity-check": { "post": { "summary": "Compare the main content of a turva.dev page with its Markdown version", "operationId": "checkMarkdownParity", "description": "Checks the published pages of turva.dev only. A well-formed address outside turva.dev's published pages answers 403. An address with credentials or the address of a Markdown page answers 400. Localhost, an IP literal or a Markdown address on another site answers 422. The response is the report in the JSON format of the markdown-parity-check package, and summary.exitCode carries 0, 1 or 2.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string", "description": "Full https address of a published turva.dev page" }, "markdownUrl": { "type": "string", "description": "Optional separate Markdown address on the same site" }, "selector": { "type": "string", "description": "Optional CSS selector for the HTML content" }, "strict": { "type": "boolean", "description": "Count warnings as failures" }, "frontMatter": { "type": "string", "enum": ["keep", "strip"], "description": "Keep or strip front matter at the top of the Markdown" } } } }, "application/x-www-form-urlencoded": { "schema": { "type": "object", "required": ["url"], "description": "The form on the /markdown-parity-check page sends these fields.", "properties": { "url": { "type": "string", "description": "Full https address of a published turva.dev page" }, "markdown_url": { "type": "string", "description": "Optional separate Markdown address on the same site" }, "selector": { "type": "string", "description": "Optional CSS selector for the HTML content" }, "strict": { "type": "string", "description": "on counts warnings as failures. Any other value, or none, does not." }, "front_matter": { "type": "string", "enum": ["keep", "strip"], "description": "Keep or strip front matter at the top of the Markdown. Empty or absent is keep." } } } } } }, "responses": { "200": { "description": "A pass or a fail report", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "Malformed request or invalid field", "content": { "application/json": { "schema": { "type": "object" } } } }, "403": { "description": "This version does not check that address", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "Request body larger than 8192 bytes", "content": { "application/json": { "schema": { "type": "object" } } } }, "415": { "description": "Send the check as application/json, or as application/x-www-form-urlencoded from the form on this page. The answer is a JSON report when the request sends Accept: application/json, and the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "422": { "description": "The address was refused or the comparison could not finish", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Too many checks; Retry-After says when to retry. The check's own limiter answers with a JSON report when the request sends Accept: application/json or a JSON body, and with the HTML page otherwise; the site-wide limiter answers with plain text", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "500": { "description": "An unhandled error. The check's own 500 is a JSON report when the request sends Accept: application/json or a JSON body, and the HTML page otherwise. The site-wide handler answers with plain text.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "503": { "description": "Busy or unavailable; Retry-After says when to retry. A JSON report when the request sends Accept: application/json or a JSON body, the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } } } } },
     "/api/acp": { "get": { "summary": "ACP base: lists the checkout session routes and points at the discovery manifest", "operationId": "getAcpIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/v1/tasks/{id}": { "get": { "summary": "A2A task lookup", "operationId": "getA2aTask", "description": "message:send answers at once with a message and never creates a task, so every task id is unknown and this answers the A2A error -32001 task not found.", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "404": { "description": "task not found (-32001)", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -9997,7 +9998,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.308.1",
+  "version": "3.308.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -12900,9 +12901,10 @@ ${kv}
 function contactSignalQr() {
   // The Signal row resolves on a desktop, where signal.me opens the app. On a
   // phone that is already the reader's own device, so the same link is offered
-  // as a code to scan from a second screen. The two sentences are the two
-  // non-list blocks of the Channels section in the twin, so the prose lives
-  // once and this function adds structure only. The plate is light on purpose:
+  // as a code to scan from a second screen. The sentence is the one
+  // non-list block of the Channels section in the twin besides the QR line, so the prose lives
+  // once and this function adds structure only. A further paragraph would be set as plain
+  // text, because the stylesheet has no rule of its own for it. The plate is light on purpose:
   // an inverted code is closer to the site's palette but some readers refuse
   // to decode one.
   const blocks = mdSection("/contact", "Other ways to reach me").split("\n\n").map((b) => b.trim()).filter((b) => b && !b.startsWith("- "));
@@ -12915,7 +12917,7 @@ function contactSignalQr() {
   return `
     <div class="sigqr">
       <div class="sigqr-txt">
-${paras.map((t, i) => `        <p${i ? ' class="hint"' : ""}>${renderInline(t)}</p>`).join("\r\n")}
+${paras.map((t) => `        <p>${renderInline(t)}</p>`).join("\r\n")}
       </div>
       <div>
         <a class="sigqr-plate" href="${escapeHtml(qr[3])}"><img src="${escapeHtml(qr[2])}" width="147" height="147" loading="lazy" decoding="async" alt="${escapeHtml(qr[1])}"></a>
@@ -13502,13 +13504,13 @@ h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
 .skip{position:absolute;left:-999px;top:-999px;overflow:hidden;}
 .skip:focus{position:fixed;left:14px;top:12px;z-index:20;background:#5DF18F;color:#06100F;font-weight:700;padding:.55rem .95rem;border-radius:8px;text-decoration:none;}
-@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter{display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;overflow-wrap:anywhere;}}
+@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]){display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}}
 @media (prefers-contrast:more){
 .next,.rcard,.offer,table.stack tr,.card,.posts .post,.popts{border-color:#647572;}
 .rc-cmp,.offer-covers+.offer-when,.ocard .cov+.when{border-top-color:#647572;}
 .rc-row{border-bottom-color:#647572;}
 .next .btn-ghost,.btn-ghost,.turva-nav .nv-mobile summary,.bkind,.bclear,.copy-btn,.pform .copy-btn,.scard,.step,.svc{border-color:rgba(255,255,255,.4);}
-.turva-nav .nv-menu a,.tv-foot .foot-meta,article p.date,.crumb a,.pagehead p.date,.svcnote,.rc-top,.rc-row .rc-k,.rc-src,.muted,.step p,.svc p,.toc p,.toc li li a,table.stack td::before,.sec .lbl,.sec ul.nope li,.sec .fine,.fine,.price-line .terms,.kv .k,.sigqr-txt .hint,.sigqr-user,.post .pm,.bcount,.sec .bcount,.feed a{color:#A6AFAC;}
+.turva-nav .nv-menu a,.tv-foot .foot-meta,article p.date,.crumb a,.pagehead p.date,.svcnote,.rc-top,.rc-row .rc-k,.rc-src,.muted,.step p,.svc p,.toc p,.toc li li a,table.stack td::before,.sec .lbl,.sec ul.nope li,.sec .fine,.fine,.price-line .terms,.kv .k,.sigqr-user,.post .pm,.bcount,.sec .bcount,.feed a{color:#A6AFAC;}
 #bsearch::placeholder{color:#A6AFAC;}
 #vurl::placeholder,#mpc-url::placeholder{color:#A6AFAC;opacity:1;}
 .sec ul.nope li::before{color:#9AA3A0;}
@@ -13520,7 +13522,8 @@ p,li{text-wrap:pretty;}
 // replaces were byte-identical and nothing compared them, and guide pages would
 // have made a fourth: the same shape B1-15 found in the nav menu. A guide or post page with a
 // Frequently asked section includes SCARD_CSS and FAQ_CSS (serveGuideHtml); the card pages,
-// /services included, include FAQ_CSS only, through CARDPAGE_CSS.
+// /services included, include FAQ_CSS only, through CARDPAGE_CSS, and the home page includes
+// FAQ_CSS only in its own stylesheet (serveHomeHtml).
 const SCARD_CSS = `.scard{border:0.5px solid rgba(255,255,255,0.12);border-radius:14px;background:rgba(255,255,255,0.02);padding:1.4rem 1.5rem 1.2rem;margin:0 0 1rem;transition:border-color .15s ease;}
 .scard:hover{border-color:rgba(93,241,143,0.35);}
 .scard h2{color:#5DF18F;font-size:1.2rem;font-weight:700;letter-spacing:-0.01em;margin:0 0 .85rem;border-top:none;padding-top:0;}
@@ -13950,7 +13953,6 @@ h2{color:#F2F4F3;font-size:1.45rem;margin:0 0 0.85rem;font-weight:700;letter-spa
 p{margin:0 0 1.05rem;color:#C9D1CE;}
 a{color:#5DF18F;text-decoration:none;}
 a:hover{text-decoration:underline;}
-strong{color:#F2F4F3;}
 ${NAV_CORE_CSS}
 main{max-width:none;margin:0;padding:0;}
 .page{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:0 clamp(24px,5vw,72px) 3rem;}
@@ -13985,8 +13987,7 @@ main{max-width:none;margin:0;padding:0;}
 .rc-foot{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.8125rem;letter-spacing:0;line-height:1.5;color:#C9D1CE;}
 .rc-more{display:inline-block;margin:16px 0 0;font-size:.9rem;font-weight:600;color:#5DF18F;border-bottom:1px solid rgba(93,241,143,0.45);padding:.1rem 0;}
 .rc-more:hover{border-color:#5DF18F;text-decoration:none;}
-.offers{max-width:68rem;margin:0 auto;padding:2.2rem clamp(24px,5vw,72px) 2rem;border-top:0;box-sizing:content-box;}
-.sec.offers{padding-left:clamp(24px,5vw,72px);padding-right:clamp(24px,5vw,72px);}
+.sec.offers{max-width:68rem;margin:0 auto;padding:2.2rem clamp(24px,5vw,72px) 2rem;border-top:0;box-sizing:content-box;}
 .offer-grid{list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px,2vw,24px);margin:.4rem 0 1.4rem;}
 @media (min-width:1000px){.offer-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .offer{position:relative;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;min-width:0;background:#111F21;border:1px solid #2D3D3D;border-radius:10px;padding:22px 24px;color:#C9D1CE;text-decoration:none;transition:border-color .15s ease;}
@@ -14240,8 +14241,7 @@ h1{color:#F2F4F3;overflow-wrap:break-word;font-size:clamp(1.875rem,calc(0.625rem
 main>p{color:#C9D1CE;font-size:1.0625rem;line-height:1.6;margin:0 0 1.1rem;}
 a{color:#5DF18F;text-decoration:none;}
 a:hover{text-decoration:underline;}
-a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
-.eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.875rem;letter-spacing:0;color:#5DF18F;margin:0 0 1rem;}
+summary:focus-visible,input:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
 ${NAV_CORE_CSS}
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin:1.4rem 0 .6rem;}
 .btn,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;padding:.75rem 1.35rem;border-radius:7px;font-size:.9375rem;font-weight:700;max-width:100%;overflow-wrap:break-word;text-align:center;}
@@ -14313,21 +14313,19 @@ ul.cards{list-style:none;padding:0;}
 .kvs .kv::before{content:none;}
 .kv .k{color:#9AA3A0;font-size:.9rem;}
 .kv .v{color:#F2F4F3;font-weight:600;word-break:break-word;}
-a.v,.kv a.v{color:#5DF18F;}
+.kv a.v{color:#5DF18F;}
 .kv a.v{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;}
 @media (pointer:coarse){.kv a.v{display:inline-flex;align-items:center;min-height:44px;}}
 @media (pointer:coarse) and (max-width:420px){.kv a.v{margin-bottom:0;}}
 @media (max-width:420px){.kvs,.sec .kvs{grid-template-columns:minmax(0,1fr);gap:.15rem .9rem;}.kv .v{margin-bottom:.55rem;}}
 .sigqr{display:grid;grid-template-columns:1fr auto;gap:1.1rem 1.4rem;align-items:center;margin-top:1.1rem;padding-top:1.1rem;border-top:0.5px solid rgba(255,255,255,0.10);}
 .sigqr-txt p{color:#C9D1CE;margin:0;font-size:.97rem;}
-.sigqr-txt .hint{color:#9AA3A0;font-size:.88rem;margin-top:.35rem;}
 .sigqr-plate{display:block;background:#F2F4F3;color:#06100F;border-radius:10px;padding:9px;line-height:1.4;}
 .sigqr-plate img{display:block;width:147px;height:147px;}
 .sigqr-user{display:block;margin-top:.45rem;text-align:center;font:600 .8rem/1 ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;color:#9AA3A0;letter-spacing:.01em;}
 @media (max-width:560px){.sigqr{grid-template-columns:1fr;justify-items:start;}}
 ${FAQ_CSS}
 .faq .q{font-size:1.05rem;}
-.faq p{font-size:1rem;line-height:1.6;}
 .toc{margin:0 0 1.4rem;padding:.9rem 1.1rem;border:1px solid rgba(255,255,255,0.1);border-radius:10px;}
 ${TOC_SUB_CSS}
 .posts,.sec .posts{list-style:none;margin:0;padding:0;}
@@ -14399,7 +14397,6 @@ search.bfilter:not([hidden]){display:block;}
 .pcheck input{width:22px;height:22px;min-height:0;padding:0;margin:0;flex:none;accent-color:#5DF18F;}
 .pradio{border:0;padding:0;margin:.6rem 0 0;min-width:0;}
 .pradio legend{font-size:.95rem;color:#F2F4F3;font-weight:600;padding:0;}
-.vform input:focus-visible,.popts>summary:focus-visible,#result pre:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
 .vform button:focus-visible{outline-offset:3px;}
 .vform input:user-invalid{border-color:#F17F5D;}
 .vform input[aria-invalid="true"]{border-color:#F17F5D;}
@@ -14818,7 +14815,7 @@ function serveLegalHtml(canonicalUrl: string) {
     mdOpenSec("/legal", "Updates"),
   ];
   const tocItems = sections.map((html) => {
-    const top = html.match(/^<section class="sec" id="([^"]+)"><h2>([^]*?)<\/h2>/);
+    const top = html.match(/^<section class="sec" id="([^"]+)"><h2[^>]*>([^]*?)<\/h2>/);
     if (!top) throw new Error("serveLegalHtml: unreadable section");
     const subs = [...html.matchAll(/<h3 id="([^"]+)">([^]*?)<\/h3>/g)].map((m) => `<li><a href="#${m[1]}">${stripTags(m[2])}</a></li>`).join("");
     return `<li${subs ? ' class="toc-s"' : ""}><a href="#${top[1]}">${stripTags(top[2])}</a>${subs ? `<ul>${subs}</ul>` : ""}</li>`;
@@ -18906,7 +18903,9 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
         ? { target: result.target, summary: summarizeChecks(result.checks), checks: result.checks }
         : { error: "add ?url=example.com", docs: canonicalUrl };
     const headers = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*", "vary": "Accept" });
-    if (raw) headers.set("x-robots-tag", "noindex");
+    // The HTML branch below marks every answer that echoes an address noindex, an address of spaces only included,
+    // and the JSON branch does the same.
+    if (raw || error || typed !== "") headers.set("x-robots-tag", "noindex");
     appendAgentLinks(headers);
     applySecurityHeaders(headers, "agent-api");
     if (limited) headers.set("retry-after", "60");
@@ -19688,7 +19687,8 @@ async function handleParityPost(request: Request, env: Env): Promise<Response> {
   parityActive++;
   try {
     const out = await parityRunCheck(parsed.input, env);
-    return parityResponse(asJson, out.status, out.report, { values: parsed.values, field: out.field });
+    // A 503 here is the remote check failing (parityRemote), and it asks for a retry after a minute like the limiter's 503 answers.
+    return parityResponse(asJson, out.status, out.report, { values: parsed.values, field: out.field }, out.status === 503 ? 60 : undefined);
   } finally {
     parityActive--;
   }
@@ -19784,10 +19784,11 @@ function parityResultHtml(input: ParityReport, status: number | undefined, field
     out += `<p>No findings.</p>`;
   }
   // Tek-1020: an error in one field of the form is answered by that field's message alone; the limits and the JSON
-  // report describe a comparison that never ran. Tek-1021: so does an error answered before either page was fetched
-  // (rate limit, busy, a request body the server refuses, the remote check failing), whose report names no source URL.
-  const fetched = (m: ParityReport["sources"]["html"]) => !!(m && m.kind === "url" && m.url);
-  if (fieldError || (s.result === "error" && !fetched(r.sources.html) && !fetched(r.sources.markdown))) return out + `\n  </section>`;
+  // report describe a comparison that never ran. So does every other error result (rate limit, busy, a request body the
+  // server refuses, the remote check failing, and a Markdown request that failed after the HTML page was fetched): the
+  // package's error report carries no extraction and no findings. A finished check that failed on the Markdown delivery
+  // (result fail, also no extraction) keeps its Limits and JSON report, because it compared what it could and its report is real.
+  if (fieldError || s.result === "error") return out + `\n  </section>`;
   out += `<h3>Limits of this result</h3><ul>${r.limitations.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
   if (embedJson) {
     out += `<h3>JSON report</h3>

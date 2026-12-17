@@ -1,0 +1,276 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import worker from "../src/worker.ts";
+
+// Tek-1022: fixes from the second Antigravity re-read of 2026-12-17 (findings W1 to W5, site 3.308.1 to 3.308.2). Offline,
+// against the module itself. Where a fix changes a stylesheet, the test reads the CSS the page serves and the markup it
+// serves, not the source text alone (mds/gotchas.md 2026-12-17 (jatko 1)).
+const SRC = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const limiter = () => ({ async limit() { return { success: true }; } });
+const get = (path: string, accept = "text/html", env: object = {}) => worker.fetch(new Request("https://turva.dev" + path, { headers: { accept } }), env as never, {} as never);
+const html = async (p: string, env: object = {}) => (await get(p, "text/html", env)).text();
+const cssOf = (page: string) => (page.match(/<style>([\s\S]*?)<\/style>/) || ["", ""])[1]!;
+const bodyOf = (page: string) => page.replace(/<style>[\s\S]*?<\/style>/g, "").replace(/<script[\s\S]*?<\/script>/g, "");
+// The rules of a stylesheet that are written as selector{body}, one per line start or after a closing brace.
+function rulesOf(css: string): { sel: string; body: string }[] {
+  const out: { sel: string; body: string }[] = [];
+  for (const m of css.matchAll(/(?<=^|[}\n])([^{}@\n][^{}]*)\{([^{}]*)\}/g)) out.push({ sel: m[1]!.trim(), body: m[2]! });
+  return out;
+}
+// The inside of the first `@media print{...}` block, by brace matching.
+function printBlock(css: string): string {
+  const at = css.indexOf("@media print{");
+  assert.ok(at >= 0, "the page serves a print stylesheet");
+  let depth = 0;
+  for (let i = at + "@media print".length; i < css.length; i++) {
+    if (css[i] === "{") depth++;
+    else if (css[i] === "}" && --depth === 0) return css.slice(at + "@media print{".length, i);
+  }
+  throw new Error("unclosed print block");
+}
+const CARD_MARK = ".cta{display:flex;flex-wrap:wrap;gap:14px;margin:1.4rem 0 .6rem;}";
+async function sitemapPaths() {
+  const sm = await (await get("/sitemap.xml")).text();
+  return [...sm.matchAll(/<loc>https:\/\/turva\.dev([^<]*)<\/loc>/g)].map((m) => m[1] || "/");
+}
+
+// What the remote comparison service answers for each kind of finished or failed check. parityReportShape accepts every one.
+const fetchedSource = (u: string) => ({ kind: "url", url: u, status: 200, contentType: "text/html", bytes: 1200, redirects: 0 });
+function remoteReport(kind: "pass" | "fail-delivery" | "error-after-html") {
+  const base = {
+    schemaVersion: 1, toolVersion: "0.2.67", mode: "url",
+    sources: { html: fetchedSource("https://example.com/page"), markdown: fetchedSource("https://example.com/page") },
+    limitations: ["Limit sentence one."],
+  };
+  if (kind === "pass") {
+    return { ...base, extraction: { html: { strategy: "main", confidence: "high", blockCount: 3, notes: [] }, markdown: { blockCount: 3, notes: [] } },
+      summary: { result: "pass", strict: false, errors: 0, warnings: 0, infos: 0, coverage: { htmlMatched: 3, htmlBlocks: 3, markdownMatched: 3, markdownBlocks: 3 }, exitCode: 0 }, findings: [] };
+  }
+  if (kind === "fail-delivery") {
+    return { ...base, extraction: null,
+      summary: { result: "fail", strict: false, errors: 1, warnings: 0, infos: 0, coverage: null, exitCode: 1 },
+      findings: [{ code: "DELIVERY_MARKDOWN_IS_HTML", severity: "error", direction: "markdown_only", message: "The Markdown request returned HTML." }] };
+  }
+  return { ...base, extraction: null,
+    summary: { result: "error", error: "The Markdown request failed: network error.", strict: false, errors: 0, warnings: 0, infos: 0, coverage: null, exitCode: 2 }, findings: [] };
+}
+const remoteEnv = (answer: () => Promise<Response>) => ({ PARITY_LIMITER: limiter(), PARITY_REMOTE_FETCH: "on", PARITY: { fetch: answer } });
+const post = (fields: Record<string, string>, accept: string, env: object) => worker.fetch(new Request("https://turva.dev/markdown-parity-check", {
+  method: "POST",
+  headers: { accept, "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": "203.0.113.9" },
+  body: new URLSearchParams(fields).toString()
+}), env as never, {} as never);
+const EXAMPLE = { url: "https://example.com/page" };
+
+// ---- W1: print stylesheet ----
+test("Tek-1022 W1: an opened JSON report prints in full, a closed one and the blog's clear button stay off paper", async () => {
+  const result = await (await post({ url: "https://turva.dev/tools" }, "text/html", { PARITY_LIMITER: limiter() })).text();
+  const css = cssOf(result);
+  // The screen rule that bounds the report is on the page, so the print rule has something to override.
+  assert.ok(rulesOf(css).some((r) => r.sel === "#result pre" && /max-height:28rem/.test(r.body)), "the report's screen height limit");
+  const print = printBlock(css);
+  const pre = rulesOf(print).find((r) => r.sel === "pre");
+  assert.ok(pre, "print rule for pre");
+  assert.match(pre!.body, /overflow:visible!important/);
+  assert.match(pre!.body, /max-height:none!important/, "the height limit is lifted on paper too");
+  const hidden = rulesOf(print).find((r) => /display:none!important/.test(r.body) && r.sel.includes(".turva-nav"));
+  assert.ok(hidden, "print hide rule");
+  const sels = hidden!.sel.split(",");
+  assert.ok(sels.includes("details.popts:not([open])"), "a closed JSON report row is not printed");
+  assert.ok(sels.includes(".bclear"), "the clear button is not printed");
+  // Both elements exist in the markup the rules are written for.
+  assert.ok(result.includes('<details class="popts"><summary>Show the JSON report</summary>'), "the closed JSON report row");
+  const blog = await html("/blog");
+  assert.ok(blog.includes('class="bclear"'), "the blog page carries the clear button");
+  assert.ok(printBlock(cssOf(blog)).includes(".bclear"), "the blog page's print stylesheet hides it");
+  // The same print block is served on every page.
+  assert.ok(printBlock(cssOf(await html("/"))).includes("details.popts:not([open])"));
+});
+
+// ---- W2: the home page offers section ----
+test("Tek-1022 W2: the home offers section is styled as .sec.offers, so .sec no longer overrides its padding and rule", async () => {
+  const home = await html("/");
+  assert.equal((home.match(/<section class="sec offers"/g) || []).length, 1, "one offers section, with both classes");
+  const css = cssOf(home);
+  const hits = rulesOf(css).filter((r) => r.sel.split(",").some((s) => s === ".offers" || s === ".sec.offers"));
+  assert.deepEqual(hits.map((r) => r.sel), [".sec.offers"], "one rule for the section, at the specificity that beats .sec");
+  assert.match(hits[0]!.body, /padding:2\.2rem clamp\(24px,5vw,72px\) 2rem;border-top:0;/);
+  assert.ok(!/(^|\n)\.offers\{/.test(css), "no bare .offers rule is left behind .sec");
+  assert.ok(!css.includes(".sec.offers{padding-left"), "the side-padding rule it made redundant is gone");
+});
+
+// ---- W3: dead and redundant CSS ----
+test("Tek-1022 W3: every card page and the home page keep what the removed rules did", async () => {
+  const paths = await sitemapPaths();
+  let cards = 0;
+  for (const p of paths) {
+    const page = await html(p);
+    const css = cssOf(page);
+    if (!css.includes(CARD_MARK)) continue;
+    cards++;
+    const body = bodyOf(page);
+    // The rules that went are dead on every page that carried them.
+    assert.ok(!/class="[^"]*\beyebrow\b/.test(body), p + ": a card page renders no eyebrow, so it needs no .eyebrow rule");
+    assert.ok(!/class="hint"/.test(body), p + ": no .hint paragraph");
+    assert.ok(!/<(?:a|span) class="v"[^>]*>/.test(body.replace(/<li class="kv">[\s\S]*?<\/li>/g, "")), p + ": .v only inside a .kv row");
+    for (const gone of [".eyebrow{", ".sigqr-txt .hint", "\na.v,", ".vform input:focus-visible,.popts>summary", ".faq p{font-size:1rem;line-height:1.6;}", "\na:focus-visible,button:focus-visible,summary"]) {
+      assert.ok(!css.includes(gone), p + ": still serves " + JSON.stringify(gone));
+    }
+    // The rules that cover them are served once each.
+    const count = (s: string) => css.split(s).length - 1;
+    assert.equal(count("\na:focus-visible,button:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}"), 1, p + ": the footer sheet's anchor and button outline");
+    assert.equal(count("\nsummary:focus-visible,input:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}"), 1, p + ": the summary and input outline");
+    assert.equal(count("pre:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}"), 1, p + ": the pre outline");
+    assert.equal(count("\n.faq p{color:#C9D1CE;margin:0 0 .2rem;font-size:1rem;}"), 1, p + ": the FAQ answer rule");
+    assert.ok(css.includes("\n.sec p{color:#C9D1CE;font-size:1.0625rem;line-height:1.6;"), p + ": a .sec paragraph keeps line-height 1.6");
+    assert.ok(css.includes("\n.kv a.v{color:#5DF18F;}"), p + ": the link colour of a .kv row");
+    // Every FAQ block on a card page is the first thing in a .sec section, where .sec p already gives its answers line-height 1.6.
+    const faqs = (page.match(/<div class="faq">/g) || []).length;
+    const inSec = (page.match(/<section class="sec"[^>]*><h2[^>]*>[^<]*<\/h2><div class="faq">/g) || []).length;
+    assert.equal(inSec, faqs, p + ": every FAQ block is the first thing in its .sec section");
+    // No other rule sets an outline on a summary, an input or a pre, so the generic rules decide as the removed ones did.
+    const outlineSel = rulesOf(css).filter((r) => /outline/.test(r.body) && !/outline:none/.test(r.body) && /(?:^|[\s>,])(?:summary|input|pre)(?::|$)/.test(r.sel)).map((r) => r.sel);
+    // The navigation's own mobile summary rule is for an element the removed .popts rule never matched.
+    assert.deepEqual(outlineSel.filter((s) => !/^(?:\.sec details\.fold>summary:focus-visible|\.turva-nav \.nv-mobile summary:focus-visible|summary:focus-visible,input:focus-visible|pre:focus-visible)$/.test(s)), [], p + ": no more specific outline rule for summary, input or pre");
+  }
+  assert.ok(cards >= 11, "card pages found: " + cards);
+  const home = await html("/");
+  assert.ok(!/<strong[\s>]/.test(bodyOf(home)), "the home page renders no <strong>");
+  assert.ok(!/(^|\n)strong\{/.test(cssOf(home)), "so it carries no strong rule");
+  assert.ok(/\n\.eyebrow\{/.test(cssOf(home)) && home.includes('<p class="eyebrow">'), "the home page keeps its own eyebrow rule, which it uses");
+});
+
+test("Tek-1022 W3: the contact page's Signal text is one plain paragraph", async () => {
+  const contact = await html("/contact");
+  const txt = contact.match(/<div class="sigqr-txt">([\s\S]*?)<\/div>/);
+  assert.ok(txt, "the Signal text block");
+  assert.equal((txt![1]!.match(/<p[ >]/g) || []).length, 1, "the twin has one sentence beside the QR line");
+  assert.ok(!txt![1]!.includes("class="), "and it carries no class");
+  assert.ok(!SRC.includes("The two sentences are the two"), "the stale comment is corrected");
+  assert.ok(!SRC.includes('class="hint"'), "the source no longer builds a hint class");
+});
+
+// ---- W4: validator and parity answers ----
+test("Tek-1022 W4.1: the validator's JSON answer is noindex wherever the HTML answer is", async () => {
+  const limited = { VALIDATOR_LIMITER: limiter(), VALIDATOR_HOST_LIMITER: limiter() };
+  // example.com is asked without limiters, so the check answers 503 before any fetch leaves the test.
+  const cases: [string, object][] = [["", {}], ["?url=", {}], ["?url=%20", {}], ["?url=%20%20", {}], ["?url=example.com", {}], ["?url=not_a_domain", limited]];
+  for (const [q, env] of cases) {
+    const h = await get("/llms-txt-validator" + q, "text/html", env);
+    await h.arrayBuffer();
+    const j = await get("/llms-txt-validator" + q, "application/json", env);
+    await j.arrayBuffer();
+    assert.equal(j.headers.get("x-robots-tag"), h.headers.get("x-robots-tag"), "x-robots-tag of " + JSON.stringify(q));
+  }
+  const blank = await get("/llms-txt-validator?url=%20", "application/json");
+  assert.equal(blank.status, 400);
+  assert.equal(blank.headers.get("cache-control"), "no-store");
+  assert.equal(blank.headers.get("x-robots-tag"), "noindex", "a blank address is not indexed");
+  const bare = await get("/llms-txt-validator", "application/json");
+  assert.equal(bare.headers.get("x-robots-tag"), null, "the plain request is unchanged, as the plain page is");
+});
+
+test("Tek-1022 W4.2: the OpenAPI text gives the validator's Retry-After", async () => {
+  const spec = JSON.parse(await (await get("/openapi.json", "application/json")).text());
+  const d = spec.paths["/llms-txt-validator"].get.responses["503"].description as string;
+  assert.ok(d.endsWith("Retry-After is 60 seconds"), d);
+  const down = await get("/llms-txt-validator?url=example.com", "application/json");
+  assert.equal(down.status, 503);
+  assert.equal(down.headers.get("retry-after"), "60", "and the answer sends it");
+});
+
+test("Tek-1022 W4.3: a failed remote check asks for a retry after 60 seconds, in the page and in the JSON", async () => {
+  const failures: [string, () => Promise<Response>][] = [
+    ["the service throws", async () => { throw new Error("down"); }],
+    ["the service answers 500", async () => new Response("no", { status: 500 })],
+    ["the service sends an unreadable report", async () => new Response(JSON.stringify({ status: 200, report: { summary: { result: "pass" } } }))],
+  ];
+  for (const [label, answer] of failures) {
+    for (const accept of ["text/html", "application/json"]) {
+      const res = await post(EXAMPLE, accept, remoteEnv(answer));
+      assert.equal(res.status, 503, label + " " + accept);
+      assert.equal(res.headers.get("retry-after"), "60", label + " " + accept + ": Retry-After");
+      await res.arrayBuffer();
+    }
+  }
+  // Answers that are not a 503 keep no Retry-After: the disabled remote transport, a field error, a finished remote check.
+  const off = await post(EXAMPLE, "text/html", { PARITY_LIMITER: limiter() });
+  assert.equal(off.status, 403);
+  assert.equal(off.headers.get("retry-after"), null);
+  await off.arrayBuffer();
+  const field = await post({ url: "" }, "application/json", remoteEnv(async () => new Response("")));
+  assert.ok(field.status >= 400 && field.status < 500, "a field error is a 4xx: " + field.status);
+  assert.equal(field.headers.get("retry-after"), null);
+  await field.arrayBuffer();
+  const done = await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("pass") }))));
+  assert.equal(done.status, 200);
+  assert.equal(done.headers.get("retry-after"), null);
+  await done.arrayBuffer();
+  // The busy answer keeps its own 10 seconds (Tek-1009 K14).
+  assert.match(SRC, /parityActive >= PARITY_MAX_CONCURRENT\) return parityResponse\(asJson, 503, [^\n]*, 10\);/);
+});
+
+test("Tek-1022 W4.4: an error after the HTML page was fetched shows no limits and no JSON report, a finished check does", async () => {
+  const run = async (kind: "pass" | "fail-delivery" | "error-after-html", status: number) => {
+    const res = await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status, report: remoteReport(kind) }))));
+    assert.equal(res.status, status);
+    return res.text();
+  };
+  const err = await run("error-after-html", 502);
+  assert.ok(err.includes("The Markdown request failed: network error."), "the error is shown");
+  assert.ok(err.includes("HTML: https://example.com/page, HTTP 200"), "the HTML source line shows that the page was fetched");
+  assert.ok(!err.includes("<h3>Limits of this result</h3>"), "no limits for a comparison that never ran");
+  assert.ok(!err.includes("<h3>JSON report</h3>"), "no JSON report for it either");
+  // A completed check keeps both: one that compared, and one that stopped at the Markdown delivery (its report has no
+  // extraction either, so the absence of an extraction is not the condition).
+  const pass = await run("pass", 200);
+  assert.ok(pass.includes("<h3>Limits of this result</h3>") && pass.includes("<h3>JSON report</h3>"), "a finished comparison");
+  const failed = await run("fail-delivery", 200);
+  assert.ok(failed.includes("Nothing was compared: the Markdown delivery failed."), "the delivery failure is reported as a result");
+  assert.ok(failed.includes("<h3>Limits of this result</h3>") && failed.includes("<h3>JSON report</h3>"), "a delivery failure keeps its limits and report");
+  assert.ok(/if \(fieldError \|\| s\.result === "error"\) return out/.test(SRC), "the condition reads the result, not the extraction");
+  // The JSON answer to the same error still carries the whole report.
+  const json = await post(EXAMPLE, "application/json", remoteEnv(async () => new Response(JSON.stringify({ status: 502, report: remoteReport("error-after-html") }))));
+  assert.equal((JSON.parse(await json.text()) as { summary: { result: string } }).summary.result, "error");
+});
+
+// ---- W5: comments, the legal contents list, the audit page ----
+test("Tek-1022 W5: the corrected comments say what the code does", async () => {
+  const header = SRC.split("\n")[3]!;
+  assert.ok(header.startsWith("// turva.dev worker v3.308.0 "), "line 4 is the 3.308.0 line (line 2 is 3.308.2, line 3 is 3.308.1)");
+  assert.ok(!header.includes("link the terms they summarise"), "it no longer claims the tools page links terms");
+  assert.ok(header.includes("the services page links the cancellation and privacy terms it summarises"));
+  const services = await (await get("/services", "text/markdown")).text();
+  assert.ok(services.includes("/legal#cancellation-and-refunds") && services.includes("/legal#privacy"), "what the line now says is true");
+  assert.ok(SRC.includes("FAQ_CSS only in its own stylesheet (serveHomeHtml)"), "the FAQ_CSS comment names the home page");
+  assert.ok((await html("/")).includes(".faq .q{"), "and the home page does include it");
+  const test1020 = readFileSync(new URL("./antigravity-mengto-2026-12-17.test.ts", import.meta.url), "utf8");
+  assert.ok(!test1020.includes("a call-to-action section heading"), "the heading assertion message names mdOpenSec");
+  assert.ok(!test1020.includes("F10.2b and the VAT anchor were dropped: their targets are not twin"), "the F10.2b comment no longer contradicts the U5 assertion");
+});
+
+test("Tek-1022 W5: the legal contents list reads a heading with attributes, and its output is the same as with a plain heading", async () => {
+  const re = SRC.match(/const top = html\.match\((\/\^<section class="sec" id="\(\[\^"\]\+\)">[^\n]*?\/)\);/);
+  assert.ok(re, "the contents regex is in the source");
+  assert.ok(re![1]!.includes("<h2[^>]*>"), "it accepts attributes on the h2");
+  const loose = /^<section class="sec" id="([^"]+)"><h2[^>]*>([^]*?)<\/h2>/;
+  const strict = /^<section class="sec" id="([^"]+)"><h2>([^]*?)<\/h2>/;
+  const legal = await html("/legal");
+  const parts = legal.split(/(?=<section class="sec" id=")/).slice(1);
+  const tops = parts.filter((s) => strict.test(s));
+  assert.equal(tops.length, 7, "the seven legal sections all carry a plain h2 (sections found: " + parts.length + ")");
+  for (const s of tops) assert.deepEqual(loose.exec(s)!.slice(1), strict.exec(s)!.slice(1), "same id and text");
+  assert.ok(legal.includes('<nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ul class="toc-g"><li><a href="#operator">Operator</a></li>'), "the list starts as before");
+  // The new form also reads what the old one refused.
+  const withId = '<section class="sec" id="a"><h2 id="b">Title</h2>';
+  assert.equal(strict.exec(withId), null);
+  assert.deepEqual(loose.exec(withId)!.slice(1), ["a", "Title"]);
+});
+
+test("Tek-1022 W5: the audit page names the add-on price once, inside the section its anchor opens", async () => {
+  const body = bodyOf(await html("/agent-readiness-audit"));
+  assert.equal((body.match(/€499/g) || []).length, 1, "one mention, so there is no earlier mention to link from");
+  const at = body.indexOf('id="if-you-want-help-with-the-fixes"');
+  assert.ok(at > 0 && body.indexOf("€499") > at, "and it is inside the section the anchor opens, so a link would point at itself");
+});

@@ -109,8 +109,11 @@ test("Tek-1020 F14.1: main p.date in a brief is not monospace", () => {
   assert.ok(SRC.includes("main p.date{font-size:.85rem;color:#9AA3A0;margin:1.6rem 0 0;}"));
 });
 
-// F7, F14.3a, F10.1, F8.2: page text. F10.2b and the VAT anchor were dropped: their targets are not twin
-// headings, which fixes-2026-12-12-wa.test.ts K7 requires of every fragment link.
+// F7, F14.3a, F10.1, F8.2: page text. The VAT anchor was dropped because its target is not a twin heading, which
+// fixes-2026-12-12-wa.test.ts K7 requires of every fragment link. F10.2b was dropped for the same reason and because the
+// first mentions of the correction add-on sit in sentences that verify.mts and the tests lock. Tek-1021 U5 gave the
+// target section its twin heading id (pinned in the Tek-1021 U5 test below), but the audit page's one price mention is
+// inside that section, so no link was added (Tek-1022).
 test("Tek-1020 text: operator, retention and transfer links, author, deep links, related links", async () => {
   const contact = await (await get("/contact")).text();
   assert.match(contact, /Operator:?<\/(?:span|strong|b)>[\s\S]{0,80}Erik Rekola/, "Business details names the operator");
@@ -183,7 +186,7 @@ test("Tek-1021 U5: a section with its own id gives its heading the twin's slug",
   assert.ok(services.includes('<h2 id="frequently-asked">Frequently asked</h2>'), "the FAQ section heading");
   assert.ok(services.includes(' id="work-you-can-inspect">'), "an open section heading");
   const audit = await (await get("/agent-readiness-audit")).text();
-  assert.ok(audit.includes(' id="if-you-want-help-with-the-fixes">'), "a call-to-action section heading");
+  assert.ok(audit.includes(' id="if-you-want-help-with-the-fixes">'), "an open section's heading (mdOpenSec)");
 });
 
 test("Tek-1021 U6: validator 503 retry time, scanner link, legal section links, brief date contrast", async () => {
