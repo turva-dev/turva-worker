@@ -124,7 +124,8 @@ test("Tek-1022 W3: every card page and the home page keep what the removed rules
     assert.equal(count("pre:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}"), 1, p + ": the pre outline");
     assert.equal(count("\n.faq p{color:#C9D1CE;margin:0 0 .2rem;font-size:1rem;}"), 1, p + ": the FAQ answer rule");
     assert.ok(css.includes("\n.sec p{color:#C9D1CE;font-size:1.0625rem;line-height:1.6;"), p + ": a .sec paragraph keeps line-height 1.6");
-    assert.ok(css.includes("\n.kv a.v{color:#5DF18F;}"), p + ": the link colour of a .kv row");
+    // Tek-1023: the colour and the underline are one rule since the two-line split was merged.
+    assert.ok(css.includes("\n.kv a.v{color:#5DF18F;text-decoration:underline;"), p + ": the link colour of a .kv row");
     // Every FAQ block on a card page is the first thing in a .sec section, where .sec p already gives its answers line-height 1.6.
     const faqs = (page.match(/<div class="faq">/g) || []).length;
     const inSec = (page.match(/<section class="sec"[^>]*><h2[^>]*>[^<]*<\/h2><div class="faq">/g) || []).length;
@@ -237,8 +238,9 @@ test("Tek-1022 W4.4: an error after the HTML page was fetched shows no limits an
 
 // ---- W5: comments, the legal contents list, the audit page ----
 test("Tek-1022 W5: the corrected comments say what the code does", async () => {
-  const header = SRC.split("\n")[3]!;
-  assert.ok(header.startsWith("// turva.dev worker v3.308.0 "), "line 4 is the 3.308.0 line (line 2 is 3.308.2, line 3 is 3.308.1)");
+  // Found by its version, because every release adds a line above it (Tek-1023 added the 3.308.3 line).
+  const header = SRC.split("\n").find((l) => l.startsWith("// turva.dev worker v3.308.0 "))!;
+  assert.ok(header, "the 3.308.0 header line is in the source");
   assert.ok(!header.includes("link the terms they summarise"), "it no longer claims the tools page links terms");
   assert.ok(header.includes("the services page links the cancellation and privacy terms it summarises"));
   const services = await (await get("/services", "text/markdown")).text();
@@ -273,4 +275,64 @@ test("Tek-1022 W5: the audit page names the add-on price once, inside the sectio
   assert.equal((body.match(/€499/g) || []).length, 1, "one mention, so there is no earlier mention to link from");
   const at = body.indexOf('id="if-you-want-help-with-the-fixes"');
   assert.ok(at > 0 && body.indexOf("€499") > at, "and it is inside the section the anchor opens, so a link would point at itself");
+});
+
+// ---- Tek-1023: third re-read, N1 to N3 ----
+test("Tek-1023 N1: a closed JSON report leaves no heading on paper, and the buttons, their status line and the show row stay off it", async () => {
+  const result = await (await post({ url: "https://turva.dev/tools" }, "text/html", { PARITY_LIMITER: limiter() })).text();
+  const print = rulesOf(printBlock(cssOf(result)));
+  const hidden = print.find((r) => /display:none!important/.test(r.body) && r.sel.includes(".turva-nav"))!;
+  const sels = hidden.sel.split(",");
+  for (const s of ["#mpc-json-status", ".popts>summary", "details.popts:not([open])"]) assert.ok(sels.includes(s), "print hides " + s);
+  // The :has selectors sit in a rule of their own, so a browser without :has drops only that rule and not the main hide list.
+  assert.ok(!hidden.sel.includes(":has("), "the main hide list carries no :has selector");
+  const hasRule = print.find((r) => r.sel.includes("#result h3:has("));
+  assert.ok(hasRule && /display:none!important/.test(hasRule.body), "the orphan heading rule");
+  const hasSels = hasRule!.sel.split(",");
+  assert.deepEqual(hasSels, ["#result p.fine:has(>.copy-btn)", "#result h3:has(+p.fine+#mpc-json-status+details.popts:not([open]))"]);
+  // The adjacent chain the heading rule reads is the order the markup has, with no element in between.
+  assert.match(result, /<h3>JSON report<\/h3>\s*<p class="fine"><button type="button" class="copy-btn" id="mpc-copy" hidden>Copy JSON<\/button><button type="button" class="copy-btn" id="mpc-save" hidden>Save JSON<\/button><\/p>\s*<p class="fine" id="mpc-json-status" role="status" aria-live="polite"><\/p>\s*<details class="popts"><summary>/);
+  // The other headings of the result are not followed by that chain, so Findings and Limits still print.
+  assert.equal((result.match(/<h3>[^<]*<\/h3>\s*<p class="fine"><button/g) || []).length, 1, "only the JSON report heading is followed by the button row");
+});
+
+test("Tek-1023 N2: generated markers print black, the fold markers are not printed, and no pseudo-element gets a white background", async () => {
+  for (const p of ["/", "/services", "/guides/agent-readiness-audit", "/markdown-parity-check", "/this-page-does-not-exist-404"]) {
+    const res = await get(p);
+    const print = rulesOf(printBlock(cssOf(await res.text())));
+    const pseudo = print.find((r) => r.sel === "*::before,*::after");
+    assert.ok(pseudo, p + ": a print rule for pseudo-elements");
+    assert.equal(pseudo!.body, "color:#000!important;", p + ": colour only, so the stretched card links keep a transparent overlay");
+    // Without the .sec prefix: !important hides it anyway, and a source-anchored test reads the first ".sec details.fold>summary::before{" as the screen rule.
+    assert.ok(print.some((r) => r.sel.split(",").includes("details.fold>summary::before") && /display:none!important/.test(r.body)), p + ": the fold marker is not printed");
+    assert.equal(print.filter((r) => /::(?:before|after)/.test(r.sel) && /background/.test(r.body)).length, 0, p + ": no pseudo-element background in print");
+  }
+});
+
+test("Tek-1023 N3: the duplicate pre width, focus, margin and selector rules are gone and what covers them stays", async () => {
+  const pages = ["/", "/services", "/guides/agent-readiness-audit", "/markdown-parity-check", "/llms-txt-validator", "/blog", "/contact"];
+  for (const p of pages) {
+    const css = cssOf(await html(p));
+    for (const gone of ["article pre{max-width:100%;}", ".sec pre{max-width:100%;}", "main pre{max-width:100%;}", ".btn:focus-visible,.btn-ghost:focus-visible,", "margin-left:10px;", ".aview-cmd,.sec .aview-cmd", ".result-sum,.sec .result-sum", "\n.bcount,.sec .bcount", "\n.kv a.v{color:#5DF18F;}\n"]) {
+      assert.ok(!css.includes(gone), p + ": still serves " + JSON.stringify(gone));
+    }
+    assert.match(css, /(^|[}\n])pre\{[^}]*max-width:100%\}/, p + ": the footer sheet's pre rule keeps the width limit");
+  }
+  const home = cssOf(await html("/"));
+  assert.ok(home.includes(".hero a:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}"), "the hero focus rule stays");
+  // The parity form's .fine lines sit outside .sec, so the high-contrast list keeps the bare .fine beside .sec .fine
+  // (a first draft of Tek-1023 took it for a duplicate; the independent check caught the colour change).
+  assert.ok(cssOf(await html("/markdown-parity-check")).includes(".sec .fine,.fine,.price-line .terms,"), "bare .fine stays in the contrast list");
+  const homeBody = bodyOf(await html("/"));
+  // Every .btn and .btn-ghost on the home page sits in the hero, so the hero rule covers them all.
+  const heroAt = homeBody.indexOf('<section class="hero">');
+  const heroEnd = homeBody.indexOf("</section>", heroAt);
+  const btns = [...homeBody.matchAll(/class="btn(?:-ghost)?"/g)].map((m) => m.index!);
+  assert.ok(btns.length > 0 && btns.every((i) => i > heroAt && i < heroEnd), "home buttons are all inside the hero");
+  // Every copy button is in #result or the parity form, whose rules set its whole margin.
+  const parity = bodyOf(await (await post({ url: "https://turva.dev/tools" }, "text/html", { PARITY_LIMITER: limiter() })).text());
+  const resultAt = parity.indexOf('<section class="sec" id="result"');
+  const formAt = parity.indexOf('<form class="vform pform"');
+  const formEnd = parity.indexOf("</form>", formAt);
+  for (const m of parity.matchAll(/class="copy-btn"/g)) assert.ok((m.index! > formAt && m.index! < formEnd) || m.index! > resultAt, "copy button at " + m.index + " is in the form or the result");
 });
