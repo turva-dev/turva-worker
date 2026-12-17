@@ -504,7 +504,7 @@ test("Tek-1027 S3: the result mark names its field, only inline field errors are
   assert.ok(named.includes("<h3>Limits of this result</h3>"), "and keeps its Limits");
   // The page script: an edit of another field leaves the marked result and that field's error, an edit of the marked field hides it.
   const js = await (await get("/markdown-parity-check.js")).text();
-  for (const [mark, edited, hides] of [["url", "mpc-selector", false], ["url", "mpc-markdownUrl", false], ["url", "mpc-url", true], ["selector", "mpc-url", false], ["selector", "mpc-selector", true], ["markdownUrl", "mpc-markdownUrl", true]] as const) {
+  for (const [mark, edited, hides] of [["url", "mpc-selector", false], ["url", "mpc-markdownUrl", false], ["url", "mpc-url", true], ["selector", "mpc-url", false], ["selector", "mpc-selector", true], ["markdownUrl", "mpc-markdownUrl", true], ["selector", "mpc-markdownUrl", false], ["markdownUrl", "mpc-url", false], ["markdownUrl", "mpc-selector", false]] as const) {
     const el = (attrs: Record<string, string> = {}): any => ({
       hidden: false, textContent: "", value: "", attrs: { ...attrs }, on: {} as Record<string, () => void>,
       addEventListener(t: string, fn: () => void) { this.on[t] = fn; },
@@ -524,4 +524,65 @@ test("Tek-1027 S3: the result mark names its field, only inline field errors are
     assert.equal(els.result.hidden, hides, `mark ${mark}, edit ${edited}: the result ${hides ? "goes" : "stays"}`);
     assert.equal(els[errored].getAttribute("aria-invalid"), hides ? null : "true", `mark ${mark}, edit ${edited}: the marked field's error ${hides ? "goes" : "stays"}`);
   }
+});
+
+// ---- Tek-1028: seventh re-read, T1 to T4 and F5 (T1's gate part is verify.mts's miniflare self-tests) ----
+test("Tek-1027 S2 (T1 note): every template that serves the table stylesheet stacks below 40em", async () => {
+  // CARDPAGE_CSS carries TBL_CSS too, and the brief template adds its own sheet, so both are read beside the guides.
+  for (const p of ["/legal", BRIEF_PATH]) {
+    const css = cssAll(await html(p, envFor(p)));
+    assert.ok(css.includes("@media (max-width:40em){table.stack{display:block;"), p + ": the tables stack below 40em");
+    assert.ok(!/max-width:640px\)\{table\.stack/.test(css), p + ": no 640px breakpoint for the tables is left");
+  }
+});
+
+test("Tek-1028 T2: a link inside a table cell keeps its words whole on screen, and the print sheet still breaks it", async () => {
+  // overflow-wrap:anywhere shrinks a link's min-content width to one character, so an auto table split SecurityWeek
+  // inside the word even with room to spare. html,body already carry break-word, which wraps a long address that would
+  // overflow without shrinking the column.
+  const guide = cssOf(await html("/blog/microsofts-flagged-cves"));
+  assert.equal(rulesOf(guide).find((r) => r.sel === "article a")?.body, "color:#5DF18F;text-decoration:none;", "the article link rule keeps colour and decoration only");
+  assert.match(guide, /html,body\{[^}]*overflow-wrap:break-word;/, "the page still wraps a long address");
+  const brief = cssAll(await html(BRIEF_PATH, briefEnv));
+  assert.ok(!brief.replace(printBlock(brief), "").includes("main a{overflow-wrap:anywhere;}"), "the brief sheet no longer breaks its links anywhere on screen");
+  // On paper a long bare address in a wide brief table would run off the sheet, so the print rule keeps td links breakable.
+  assert.ok(printBlock(guide).includes("main td code,main td a,main th code{overflow-wrap:anywhere;}"), "the print sheet still breaks a cell's link");
+});
+
+test("Tek-1028 T3: the contents list follows the text size", async () => {
+  for (const p of ["/guides/x402-agent-payments", "/legal"]) {
+    const css = cssAll(await html(p));
+    assert.ok(css.includes("@media (max-width:62.5em){.toc ul.toc-g,.toc ul.toc-g ul{grid-template-columns:repeat(2,minmax(0,1fr));}}"), p + ": the grouped list narrows at 62.5em");
+    assert.ok(css.includes("@media (max-width:35em){.toc ul{columns:1;}"), p + ": the list goes to one column at 35em");
+    assert.ok(!/max-width:(1000|560)px\)\{\.toc/.test(css), p + ": no pixel breakpoint for the list is left");
+  }
+});
+
+test("Tek-1028 F5: the check rows of both tools stack below 35em", async () => {
+  for (const p of ["/llms-txt-validator", "/markdown-parity-check"]) {
+    const css = cssOf(await html(p));
+    assert.ok(css.includes("@media (max-width:35em){.chk{grid-template-columns:minmax(0,1fr);}.chk .d{grid-column:1;}}"), p + ": the status, label and detail stack in one column");
+  }
+});
+
+test("Tek-1028 T4: a refused comparison without a message neither prints one nor marks a field", async () => {
+  const BIDI = String.fromCharCode(0x202e);
+  const refused = (error: string | undefined) => {
+    const r: any = remoteReport("error-after-html");
+    r.summary = { ...r.summary, error };
+    if (error === undefined) delete r.summary.error;
+    return remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: r, field: "url" })));
+  };
+  for (const error of [undefined, "", BIDI, "   "]) {
+    const page = await (await post(EXAMPLE, "text/html", refused(error))).text();
+    const label = JSON.stringify(error ?? "undefined");
+    assert.ok(!page.includes(">undefined<"), label + ": no literal undefined");
+    assert.ok(!page.includes('id="mpc-url-err"'), label + ": no inline error without text");
+    assert.ok(!page.includes("data-field-error="), label + ": the result is not marked as the field's");
+    assert.ok(page.includes('<p class="verr">The comparison could not be completed.</p>'), label + ": the result says the comparison could not be completed");
+  }
+  // A message with text still goes next to its field, and the result carries the mark.
+  const page = await (await post(EXAMPLE, "text/html", refused(" The Markdown request failed. "))).text();
+  assert.ok(page.includes('<p class="verr" id="mpc-url-err">The Markdown request failed.</p>'), "the field's inline error, trimmed");
+  assert.ok(page.includes('data-field-error="url"'), "the result is marked as the field's");
 });

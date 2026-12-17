@@ -197,11 +197,12 @@ test("K18: a same-page link with its path reopens the fold, a link to another pa
 // Wave 3, CSS. Each rule is read from the served page that uses it.
 const rules = (h: string, sel: string) => [...h.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => m[1]!.split(",").map((s) => s.trim()).includes(sel)).map((m) => m[2]!);
 
-// K4b (R3/n1): in the stacked card layout below 640 px a row header is a block like the cells, so the row's name heads its card.
+// K4b (R3/n1): in the stacked card layout below 40em (640 px at the default text size) a row header is a block like the
+// cells, so the row's name heads its card.
 test("K4b: the stacked table lays out a row header as a block line", async () => {
   const h = await html("/blog/web-bot-auth-the-cloudflare-way");
   const r = rules(h, "table.stack th[scope=row]");
-  assert.ok(r.length === 1 && /display:block/.test(r[0]!) && /border:0/.test(r[0]!) && /text-align:left/.test(r[0]!), "a block rule for the row header inside the 640 px query: " + r.join(" | "));
+  assert.ok(r.length === 1 && /display:block/.test(r[0]!) && /border:0/.test(r[0]!) && /text-align:left/.test(r[0]!), "a block rule for the row header inside the 40em query: " + r.join(" | "));
   // Tek-1027 S2: the stacked layout's breakpoint is 40em, 640 px at the default text size.
   assert.ok(/@media \(max-width:40em\)\{[^]*table\.stack th\[scope=row\]\{/.test(h), "the rule sits in the stacked layout");
 });

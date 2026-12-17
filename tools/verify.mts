@@ -736,8 +736,8 @@ const securityDocDrift = (text: string, packages: Record<string, any>): string[]
   const drifts = (text: string, word: string, packages: Record<string, any> = lockPackages) =>
     text !== t || packages !== lockPackages ? securityDocDrift(text, packages).some((x) => x.startsWith(word)) : false;
   check(drifts(changed(/Wrangler\s+\d+\.\d+\.\d+/, () => 'Wrangler 4.0.0'), 'wrangler'), 'SECURITY.md gate self-test: a wrong wrangler version is caught');
-  check(drifts(changed(/declares it at exactly `\d+\.\d+\.\d+`/, () => 'declares it at exactly `0.0.1`'), 'esbuild declared'), 'SECURITY.md gate self-test: a wrong esbuild version declared by wrangler is caught');
-  check(drifts(changed(/resolves `\d+\.\d+\.\d+`/, () => 'resolves `0.0.1`'), 'esbuild resolved'), 'SECURITY.md gate self-test: a wrong resolved esbuild version is caught');
+  check(drifts(changed(/declares\s+it\s+at\s+exactly\s+`\d+\.\d+\.\d+`/, () => 'declares it at exactly `0.0.1`'), 'esbuild declared'), 'SECURITY.md gate self-test: a wrong esbuild version declared by wrangler is caught');
+  check(drifts(changed(/resolves\s+`\d+\.\d+\.\d+`/, () => 'resolves `0.0.1`'), 'esbuild resolved'), 'SECURITY.md gate self-test: a wrong resolved esbuild version is caught');
   // The undici and sharp controls rewrite the LAST statement, the one the gate reads, so a later version bump that
   // appends a new sentence cannot turn the control red against a correct SECURITY.md (audit 2026-12-03, S11).
   const changedLast = (from: RegExp, to: (m: RegExpExecArray) => string): string => {
@@ -747,18 +747,22 @@ const securityDocDrift = (text: string, packages: Record<string, any>): string[]
   };
   check(drifts(changedLast(/`undici`\s+at\s+exactly\s+\d+\.\d+\.\d+/g, () => '`undici` at exactly 7.0.0'), 'undici'), 'SECURITY.md gate self-test: a wrong undici version is caught');
   check(drifts(changedLast(/`sharp`\s+at\s+exactly\s+\d+\.\d+\.\d+/g, () => '`sharp` at exactly 0.0.1'), 'sharp'), 'SECURITY.md gate self-test: a wrong sharp version is caught');
-  check(drifts(changedLast(/brings\s+in\s+`miniflare`\s+\d+\.\d+\.\d+/g, () => 'brings in `miniflare` 0.0.1'), 'miniflare'), 'SECURITY.md gate self-test: a wrong miniflare version is caught');
+  // Tek-1028 T1: the controls rewrite the stated miniflare version WITH its prerelease part, as the gate reads it, so a
+  // SECURITY.md that already states a prerelease is not left with the old suffix hanging after the new version.
+  const mfStated = /brings\s+in\s+`miniflare`\s+\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?/g;
+  check(drifts(changedLast(mfStated, () => 'brings in `miniflare` 0.0.1'), 'miniflare'), 'SECURITY.md gate self-test: a wrong miniflare version is caught');
   check(drifts(changedLast(/wrangler\s+\d+\.\d+\.\d+\s+brings\s+in/g, () => 'wrangler 4.0.0 brings in'), 'wrangler that brings in miniflare'), 'SECURITY.md gate self-test: a wrong version of the wrangler that brings in miniflare is caught');
   check(drifts(changed(/the\s+lockfile\s+still\s+resolves\s+\d+\.\d+\.\d+/, () => 'the lockfile still resolves 0.0.1'), 'ws resolved'), 'SECURITY.md gate self-test: a wrong resolved ws version is caught');
   {
     // A prerelease stated whole and equal to the lockfile passes; the same version stated without its prerelease part fails.
     const pre = '5.20261210.1-beta.2';
     const prePackages = { ...lockPackages, 'node_modules/miniflare': { ...lockPackages['node_modules/miniflare'], version: pre } };
-    const stated = (v: string) => changedLast(/brings\s+in\s+`miniflare`\s+\d+\.\d+\.\d+/g, () => 'brings in `miniflare` ' + v);
+    const stated = (v: string) => changedLast(mfStated, () => 'brings in `miniflare` ' + v);
+    check([...stated('5.20261220.0-beta.1.2').matchAll(mfStated)].some((m) => m[0].endsWith('5.20261220.0-beta.1.2')), 'SECURITY.md gate self-test: the miniflare control reads a stated prerelease whole');
     check(!securityDocDrift(stated(pre), prePackages).some((x) => x.startsWith('miniflare')), 'SECURITY.md gate self-test: a prerelease miniflare version is read whole');
     check(securityDocDrift(stated('5.20261210.1'), prePackages).some((x) => x.startsWith('miniflare')), 'SECURITY.md gate self-test: a miniflare version without the lockfile prerelease part is caught');
   }
-  check(drifts(changed(/runtime tree to \d+ packages/, () => 'runtime tree to 1 packages'), 'runtime package count'), 'SECURITY.md gate self-test: a wrong runtime package count is caught');
+  check(drifts(changed(/runtime\s+tree\s+to\s+\d+\s+packages/, () => 'runtime tree to 1 packages'), 'runtime package count'), 'SECURITY.md gate self-test: a wrong runtime package count is caught');
   check(drifts(t, 'runtime package count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0' } }), 'SECURITY.md gate self-test: a lockfile with one more runtime package is caught');
   check(!drifts(t, 'runtime package count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0', dev: true } }), 'SECURITY.md gate self-test: a dev-only package does not change the runtime count');
 }
@@ -805,10 +809,10 @@ const noticesDrift = (text: string, packages: Record<string, any>): string[] => 
   // Negative controls, each on a changed copy or a changed lockfile, so a reading that stopped matching cannot pass silently.
   const nChanged = (from: RegExp, to: string): string => noticesText.replace(from, to);
   const ndHas = (text: string, word: string, packages: Record<string, any> = lockPackages) => noticesDrift(text, packages).some((x) => x.startsWith(word));
-  check(ndHas(nChanged(/resolves \d+ of them/, 'resolves 1 of them'), 'count'), 'THIRD-PARTY-NOTICES.md gate self-test: a wrong package count is caught');
-  check(ndHas(nChanged(/\d+ under the MIT license/, '1 under the MIT license'), 'split'), 'THIRD-PARTY-NOTICES.md gate self-test: a wrong MIT count is caught');
-  check(ndHas(nChanged(/ and \d+ under ISC/, ' and 1 under Apache-2.0'), 'split'), 'THIRD-PARTY-NOTICES.md gate self-test: a changed licence in the split is caught');
-  check(ndHas(nChanged(/resolves \d+ of them: [^.]+\./, 'resolves 69 of them.'), 'count'), 'THIRD-PARTY-NOTICES.md gate self-test: a missing sentence reading is caught');
+  check(ndHas(nChanged(/resolves\s+\d+\s+of\s+them/, 'resolves 1 of them'), 'count'), 'THIRD-PARTY-NOTICES.md gate self-test: a wrong package count is caught');
+  check(ndHas(nChanged(/\d+\s+under\s+the\s+MIT\s+license/, '1 under the MIT license'), 'split'), 'THIRD-PARTY-NOTICES.md gate self-test: a wrong MIT count is caught');
+  check(ndHas(nChanged(/\s+and\s+\d+\s+under\s+ISC/, ' and 1 under Apache-2.0'), 'split'), 'THIRD-PARTY-NOTICES.md gate self-test: a changed licence in the split is caught');
+  check(ndHas(nChanged(/resolves\s+\d+\s+of\s+them:\s+[^.]+\./, 'resolves 69 of them.'), 'count'), 'THIRD-PARTY-NOTICES.md gate self-test: a missing sentence reading is caught');
   check(ndHas(noticesText, 'count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0', license: 'MIT' } }), 'THIRD-PARTY-NOTICES.md gate self-test: a lockfile with one more runtime package is caught');
   check(!ndHas(noticesText, 'count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0', license: 'MIT', dev: true } })
     && !ndHas(noticesText, 'split', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0', license: 'MIT', dev: true } }), 'THIRD-PARTY-NOTICES.md gate self-test: a dev-only package changes neither the count nor the split');

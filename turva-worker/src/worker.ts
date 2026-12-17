@@ -1,5 +1,5 @@
 // src/worker.ts
-// turva.dev worker v3.308.6 - sixth re-read follow-up: the home score card's labels break between words and not inside one, the stacked tables follow the text size on screen and on paper, and the parity check hides a refused field's result only when that same field is edited and marks only the errors its form shows next to a field.
+// turva.dev worker v3.308.7 - seventh re-read follow-up: a link inside a table cell keeps its words whole on screen, the guides' contents list and the check rows of both tools follow the text size, and the parity check reads a refused comparison's message one way for the form and the result, so an empty or blank message neither prints nor marks a field.
 // turva.dev worker v3.308.5 - fifth re-read follow-up: at normal text size the home score card keeps its measured date whole and its scores on the label's line, a focus outline stays off paper, the contact and company key-value lists and the home step and service grids follow the text size, and editing a field the parity check refused hides the result that only repeated that field's error.
 // turva.dev worker v3.308.4 - text zoom and print follow-up: the home score card stacks by an em breakpoint and scales its score to the card, so its lines wrap inside it at 200 % text size; paper drops shadows, frames the buttons and pills, keeps one underline per link, keeps headings with what follows and cards whole; printing closes again the folds it opened.
 // turva.dev worker v3.308.3 - print follow-up: a closed JSON report leaves no heading on paper, the copy and save buttons, their status line and the report's show row stay off paper, list markers, step numbers and table labels print black, fold markers are not printed, and duplicate pre width, focus, margin and selector rules are removed.
@@ -9680,7 +9680,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.308.6",
+    "version": "3.308.7",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10002,7 +10002,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.308.6",
+  "version": "3.308.7",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -13793,7 +13793,7 @@ article h1 + p,article h1 + p.date + p{font-size:clamp(1.0625rem,calc(1rem + 0.1
 article h2{color:#F2F4F3;font-size:clamp(1.5rem,calc(1.375rem + 0.39vw),1.75rem);line-height:1.2;font-weight:700;letter-spacing:-0.015em;margin:clamp(36px,5vw,52px) 0 .9rem;padding-top:clamp(20px,3vw,28px);border-top:0.5px solid rgba(255,255,255,0.08);scroll-margin-top:1rem;}
 article h3{color:#F2F4F3;font-size:clamp(1.125rem,calc(1.125rem + 0.11vw),1.25rem);font-weight:700;margin:1.6rem 0 .55rem;scroll-margin-top:1rem;}
 article p{margin:0 0 1.05rem;color:#C9D1CE;font-size:1.0625rem;line-height:1.6;}
-article a{color:#5DF18F;text-decoration:none;overflow-wrap:anywhere;}
+article a{color:#5DF18F;text-decoration:none;}
 article a:hover{text-decoration:underline;}
 article ul{list-style:none;margin:0 0 1.1rem;padding:0;}
 article li{position:relative;padding:0 0 0 1.45rem;margin:0 0 0.5rem;color:#C9D1CE;font-size:1.0625rem;line-height:1.6;}
@@ -14237,8 +14237,8 @@ const TOC_SUB_CSS = `.toc p{margin:0 0 .4rem;font-family:ui-monospace,SFMono-Reg
 .toc ul.toc-g ul{row-gap:.3rem;}
 .toc ul.toc-g>li{margin:0;}
 .toc ul.toc-g>li.toc-s{grid-column:1/-1;}
-@media (max-width:1000px){.toc ul.toc-g,.toc ul.toc-g ul{grid-template-columns:repeat(2,minmax(0,1fr));}}
-@media (max-width:560px){.toc ul{columns:1;}.toc ul.toc-g,.toc ul.toc-g ul{grid-template-columns:minmax(0,1fr);}}`;
+@media (max-width:62.5em){.toc ul.toc-g,.toc ul.toc-g ul{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:35em){.toc ul{columns:1;}.toc ul.toc-g,.toc ul.toc-g ul{grid-template-columns:minmax(0,1fr);}}`;
 const TBL_CSS = `.tbl{max-width:100%;overflow-x:auto;margin:1.1rem 0;}
 .tbl table{margin:0;min-width:100%;}
 .tbl:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
@@ -14386,7 +14386,7 @@ search.bfilter:not([hidden]){display:block;}
 .chk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.15rem .7rem;align-items:baseline;margin:0 0 .9rem;padding:0 0 .9rem;border-bottom:0.5px solid rgba(255,255,255,0.08);}
 .chk .s{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-weight:700;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;}
 .chk .l{color:#F2F4F3;font-weight:600;}
-.chk .d{grid-column:2;color:#C9D1CE;font-size:.95rem;line-height:1.5;}
+.chk .d{grid-column:2;color:#C9D1CE;font-size:.95rem;line-height:1.5;}@media (max-width:35em){.chk{grid-template-columns:minmax(0,1fr);}.chk .d{grid-column:1;}}
 .chk.pass .s{color:#5DF18F;}.chk.warn .s{color:#E8C15A;}.chk.fail .s{color:#F17F5D;}.chk.info .s{color:#7FB2D9;}
 .pform>p,.pform>details,.pform>.verr{flex-basis:100%;margin:0;}
 .pform>#mpc-status:empty+p{margin-top:-10px;}
@@ -14634,8 +14634,7 @@ main p.date{font-size:.85rem;color:#9AA3A0;margin:1.6rem 0 0;}
 main ul{list-style:none;margin:0 0 1.1rem;padding:0;}
 main li{position:relative;padding:0 0 0 1.45rem;margin:0 0 .5rem;color:#C9D1CE;font-size:1.0625rem;line-height:1.6;}
 main li::before{content:"\\203A";content:"\\203A" / "";position:absolute;left:.45rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
-main strong{color:#F2F4F3;}
-main a{overflow-wrap:anywhere;}`;
+main strong{color:#F2F4F3;}`;
 
 function briefHtmlPage(rec: BriefRec, canonicalUrl: string) {
   const language = rec.kieli === "fi" ? "fi" : "en";
@@ -19704,7 +19703,7 @@ async function handleParityPost(request: Request, env: Env): Promise<Response> {
 function parityFormHtml(state: ParityState | null) {
   const v = (state && state.values) || {};
   const report = state && state.report;
-  const err = report && report.summary.result === "error" ? stripBidi(report.summary.error) : null;
+  const err = parityErrorText(report) || null;
   const field = err && state!.field ? state!.field : null;
   const errFor = (f: string) => (field === f ? `<p class="verr" id="mpc-${f}-err">${escapeHtml(err!)}</p>` : "");
   const desc = (f: string) => (field === f ? ` aria-invalid="true" aria-describedby="mpc-${f}-hint mpc-${f}-err"` : ` aria-describedby="mpc-${f}-hint"`);
@@ -19765,7 +19764,7 @@ function parityResultHtml(input: ParityReport, status: number | undefined, field
   // Tek-1027 S3: the mark names the field, so editing another field leaves it shown while this field's error stands.
   let out = `<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"${fieldError ? ` data-field-error="${fieldError}"` : ""}><h2 id="result-h">Result: ${word[s.result] || "Error"}</h2>`;
   if (s.result === "error") {
-    out += `<p class="verr">${escapeHtml(stripBidi(s.error || "The comparison could not be completed."))}</p>`;
+    out += `<p class="verr">${escapeHtml(parityErrorText(r) || "The comparison could not be completed.")}</p>`;
   } else {
     out += `<p class="result-sum"><span><b>Errors</b> ${s.errors}</span><span><b>Warnings</b> ${s.warnings}</span><span><b>Information</b> ${s.infos}</span><span><b>Strict</b> ${s.strict ? "on" : "off"}</span></p>`;
   }
@@ -19810,12 +19809,20 @@ function parityResultHtml(input: ParityReport, status: number | undefined, field
   return out + `\n  </section>`;
 }
 
+// Tek-1028 T4: a refused comparison's message as both the form and the result print it, or "" when the report is not
+// an error or its message is missing, empty, only bidi controls or only white space. One reading for both places, so
+// the form never prints "undefined" or a blank error, and a result with no message to show is not marked as a field's.
+function parityErrorText(report: ParityReport | null | undefined): string {
+  return report && report.summary.result === "error" ? stripBidi(report.summary.error || "").trim() : "";
+}
+
 // Tek-1027 S3: the field whose error the form writes next to it, or null. Only an error result counts, and only the
 // three text fields render an inline error, so a refused front matter value keeps its result as the page's one error
 // message and a finished comparison that names a field keeps its Limits and JSON report.
 function parityInlineField(state: ParityState): string | null {
   const f = state.field;
-  return state.report && state.report.summary.result === "error" && (f === "url" || f === "markdownUrl" || f === "selector") ? f : null;
+  // Tek-1028 T4: the form writes an inline error only when the message has text, so only then is the result marked.
+  return parityErrorText(state.report) && (f === "url" || f === "markdownUrl" || f === "selector") ? f : null;
 }
 
 function serveParityHtml(canonicalUrl: string, state: ParityState | null) {
