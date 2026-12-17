@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
 import worker from "../src/worker.ts";
 
 // Tek-1022: fixes from the second Antigravity re-read of 2026-12-17 (findings W1 to W5, site 3.308.1 to 3.308.2). Offline,
@@ -29,6 +30,12 @@ function printBlock(css: string): string {
   }
   throw new Error("unclosed print block");
 }
+// Every style element of a page, in order, so a template that adds a sheet of its own (the brief's BRIEF_CSS) is read too.
+const cssAll = (page: string) => [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]!).join("\n");
+// A served brief page, the fifth HTML template, rendered from a stub BRIEFIT record (Tek-1024 Q4).
+const BRIEF_PATH = "/brief/testbrief-mengto-q4";
+const briefEnv = { BRIEFIT: { get: async (k: string) => (k === "testbrief-mengto-q4" ? { json: { a: 1 }, otsikko: "t", kieli: "en", md: "# Brief\n\nHello.\n\n```\ncode\n```" } : null) } };
+const envFor = (p: string) => (p === BRIEF_PATH ? briefEnv : {});
 const CARD_MARK = ".cta{display:flex;flex-wrap:wrap;gap:14px;margin:1.4rem 0 .6rem;}";
 async function sitemapPaths() {
   const sm = await (await get("/sitemap.xml")).text();
@@ -297,9 +304,11 @@ test("Tek-1023 N1: a closed JSON report leaves no heading on paper, and the butt
 });
 
 test("Tek-1023 N2: generated markers print black, the fold markers are not printed, and no pseudo-element gets a white background", async () => {
-  for (const p of ["/", "/services", "/guides/agent-readiness-audit", "/markdown-parity-check", "/this-page-does-not-exist-404"]) {
-    const res = await get(p);
-    const print = rulesOf(printBlock(cssOf(await res.text())));
+  // Tek-1024 Q4: the brief page is the fifth template, so it is read as well.
+  for (const p of ["/", "/services", "/guides/agent-readiness-audit", "/markdown-parity-check", "/this-page-does-not-exist-404", BRIEF_PATH]) {
+    const res = await get(p, "text/html", envFor(p));
+    if (p === BRIEF_PATH) assert.equal(res.status, 200, "the stub brief renders");
+    const print = rulesOf(printBlock(cssAll(await res.text())));
     const pseudo = print.find((r) => r.sel === "*::before,*::after");
     assert.ok(pseudo, p + ": a print rule for pseudo-elements");
     assert.equal(pseudo!.body, "color:#000!important;", p + ": colour only, so the stretched card links keep a transparent overlay");
@@ -310,9 +319,11 @@ test("Tek-1023 N2: generated markers print black, the fold markers are not print
 });
 
 test("Tek-1023 N3: the duplicate pre width, focus, margin and selector rules are gone and what covers them stays", async () => {
-  const pages = ["/", "/services", "/guides/agent-readiness-audit", "/markdown-parity-check", "/llms-txt-validator", "/blog", "/contact"];
+  // Tek-1024 Q4: main pre{max-width:100%;} lived in BRIEF_CSS, which only a brief page serves, so the brief page is read too.
+  const pages = ["/", "/services", "/guides/agent-readiness-audit", "/markdown-parity-check", "/llms-txt-validator", "/blog", "/contact", BRIEF_PATH];
   for (const p of pages) {
-    const css = cssOf(await html(p));
+    const css = cssAll(await html(p, envFor(p)));
+    if (p === BRIEF_PATH) assert.ok(css.includes("main h1{margin-bottom:1.2rem;max-width:none;}"), "the brief page carries BRIEF_CSS");
     for (const gone of ["article pre{max-width:100%;}", ".sec pre{max-width:100%;}", "main pre{max-width:100%;}", ".btn:focus-visible,.btn-ghost:focus-visible,", "margin-left:10px;", ".aview-cmd,.sec .aview-cmd", ".result-sum,.sec .result-sum", "\n.bcount,.sec .bcount", "\n.kv a.v{color:#5DF18F;}\n"]) {
       assert.ok(!css.includes(gone), p + ": still serves " + JSON.stringify(gone));
     }
@@ -335,4 +346,60 @@ test("Tek-1023 N3: the duplicate pre width, focus, margin and selector rules are
   const formAt = parity.indexOf('<form class="vform pform"');
   const formEnd = parity.indexOf("</form>", formAt);
   for (const m of parity.matchAll(/class="copy-btn"/g)) assert.ok((m.index! > formAt && m.index! < formEnd) || m.index! > resultAt, "copy button at " + m.index + " is in the form or the result");
+});
+
+// ---- Tek-1024: fourth re-read, Q1 to Q4 (Q4 is the brief page in the two tests above) ----
+test("Tek-1024 Q1: the home score card stacks by the text size and its score and date wrap inside it", async () => {
+  const css = cssOf(await html("/"));
+  // An em breakpoint follows the browser's text size, so at 200 % text the hero stacks up to 1400 px instead of keeping two columns.
+  assert.ok(css.includes("@media (max-width:43.75em){.hero-grid{grid-template-columns:minmax(0,1fr);"), "the hero stacks at 43.75em");
+  assert.ok(!/max-width:700px\)\{\.hero-grid/.test(css), "no px breakpoint for the hero is left");
+  const rule = (sel: string) => rulesOf(css).find((r) => r.sel === sel)?.body || "";
+  assert.match(rule(".rcard"), /container-type:inline-size;/, "the card is the container the score measures");
+  // The rem value stays first, so a browser without container units keeps the old size.
+  // 20cqi: the narrowest card, about 188 px of content in the two-column hero at 701 px, gives 37.6 px, so at 100 % text
+  // the score keeps 2.25rem at every width, and 20 % of the content width leaves room for seven monospace digits.
+  assert.match(rule(".rc-score"), /^font-size:2\.25rem;font-size:clamp\(1\.25rem,20cqi,2\.25rem\);/, "the score scales with the card, with a rem fallback");
+  assert.match(rule(".rc-row"), /flex-wrap:wrap;/, "a row wraps its value under its label");
+  assert.ok(!css.includes(".rc-src span{white-space:nowrap;}"), "the measured date may wrap");
+  assert.match(await html("/"), /<p class="rc-src">[^<]*&nbsp;· <span>[^<]+<\/span><\/p>/, "the date is still its own span");
+});
+
+test("Tek-1024 Q2: paper drops shadows, frames buttons and pills, draws one underline per link and keeps headings and cards whole", async () => {
+  for (const p of ["/", "/samples/audit-report", "/contact"]) {
+    const print = rulesOf(printBlock(cssOf(await html(p))));
+    const has = (sel: string, body: string) => print.some((r) => r.sel === sel && r.body.includes(body));
+    assert.ok(print.some((r) => r.sel === "*" && r.body.includes("box-shadow:none!important;")), p + ": no shadow on paper");
+    assert.ok(has("details.popts[open]", "border:0!important;padding:0!important;"), p + ": an open JSON fold draws no second frame");
+    assert.ok(has(".btn,.cta-btn,.pill", "border:1px solid #999!important;"), p + ": filled buttons and pills get a frame");
+    assert.ok(has(".btn,.btn-ghost,.cta-btn", "text-decoration:none!important;"), p + ": a framed button is not also underlined");
+    assert.ok(has(".rc-more,.mail-link", "border-bottom:0!important;"), p + ": the border underline gives way to the text underline");
+    assert.ok(has("h1,h2,h3,.faq .q", "break-after:avoid;"), p + ": a heading stays with what follows");
+    assert.ok(has(".offer,.ocard,.card,.post,.step,.svc,.chk,tr", "break-inside:avoid;"), p + ": cards and rows are not split");
+    // The tall score card is left out on purpose, and the stacked tables hide their thead by design, so print does not set it.
+    assert.ok(!print.some((r) => r.sel.split(",").includes(".rcard") && /break-inside/.test(r.body)), p + ": the score card may break");
+    assert.ok(!print.some((r) => /(^|,)thead$/.test(r.sel)), p + ": print does not touch thead");
+  }
+});
+
+test("Tek-1024 Q3: printing opens the shut folds and closes the same folds again afterwards", async () => {
+  const page = await html("/services");
+  const at = page.indexOf("// A fold opens when a link points at its heading");
+  assert.ok(at > 0, "the fold script is served");
+  const start = page.lastIndexOf("(function(){", at);
+  const end = page.indexOf("})();", at) + "})();".length;
+  const folds = [{ open: false }, { open: true }, { open: false }];
+  const on: Record<string, () => void> = {};
+  const ctx = {
+    window: { location: { hash: "", pathname: "/services" }, addEventListener: (t: string, f: () => void) => { on[t] = f; } },
+    document: { readyState: "complete", getElementById: () => null, addEventListener: () => {}, querySelectorAll: (s: string) => (s === "details.fold" ? folds : []) },
+  };
+  vm.runInNewContext(page.slice(start, end), ctx);
+  assert.ok(on.beforeprint && on.afterprint, "both print events are listened to");
+  on.beforeprint!();
+  assert.deepEqual(folds.map((f) => f.open), [true, true, true], "every fold prints open");
+  on.afterprint!();
+  assert.deepEqual(folds.map((f) => f.open), [false, true, false], "the folds printing opened shut again, the reader's open fold stays");
+  on.afterprint!();
+  assert.deepEqual(folds.map((f) => f.open), [false, true, false], "a second afterprint changes nothing");
 });

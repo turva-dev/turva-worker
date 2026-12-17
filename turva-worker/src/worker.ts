@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.308.4 - text zoom and print follow-up: the home score card stacks by an em breakpoint and scales its score to the card, so its lines wrap inside it at 200 % text size; paper drops shadows, frames the buttons and pills, keeps one underline per link, keeps headings with what follows and cards whole; printing closes again the folds it opened.
 // turva.dev worker v3.308.3 - print follow-up: a closed JSON report leaves no heading on paper, the copy and save buttons, their status line and the report's show row stay off paper, list markers, step numbers and table labels print black, fold markers are not printed, and duplicate pre width, focus, margin and selector rules are removed.
 // turva.dev worker v3.308.2 - print and cleanup follow-up: an opened JSON report prints in full, the closed JSON report row and the blog's clear button stay off paper, the home page offers section takes its own padding without a second rule above it, unused eyebrow, hint, strong, focus and FAQ CSS rules are removed, the validator's JSON error for a blank address is marked noindex, a failed remote parity check sends Retry-After like the other 503 answers, the parity form shows no Limits or JSON report after any error that ran no comparison, the OpenAPI text gives the validator's Retry-After, and three comments are corrected.
 // turva.dev worker v3.308.1 - review follow-up: the parity form's button timer no longer clears a status message written after it, an error answered before either page was fetched shows no Limits or JSON report, the empty status line leaves no extra gap, unused list, note and definition CSS rules are removed, section headings with their own id carry the Markdown twin's anchor, the validator sends Retry-After on its 503 answers, the badge page links the scanner, two legal links point at their section, and the brief date line follows the high-contrast setting.
@@ -151,7 +152,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-evr0W2+6IjB5/9OKdgMaGcO09PR7u55vi/JYhAXW4yg='",
+  "script-src 'self' 'sha256-bn6YQQeZThuK0eMqpWyj9oN1XDL7H9E14IEJcIqoYKs='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -9677,7 +9678,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.308.3",
+    "version": "3.308.4",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9999,7 +10000,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.308.3",
+  "version": "3.308.4",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10731,7 +10732,7 @@ const WEBMCP_SCRIPT = `<script>
  } catch (e) {}
 })();
 (function(){
- // A fold opens when a link points at its heading, and every fold opens before printing.
+ // A fold opens when a link points at its heading, and every shut fold opens before printing and shuts again after it.
  try {
  var openTarget = function () {
   var id = window.location.hash ? window.location.hash.slice(1) : '';
@@ -10739,9 +10740,14 @@ const WEBMCP_SCRIPT = `<script>
   var fold = el && el.closest ? el.closest('details.fold') : null;
   if (fold) fold.open = true;
  };
+ // Only the folds printing opened are remembered, so a fold the reader had opened stays open after printing.
+ var printed = [];
  var openAll = function () {
   var folds = document.querySelectorAll('details.fold');
-  for (var k = 0; k < folds.length; k++) { folds[k].open = true; }
+  for (var k = 0; k < folds.length; k++) { if (!folds[k].open) { folds[k].open = true; printed.push(folds[k]); } }
+ };
+ var closePrinted = function () {
+  while (printed.length) { printed.pop().open = false; }
  };
  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', openTarget); } else { openTarget(); }
  window.addEventListener('hashchange', openTarget);
@@ -10759,6 +10765,7 @@ const WEBMCP_SCRIPT = `<script>
   if (fold) fold.open = true;
  });
  window.addEventListener('beforeprint', openAll);
+ window.addEventListener('afterprint', closePrinted);
  } catch (e) {}
 })();
 <\/script>`;
@@ -13505,7 +13512,7 @@ h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
 .skip{position:absolute;left:-999px;top:-999px;overflow:hidden;}
 .skip:focus{position:fixed;left:14px;top:12px;z-index:20;background:#5DF18F;color:#06100F;font-weight:700;padding:.55rem .95rem;border-radius:8px;text-decoration:none;}
-@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;}*::before,*::after{color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}#result p.fine:has(>.copy-btn),#result h3:has(+p.fine+#mpc-json-status+details.popts:not([open])){display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}}
+@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;}*::before,*::after{color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}#result p.fine:has(>.copy-btn),#result h3:has(+p.fine+#mpc-json-status+details.popts:not([open])){display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}details.popts[open]{border:0!important;padding:0!important;}.btn,.cta-btn,.pill{border:1px solid #999!important;}.btn,.btn-ghost,.cta-btn{text-decoration:none!important;}.rc-more,.mail-link{border-bottom:0!important;}h1,h2,h3,.faq .q{break-after:avoid;}.offer,.ocard,.card,.post,.step,.svc,.chk,tr{break-inside:avoid;}}
 @media (prefers-contrast:more){
 .next,.rcard,.offer,table.stack tr,.card,.posts .post,.popts{border-color:#647572;}
 .rc-cmp,.offer-covers+.offer-when,.ocard .cov+.when{border-top-color:#647572;}
@@ -13972,18 +13979,17 @@ main{max-width:none;margin:0;padding:0;}
 .svcnote{margin:18px 0 0;font-size:.8125rem;color:#9AA3A0;letter-spacing:.01em;}
 .svcnote a{color:#C9D1CE;border-bottom:1px solid rgba(255,255,255,0.38);}
 .svcnote a:hover{color:#5DF18F;border-color:#5DF18F;text-decoration:none;}
-.rcard{box-sizing:border-box;min-width:0;background:#111F21;border:1px solid #2D3D3D;border-radius:10px;padding:24px;color:#C9D1CE;box-shadow:0 18px 40px rgba(0,0,0,0.28);}
+.rcard{box-sizing:border-box;min-width:0;background:#111F21;border:1px solid #2D3D3D;border-radius:10px;padding:24px;color:#C9D1CE;box-shadow:0 18px 40px rgba(0,0,0,0.28);container-type:inline-size;}
 .rc-top{display:block;margin:0 0 14px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#9AA3A0;}
 .rcard h2.rc-title{margin:0 0 14px;font-size:1.25rem;line-height:1.25;letter-spacing:-0.01em;font-weight:700;color:#F2F4F3;}
 .rc-cmp{list-style:none;padding:0;margin:0 0 14px;border-top:1px solid #2D3D3D;}
 .rc-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8125rem;line-height:1.4;}
-.rc-score{font-size:2.25rem;line-height:1.1;font-weight:700;color:#5DF18F;}
+.rc-score{font-size:2.25rem;font-size:clamp(1.25rem,20cqi,2.25rem);line-height:1.1;font-weight:700;color:#5DF18F;}
 .rc-lv{display:flex;flex-wrap:wrap;gap:6px;}
-.rc-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid #2D3D3D;}
+.rc-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid #2D3D3D;}
 .rc-row .rc-k{min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:#9AA3A0;}
 .rc-row .rc-v{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.02rem;font-weight:700;color:#5DF18F;}
 .rc-src{margin:0 0 10px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;line-height:1.6;letter-spacing:.04em;color:#9AA3A0;overflow-wrap:anywhere;}
-.rc-src span{white-space:nowrap;}
 .rc-foot{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.8125rem;letter-spacing:0;line-height:1.5;color:#C9D1CE;}
 .rc-more{display:inline-block;margin:16px 0 0;font-size:.9rem;font-weight:600;color:#5DF18F;border-bottom:1px solid rgba(93,241,143,0.45);padding:.1rem 0;}
 .rc-more:hover{border-color:#5DF18F;text-decoration:none;}
@@ -14027,7 +14033,7 @@ ${FAQ_CSS}
 .cta-row{margin:1.25rem 0 0;}
 .cta-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;transition:background-color .15s ease;}
 .cta-btn:hover,.cta-btn:active{background:#7df7a6;text-decoration:none;}
-@media (max-width:700px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:32px;}.hero{padding-top:44px;}.hero h1{font-size:clamp(2.125rem,calc(1.875rem + 1.4vw),2.375rem);line-height:1.1;}.lede{font-size:clamp(1rem,calc(1rem + 0.15vw),1.125rem);}}
+@media (max-width:43.75em){.hero-grid{grid-template-columns:minmax(0,1fr);gap:32px;}.hero{padding-top:44px;}.hero h1{font-size:clamp(2.125rem,calc(1.875rem + 1.4vw),2.375rem);line-height:1.1;}.lede{font-size:clamp(1rem,calc(1rem + 0.15vw),1.125rem);}}
 @media (max-width:430px){.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}.rcard,.offer{padding:20px;}.mail-link{margin-left:0;margin-top:.5rem;}}
 ${FOOTER_CSS}
 </style>

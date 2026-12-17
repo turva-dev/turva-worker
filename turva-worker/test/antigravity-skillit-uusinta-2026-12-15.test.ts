@@ -241,8 +241,10 @@ test("J3: the home page mail link underline takes the line-38 tone, 3:1 or more 
 });
 test("J4: the report card's link underline takes the accent-line-45 tone, 3:1 or more on the card", async () => {
   const h = await html("/");
-  const r = rules(h, ".rc-more");
+  // Tek-1024 Q2: the print sheet drops this border so a printed link has one underline; that rule is not the screen rule.
+  const r = rules(h, ".rc-more").filter((x) => !x.includes("!important"));
   assert.equal(r.length, 1);
+  assert.equal(rules(h, ".rc-more").length, 2, "the screen rule and the print rule");
   assert.ok(r[0]!.includes("border-bottom:1px solid rgba(93,241,143,0.45)"), r[0]);
   assert.ok(rules(h, ".rcard")[0]!.includes("background:#111F21"), "the card background the ratio is read against");
   assert.ok(contrast([93, 241, 143, 0.45], [17, 31, 33]) >= 3, "3:1 on #111F21");
