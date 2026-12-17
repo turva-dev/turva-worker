@@ -712,7 +712,12 @@ const securityDocDrift = (text: string, packages: Record<string, any>): string[]
   same('sharp', lastOf(/`sharp` at exactly (\d+\.\d+\.\d+)/g), lockVersion('sharp'));
   // Tek-1025 R5: the miniflare version the newest wrangler brings in was stated but not read. Only the present-tense
   // "brings in" sentence is current; the narrative's "brought in" sentences are history and are not read.
-  same('miniflare', lastOf(/brings in `miniflare` (\d+\.\d+\.\d+)/g), lockVersion('miniflare'));
+  // Tek-1027 S4: miniflare ships prerelease builds (-alpha, -beta), so the version is read with its semver prerelease
+  // part; a bare X.Y.Z would cut "-beta" and refuse a correct SECURITY.md. The wrangler that brings it in and the ws
+  // version the lockfile resolves are stated beside it and are read too.
+  same('miniflare', lastOf(/brings in `miniflare` (\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)/g), lockVersion('miniflare'));
+  same('wrangler that brings in miniflare', lastOf(/wrangler (\d+\.\d+\.\d+) brings in `miniflare`/g), lockVersion('wrangler'));
+  same('ws resolved', /the lockfile still resolves (\d+\.\d+\.\d+)/.exec(flat)?.[1], lockVersion('ws'));
   same('runtime package count', /resolves the runtime tree to (\d+) packages/.exec(flat)?.[1],
     String(Object.entries(packages).filter(([k, v]) => k !== '' && !v.dev).length));
   return problems;
@@ -720,7 +725,7 @@ const securityDocDrift = (text: string, packages: Record<string, any>): string[]
 {
   const drift = securityDocDrift(doc.security.text, lockPackages);
   check(drift.length === 0,
-    `${doc.security.rel} wrangler, esbuild, undici, sharp and miniflare versions and the runtime package count match package-lock.json`
+    `${doc.security.rel} wrangler, esbuild, undici, sharp, miniflare and ws versions and the runtime package count match package-lock.json`
     + (drift.length ? ' :: ' + drift.join(' | ') : ''));
   // Negative controls: each reading must fail on a changed copy, so a pattern that stopped matching cannot pass silently.
   const t = doc.security.text;
@@ -743,6 +748,16 @@ const securityDocDrift = (text: string, packages: Record<string, any>): string[]
   check(drifts(changedLast(/`undici`\s+at\s+exactly\s+\d+\.\d+\.\d+/g, () => '`undici` at exactly 7.0.0'), 'undici'), 'SECURITY.md gate self-test: a wrong undici version is caught');
   check(drifts(changedLast(/`sharp`\s+at\s+exactly\s+\d+\.\d+\.\d+/g, () => '`sharp` at exactly 0.0.1'), 'sharp'), 'SECURITY.md gate self-test: a wrong sharp version is caught');
   check(drifts(changedLast(/brings\s+in\s+`miniflare`\s+\d+\.\d+\.\d+/g, () => 'brings in `miniflare` 0.0.1'), 'miniflare'), 'SECURITY.md gate self-test: a wrong miniflare version is caught');
+  check(drifts(changedLast(/wrangler\s+\d+\.\d+\.\d+\s+brings\s+in/g, () => 'wrangler 4.0.0 brings in'), 'wrangler that brings in miniflare'), 'SECURITY.md gate self-test: a wrong version of the wrangler that brings in miniflare is caught');
+  check(drifts(changed(/the\s+lockfile\s+still\s+resolves\s+\d+\.\d+\.\d+/, () => 'the lockfile still resolves 0.0.1'), 'ws resolved'), 'SECURITY.md gate self-test: a wrong resolved ws version is caught');
+  {
+    // A prerelease stated whole and equal to the lockfile passes; the same version stated without its prerelease part fails.
+    const pre = '5.20261210.1-beta.2';
+    const prePackages = { ...lockPackages, 'node_modules/miniflare': { ...lockPackages['node_modules/miniflare'], version: pre } };
+    const stated = (v: string) => changedLast(/brings\s+in\s+`miniflare`\s+\d+\.\d+\.\d+/g, () => 'brings in `miniflare` ' + v);
+    check(!securityDocDrift(stated(pre), prePackages).some((x) => x.startsWith('miniflare')), 'SECURITY.md gate self-test: a prerelease miniflare version is read whole');
+    check(securityDocDrift(stated('5.20261210.1'), prePackages).some((x) => x.startsWith('miniflare')), 'SECURITY.md gate self-test: a miniflare version without the lockfile prerelease part is caught');
+  }
   check(drifts(changed(/runtime tree to \d+ packages/, () => 'runtime tree to 1 packages'), 'runtime package count'), 'SECURITY.md gate self-test: a wrong runtime package count is caught');
   check(drifts(t, 'runtime package count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0' } }), 'SECURITY.md gate self-test: a lockfile with one more runtime package is caught');
   check(!drifts(t, 'runtime package count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0', dev: true } }), 'SECURITY.md gate self-test: a dev-only package does not change the runtime count');

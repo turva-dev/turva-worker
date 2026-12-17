@@ -420,8 +420,11 @@ test("Tek-1025 R1: at normal text size the score card keeps its date whole and i
 });
 
 test("Tek-1025 R2: a focus outline is not printed", async () => {
-  for (const p of ["/", "/contact", "/services"]) {
-    const print = rulesOf(printBlock(cssOf(await html(p))));
+  // Tek-1027 S4: every HTML template, as in Tek-1023 N2: the home page, the card pages, a guide, the tool page, the 404 and a brief.
+  for (const p of ["/", "/contact", "/services", "/guides/agent-readiness-audit", "/markdown-parity-check", "/this-page-does-not-exist-404", BRIEF_PATH]) {
+    const res = await get(p, "text/html", envFor(p));
+    if (p === BRIEF_PATH) assert.equal(res.status, 200, "the stub brief renders");
+    const print = rulesOf(printBlock(cssAll(await res.text())));
     assert.ok(print.some((r) => r.sel === "*" && r.body.includes("outline:none!important;")), p + ": no outline on paper");
   }
   // The screen focus ring is untouched outside print.
@@ -443,7 +446,7 @@ test("Tek-1025 R3: the key-value lists and the home grids follow the text size",
 
 test("Tek-1025 R4: only a field error result is marked, and editing the field hides it", async () => {
   const field = await (await post({ url: "http://turva.dev/tools" }, "text/html", { PARITY_LIMITER: limiter() })).text();
-  assert.ok(field.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h" data-field-error><h2 id="result-h">Result: Error</h2>'), "a field error result carries the mark");
+  assert.ok(field.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h" data-field-error="url"><h2 id="result-h">Result: Error</h2>'), "a field error result carries the mark with its field");
   const done = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("pass") }))))).text();
   assert.ok(done.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: Pass</h2>'), "a finished comparison carries no mark");
   const other = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("error-after-html") }))))).text();
@@ -461,12 +464,64 @@ test("Tek-1025 R4: only a field error result is marked, and editing the field hi
     const els: Record<string, any> = {
       "mpc-form": el(), "mpc-status": el(), "mpc-submit": el(),
       "mpc-url": el({ "aria-invalid": "true", "aria-describedby": "mpc-url-hint mpc-url-err" }), "mpc-url-err": el(),
-      result: el(marked ? { "data-field-error": "" } : {})
+      result: el(marked ? { "data-field-error": "url" } : {})
     };
     const win = { on: {} as Record<string, () => void>, addEventListener(t: string, fn: () => void) { this.on[t] = fn; } };
     new Function("document", "window", "navigator", "setTimeout", "clearTimeout", js)({ getElementById: (id: string) => els[id] || null }, win, {}, () => 0, () => {});
     els["mpc-url"].on.input();
     assert.equal(els["mpc-url"].getAttribute("aria-invalid"), null, "the field error goes");
     assert.equal(els.result.hidden, marked, marked ? "the marked result goes with it" : "a finished result stays shown");
+  }
+});
+
+// ---- Tek-1027: sixth re-read, S1 to S4 (S4's gate part is verify.mts's SECURITY.md self-tests) ----
+test("Tek-1027 S1: a score card label keeps its words whole and still cannot widen the card", async () => {
+  const css = cssOf(await html("/"));
+  const body = rulesOf(css).find((r) => r.sel === ".rc-row .rc-k")?.body || "";
+  // min-width:0 let the label shrink below its longest word, so DISCOVERABILITY broke inside the word. The flex item's
+  // automatic minimum keeps the word whole, and max-width caps that minimum at the row, so a word wider than the card
+  // still wraps instead of overflowing.
+  assert.match(body, /^flex:1 1 8em;max-width:100%;/, "the label keeps the 8em basis and caps its width at the row");
+  assert.ok(!/min-width:0/.test(body), "the label's automatic minimum is not switched off");
+});
+
+test("Tek-1027 S2: the stacked tables follow the text size", async () => {
+  for (const p of ["/samples/audit-report", "/guides/agent-readiness-audit"]) {
+    const css = cssOf(await html(p));
+    assert.ok(css.includes("@media (max-width:40em){table.stack{display:block;"), p + ": the tables stack below 40em");
+    assert.ok(!/max-width:640px\)\{table\.stack/.test(css), p + ": no 640px breakpoint for the tables is left");
+  }
+});
+
+test("Tek-1027 S3: the result mark names its field, only inline field errors are marked, and another field's edit leaves it", async () => {
+  // A refused front matter value has no inline error on the form, so its result is the page's one error message and is not marked.
+  const fm = await (await post({ url: "https://turva.dev/tools", front_matter: "bogus" }, "text/html", { PARITY_LIMITER: limiter() })).text();
+  assert.equal(fm.match(/class="verr" id="mpc-[a-zA-Z]+-err"/g), null, "the form writes no inline error for front matter");
+  assert.ok(fm.includes('aria-labelledby="result-h"><h2 id="result-h">Result: Error</h2>'), "the front matter error result carries no mark");
+  // A finished comparison that names a field is not a field error: no mark, and its Limits and JSON report stay.
+  const named = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("pass"), field: "url" }))))).text();
+  assert.ok(named.includes('aria-labelledby="result-h"><h2 id="result-h">Result: Pass</h2>'), "a passing result that names a field carries no mark");
+  assert.ok(named.includes("<h3>Limits of this result</h3>"), "and keeps its Limits");
+  // The page script: an edit of another field leaves the marked result and that field's error, an edit of the marked field hides it.
+  const js = await (await get("/markdown-parity-check.js")).text();
+  for (const [mark, edited, hides] of [["url", "mpc-selector", false], ["url", "mpc-markdownUrl", false], ["url", "mpc-url", true], ["selector", "mpc-url", false], ["selector", "mpc-selector", true], ["markdownUrl", "mpc-markdownUrl", true]] as const) {
+    const el = (attrs: Record<string, string> = {}): any => ({
+      hidden: false, textContent: "", value: "", attrs: { ...attrs }, on: {} as Record<string, () => void>,
+      addEventListener(t: string, fn: () => void) { this.on[t] = fn; },
+      removeAttribute(n: string) { delete this.attrs[n]; },
+      setAttribute(n: string, v: string) { this.attrs[n] = v; },
+      getAttribute(n: string) { return this.attrs[n] ?? null; }
+    });
+    const errored = "mpc-" + mark;
+    const els: Record<string, any> = { "mpc-form": el(), "mpc-status": el(), "mpc-submit": el(), result: el({ "data-field-error": mark }) };
+    for (const f of ["mpc-url", "mpc-markdownUrl", "mpc-selector"]) {
+      els[f] = el(f === errored ? { "aria-invalid": "true", "aria-describedby": f + "-hint " + f + "-err" } : { "aria-describedby": f + "-hint" });
+      els[f + "-err"] = el();
+    }
+    const win = { on: {} as Record<string, () => void>, addEventListener(t: string, fn: () => void) { this.on[t] = fn; } };
+    new Function("document", "window", "navigator", "setTimeout", "clearTimeout", js)({ getElementById: (id: string) => els[id] || null }, win, {}, () => 0, () => {});
+    els[edited].on.input();
+    assert.equal(els.result.hidden, hides, `mark ${mark}, edit ${edited}: the result ${hides ? "goes" : "stays"}`);
+    assert.equal(els[errored].getAttribute("aria-invalid"), hides ? null : "true", `mark ${mark}, edit ${edited}: the marked field's error ${hides ? "goes" : "stays"}`);
   }
 });

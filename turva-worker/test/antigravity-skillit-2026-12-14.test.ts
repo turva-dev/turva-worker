@@ -202,7 +202,8 @@ test("K4b: the stacked table lays out a row header as a block line", async () =>
   const h = await html("/blog/web-bot-auth-the-cloudflare-way");
   const r = rules(h, "table.stack th[scope=row]");
   assert.ok(r.length === 1 && /display:block/.test(r[0]!) && /border:0/.test(r[0]!) && /text-align:left/.test(r[0]!), "a block rule for the row header inside the 640 px query: " + r.join(" | "));
-  assert.ok(/@media \(max-width:640px\)\{[^]*table\.stack th\[scope=row\]\{/.test(h), "the rule sits in the stacked layout");
+  // Tek-1027 S2: the stacked layout's breakpoint is 40em, 640 px at the default text size.
+  assert.ok(/@media \(max-width:40em\)\{[^]*table\.stack th\[scope=row\]\{/.test(h), "the rule sits in the stacked layout");
 });
 
 // K17b: the result section that K17 made focusable shows no ring of its own, as main does.

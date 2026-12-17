@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.308.6 - sixth re-read follow-up: the home score card's labels break between words and not inside one, the stacked tables follow the text size on screen and on paper, and the parity check hides a refused field's result only when that same field is edited and marks only the errors its form shows next to a field.
 // turva.dev worker v3.308.5 - fifth re-read follow-up: at normal text size the home score card keeps its measured date whole and its scores on the label's line, a focus outline stays off paper, the contact and company key-value lists and the home step and service grids follow the text size, and editing a field the parity check refused hides the result that only repeated that field's error.
 // turva.dev worker v3.308.4 - text zoom and print follow-up: the home score card stacks by an em breakpoint and scales its score to the card, so its lines wrap inside it at 200 % text size; paper drops shadows, frames the buttons and pills, keeps one underline per link, keeps headings with what follows and cards whole; printing closes again the folds it opened.
 // turva.dev worker v3.308.3 - print follow-up: a closed JSON report leaves no heading on paper, the copy and save buttons, their status line and the report's show row stay off paper, list markers, step numbers and table labels print black, fold markers are not printed, and duplicate pre width, focus, margin and selector rules are removed.
@@ -9679,7 +9680,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.308.5",
+    "version": "3.308.6",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10001,7 +10002,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.308.5",
+  "version": "3.308.6",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -12766,8 +12767,9 @@ function markdownToHtml(md: string) {
       const cells = (l: string) => l.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c: string) => renderInline(c.trim()));
       // Since v3.133.0 (Tek-358) every cell carries its column name as data-label and the
       // table sits in a bounded, keyboard-focusable scroll box. Since Tek-488 every table, of
-      // any width, stacks into one named card per row below 640 px, so no cell is hidden and
-      // the document never scrolls sideways.
+      // any width, stacks into one named card per row below 40em of text (640 px at the default
+      // size; Tek-1027 S2), so no cell is hidden and the document never scrolls sideways, also at
+      // 200 % text size and on paper.
       const headCells = cells(tl[0]);
       const labels = headCells.map((c: string) => stripTags(c).replace(/"/g, "&quot;"));
       // Tek-1009 K4a: a table whose first header cell is empty names its rows in the first column.
@@ -13988,7 +13990,7 @@ main{max-width:none;margin:0;padding:0;}
 .rc-score{font-size:2.25rem;font-size:clamp(1.25rem,20cqi,2.25rem);line-height:1.1;font-weight:700;color:#5DF18F;}
 .rc-lv{display:flex;flex-wrap:wrap;gap:6px;}
 .rc-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:8px 0;border-bottom:1px solid #2D3D3D;}
-.rc-row .rc-k{flex:1 1 8em;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:#9AA3A0;}
+.rc-row .rc-k{flex:1 1 8em;max-width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:#9AA3A0;}
 .rc-row .rc-v{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.02rem;font-weight:700;color:#5DF18F;}
 .rc-src{margin:0 0 10px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;line-height:1.6;letter-spacing:.04em;color:#9AA3A0;overflow-wrap:anywhere;}
 .rc-src span{display:inline-block;max-width:100%;}
@@ -14240,7 +14242,7 @@ const TOC_SUB_CSS = `.toc p{margin:0 0 .4rem;font-family:ui-monospace,SFMono-Reg
 const TBL_CSS = `.tbl{max-width:100%;overflow-x:auto;margin:1.1rem 0;}
 .tbl table{margin:0;min-width:100%;}
 .tbl:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
-@media (max-width:640px){table.stack{display:block;border:0;min-width:0;}table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;}table.stack tbody,table.stack tr{display:block;}table.stack tr{border:1px solid #2D3D3D;border-radius:10px;padding:.7rem .9rem;margin:0 0 .75rem;background:#111F21;}table.stack td{display:block;border:0;padding:.25rem 0;color:#C9D1CE;}table.stack td::before{content:attr(data-label);display:block;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#9AA3A0;margin:0 0 .1rem;}table.stack td:first-child{color:#F2F4F3;font-weight:600;}table.stack th[scope=row]{display:block;border:0;padding:.25rem 0;color:#F2F4F3;font-weight:600;text-align:left;}}`;
+@media (max-width:40em){table.stack{display:block;border:0;min-width:0;}table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;}table.stack tbody,table.stack tr{display:block;}table.stack tr{border:1px solid #2D3D3D;border-radius:10px;padding:.7rem .9rem;margin:0 0 .75rem;background:#111F21;}table.stack td{display:block;border:0;padding:.25rem 0;color:#C9D1CE;}table.stack td::before{content:attr(data-label);display:block;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#9AA3A0;margin:0 0 .1rem;}table.stack td:first-child{color:#F2F4F3;font-weight:600;}table.stack th[scope=row]{display:block;border:0;padding:.25rem 0;color:#F2F4F3;font-weight:600;text-align:left;}}`;
 const CARDPAGE_CSS = `html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background-color:#0A1316;overflow-wrap:break-word;color:#F2F4F3;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;color-scheme:dark;}
 main{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:clamp(36px,5vw,56px) clamp(24px,5vw,72px) 3.5rem;}
 main *,main *::before,main *::after{box-sizing:border-box;}
@@ -19738,7 +19740,7 @@ function parityFormHtml(state: ParityState | null) {
   </form>`;
 }
 
-function parityResultHtml(input: ParityReport, status: number | undefined, fieldError = false) {
+function parityResultHtml(input: ParityReport, status: number | undefined, fieldError: string | null = null) {
   const r = mpcRedactReport(input);
   const s = r.summary;
   const word = { pass: "Pass", fail: "Fail", error: "Error" };
@@ -19760,7 +19762,8 @@ function parityResultHtml(input: ParityReport, status: number | undefined, field
     return `<span class="d">${label}: ${escapeHtml(parts.join(", ") || "no location")}${side.excerpt !== undefined ? ` <q>${escapeHtml(stripBidi(side.excerpt))}</q>` : ""}</span>`;
   };
   // Tek-1025 R4: a result that only repeats one field's error is marked, so the page script can hide it with that error.
-  let out = `<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"${fieldError ? " data-field-error" : ""}><h2 id="result-h">Result: ${word[s.result] || "Error"}</h2>`;
+  // Tek-1027 S3: the mark names the field, so editing another field leaves it shown while this field's error stands.
+  let out = `<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"${fieldError ? ` data-field-error="${fieldError}"` : ""}><h2 id="result-h">Result: ${word[s.result] || "Error"}</h2>`;
   if (s.result === "error") {
     out += `<p class="verr">${escapeHtml(stripBidi(s.error || "The comparison could not be completed."))}</p>`;
   } else {
@@ -19807,6 +19810,14 @@ function parityResultHtml(input: ParityReport, status: number | undefined, field
   return out + `\n  </section>`;
 }
 
+// Tek-1027 S3: the field whose error the form writes next to it, or null. Only an error result counts, and only the
+// three text fields render an inline error, so a refused front matter value keeps its result as the page's one error
+// message and a finished comparison that names a field keeps its Limits and JSON report.
+function parityInlineField(state: ParityState): string | null {
+  const f = state.field;
+  return state.report && state.report.summary.result === "error" && (f === "url" || f === "markdownUrl" || f === "selector") ? f : null;
+}
+
 function serveParityHtml(canonicalUrl: string, state: ParityState | null) {
   const head = cardPageHead(buildMetaBlock("/markdown-parity-check", canonicalUrl), buildGuideJsonLd("/markdown-parity-check", canonicalUrl) + "\n" + buildParityAppJsonLd(canonicalUrl), canonicalUrl, `<script src="${PARITY_SCRIPT_PATH}" defer></script>`);
   const body = `${head}
@@ -19814,7 +19825,7 @@ ${cardPageNav("/markdown-parity-check", "", "/tools")}
 <main id="main" tabindex="-1">
   ${mdPageStart("/markdown-parity-check")}
   ${parityFormHtml(state)}
-  ${state && state.report ? parityResultHtml(state.report, state.status, !!state.field) : ""}
+  ${state && state.report ? parityResultHtml(state.report, state.status, parityInlineField(state)) : ""}
   ${replaceExactlyOnce(mdOpenSec("/markdown-parity-check", "How to use it"), 'In a browser: open <a href="/markdown-parity-check">https://turva.dev/markdown-parity-check</a>, enter the page address and press Check parity.', "In a browser: enter the page address in the field above and press Check parity.")}
   ${mdOpenSec("/markdown-parity-check", "What this version checks", "scope")}
   ${mdOpenSec("/markdown-parity-check", "What the check compares", "what-is-compared")}
@@ -19878,9 +19889,10 @@ const PARITY_JS = `(function () {
     }
     if (err) { err.textContent = ""; err.hidden = true; }
     // Tek-1025 R4: a result the server marked as a field error says what that error said, so it goes too. A finished
-    // comparison carries no mark and stays readable and copyable while the visitor edits.
+    // comparison carries no mark and stays readable and copyable while the visitor edits. Tek-1027 S3: only when the
+    // edited field is the one the mark names, because another field's edit leaves that error standing.
     var result = document.getElementById("result");
-    if (result && result.getAttribute("data-field-error") !== null) result.hidden = true;
+    if (result && result.getAttribute("data-field-error") === name) result.hidden = true;
   }
   function watch(name) {
     var field = document.getElementById("mpc-" + name);
