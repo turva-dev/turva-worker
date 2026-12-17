@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.308.0 - review fixes: unused card and scan-card CSS rules are removed, the step counter has an empty alt text, the parity form keeps its Limits and JSON report off a field error, frees its button after 30 seconds and puts the submit button first on narrow screens, the validator links its input to the error it shows, the contact page names the operator and links the email retention and transfer terms, the audit page names who does the work, and the services and tools pages link the terms they summarise.
 // turva.dev worker v3.307.0 - round 36 fixes: the llms.txt guide describes the linked agent endpoints of turva.dev's own llms.txt, the Shopify post narrows its EU conclusion to three channels and names Meta's Muse launch, the TRACE post gives the trust levels page's Level 1 wording, the commerce post names Ongoing advisory, serial commas leave auth.md, the A2A card, the WebMCP get_services description, openapi.json and five page lines, three unused guide sources are removed and four wordings are made exact.
 // turva.dev worker v3.306.1 - the link of the home page scan card opens the scanner's own page, where a visitor can run the same check, in place of the raw JSON response; the raw response stays linked from the My own site card.
 // turva.dev worker v3.306.0 - the home page hero card shows this site's own scanner result in place of the fictional example finding (Tek-1018): the score, the level, the five category rows, the scanner, the measurement date, a note that Cloudflare runs the scanner and also hosts the site, and the link to the raw response. A second hero button opens the sample audit report. The scan board further down the page is gone, so the result stands in one place, and the My own site card and the security paragraph point to the top of the page. The Markdown view carries the same text. No signed surface changed.
@@ -5120,10 +5121,10 @@ These tools check specific parts of a site. The website and API audit adds a bro
 
 ## Related
 
-- [llms.txt validator](/llms-txt-validator)
-- [Markdown parity check](/markdown-parity-check)
-- [The agent-ready badge](/badge)
-- [MCP server cards and discovery](/guides/mcp-server-card)
+- [llms.txt explained](/guides/llms-txt)
+- [Serving Markdown to AI clients](/guides/markdown-for-agents)
+- [Well-known files for agents](/guides/well-known-for-agents)
+- [All guides](/guides)
 `,
 
   "/badge": `# The agent-ready badge
@@ -6498,7 +6499,7 @@ I run an acceptance check for every implemented correction and verify source cha
 
 Keep track of what changes after the audit or your own baseline scan. I repeat the measurements, review relevant work your team ships and help you decide what to do next.
 
-If you are not satisfied with the first month, you can end the retainer by email at any time during that month, up to the day before the second month starts. The retainer then ends when the first month ends, and the second and third months are not charged. Notice given in the second or third month ends the retainer at the end of the three-month minimum, and the months up to that end are charged. After the minimum the retainer runs month to month, and either party can end it by email before the next month starts.
+If you are not satisfied with the first month, you can [end the retainer by email](/legal#cancellation-and-refunds) at any time during that month, up to the day before the second month starts. The retainer then ends when the first month ends, and the second and third months are not charged. Notice given in the second or third month ends the retainer at the end of the three-month minimum, and the months up to that end are charged. After the minimum the retainer runs month to month, and either party can end it by email before the next month starts.
 
 ### You receive
 - A monthly re-scan with the same scanner and profile, shown beside the previous result.
@@ -6678,7 +6679,7 @@ GLM 5.3 through Melious AI GmbH, a German company. Security work means active se
 
 No. An agent-readiness audit reads what a website and its APIs make available and records what selected AI assistants answer about the product. It does not assess an organization's readiness to adopt agents.
 
-Full detail is in the [terms and data handling](/legal).
+Full detail is in the [terms](/legal#engagement-terms) and [data handling](/legal#privacy).
 
 ## Tell me what you need
 
@@ -6698,6 +6699,8 @@ The audit is a fixed-scope review of your website and API. I check what they mak
 The audit does not assess an organization's readiness to adopt agents.
 
 €4,300 plus VAT. Delivered within two weeks of the agreed written kickoff. Fixed scope. Price valid until 2027-06-30.
+
+I'm [Erik Rekola](/company), and you work directly with me, in writing.
 
 We agree the work in writing before it starts. The audit uses public information by default and does not require production credentials. A test account is used only when you name it in writing and the written scope states what it allows.
 
@@ -6920,7 +6923,7 @@ Each button above opens a draft in your email app. You can edit it before sendin
 - **Signal:** [@turva.19](https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK)
 - **LinkedIn:** [Erik Rekola](https://www.linkedin.com/in/erikrekola/)
 
-Signal works for short questions and encrypts messages end to end. Send longer documents by email. You can open Signal directly or scan the QR code, which opens my contact.
+Signal works for short questions and encrypts messages end to end. Signal Messenger LLC is in the United States. The [legal terms](/legal#international-transfers) explain that transfer, and email avoids it. Send longer documents by email. You can open Signal directly or scan the QR code, which opens my contact.
 
 [![Signal QR code for the username turva.19. Scan it with a phone to start a Signal chat.](/signal-qr.png)](https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK) @turva.19
 
@@ -6934,7 +6937,7 @@ You can write in English or Finnish. Reports are in English unless we agree on F
 
 ## Confidential material
 
-The NDA and the access terms are on the [audit page](/agent-readiness-audit) and under [confidentiality in the legal terms](/legal#confidentiality).
+The NDA and the access terms are on the [audit page](/agent-readiness-audit) and under [confidentiality in the legal terms](/legal#confidentiality). The [email section of the legal terms](/legal#email) says how long a message is kept.
 
 ## Optional encrypted email
 
@@ -6958,6 +6961,7 @@ Check the fingerprint before you use the key. A fingerprint on this page is only
 
 ## Business details
 
+- **Operator:** Erik Rekola
 - **Business ID:** 3600281-7
 - **Register:** [tietopalvelu.ytj.fi/yritys/3600281-7](https://tietopalvelu.ytj.fi/yritys/3600281-7)
 - **Location:** Tampere, Finland. Services are delivered remotely worldwide.
@@ -9670,7 +9674,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.307.0",
+    "version": "3.308.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9992,7 +9996,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.307.0",
+  "version": "3.308.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10756,7 +10760,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-16";
+const SITEMAP_LASTMOD = "2026-12-17";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -13486,7 +13490,7 @@ const FOOTER_CSS = `${READ_CSS}pre:focus-visible{outline:2px solid #5DF18F;outli
 a:focus-visible,button:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
 a:not([class]):focus-visible{border-radius:2px;}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
-@media (prefers-reduced-motion:reduce){:root .step,:root .svc{transition:none;}:root .step:hover,:root .svc:hover{transform:none;}*,*::before,*::after{transition:none!important;}}
+@media (prefers-reduced-motion:reduce){:root .step:hover,:root .svc:hover{transform:none;}*,*::before,*::after{transition:none!important;}}
 ::selection{background:#5DF18F;color:#06100F;}
 h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
@@ -13495,10 +13499,10 @@ p,li{text-wrap:pretty;}
 @media print{*{background:#fff!important;color:#000!important;border-color:#999!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter{display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;overflow-wrap:anywhere;}}
 @media (prefers-contrast:more){
 .next,.rcard,.offer,table.stack tr,.card,.posts .post,.popts{border-color:#647572;}
-.rc-cmp,.offer-covers+.offer-when,.card p+.when,.ocard .cov+.when{border-top-color:#647572;}
+.rc-cmp,.offer-covers+.offer-when,.ocard .cov+.when{border-top-color:#647572;}
 .rc-row{border-bottom-color:#647572;}
 .next .btn-ghost,.btn-ghost,.turva-nav .nv-mobile summary,.bkind,.bclear,.copy-btn,.pform .copy-btn,.scard,.step,.svc{border-color:rgba(255,255,255,.4);}
-.turva-nav .nv-menu a,.tv-foot .foot-meta,article p.date,.crumb a,.pagehead p.date,.svcnote,.rc-top,.rc-row .rc-k,.rc-src,.muted,.step p,.svc p,.toc p,.toc li li a,table.stack td::before,.sec .lbl,.sec ul.nope li,.sec .fine,.fine,.price-line .terms,.kv .k,.sigqr-txt .hint,.sigqr-user,.scard .sub,.post .pm,.bcount,.sec .bcount,.feed a{color:#A6AFAC;}
+.turva-nav .nv-menu a,.tv-foot .foot-meta,article p.date,.crumb a,.pagehead p.date,.svcnote,.rc-top,.rc-row .rc-k,.rc-src,.muted,.step p,.svc p,.toc p,.toc li li a,table.stack td::before,.sec .lbl,.sec ul.nope li,.sec .fine,.fine,.price-line .terms,.kv .k,.sigqr-txt .hint,.sigqr-user,.post .pm,.bcount,.sec .bcount,.feed a{color:#A6AFAC;}
 #bsearch::placeholder{color:#A6AFAC;}
 #vurl::placeholder,#mpc-url::placeholder{color:#A6AFAC;opacity:1;}
 .sec ul.nope li::before{color:#9AA3A0;}
@@ -14013,7 +14017,7 @@ ${FAQ_CSS}
 .steps{counter-reset:step;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:.7rem;margin:.2rem 0 1.3rem;}
 .step{background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.12);border-radius:12px;padding:1rem;transition:border-color .15s ease,transform .15s ease;}
 .step:hover{border-color:rgba(93,241,143,0.38);transform:translateY(-1px);}
-.step::before{counter-increment:step;content:counter(step,decimal-leading-zero);display:block;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;color:#5DF18F;font-weight:700;margin:0 0 .3rem;}
+.step::before{counter-increment:step;content:counter(step,decimal-leading-zero);content:counter(step,decimal-leading-zero) / "";display:block;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;color:#5DF18F;font-weight:700;margin:0 0 .3rem;}
 .step-t{display:block;font-size:1rem;font-weight:700;color:#F2F4F3;margin:0 0 .45rem;}
 .step p{font-size:.86rem;margin:0;color:#9AA3A0;line-height:1.55;}
 .svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:.7rem;margin:.2rem 0 1.4rem;}
@@ -14278,12 +14282,9 @@ ${NAV_CORE_CSS}
 .price-line .price{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.35rem;font-weight:700;color:#5DF18F;}
 .price-line .terms{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.8125rem;color:#9AA3A0;}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,24px);margin:.6rem 0 1.2rem;}
-.cards.three{grid-template-columns:minmax(0,1fr);}
-@media (min-width:1000px){.cards.three{grid-template-columns:repeat(3,minmax(0,1fr));}}
-@media (max-width:767px){.cards,.cards.three{grid-template-columns:minmax(0,1fr);}}
+@media (max-width:767px){.cards{grid-template-columns:minmax(0,1fr);}}
 .card{display:flex;flex-direction:column;gap:10px;box-sizing:border-box;min-width:0;background:#111F21;border:1px solid #2D3D3D;border-radius:10px;padding:24px;color:#C9D1CE;text-decoration:none;transition:border-color .15s ease;}
-a.card:hover{border-color:#5DF18F;text-decoration:none;}
-a.card:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
+
 .gcard{position:relative;}
 .gcard:hover{border-color:#5DF18F;}
 .gcard:focus-within{outline:2px solid #5DF18F;outline-offset:3px;}
@@ -14295,7 +14296,7 @@ a.card:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
 .card .price{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.05rem;font-weight:700;color:#5DF18F;}
 .price-line .price-note,.card .price-note{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
 .card p{font-size:.97rem;line-height:1.55;color:#C9D1CE;margin:0;}
-.card .when{font-size:.97rem;line-height:1.55;color:#C9D1CE;}.card p+.when{border-top:1px solid #2D3D3D;padding-top:10px;}
+.card .when{font-size:.97rem;line-height:1.55;color:#C9D1CE;}
 ul.cards{list-style:none;padding:0;}
 .cards .ocard{position:relative;padding:24px;margin:0;font-size:inherit;line-height:inherit;}
 .cards .ocard::before{content:none;}
@@ -14313,7 +14314,6 @@ ul.cards{list-style:none;padding:0;}
 .card li::before{content:"\\203A";content:"\\203A" / "";position:absolute;left:.4rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
 .card .btn{margin-top:auto;align-self:flex-start;min-height:48px;}
 @media (max-width:640px){.card{padding:20px;}.card .btn{align-self:stretch;}}
-${SCARD_CSS}
 .kvs,.sec .kvs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:.55rem .9rem;align-items:baseline;}
 .kvs .kv{display:contents;font-size:inherit;line-height:inherit;color:inherit;}
 .kvs .kv::before{content:none;}
@@ -14331,7 +14331,6 @@ a.v,.kv a.v{color:#5DF18F;}
 .sigqr-plate img{display:block;width:147px;height:147px;}
 .sigqr-user{display:block;margin-top:.45rem;text-align:center;font:600 .8rem/1 ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;color:#9AA3A0;letter-spacing:.01em;}
 @media (max-width:560px){.sigqr{grid-template-columns:1fr;justify-items:start;}}
-.scard .sub{color:#9AA3A0;font-size:.95rem;margin:-.4rem 0 .9rem;}
 ${FAQ_CSS}
 .faq{}
 .faq .q{font-size:1.05rem;}
@@ -14376,7 +14375,7 @@ search.bfilter:not([hidden]){display:block;}
 .start h2{color:#F2F4F3;font-size:clamp(1.5rem,calc(1.375rem + 0.39vw),1.75rem);font-weight:700;letter-spacing:-0.015em;margin:0 0 .9rem;}
 .start p{color:#C9D1CE;font-size:1.0625rem;line-height:1.6;margin:0 0 1rem;}
 .cta-row{margin:1.1rem 0 1.3rem;}
-.cta-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;}
+.cta-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;transition:background-color .15s ease;}
 .cta-btn:hover,.cta-btn:active{background:#7df7a6;text-decoration:none;}
 .copy-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin-left:10px;border:1px solid rgba(255,255,255,0.38);border-radius:7px;background:transparent;color:#F2F4F3;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
 .copy-btn:hover,.copy-btn:active{border-color:#5DF18F;color:#5DF18F;}
@@ -14386,7 +14385,7 @@ search.bfilter:not([hidden]){display:block;}
 #vurl::placeholder,#mpc-url::placeholder{color:#9AA3A0;opacity:1;}
 .vform button{font-family:inherit;min-height:50px;background:#5DF18F;color:#06100F;border:0;border-radius:7px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:.9375rem;transition:background-color .15s ease;}
 .vform button:not([aria-disabled="true"]):not(.copy-btn):hover,.vform button:not([aria-disabled="true"]):not(.copy-btn):active{background:#7df7a6;}
-@media (max-width:560px){.vform input,.vform button{flex-basis:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}}
+@media (max-width:560px){.vform input,.vform button{flex-basis:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}.pform #mpc-submit{order:1;}.pform>details,.pform>#mpc-status,.pform>p:last-child{order:2;}}
 .result-sum,.sec .result-sum{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:0 0 1rem;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;color:#C9D1CE;}
 .result-sum b{color:#F2F4F3;}
 .chk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.15rem .7rem;align-items:baseline;margin:0 0 .9rem;padding:0 0 .9rem;border-bottom:0.5px solid rgba(255,255,255,0.08);}
@@ -14395,11 +14394,13 @@ search.bfilter:not([hidden]){display:block;}
 .chk .d{grid-column:2;color:#C9D1CE;font-size:.95rem;line-height:1.5;}
 .chk.pass .s{color:#5DF18F;}.chk.warn .s{color:#E8C15A;}.chk.fail .s{color:#F17F5D;}.chk.info .s{color:#7FB2D9;}
 .pform>p,.pform>details,.pform>.verr{flex-basis:100%;margin:0;}
+.pform>#mpc-status:empty{margin-top:-10px;}
 .popts{border:1px solid #5A6B68;border-radius:7px;padding:0 14px;margin:.3rem 0 .2rem;}
 .popts>summary{min-height:44px;display:flex;align-items:center;gap:.5rem;list-style:none;cursor:pointer;font-weight:600;color:#F2F4F3;}
 .popts>summary::-webkit-details-marker{display:none;}
 .popts>summary::before{content:"+";content:"+" / "";order:1;flex:none;color:#5DF18F;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.25rem;line-height:1;}
 .popts[open]>summary::before{content:"\\2212";content:"\\2212" / "";}
+.popts>summary:hover{color:#5DF18F;}
 .popts[open]{padding-bottom:14px;}
 .popts label{display:block;font-size:.95rem;color:#F2F4F3;font-weight:600;margin:.8rem 0 .35rem;}
 .popts input[type=url],.popts input[type=text]{display:block;width:100%;box-sizing:border-box;min-height:50px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F4F3;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;}
@@ -14410,6 +14411,7 @@ search.bfilter:not([hidden]){display:block;}
 .pradio{border:0;padding:0;margin:.6rem 0 0;min-width:0;}
 .pradio legend{font-size:.95rem;color:#F2F4F3;font-weight:600;padding:0;}
 .vform input:focus-visible,.popts>summary:focus-visible,#result pre:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
+.vform button:focus-visible{outline-offset:3px;}
 .vform input:user-invalid{border-color:#F17F5D;}
 .vform input[aria-invalid="true"]{border-color:#F17F5D;}
 .vform button[aria-disabled="true"]{opacity:.75;cursor:progress;}
@@ -14418,6 +14420,7 @@ search.bfilter:not([hidden]){display:block;}
 #result pre{max-height:28rem;overflow:auto;}
 #result q{color:#F2F4F3;}
 #result .copy-btn{margin:0 10px 0 0;}
+#result p.fine:has(>#mpc-copy[hidden]):has(>#mpc-save[hidden]){display:none;}
 .pform .copy-btn{margin:0;min-height:44px;background:transparent;color:#F2F4F3;border:1px solid rgba(255,255,255,0.38);font-weight:600;}
 .pform .copy-btn:hover,.pform .copy-btn:active{border-color:#5DF18F;color:#5DF18F;}
 .pform #mpc-example{margin-bottom:6px;}
@@ -14632,7 +14635,7 @@ main h1+p{font-size:clamp(1.0625rem,calc(1rem + 0.16vw),1.1875rem);color:#F2F4F3
 main h2{color:#F2F4F3;font-size:clamp(1.5rem,calc(1.375rem + 0.39vw),1.75rem);line-height:1.2;font-weight:700;letter-spacing:-0.015em;margin:clamp(36px,5vw,52px) 0 .9rem;padding-top:clamp(20px,3vw,28px);border-top:0.5px solid rgba(255,255,255,0.08);scroll-margin-top:1rem;}
 main h3{color:#F2F4F3;font-size:clamp(1.125rem,calc(1.125rem + 0.11vw),1.25rem);font-weight:700;margin:1.6rem 0 .55rem;}
 main p{color:#C9D1CE;font-size:1.0625rem;line-height:1.6;margin:0 0 1.05rem;}
-main p.date{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;letter-spacing:.03em;color:#9AA3A0;margin:1.6rem 0 0;}
+main p.date{font-size:.85rem;color:#9AA3A0;margin:1.6rem 0 0;}
 main ul{list-style:none;margin:0 0 1.1rem;padding:0;}
 main li{position:relative;padding:0 0 0 1.45rem;margin:0 0 .5rem;color:#C9D1CE;font-size:1.0625rem;line-height:1.6;}
 main li::before{content:"\\203A";content:"\\203A" / "";position:absolute;left:.45rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
@@ -18958,10 +18961,9 @@ ${cardPageNav("/llms-txt-validator", "", "/tools")}
   ${mdPageStart("/llms-txt-validator")}
   <form class="vform" method="get" action="/llms-txt-validator#result">
     <label for="vurl">Domain or website address to check</label>
-    <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${error ? (inputRejected ? ' aria-invalid="true"' : "") + ' aria-describedby="vurl-err"' : ""} required>
+    <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${inputRejected ? ' aria-invalid="true" aria-describedby="vurl-err"' : ""} required>
     <button type="submit">Check llms.txt</button>
   </form>
-  <p class="fine"><a href="/llms-txt-validator?url=turva.dev" rel="nofollow">Try it with turva.dev</a></p>
   ${resultHtml}
   <section class="sec" id="how-to-use-it"><h2>How to use it</h2><ul>
     <li>In a browser: enter a domain in the field above.</li>
@@ -19668,6 +19670,9 @@ function parityResponse(asJson: boolean, status: number, report: ParityReport, s
 async function handleParityPost(request: Request, env: Env): Promise<Response> {
   const asJson = wantsJson(request) || (request.headers.get("content-type") || "").toLowerCase().startsWith("application/json");
   const refuse = (status: number, message: string, retryAfter: number) => parityResponse(asJson, status, mpcErrorReport(parityOptions(null), null, null, message), null, retryAfter);
+  // The limiter answers before the body is read on purpose: a rate-limited client never makes the Worker wait on its
+  // body (parityReadCapped has no deadline of its own), so the 429 and the two limiter 503s give back an empty form
+  // (R7/n3, 2026-12-15; Tek-1020).
   // Fail closed: without its limiter this endpoint does not run, unlike the site-wide limiter,
   // which fails open because a page must never go dark over it.
   if (!env || !env.PARITY_LIMITER) return refuse(503, "The check is unavailable because its rate limiter is not configured. Try again later.", 60);
@@ -19738,7 +19743,7 @@ function parityFormHtml(state: ParityState | null) {
   </form>`;
 }
 
-function parityResultHtml(input: ParityReport, status: number | undefined) {
+function parityResultHtml(input: ParityReport, status: number | undefined, fieldError = false) {
   const r = mpcRedactReport(input);
   const s = r.summary;
   const word = { pass: "Pass", fail: "Fail", error: "Error" };
@@ -19788,12 +19793,15 @@ function parityResultHtml(input: ParityReport, status: number | undefined) {
   } else if (s.result !== "error") {
     out += `<p>No findings.</p>`;
   }
+  // Tek-1020: an error in one field of the form is answered by that field's message alone; the limits and the JSON
+  // report describe a comparison that never ran.
+  if (fieldError) return out + `\n  </section>`;
   out += `<h3>Limits of this result</h3><ul>${r.limitations.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
   if (embedJson) {
     out += `<h3>JSON report</h3>
     <p class="fine"><button type="button" class="copy-btn" id="mpc-copy" hidden>Copy JSON</button><button type="button" class="copy-btn" id="mpc-save" hidden>Save JSON</button></p>
     <p class="fine" id="mpc-json-status" role="status" aria-live="polite"></p>
-    <details><summary>Show the JSON report</summary><pre id="mpc-json" tabindex="0">${escapeHtml(json)}</pre></details>`;
+    <details class="popts"><summary>Show the JSON report</summary><pre id="mpc-json" tabindex="0">${escapeHtml(json)}</pre></details>`;
   } else {
     out += `<p>The JSON report is ${json.length} characters, too long to show here. Request it with Accept: application/json.</p>`;
   }
@@ -19807,7 +19815,7 @@ ${cardPageNav("/markdown-parity-check", "", "/tools")}
 <main id="main" tabindex="-1">
   ${mdPageStart("/markdown-parity-check")}
   ${parityFormHtml(state)}
-  ${state && state.report ? parityResultHtml(state.report, state.status) : ""}
+  ${state && state.report ? parityResultHtml(state.report, state.status, !!state.field) : ""}
   ${replaceExactlyOnce(mdOpenSec("/markdown-parity-check", "How to use it"), 'In a browser: open <a href="/markdown-parity-check">https://turva.dev/markdown-parity-check</a>, enter the page address and press Check parity.', "In a browser: enter the page address in the field above and press Check parity.")}
   ${mdOpenSec("/markdown-parity-check", "What this version checks", "scope")}
   ${mdOpenSec("/markdown-parity-check", "What the check compares", "what-is-compared")}
@@ -19840,6 +19848,7 @@ const PARITY_JS = `(function () {
   var url = document.getElementById("mpc-url");
   var example = document.getElementById("mpc-example");
   var label = submit ? submit.textContent : "Check parity";
+  var lockTimer = 0;
   function reset() {
     // A page restored from the back-forward cache comes back with the busy message it was left with.
     if (status) status.textContent = "";
@@ -19907,6 +19916,9 @@ const PARITY_JS = `(function () {
     submit.setAttribute("aria-disabled", "true");
     submit.textContent = "Checking parity";
     if (status) status.textContent = "Checking. Both versions are being read and compared.";
+    // Tek-1020: a cancelled navigation (Stop, Esc) sends no event, so the button frees itself after 30 seconds.
+    clearTimeout(lockTimer);
+    lockTimer = setTimeout(reset, 30000);
     // The report on the page belongs to the previous check until the new page loads.
     if (copy) copy.hidden = true;
     if (save) save.hidden = true;

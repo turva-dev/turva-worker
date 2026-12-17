@@ -48,11 +48,13 @@ test("K1: the rem values give the pixels the px values gave with a 16 px root fo
 test("K2: every font-family that names ui-monospace carries the same full stack, the brief's two included", async () => {
   const stack = 'ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace';
   const all = [...SRC.matchAll(/font-family:[^;}]*ui-monospace[^;}]*/g)].map((m) => m[0]);
-  assert.ok(all.length >= 40, "the stylesheets declare many monospace stacks (saw " + all.length + ")");
+  // Tek-1020 (2026-12-17) took the stack off the brief's main p.date, so one fewer than the 40 of 2026-12-14.
+  assert.ok(all.length >= 39, "the stylesheets declare many monospace stacks (saw " + all.length + ")");
   for (const f of all) assert.ok(f.endsWith(stack), "a monospace stack without Cascadia Mono and Consolas: " + f);
   const css = briefCss(await briefHtml("en"));
   const inBrief = [...css.matchAll(/font-family:[^;}]*ui-monospace[^;}]*/g)];
-  assert.equal(inBrief.length, 2, "main p.date and main li::before");
+  // Tek-1020 (2026-12-17): main p.date carries whole sentences, so it is set in the body face and only main li::before stays mono.
+  assert.equal(inBrief.length, 1, "main li::before");
 });
 
 // K3 (B2): the navigation words stay English on a Finnish brief, and the page says so.
@@ -384,7 +386,8 @@ test("K16: the four card classes keep the :focus-within ring as a fallback and d
 // K17 (A17, A19): two declarations that do nothing.
 test("K17: the dead width:100% beside flex-basis:100% and the iOS-13-dead overflow-scrolling are gone, the live width stays", () => {
   assert.ok(!SRC.includes("-webkit-overflow-scrolling"));
-  assert.ok(SRC.includes("@media (max-width:560px){.vform input,.vform button{flex-basis:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}}"));
+  // Tek-1020 (2026-12-17) added the phone order of the parity form to the end of the same block.
+  assert.ok(SRC.includes("@media (max-width:560px){.vform input,.vform button{flex-basis:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}.pform #mpc-submit{order:1;}"));
   assert.ok(!/\.vform input,\.vform button\{[^}]*width:100%/.test(SRC));
 });
 
