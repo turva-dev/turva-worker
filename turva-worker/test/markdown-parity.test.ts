@@ -43,7 +43,11 @@ test("parity page: served as a card page with its form, twin and script, cacheab
   assert.ok(html.includes('<form class="vform pform" id="mpc-form" method="post" action="/markdown-parity-check#result" novalidate>'));
   assert.ok(html.includes('<script src="/markdown-parity-check.js" defer></script>'));
   assert.ok(!html.includes('id="result"'), "a GET runs no check");
-  for (const h of ["How to use it", "What this version checks", "What the check compares", "What a result tells you", "Limits", "Use it from an agent or CI", "What is kept"]) assert.ok(html.includes(`<h2>${h}</h2>`), h);
+  for (const h of ["How to use it", "What this version checks", "What the check compares", "What a result tells you", "Limits", "Use it from an agent or CI", "What is kept"]) {
+    // Tek-1021: a section that keeps its own id gives its heading the twin's slug as an id.
+    const slug = h.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    assert.ok(html.includes(`<h2>${h}</h2>`) || html.includes(`<h2 id="${slug}">${h}</h2>`), h);
+  }
   const md = await get("/markdown-parity-check.md");
   assert.equal(md.status, 200);
   assert.match(await md.text(), /^# Markdown parity check\n/);
@@ -413,7 +417,8 @@ test("Tek-488: the sample report and the commerce guide pass in full", async () 
 test("Tek-488: the FAQ heading on the home and services pages is the twin's own", async () => {
   for (const p of ["/", "/services"]) {
     const html = (await served(p, "text/html")).body;
-    assert.ok(html.includes("<h2>Frequently asked</h2>"), p);
+    // Tek-1021: /services keeps the section id "questions", so its heading carries the twin's slug as an id of its own.
+    assert.ok(html.includes("<h2>Frequently asked</h2>") || html.includes('<h2 id="frequently-asked">Frequently asked</h2>'), p);
     for (const old of ["Questions before you start", "Before we start", "Two common questions"]) assert.ok(!html.includes(old), p + " still shows " + old);
   }
 });
@@ -457,7 +462,7 @@ test("Tek-488: the blog index shows the count its twin states", async () => {
   const rows = (md.slice(md.indexOf("\n## Browse all articles\n")).match(/\n- \[/g) || []).length;
   assert.equal(Number(n), rows, "the count is the number of rows");
   const html = (await served("/blog", "text/html")).body;
-  assert.ok(html.includes("<h2>Browse all articles</h2>") && html.includes('aria-live="polite">' + n + " articles.</p>"), "the page shows the same heading and count");
+  assert.ok(html.includes('<h2 id="browse-all-articles">Browse all articles</h2>') && html.includes('aria-live="polite">' + n + " articles.</p>"), "the page shows the same heading and count");
 });
 
 test("Tek-488: a brief with a code span and an escaped hash in one paragraph renders, and keeps both", async () => {

@@ -142,7 +142,8 @@ test("the validator limiters fail closed: a missing binding or a limiter that th
         assert.equal(res.status, status, where);
         assert.equal(calls.length, 0, "no outbound fetch: " + where);
         assert.equal(res.headers.get("cache-control"), "no-store", where);
-        assert.equal(res.headers.get("retry-after"), status === 429 ? "60" : null, where);
+        // Tek-1021: the limiter's 503 says when to retry too, as the parity check's does.
+        assert.equal(res.headers.get("retry-after"), "60", where);
         const text = await res.text();
         assert.ok(/rate limiter|Too many validations/.test(text), where);
         if (accept === "application/json") assert.ok(typeof JSON.parse(text).error === "string", where);

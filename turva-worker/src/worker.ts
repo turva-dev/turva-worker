@@ -1,5 +1,6 @@
 // src/worker.ts
-// turva.dev worker v3.308.0 - review fixes: unused card and scan-card CSS rules are removed, the step counter has an empty alt text, the parity form keeps its Limits and JSON report off a field error, frees its button after 30 seconds and puts the submit button first on narrow screens, the validator links its input to the error it shows, the contact page names the operator and links the email retention and transfer terms, the audit page names who does the work, and the services and tools pages link the terms they summarise.
+// turva.dev worker v3.308.1 - review follow-up: the parity form's button timer no longer clears a status message written after it, an error answered before either page was fetched shows no Limits or JSON report, the empty status line leaves no extra gap, unused list, note and definition CSS rules are removed, section headings with their own id carry the Markdown twin's anchor, the validator sends Retry-After on its 503 answers, the badge page links the scanner, two legal links point at their section, and the brief date line follows the high-contrast setting.
+// turva.dev worker v3.308.0 - review fixes: unused card and scan-card CSS rules are removed, the step counter has an empty alt text, the parity form keeps its Limits and JSON report off a field error, frees its button after 30 seconds and keeps the hint and error above the submit button on narrow screens, the validator links its input to the error it shows, the contact page names the operator and links the email retention and transfer terms, the audit page names who does the work, and the services and tools pages link the terms they summarise.
 // turva.dev worker v3.307.0 - round 36 fixes: the llms.txt guide describes the linked agent endpoints of turva.dev's own llms.txt, the Shopify post narrows its EU conclusion to three channels and names Meta's Muse launch, the TRACE post gives the trust levels page's Level 1 wording, the commerce post names Ongoing advisory, serial commas leave auth.md, the A2A card, the WebMCP get_services description, openapi.json and five page lines, three unused guide sources are removed and four wordings are made exact.
 // turva.dev worker v3.306.1 - the link of the home page scan card opens the scanner's own page, where a visitor can run the same check, in place of the raw JSON response; the raw response stays linked from the My own site card.
 // turva.dev worker v3.306.0 - the home page hero card shows this site's own scanner result in place of the fictional example finding (Tek-1018): the score, the level, the five category rows, the scanner, the measurement date, a note that Cloudflare runs the scanner and also hosts the site, and the link to the raw response. A second hero button opens the sample audit report. The scan board further down the page is gone, so the result stands in one place, and the My own site card and the security paragraph point to the top of the page. The Markdown view carries the same text. No signed surface changed.
@@ -4952,7 +4953,7 @@ The validator requests the llms.txt file and the home page and crawls nothing el
 
 Fetched content is checked and discarded, and the response uses a no-store header.
 
-The address you enter is part of the request URL, so it appears in the Worker logs, kept at most seven days as the [legal page](/legal) says. The checked site gets new requests, not your headers.
+The address you enter is part of the request URL, so it appears in the Worker logs, kept at most seven days as the [legal page](/legal#server-logs) says. The checked site gets new requests, not your headers.
 
 The hosted validator signs its requests with Web Bot Auth. While its signing key is configured, each request carries a Signature-Agent header naming https://turva.dev. The public key is at https://turva.dev/.well-known/http-message-signatures-directory. Without a usable key the requests go out unsigned. The npm package signs nothing.
 
@@ -5136,7 +5137,7 @@ Use this badge if your site meets either of the criteria below. It is a self-dec
 Your site is eligible if it has:
 
 - Completed a turva.dev agent-readiness audit.
-- Scored 100/100 on a public agent-readiness scanner (isitagentready.com).
+- Scored 100/100 on a public agent-readiness scanner ([isitagentready.com](https://isitagentready.com/)).
 
 Completing an audit does not mean the site scored 100/100.
 
@@ -6825,7 +6826,7 @@ All prices exclude VAT. The VAT rules are on the [services page](/services).
 
 I'm Erik Rekola, and I run turva.dev as an independent consultant in Tampere, Finland. I check websites and APIs to see what AI agents can access and where the information needs attention.
 
-You work directly with me, from agreeing the scope to reading the findings and deciding what to do next. I do not use subcontractors. The [legal page](/legal) lists the service providers that client material and correspondence can reach.
+You work directly with me, from agreeing the scope to reading the findings and deciding what to do next. I do not use subcontractors. The [legal page](/legal#providers) lists the service providers that client material and correspondence can reach.
 
 ## My background
 
@@ -9674,7 +9675,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.308.0",
+    "version": "3.308.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9996,7 +9997,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.308.0",
+  "version": "3.308.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -13049,7 +13050,10 @@ function mdSecBodyHtml(path: string, heading: string, listOnly?: boolean, dropRo
   return parts.join("\n    ");
 }
 function mdOpenSec(path: string, heading: string, id?: string, extra?: string, listOnly?: boolean, dropRow?: boolean) {
-  const html = `<section class="sec" id="${id || mdSlug(heading)}"><h2>${renderInline(heading)}</h2>
+  // Tek-1021: a section with its own id keeps it for old links, and its heading carries the slug of the Markdown twin's
+  // heading, as in mdFoldSec, so a fragment link written for the twin lands on the HTML too.
+  const headingId = id && id !== mdSlug(heading) ? ` id="${mdSlug(heading)}"` : "";
+  const html = `<section class="sec" id="${id || mdSlug(heading)}"><h2${headingId}>${renderInline(heading)}</h2>
     ${mdSecBodyHtml(path, heading, listOnly, dropRow)}${extra || ""}
   </section>`;
   // The example code blocks on the two tool pages scroll sideways on narrow screens, so they
@@ -13143,7 +13147,9 @@ function mdOpenCtaSec(path: string, heading: string, id: string, divCls: string,
   return mdOpenSec(path, heading, id, "\n    " + mdCtaHtml(cut.row, divCls, linkCls), false, true);
 }
 function mdFaqSec(path: string, heading: string, id?: string) {
-  return `<section class="sec" id="${id || mdSlug(heading)}"><h2>${renderInline(heading)}</h2><div class="faq">
+  // Tek-1021: the heading carries the twin's slug when the section keeps its own id, as in mdOpenSec and mdFoldSec.
+  const headingId = id && id !== mdSlug(heading) ? ` id="${mdSlug(heading)}"` : "";
+  return `<section class="sec" id="${id || mdSlug(heading)}"><h2${headingId}>${renderInline(heading)}</h2><div class="faq">
 ${mdFaqRows(path, heading)}
   </div>
   ${mdFaqTailHtml(path, heading)}
@@ -13512,22 +13518,13 @@ p,li{text-wrap:pretty;}
 
 // The card shell and the FAQ rows, one home each. The three .faq copies this
 // replaces were byte-identical and nothing compared them, and guide pages would
-// have made a fourth: the same shape B1-15 found in the nav menu. The card pages,
-// /services included, take these rules through CARDPAGE_CSS, which includes SCARD_CSS, and a
-// guide page with a FAQ includes it directly.
+// have made a fourth: the same shape B1-15 found in the nav menu. A guide or post page with a
+// Frequently asked section includes SCARD_CSS and FAQ_CSS (serveGuideHtml); the card pages,
+// /services included, include FAQ_CSS only, through CARDPAGE_CSS.
 const SCARD_CSS = `.scard{border:0.5px solid rgba(255,255,255,0.12);border-radius:14px;background:rgba(255,255,255,0.02);padding:1.4rem 1.5rem 1.2rem;margin:0 0 1rem;transition:border-color .15s ease;}
 .scard:hover{border-color:rgba(93,241,143,0.35);}
 .scard h2{color:#5DF18F;font-size:1.2rem;font-weight:700;letter-spacing:-0.01em;margin:0 0 .85rem;border-top:none;padding-top:0;}
-.scard p{color:#C9D1CE;margin:0 0 .85rem;font-size:.97rem;}
-.scard p:last-child{margin-bottom:0;}
-.scard ul{list-style:none;margin:0;padding:0;}
-.scard li{position:relative;padding:0 0 0 1.5rem;margin:0 0 .5rem;color:#C9D1CE;font-size:.95rem;line-height:1.5;}
-.scard li::before{content:"›";content:"›" / "";position:absolute;left:.3rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
-.scard li a{color:#5DF18F;text-decoration:none;}
-.scard li a:hover,.scard li a:focus-visible{color:#F2F4F3;text-decoration:underline;}
-.scard li:last-child{margin-bottom:0;}
-.scard .note{margin-top:.85rem;}
-.scard pre+p,.scard ul+p,.scard .dl+p{margin-top:.85rem;}`;
+.scard p:last-child{margin-bottom:0;}`;
 const FAQ_CSS = `.faq .q{color:#F2F4F3;font-weight:700;font-size:1rem;margin:1.15rem 0 .4rem;}
 .faq .q:first-child{margin-top:0;}
 .faq p{color:#C9D1CE;margin:0 0 .2rem;font-size:1rem;}`;
@@ -14309,9 +14306,6 @@ ul.cards{list-style:none;padding:0;}
 .ocard .cov{font-size:.97rem;line-height:1.55;color:#C9D1CE;}.ocard .cov+.when{border-top:1px solid #2D3D3D;padding-top:10px;}
 .card .go{margin-top:auto;padding-top:6px;font-size:.92rem;font-weight:600;color:#5DF18F;}
 @media (pointer:coarse){.card .go{display:inline-flex;align-items:center;min-height:44px;padding-top:0;}}
-.card ul{list-style:none;margin:0;padding:0;}
-.card li{position:relative;padding:0 0 0 1.4rem;margin:0 0 .4rem;font-size:.95rem;line-height:1.5;color:#C9D1CE;}
-.card li::before{content:"\\203A";content:"\\203A" / "";position:absolute;left:.4rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
 .card .btn{margin-top:auto;align-self:flex-start;min-height:48px;}
 @media (max-width:640px){.card{padding:20px;}.card .btn{align-self:stretch;}}
 .kvs,.sec .kvs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:.55rem .9rem;align-items:baseline;}
@@ -14332,13 +14326,8 @@ a.v,.kv a.v{color:#5DF18F;}
 .sigqr-user{display:block;margin-top:.45rem;text-align:center;font:600 .8rem/1 ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;color:#9AA3A0;letter-spacing:.01em;}
 @media (max-width:560px){.sigqr{grid-template-columns:1fr;justify-items:start;}}
 ${FAQ_CSS}
-.faq{}
 .faq .q{font-size:1.05rem;}
 .faq p{font-size:1rem;line-height:1.6;}
-.dl{display:flex;flex-direction:column;gap:.85rem;}
-.dl p{margin:0;color:#C9D1CE;font-size:1.0625rem;line-height:1.6;}
-.dl .term{color:#F2F4F3;font-weight:700;}
-.sec .dl+p{margin-top:1rem;}
 .toc{margin:0 0 1.4rem;padding:.9rem 1.1rem;border:1px solid rgba(255,255,255,0.1);border-radius:10px;}
 ${TOC_SUB_CSS}
 .posts,.sec .posts{list-style:none;margin:0;padding:0;}
@@ -14394,7 +14383,7 @@ search.bfilter:not([hidden]){display:block;}
 .chk .d{grid-column:2;color:#C9D1CE;font-size:.95rem;line-height:1.5;}
 .chk.pass .s{color:#5DF18F;}.chk.warn .s{color:#E8C15A;}.chk.fail .s{color:#F17F5D;}.chk.info .s{color:#7FB2D9;}
 .pform>p,.pform>details,.pform>.verr{flex-basis:100%;margin:0;}
-.pform>#mpc-status:empty{margin-top:-10px;}
+.pform>#mpc-status:empty+p{margin-top:-10px;}
 .popts{border:1px solid #5A6B68;border-radius:7px;padding:0 14px;margin:.3rem 0 .2rem;}
 .popts>summary{min-height:44px;display:flex;align-items:center;gap:.5rem;list-style:none;cursor:pointer;font-weight:600;color:#F2F4F3;}
 .popts>summary::-webkit-details-marker{display:none;}
@@ -14636,6 +14625,7 @@ main h2{color:#F2F4F3;font-size:clamp(1.5rem,calc(1.375rem + 0.39vw),1.75rem);li
 main h3{color:#F2F4F3;font-size:clamp(1.125rem,calc(1.125rem + 0.11vw),1.25rem);font-weight:700;margin:1.6rem 0 .55rem;}
 main p{color:#C9D1CE;font-size:1.0625rem;line-height:1.6;margin:0 0 1.05rem;}
 main p.date{font-size:.85rem;color:#9AA3A0;margin:1.6rem 0 0;}
+@media (prefers-contrast:more){main p.date{color:#A6AFAC;}}
 main ul{list-style:none;margin:0 0 1.1rem;padding:0;}
 main li{position:relative;padding:0 0 0 1.45rem;margin:0 0 .5rem;color:#C9D1CE;font-size:1.0625rem;line-height:1.6;}
 main li::before{content:"\\203A";content:"\\203A" / "";position:absolute;left:.45rem;top:0;color:#5DF18F;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
@@ -14907,7 +14897,7 @@ ${cardPageNav("/badge", "", "/tools")}
   ${mdPageStart("/badge")}
   ${mdOpenSec("/badge", "Who can use it?", "eligibility")}
   ${mdOpenSec("/badge", "What the badge means", "not-a-certification")}
-  <section class="sec" id="use-the-badge"><h2>Add the badge</h2>
+  <section class="sec" id="use-the-badge"><h2 id="add-the-badge">Add the badge</h2>
     ${mdSecBodyHtml("/badge", "Add the badge").replace(/<pre><code>/g, '<pre tabindex="0"><code>')}
   </section>
   ${mdOpenSec("/badge", "Want to know where your site stands?", "if-your-site-is-not-there-yet")}
@@ -18919,7 +18909,7 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
     if (raw) headers.set("x-robots-tag", "noindex");
     appendAgentLinks(headers);
     applySecurityHeaders(headers, "agent-api");
-    if (limited && limited.status === 429) headers.set("retry-after", "60");
+    if (limited) headers.set("retry-after", "60");
     return new Response(JSON.stringify(payload, null, 2), { status: limited ? limited.status : payload.error ? 400 : 200, headers });
   }
   const head = cardPageHead(buildMetaBlock("/llms-txt-validator", canonicalUrl), buildGuideJsonLd("/llms-txt-validator", canonicalUrl) + "\n" + buildValidatorAppJsonLd(canonicalUrl), canonicalUrl);
@@ -18985,7 +18975,7 @@ ${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
     headers.set("cache-control", "no-store");
     headers.set("x-robots-tag", "noindex");
   }
-  if (limited && limited.status === 429) headers.set("retry-after", "60");
+  if (limited) headers.set("retry-after", "60");
   return new Response(body, { status: limited ? limited.status : 200, headers });
 }
 
@@ -19794,8 +19784,10 @@ function parityResultHtml(input: ParityReport, status: number | undefined, field
     out += `<p>No findings.</p>`;
   }
   // Tek-1020: an error in one field of the form is answered by that field's message alone; the limits and the JSON
-  // report describe a comparison that never ran.
-  if (fieldError) return out + `\n  </section>`;
+  // report describe a comparison that never ran. Tek-1021: so does an error answered before either page was fetched
+  // (rate limit, busy, a request body the server refuses, the remote check failing), whose report names no source URL.
+  const fetched = (m: ParityReport["sources"]["html"]) => !!(m && m.kind === "url" && m.url);
+  if (fieldError || (s.result === "error" && !fetched(r.sources.html) && !fetched(r.sources.markdown))) return out + `\n  </section>`;
   out += `<h3>Limits of this result</h3><ul>${r.limitations.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
   if (embedJson) {
     out += `<h3>JSON report</h3>
@@ -19850,6 +19842,9 @@ const PARITY_JS = `(function () {
   var label = submit ? submit.textContent : "Check parity";
   var lockTimer = 0;
   function reset() {
+    // Tek-1021: a reset cancels the release timer, so the timer cannot clear a status message written after it.
+    clearTimeout(lockTimer);
+    lockTimer = 0;
     // A page restored from the back-forward cache comes back with the busy message it was left with.
     if (status) status.textContent = "";
     if (pre && copy) copy.hidden = false;
@@ -19884,7 +19879,8 @@ const PARITY_JS = `(function () {
   for (var w = 0; w < FIELDS.length; w++) watch(FIELDS[w]);
   // Tek-1011 K4: changing an option after a submit whose navigation was cancelled is a retry too, so the strict box and the
   // two front matter choices free the button like the text fields. Each is checked first, because a page may lack them.
-  // A new press after Stop alone still does not free it: the page gets no event from the cancelled navigation.
+  // A new press after Stop alone does not free it before the 30 second timer of the submit handler: the page gets no
+  // event from the cancelled navigation.
   var OPTIONS = ["mpc-strict", "mpc-fm-keep", "mpc-fm-strip"];
   for (var o = 0; o < OPTIONS.length; o++) {
     var opt = document.getElementById(OPTIONS[o]);
@@ -20164,7 +20160,7 @@ ${cardPageNav("/blog")}
 <main id="main" tabindex="-1">
   ${mdPageStart("/blog")}
   ${mdOpenSec("/blog", "Start with the research", "research")}
-  <section class="sec" id="all-posts"><h2>Browse all articles</h2>
+  <section class="sec" id="all-posts"><h2 id="browse-all-articles">Browse all articles</h2>
     ${blogFilterHtml()}
     <ul class="posts" role="list">
 ${blogPostLinks()}

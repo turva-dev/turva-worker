@@ -95,7 +95,9 @@ test("Tek-1020 CSS: counter alt text, focus offset, hover parity, empty status, 
   assert.ok(SRC.includes(".vform button:focus-visible{outline-offset:3px;}"));
 
   assert.ok(SRC.includes(".popts>summary:hover{color:#5DF18F;}"));
-  assert.ok(SRC.includes(".pform>#mpc-status:empty{margin-top:-10px;}"), "the empty live region stays rendered and leaves no gap");
+  // Tek-1021 U4: a negative margin on the empty flex item itself closed nothing, so the paragraph after it takes it.
+  assert.ok(SRC.includes(".pform>#mpc-status:empty+p{margin-top:-10px;}"), "the empty live region stays rendered and leaves no gap");
+  assert.ok(!SRC.includes(".pform>#mpc-status:empty{margin-top:-10px;}"), "the rule that had no effect is gone");
   assert.ok(!SRC.includes("#mpc-status:empty{display:none"), "a live region is never display:none");
   assert.ok(SRC.includes("#result p.fine:has(>#mpc-copy[hidden]):has(>#mpc-save[hidden]){display:none;}"));
   assert.ok(SRC.includes(".pform #mpc-submit{order:1;}.pform>details,.pform>#mpc-status,.pform>p:last-child{order:2;}"), "on a phone the hint and error sit above the button");
@@ -107,9 +109,9 @@ test("Tek-1020 F14.1: main p.date in a brief is not monospace", () => {
   assert.ok(SRC.includes("main p.date{font-size:.85rem;color:#9AA3A0;margin:1.6rem 0 0;}"));
 });
 
-// F7, F14.2, F14.3a, F10.1, F8.2: page text. F10.2b and the VAT anchor were dropped: their targets are not twin
+// F7, F14.3a, F10.1, F8.2: page text. F10.2b and the VAT anchor were dropped: their targets are not twin
 // headings, which fixes-2026-12-12-wa.test.ts K7 requires of every fragment link.
-test("Tek-1020 text: operator, retention and transfer links, author, research dates, deep links, related links", async () => {
+test("Tek-1020 text: operator, retention and transfer links, author, deep links, related links", async () => {
   const contact = await (await get("/contact")).text();
   assert.match(contact, /Operator:?<\/(?:span|strong|b)>[\s\S]{0,80}Erik Rekola/, "Business details names the operator");
   assert.ok(contact.includes('href="/legal#email"') && contact.includes('href="/legal#international-transfers"'));
@@ -122,4 +124,77 @@ test("Tek-1020 text: operator, retention and transfer links, author, research da
   const tools = await (await get("/tools")).text();
   const related = tools.slice(tools.indexOf(">Related</h2>"));
   assert.ok(related.includes('href="/guides/llms-txt"') && !related.includes('href="/badge"'), "Related no longer repeats the cards");
+});
+
+// Tek-1021: fixes from the Antigravity re-read of 3.308.0 the same day (U1 to U6).
+test("Tek-1021 U1: the example button cancels the release timer, so the timer cannot clear its message", async () => {
+  type Stub = { hidden: boolean; textContent: string; value: string; checked?: boolean; attrs: Record<string, string>; on: Record<string, (e?: unknown) => void>; getAttribute(n: string): string | null; [k: string]: unknown };
+  const el = (attrs: Record<string, string> = {}, extra: object = {}): Stub => ({
+    hidden: false, textContent: "", value: "", attrs: { ...attrs }, on: {},
+    addEventListener(this: Stub, t: string, fn: (e?: unknown) => void) { this.on[t] = fn; },
+    removeAttribute(this: Stub, n: string) { delete this.attrs[n]; },
+    setAttribute(this: Stub, n: string, v: string) { this.attrs[n] = v; },
+    getAttribute(this: Stub, n: string) { return this.attrs[n] ?? null; },
+    ...extra
+  });
+  const els: Record<string, Stub> = {
+    "mpc-form": el(), "mpc-status": el(), "mpc-submit": el({}, { textContent: "Check parity" }),
+    "mpc-url": el({ "aria-describedby": "mpc-url-hint" }, { value: "https://turva.dev/tools" }), "mpc-url-err": el(),
+    "mpc-example": el({ "data-url": "https://turva.dev/tools" }, { hidden: true })
+  };
+  const win = { on: {} as Record<string, () => void>, addEventListener(t: string, fn: () => void) { this.on[t] = fn; } };
+  const timers: Array<{ fn: () => void; ms: number } | null> = [];
+  const setT = (fn: () => void, ms: number) => { timers.push({ fn, ms }); return timers.length; };
+  const clearT = (id: number) => { if (id > 0) timers[id - 1] = null; };
+  const js = await (await get("/markdown-parity-check.js")).text();
+  new Function("document", "window", "navigator", "setTimeout", "clearTimeout", js)({ getElementById: (id: string) => els[id] || null }, win, {}, setT, clearT);
+  els["mpc-form"]!.on.submit!({ preventDefault() {} });
+  assert.equal(timers.filter((t) => t && t.ms === 30000).length, 1, "the submit starts the release timer");
+  els["mpc-example"]!.on.click!();
+  const message = els["mpc-status"]!.textContent;
+  assert.ok(message.includes("Press Check parity to run it."), "the example writes its message");
+  assert.equal(timers.filter((t) => t && t.ms === 30000).length, 0, "the example cancelled the release timer");
+  for (const t of timers) if (t) t.fn();
+  assert.equal(els["mpc-status"]!.textContent, message, "no timer clears the message afterwards");
+});
+
+test("Tek-1021 U2: an error answered before either page was fetched shows no limits and no JSON report", async () => {
+  const refused = await worker.fetch(new Request("https://turva.dev/markdown-parity-check", {
+    method: "POST",
+    headers: { accept: "text/html", "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": "203.0.113.9" },
+    body: new URLSearchParams({ url: "https://turva.dev/tools" }).toString()
+  }), { PARITY_LIMITER: { async limit() { return { success: false }; } } });
+  assert.equal(refused.status, 429);
+  const html = await refused.text();
+  assert.ok(!html.includes("<h3>Limits of this result</h3>"), "no limits for a check that never ran");
+  assert.ok(!html.includes("<h3>JSON report</h3>"), "no JSON report for a check that never ran");
+});
+
+test("Tek-1021 U3: the list, note and definition rules nothing renders are gone; the FAQ panel keeps its last-paragraph rule", async () => {
+  for (const dead of [".scard ul{", ".scard li{", ".scard .note{", ".scard p{", "\n.card ul{", "\n.card li{", "\n.dl{", ".dl .term{", "\n.faq{}"]) {
+    assert.ok(!SRC.includes(dead), "dead rule still in the source: " + JSON.stringify(dead));
+  }
+  const guide = await (await get("/guides/llms-txt")).text();
+  assert.ok(guide.includes(".scard p:last-child{margin-bottom:0;}"), "the last FAQ answer keeps its zero bottom margin");
+});
+
+test("Tek-1021 U5: a section with its own id gives its heading the twin's slug", async () => {
+  const services = await (await get("/services")).text();
+  assert.ok(services.includes('<h2 id="frequently-asked">Frequently asked</h2>'), "the FAQ section heading");
+  assert.ok(services.includes(' id="work-you-can-inspect">'), "an open section heading");
+  const audit = await (await get("/agent-readiness-audit")).text();
+  assert.ok(audit.includes(' id="if-you-want-help-with-the-fixes">'), "a call-to-action section heading");
+});
+
+test("Tek-1021 U6: validator 503 retry time, scanner link, legal section links, brief date contrast", async () => {
+  const down = await get("/llms-txt-validator?url=example.com");
+  assert.equal(down.status, 503, "no limiter configured answers 503");
+  assert.equal(down.headers.get("retry-after"), "60", "a 503 says when to retry");
+  const badge = await (await get("/badge")).text();
+  assert.ok(badge.includes('<a href="https://isitagentready.com/">isitagentready.com</a>'), "the badge page links the scanner");
+  const company = await (await get("/company")).text();
+  assert.ok(company.includes('href="/legal#providers"'), "the company page links the providers section");
+  const validator = await (await get("/llms-txt-validator")).text();
+  assert.ok(validator.includes('href="/legal#server-logs"'), "the validator page links the server logs section");
+  assert.ok(SRC.includes("@media (prefers-contrast:more){main p.date{color:#A6AFAC;}}"), "the brief date line follows the high-contrast setting");
 });

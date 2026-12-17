@@ -49,7 +49,8 @@ test("K2: every font-family that names ui-monospace carries the same full stack,
   const stack = 'ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace';
   const all = [...SRC.matchAll(/font-family:[^;}]*ui-monospace[^;}]*/g)].map((m) => m[0]);
   // Tek-1020 (2026-12-17) took the stack off the brief's main p.date, so one fewer than the 40 of 2026-12-14.
-  assert.ok(all.length >= 39, "the stylesheets declare many monospace stacks (saw " + all.length + ")");
+  // Tek-1021 (2026-12-17) removed the unused .card li::before and .scard li::before rules, two stacks fewer.
+  assert.ok(all.length >= 37, "the stylesheets declare many monospace stacks (saw " + all.length + ")");
   for (const f of all) assert.ok(f.endsWith(stack), "a monospace stack without Cascadia Mono and Consolas: " + f);
   const css = briefCss(await briefHtml("en"));
   const inBrief = [...css.matchAll(/font-family:[^;}]*ui-monospace[^;}]*/g)];
