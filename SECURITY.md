@@ -36,7 +36,7 @@ advisory irrelevant.
 build and test toolchain. They are still
 cleared as they appear, because this repository is a reference implementation
 people fork. `npm audit` finds no advisories in the runtime tree and none in
-the full tree, which adds those development packages. Checked 2026-12-15: both
+the full tree, which adds those development packages. Checked 2026-12-17: both
 reported 0 vulnerabilities. The full tree had held one advisory, GHSA-37g9-w4hg-h9qr
 in `ws` 8.21.0, which `miniflare` pulls in
 through wrangler. The advisory covers 8.0.0 to 8.22.2 and was in the development tree only. Since wrangler

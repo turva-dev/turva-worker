@@ -403,3 +403,70 @@ test("Tek-1024 Q3: printing opens the shut folds and closes the same folds again
   on.afterprint!();
   assert.deepEqual(folds.map((f) => f.open), [false, true, false], "a second afterprint changes nothing");
 });
+
+// ---- Tek-1025: fifth re-read, R1 to R5 (R5 is SECURITY.md and facts.json, read by verify.mts and turva-mcp's claims test) ----
+test("Tek-1025 R1: at normal text size the score card keeps its date whole and its scores on the label's line", async () => {
+  const css = cssOf(await html("/"));
+  const rule = (sel: string) => rulesOf(css).find((r) => r.sel === sel)?.body || "";
+  // The date span moves to the next line as one piece instead of breaking at its hyphens; max-width lets it wrap inside
+  // itself only when it is wider than the card, so the 200 % text fix of Tek-1024 Q1 still holds.
+  assert.equal(rule(".rc-src span"), "display:inline-block;max-width:100%;", "the date is one inline block");
+  assert.match(rule(".rc-src"), /overflow-wrap:anywhere;/, "the host name may still break");
+  // The label takes the free space and the value wraps under it only below about 8em of label; a wrapped value sits 2 px
+  // under its label, closer than the 8 px to the row's rule.
+  assert.match(rule(".rc-row"), /flex-wrap:wrap;/, "the Tek-1024 wrap stays");
+  assert.match(rule(".rc-row"), /gap:2px 12px;/, "row gap 2 px, column gap 12 px");
+  assert.match(rule(".rc-row .rc-k"), /^flex:1 1 8em;/, "the label grows and keeps an 8em basis");
+});
+
+test("Tek-1025 R2: a focus outline is not printed", async () => {
+  for (const p of ["/", "/contact", "/services"]) {
+    const print = rulesOf(printBlock(cssOf(await html(p))));
+    assert.ok(print.some((r) => r.sel === "*" && r.body.includes("outline:none!important;")), p + ": no outline on paper");
+  }
+  // The screen focus ring is untouched outside print.
+  const css = cssOf(await html("/"));
+  assert.ok(rulesOf(css.replace(printBlock(css), "")).some((r) => r.sel.split(",").includes("a:focus-visible") && /outline:/.test(r.body)), "the screen focus ring stays");
+});
+
+test("Tek-1025 R3: the key-value lists and the home grids follow the text size", async () => {
+  for (const p of ["/contact", "/company"]) {
+    const css = cssOf(await html(p));
+    assert.ok(css.includes("@media (max-width:26.25em){.kvs,.sec .kvs{grid-template-columns:minmax(0,1fr);"), p + ": the list stacks at 26.25em");
+    assert.ok(css.includes("@media (pointer:coarse) and (max-width:26.25em){.kv a.v{margin-bottom:0;}}"), p + ": the touch rule uses the same breakpoint");
+    assert.ok(!css.includes("max-width:420px"), p + ": no 420px breakpoint is left");
+  }
+  const home = cssOf(await html("/"));
+  assert.ok(home.includes(".steps{counter-reset:step;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));"), "the step grid's column minimum is 11rem");
+  assert.ok(home.includes(".svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));"), "the service grid's column minimum is 16rem");
+});
+
+test("Tek-1025 R4: only a field error result is marked, and editing the field hides it", async () => {
+  const field = await (await post({ url: "http://turva.dev/tools" }, "text/html", { PARITY_LIMITER: limiter() })).text();
+  assert.ok(field.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h" data-field-error><h2 id="result-h">Result: Error</h2>'), "a field error result carries the mark");
+  const done = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("pass") }))))).text();
+  assert.ok(done.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: Pass</h2>'), "a finished comparison carries no mark");
+  const other = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("error-after-html") }))))).text();
+  assert.ok(other.includes('aria-labelledby="result-h"><h2 id="result-h">Result: Error</h2>'), "an error that is not a field's carries no mark");
+  // The page script against stub elements: an input event hides a marked result and leaves an unmarked one shown.
+  const js = await (await get("/markdown-parity-check.js")).text();
+  for (const marked of [true, false]) {
+    const el = (attrs: Record<string, string> = {}): any => ({
+      hidden: false, textContent: "", value: "", attrs: { ...attrs }, on: {} as Record<string, () => void>,
+      addEventListener(t: string, fn: () => void) { this.on[t] = fn; },
+      removeAttribute(n: string) { delete this.attrs[n]; },
+      setAttribute(n: string, v: string) { this.attrs[n] = v; },
+      getAttribute(n: string) { return this.attrs[n] ?? null; }
+    });
+    const els: Record<string, any> = {
+      "mpc-form": el(), "mpc-status": el(), "mpc-submit": el(),
+      "mpc-url": el({ "aria-invalid": "true", "aria-describedby": "mpc-url-hint mpc-url-err" }), "mpc-url-err": el(),
+      result: el(marked ? { "data-field-error": "" } : {})
+    };
+    const win = { on: {} as Record<string, () => void>, addEventListener(t: string, fn: () => void) { this.on[t] = fn; } };
+    new Function("document", "window", "navigator", "setTimeout", "clearTimeout", js)({ getElementById: (id: string) => els[id] || null }, win, {}, () => 0, () => {});
+    els["mpc-url"].on.input();
+    assert.equal(els["mpc-url"].getAttribute("aria-invalid"), null, "the field error goes");
+    assert.equal(els.result.hidden, marked, marked ? "the marked result goes with it" : "a finished result stays shown");
+  }
+});

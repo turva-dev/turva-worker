@@ -141,11 +141,13 @@ test("K8: .kvs, .posts and .bempty are written in the .sec-qualified form that b
     assert.ok(workerSrc.includes("\n" + sel + ",.sec " + sel + "{"), sel + " is declared as `" + sel + ",.sec " + sel + "`");
     assert.ok(!workerSrc.includes("\n" + sel + "{"), sel + " has no bare rule left that .sec would outrank");
   }
-  // The 420px single-column rule must carry the same specificity as the base grid rule, or the base
-  // `.sec .kvs` wins and the key-value list keeps two columns on a phone.
-  const m = /@media \(max-width:420px\)\{([^@]*?)\}\.kv \.v\{/.exec(workerSrc);
-  assert.ok(m, "the 420px .kvs media rule exists");
-  assert.ok(m[1].startsWith(".kvs,.sec .kvs{grid-template-columns:minmax(0,1fr)"), "the 420px rule is `.kvs,.sec .kvs{...}`: " + m[1]);
+  // The single-column rule must carry the same specificity as the base grid rule, or the base
+  // `.sec .kvs` wins and the key-value list keeps two columns on a phone. Tek-1025 R3: the breakpoint is 26.25em,
+  // 420 px at the default text size, so at 200 % text the list stacks up to 840 px instead of squeezing its values.
+  const m = /@media \(max-width:26\.25em\)\{([^@]*?)\}\.kv \.v\{/.exec(workerSrc);
+  assert.ok(m, "the 26.25em .kvs media rule exists");
+  assert.ok(m[1].startsWith(".kvs,.sec .kvs{grid-template-columns:minmax(0,1fr)"), "the 26.25em rule is `.kvs,.sec .kvs{...}`: " + m[1]);
+  assert.ok(!workerSrc.includes("max-width:420px)"), "no 420px breakpoint is left");
   // No other rule may adjust these three selectors in a media query.
   for (const sel of [".kvs", ".posts", ".bempty"]) {
     const inMedia = workerSrc.match(new RegExp("@media[^{\\n]*\\{[^\\n]*" + sel.replace(".", "\\.") + "[{, ]", "g")) || [];
@@ -180,13 +182,15 @@ test("K5: both Menu summary content declarations carry the empty alternative tex
 // N1 (195 px follow-up to the mobile read 2026-10-30): at 195 px (a 390 px phone at 200% browser zoom) the page column is
 // 147 px wide. A grid track minimum above that pushed the home page 84 px sideways (.steps 175 px, .svcgrid 255 px), and
 // the 216 px badge preview image did the same on /badge. Every auto-fit track minimum is capped at the column
-// width with min(<px>,100%), and a lone image inside a paragraph may not be wider than its column.
+// width with min(<length>,100%), and a lone image inside a paragraph may not be wider than its column. Tek-1025 R3: the two
+// minimums are 11rem and 16rem since 3.308.5 (176 px and 256 px at the default text size), so they follow the text size.
 test("N1: no auto-fit grid track minimum exceeds the column and a lone page image is capped at 100%", async () => {
   const home = await (await get("/", { Accept: "text/html" })).text();
-  for (const px of [175, 255]) {
-    assert.ok(home.includes("repeat(auto-fit,minmax(min(" + px + "px,100%),1fr))"), "the home grid with a " + px + " px minimum is capped");
-    assert.ok(!home.includes("minmax(" + px + "px,1fr)"), "no uncapped " + px + " px track minimum on the home page");
+  for (const len of ["11rem", "16rem"]) {
+    assert.ok(home.includes("repeat(auto-fit,minmax(min(" + len + ",100%),1fr))"), "the home grid with a " + len + " minimum is capped");
+    assert.ok(!home.includes("minmax(" + len + ",1fr)"), "no uncapped " + len + " track minimum on the home page");
   }
+  assert.ok(!/minmax\((?:min\()?(?:175|255)px/.test(home), "the old pixel minimums are gone");
   assert.deepEqual(workerSrc.match(/auto-fit,minmax\(\d+px/g) || [], [], "no auto-fit track minimum anywhere in the source is a bare pixel length");
   const badge = await (await get("/badge", { Accept: "text/html" })).text();
   assert.equal(count(badge, "main p>img{max-width:100%;height:auto;}"), 1, "the shared page CSS caps a lone image once");
