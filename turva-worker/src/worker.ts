@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.308.9 - ninth re-read follow-up: the parity form's error and options box shrink to the page width on a narrow screen and at 200 % text size, the blog's clear button keeps its text off its border when it wraps, and the form's text fields no longer echo control or invisible characters.
 // turva.dev worker v3.308.8 - eighth re-read follow-up: the parity check redacts a refused comparison's report once and prints that one redacted message both next to the field and in the result, drops invisible and control characters from the message, and accepts a remote check's answer only with a status of 200 or 400 to 599.
 // turva.dev worker v3.308.7 - seventh re-read follow-up: a link inside a table cell keeps its words whole on screen, the guides' contents list and the check rows of both tools follow the text size, and the parity check reads a refused comparison's message one way for the form and the result, so an empty or blank message neither prints nor marks a field.
 // turva.dev worker v3.308.6 - sixth re-read follow-up: the home score card labels keep whole words, stacked tables use a 40em breakpoint, and the parity result's mark names the field whose error it repeats and is set only for an error the form writes next to that field.
@@ -9682,7 +9683,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.308.8",
+    "version": "3.308.9",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10004,7 +10005,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.308.8",
+  "version": "3.308.9",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -14363,7 +14364,7 @@ search.bfilter:not([hidden]){display:block;}
 @media (forced-colors:active){.bkind[aria-pressed="true"]{border:3px solid Highlight;text-decoration:underline;}}
 .sec .bcount{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;color:#9AA3A0;margin:0 0 .9rem;}
 .bempty,.sec .bempty{color:#F2F4F3;font-size:1.0625rem;margin:0 0 .9rem;}
-.bclear{min-height:44px;padding:0 16px;margin:0 0 1rem;border:1px solid rgba(255,255,255,0.38);border-radius:7px;background:transparent;color:#F2F4F3;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
+.bclear{min-height:44px;padding:10px 16px;margin:0 0 1rem;border:1px solid rgba(255,255,255,0.38);border-radius:7px;background:transparent;color:#F2F4F3;font:600 .875rem/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
 .bclear:hover,.bclear:active{border-color:#5DF18F;color:#5DF18F;}
 .feed{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.78rem;letter-spacing:.04em;margin:-.6rem 0 1.4rem;}
 .feed a{color:#9AA3A0;}
@@ -14390,7 +14391,7 @@ search.bfilter:not([hidden]){display:block;}
 .chk .l{color:#F2F4F3;font-weight:600;}
 .chk .d{grid-column:2;color:#C9D1CE;font-size:.95rem;line-height:1.5;}@media (max-width:35em){.chk{grid-template-columns:minmax(0,1fr);}.chk .d{grid-column:1;}}
 .chk.pass .s{color:#5DF18F;}.chk.warn .s{color:#E8C15A;}.chk.fail .s{color:#F17F5D;}.chk.info .s{color:#7FB2D9;}
-.pform>p,.pform>details,.pform>.verr{flex-basis:100%;margin:0;}
+.pform>p,.pform>details,.pform>.verr{flex-basis:100%;min-width:0;margin:0;}
 .pform>#mpc-status:empty+p{margin-top:-10px;}
 .popts{border:1px solid #5A6B68;border-radius:7px;padding:0 14px;margin:.3rem 0 .2rem;}
 .popts>summary{min-height:44px;display:flex;align-items:center;gap:.5rem;list-style:none;cursor:pointer;font-weight:600;color:#F2F4F3;}
@@ -19715,7 +19716,9 @@ function parityFormHtml(state: ParityState | null) {
   // The addresses come back masked, like everything else a check answers with: a secret in a query
   // string is not repeated in the response, even to the person who sent it. The typed address is read with the package's
   // rule for a value that was typed in (maskEnteredValue, kind "address", Tek-1016 K20), the same rule as the command line.
-  const shown = (s: string | undefined) => (s ? stripBidi(mpcMaskEnteredValue(s, "address")) : "");
+  // Tek-1034 X3: the echoed text drops control, format and invisible characters with the same class the validator's echo uses
+  // (cleanSiteText), so a typed BEL, ESC, right-to-left mark or tag character does not come back inside the field.
+  const shown = (s: string | undefined) => (s ? cleanSiteText(mpcMaskEnteredValue(s, "address")) : "");
   return `<form class="vform pform" id="mpc-form" method="post" action="/markdown-parity-check#result" novalidate>
     <label for="mpc-url">Page URL</label>
     <input type="url" id="mpc-url" name="url" inputmode="url" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" required placeholder="https://turva.dev/tools" value="${escapeHtml(shown(v.url))}"${desc("url")}>
@@ -19729,7 +19732,7 @@ function parityFormHtml(state: ParityState | null) {
       <p class="fine" id="mpc-markdownUrl-hint">For a Markdown version at its own address on the same site.</p>
       ${errFor("markdownUrl")}
       <label for="mpc-selector">CSS selector for the HTML content, optional</label>
-      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(stripBidi(v.selector || ""))}"${desc("selector")}>
+      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(cleanSiteText(v.selector || ""))}"${desc("selector")}>
       <p class="fine" id="mpc-selector-hint">Without one: main, article or role="main", then body.</p>
       ${errFor("selector")}
       <p class="pcheck"><input type="checkbox" id="mpc-strict" name="strict" value="on"${v.strict ? " checked" : ""}><label for="mpc-strict">Strict: count warnings as failures</label></p>

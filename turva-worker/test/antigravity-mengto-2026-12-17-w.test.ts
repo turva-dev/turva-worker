@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import worker from "../src/worker.ts";
+import { redactReport } from "markdown-parity-check";
 
 // Tek-1022: fixes from the second Antigravity re-read of 2026-12-17 (findings W1 to W5, site 3.308.1 to 3.308.2). Offline,
 // against the module itself. Where a fix changes a stylesheet, the test reads the CSS the page serves and the markup it
@@ -632,12 +633,13 @@ test("Tek-1029 V1: a message made only of invisible and control characters is no
 });
 
 test("Tek-1029 V2: a remote status other than 200 or 400 to 599 is a 503 that can be retried, never a 500 or a 200", async () => {
-  for (const status of [-1, 0, 100, 199, 204, 304, 301, 600, 200.5]) {
+  for (const status of [-1, 0, 100, 199, 204, 205, 301, 302, 304, 307, 600, 200.5, "200", null] as unknown[]) {
     for (const accept of ["text/html", "application/json"]) {
       const res = await post(EXAMPLE, accept, remoteEnv(async () => new Response(JSON.stringify({ status, report: remoteReport("pass") }))));
       assert.equal(res.status, 503, `status ${status}, ${accept}`);
       assert.ok(res.headers.get("retry-after"), `status ${status}, ${accept}: retry-after is set`);
-      assert.ok(!(await res.text()).includes("DummySecret"), "no stray text");
+      // Tek-1034 X4: the answer names the refusal itself, not only the absence of a string the stub never sends.
+      assert.ok((await res.text()).includes("The comparison service sent an answer this page cannot read."), `status ${status}, ${accept}: the refusal text`);
     }
   }
   const control = await post(EXAMPLE, "application/json", remoteEnv(async () => new Response(JSON.stringify({ status: 422, report: remoteReport("fail-delivery") }))));
@@ -650,5 +652,52 @@ test("Tek-1029 V2: a remote status other than 200 or 400 to 599 is a 503 that ca
   for (const status of [399, 600]) {
     const outside = await post(EXAMPLE, "application/json", remoteEnv(async () => new Response(JSON.stringify({ status, report: remoteReport("fail-delivery") }))));
     assert.equal(outside.status, 503, "a " + status + " answer is refused as 503");
+  }
+});
+
+// ---- Tek-1034: ninth re-read, X1 (form rows shrink), X2 (clear button padding), X3 (form echo), X4 (one redaction, proven) ----
+test("Tek-1034 X1: the parity form's paragraphs, options box and errors may shrink below their content width", async () => {
+  const page = await (await post({ url: "https://turva.dev/tools" }, "text/html", { PARITY_LIMITER: limiter() })).text();
+  const rule = rulesOf(cssOf(page)).find((r) => r.sel === ".pform>p,.pform>details,.pform>.verr");
+  assert.ok(rule, "the rule for the form's direct children");
+  assert.match(rule!.body, /(^|;)min-width:0;/, "min-width:0 lets a flex item wrap a long error inside the page");
+});
+
+test("Tek-1034 X2: the blog's clear button has vertical padding and an open line height, so a wrapped label clears its border", async () => {
+  const rules = rulesOf(cssOf(await html("/blog"))).filter((r) => r.sel === ".bclear");
+  const screen = rules.find((r) => /padding:/.test(r.body));
+  assert.ok(screen, "the screen rule of .bclear");
+  assert.match(screen!.body, /padding:10px 16px;/, "vertical padding");
+  assert.match(screen!.body, /\.875rem\/1\.25 /, "line height 1.25");
+  assert.match(screen!.body, /min-height:44px;/, "the touch target height stays");
+});
+
+test("Tek-1034 X3: the form's text fields do not echo control, format or invisible characters", async () => {
+  const bad = String.fromCharCode(0x07, 0x1b, 0x7f, 0x9b, 0x200f, 0x200e, 0x61c) + String.fromCodePoint(0xe0001);
+  const cases: Record<string, string>[] = [
+    { url: "not-a-url" + bad },
+    { url: "https://turva.dev/tools", markdown_url: "not-a-url" + bad },
+    { url: "https://turva.dev/tools", selector: "main" + bad },
+  ];
+  for (const fields of cases) {
+    const page = await (await post(fields, "text/html", { PARITY_LIMITER: limiter() })).text();
+    const values = [...page.matchAll(/<input[^>]*\sid="mpc-(?:url|markdownUrl|selector)"[^>]*\svalue="([^"]*)"/g)].map((m) => m[1]!);
+    assert.equal(values.length, 3, "three text fields: " + JSON.stringify(fields));
+    for (const v of values) assert.ok(!/[\p{Cc}\p{Cf}]/u.test(v), "no control or format character in " + JSON.stringify(v));
+    assert.ok(values.some((v) => v === "not-a-url" || v === "main"), "the typed text itself comes back: " + JSON.stringify(values));
+  }
+});
+
+test("Tek-1034 X4: a message that a second redaction would change is printed redacted exactly once, for each text field", async () => {
+  const msg = "http://e/(s:" + "\\".repeat(2) + "name@?a=b";
+  for (const field of ["url", "markdownUrl", "selector"]) {
+    const r: any = remoteReport("error-after-html");
+    r.summary = { ...r.summary, error: msg };
+    const once = (redactReport(structuredClone(r)) as any).summary.error as string;
+    const twice = (redactReport(redactReport(structuredClone(r))) as any).summary.error as string;
+    assert.notEqual(once, twice, "the case tells one redaction from two");
+    const page = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 422, report: r, field }))))).text();
+    assert.equal(inlineErr(page, `mpc-${field}-err`), once.trim(), field + ": the inline error is redacted once");
+    assert.equal(resultVerr(page), once.trim(), field + ": the result is redacted once");
   }
 });
