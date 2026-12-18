@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.308.10 - tenth re-read follow-up: the home page's contact button and address sit in a wrapping row with space below it and no stray indent, the parity form echoes a tab or line break in a selector as a space so a resubmit still matches, a printed filtered blog list says which filter made it, and wrangler 4.176.0.
 // turva.dev worker v3.308.9 - ninth re-read follow-up: the parity form's error and options box shrink to the page width on a narrow screen and at 200 % text size, the blog's clear button keeps its text off its border when it wraps, and the form's text fields no longer echo control or invisible characters.
 // turva.dev worker v3.308.8 - eighth re-read follow-up: the parity check redacts a refused comparison's report once and prints that one redacted message both next to the field and in the result, drops invisible and control characters from the message, and accepts a remote check's answer only with a status of 200 or 400 to 599.
 // turva.dev worker v3.308.7 - seventh re-read follow-up: a link inside a table cell keeps its words whole on screen, the guides' contents list and the check rows of both tools follow the text size, and the parity check reads a refused comparison's message one way for the form and the result, so an empty or blank message neither prints nor marks a field.
@@ -9683,7 +9684,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.308.9",
+    "version": "3.308.10",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10005,7 +10006,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.308.9",
+  "version": "3.308.10",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -13518,7 +13519,7 @@ h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
 .skip{position:absolute;left:-999px;top:-999px;overflow:hidden;}
 .skip:focus{position:fixed;left:14px;top:12px;z-index:20;background:#5DF18F;color:#06100F;font-weight:700;padding:.55rem .95rem;border-radius:8px;text-decoration:none;}
-@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;outline:none!important;}*::before,*::after{color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}#result p.fine:has(>.copy-btn),#result h3:has(+p.fine+#mpc-json-status+details.popts:not([open])){display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}details.popts[open]{border:0!important;padding:0!important;}.btn,.cta-btn,.pill{border:1px solid #999!important;}.btn,.btn-ghost,.cta-btn{text-decoration:none!important;}.rc-more,.mail-link{border-bottom:0!important;}h1,h2,h3,.faq .q{break-after:avoid;}.offer,.ocard,.card,.post,.step,.svc,.chk,tr{break-inside:avoid;}}
+@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;outline:none!important;}*::before,*::after{color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}#result p.fine:has(>.copy-btn),#result h3:has(+p.fine+#mpc-json-status+details.popts:not([open])){display:none!important;}.sec .bprint:not([hidden]){display:block;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}details.popts[open]{border:0!important;padding:0!important;}.btn,.cta-btn,.pill{border:1px solid #999!important;}.btn,.btn-ghost,.cta-btn{text-decoration:none!important;}.rc-more,.mail-link{border-bottom:0!important;}h1,h2,h3,.faq .q{break-after:avoid;}.offer,.ocard,.card,.post,.step,.svc,.chk,tr{break-inside:avoid;}}
 @media (prefers-contrast:more){
 .next,.rcard,.offer,table.stack tr,.card,.posts .post,.popts{border-color:#647572;}
 .rc-cmp,.offer-covers+.offer-when,.ocard .cov+.when{border-top-color:#647572;}
@@ -14017,7 +14018,7 @@ main{max-width:none;margin:0;padding:0;}
 .offer-covers{font-size:.95rem;line-height:1.55;color:#C9D1CE;}
 .offer-when{font-size:.95rem;line-height:1.55;color:#C9D1CE;}.offer-covers+.offer-when{border-top:1px solid #2D3D3D;padding-top:10px;}
 .muted{font-size:.9rem;color:#9AA3A0;}
-.mail-link{display:inline-block;margin-left:14px;color:#F2F4F3;font-weight:600;border-bottom:1px solid rgba(255,255,255,0.38);padding:.15rem 0;}
+.mail-link{display:inline-block;color:#F2F4F3;font-weight:600;border-bottom:1px solid rgba(255,255,255,0.38);padding:.15rem 0;}
 .mail-link:hover,.mail-link:active{color:#5DF18F;border-color:#5DF18F;text-decoration:none;}
 @media (pointer:coarse){.mail-link{display:inline-flex;align-items:center;min-height:44px;border-bottom:0;padding:0;text-decoration:underline;text-decoration-color:rgba(255,255,255,0.38);text-underline-offset:.25em;}.mail-link:hover,.mail-link:active{text-decoration:underline;text-decoration-color:#5DF18F;}}
 .pill{display:inline-block;line-height:1.4;background:#5DF18F;color:#06100F;font-weight:700;border-radius:6px;padding:.1rem .5rem;}
@@ -14037,11 +14038,11 @@ ${FAQ_CSS}
 .svc-t{display:block;font-size:1.05rem;font-weight:700;color:#5DF18F;margin:0 0 .45rem;min-width:0;}
 .svc p{font-size:.86rem;margin:0;color:#9AA3A0;line-height:1.55;}
 .contact{border-top:1px solid rgba(93,241,143,0.2);}
-.cta-row{margin:1.25rem 0 0;}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 14px;margin:1.25rem 0 1.3rem;}
 .cta-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;transition:background-color .15s ease;}
 .cta-btn:hover,.cta-btn:active{background:#7df7a6;text-decoration:none;}
 @media (max-width:43.75em){.hero-grid{grid-template-columns:minmax(0,1fr);gap:32px;}.hero{padding-top:44px;}.hero h1{font-size:clamp(2.125rem,calc(1.875rem + 1.4vw),2.375rem);line-height:1.1;}.lede{font-size:clamp(1rem,calc(1rem + 0.15vw),1.125rem);}}
-@media (max-width:430px){.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}.rcard,.offer{padding:20px;}.mail-link{margin-left:0;margin-top:.5rem;}}
+@media (max-width:430px){.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}.rcard,.offer{padding:20px;}}
 ${FOOTER_CSS}
 </style>
 </head>
@@ -14364,6 +14365,7 @@ search.bfilter:not([hidden]){display:block;}
 @media (forced-colors:active){.bkind[aria-pressed="true"]{border:3px solid Highlight;text-decoration:underline;}}
 .sec .bcount{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;color:#9AA3A0;margin:0 0 .9rem;}
 .bempty,.sec .bempty{color:#F2F4F3;font-size:1.0625rem;margin:0 0 .9rem;}
+.bprint{display:none;}
 .bclear{min-height:44px;padding:10px 16px;margin:0 0 1rem;border:1px solid rgba(255,255,255,0.38);border-radius:7px;background:transparent;color:#F2F4F3;font:600 .875rem/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
 .bclear:hover,.bclear:active{border-color:#5DF18F;color:#5DF18F;}
 .feed{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.78rem;letter-spacing:.04em;margin:-.6rem 0 1.4rem;}
@@ -19732,7 +19734,7 @@ function parityFormHtml(state: ParityState | null) {
       <p class="fine" id="mpc-markdownUrl-hint">For a Markdown version at its own address on the same site.</p>
       ${errFor("markdownUrl")}
       <label for="mpc-selector">CSS selector for the HTML content, optional</label>
-      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(cleanSiteText(v.selector || ""))}"${desc("selector")}>
+      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(cleanSiteText((v.selector || "").replace(/[\t\n\r\f]/g, " ")))}"${desc("selector")}>
       <p class="fine" id="mpc-selector-hint">Without one: main, article or role="main", then body.</p>
       ${errFor("selector")}
       <p class="pcheck"><input type="checkbox" id="mpc-strict" name="strict" value="on"${v.strict ? " checked" : ""}><label for="mpc-strict">Strict: count warnings as failures</label></p>
@@ -20097,6 +20099,7 @@ function blogFilterHtml() {
     </search>
     <p class="bcount" id="bcount" role="status" aria-live="polite">${n === 1 ? "1 article." : n + " articles."}</p>
     <p class="bempty" id="bempty" hidden>No articles match your search.</p>
+    <p class="bprint" id="bprint" hidden></p>
     <button type="button" class="bclear" id="bclear" hidden>Clear search and filters</button>`;
 }
 // Served at /blog-filter.js, allowed by script-src 'self'. No library, no CSP change, no
@@ -20108,6 +20111,7 @@ const BLOG_FILTER_JS = `(function () {
   var count = document.getElementById("bcount");
   var empty = document.getElementById("bempty");
   var clear = document.getElementById("bclear");
+  var note = document.getElementById("bprint");
   if (!box || !input || !count || !empty || !clear) return;
   var kinds = Array.prototype.slice.call(box.querySelectorAll(".bkind"));
   var posts = Array.prototype.slice.call(document.querySelectorAll("#all-posts .post"));
@@ -20129,6 +20133,16 @@ const BLOG_FILTER_JS = `(function () {
     count.textContent = n === 1 ? "1 article." : n + " articles.";
     empty.hidden = n !== 0;
     clear.hidden = !(q || kind);
+    // Tek-1035 Y3: print hides the search box and the clear button, so a printed filtered list names its filter here.
+    // The line is shown in print only.
+    if (note) {
+      var parts = [];
+      var typed = input.value.trim();
+      if (typed) parts.push('search "' + typed + '"');
+      if (kind) parts.push("kind " + kind);
+      note.textContent = parts.length ? "Filtered by " + parts.join(" and ") + ": " + n + " of " + posts.length + " articles." : "";
+      note.hidden = !parts.length;
+    }
   }
   function press(active) {
     kinds.forEach(function (b) { b.setAttribute("aria-pressed", b === active ? "true" : "false"); });

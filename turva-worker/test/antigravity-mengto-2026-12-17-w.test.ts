@@ -13,7 +13,10 @@ const limiter = () => ({ async limit() { return { success: true }; } });
 const get = (path: string, accept = "text/html", env: object = {}) => worker.fetch(new Request("https://turva.dev" + path, { headers: { accept } }), env as never, {} as never);
 const html = async (p: string, env: object = {}) => (await get(p, "text/html", env)).text();
 const cssOf = (page: string) => (page.match(/<style>([\s\S]*?)<\/style>/) || ["", ""])[1]!;
-const bodyOf = (page: string) => page.replace(/<style>[\s\S]*?<\/style>/g, "").replace(/<script[\s\S]*?<\/script>/g, "");
+// Removes every match of a pattern until none is left, so a removal cannot join two halves into a new match (Tek-1035, CodeQL
+// alerts 35 and 36). The end tags are matched in any case and with attributes or spaces before ">".
+const removeAll = (s: string, re: RegExp) => { for (let prev = ""; prev !== s;) { prev = s; s = s.replace(re, ""); } return s; };
+const bodyOf = (page: string) => removeAll(removeAll(page, /<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi), /<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi);
 // The rules of a stylesheet that are written as selector{body}, one per line start or after a closing brace.
 function rulesOf(css: string): { sel: string; body: string }[] {
   const out: { sel: string; body: string }[] = [];
@@ -673,7 +676,10 @@ test("Tek-1034 X2: the blog's clear button has vertical padding and an open line
 });
 
 test("Tek-1034 X3: the form's text fields do not echo control, format or invisible characters", async () => {
-  const bad = String.fromCharCode(0x07, 0x1b, 0x7f, 0x9b, 0x200f, 0x200e, 0x61c) + String.fromCodePoint(0xe0001);
+  // Tek-1035 Y4: NUL and the characters cleanSiteText removes beyond Cc and Cf are in the case too.
+  const bad = String.fromCharCode(0x07, 0x00, 0x1b, 0x7f, 0x9b, 0x200f, 0x200e, 0x61c) + String.fromCodePoint(0x2800, 0x34f, 0x2028, 0xfdd0, 0xfffc, 0xe0001);
+  const removed = new RegExp("[\\p{Cc}\\p{Cf}\\p{Default_Ignorable_Code_Point}\\p{Zl}\\p{Zp}\\p{Noncharacter_Code_Point}]", "u");
+  const alsoRemoved = new Set([0xfffc, 0x2800]);
   const cases: Record<string, string>[] = [
     { url: "not-a-url" + bad },
     { url: "https://turva.dev/tools", markdown_url: "not-a-url" + bad },
@@ -683,7 +689,10 @@ test("Tek-1034 X3: the form's text fields do not echo control, format or invisib
     const page = await (await post(fields, "text/html", { PARITY_LIMITER: limiter() })).text();
     const values = [...page.matchAll(/<input[^>]*\sid="mpc-(?:url|markdownUrl|selector)"[^>]*\svalue="([^"]*)"/g)].map((m) => m[1]!);
     assert.equal(values.length, 3, "three text fields: " + JSON.stringify(fields));
-    for (const v of values) assert.ok(!/[\p{Cc}\p{Cf}]/u.test(v), "no control or format character in " + JSON.stringify(v));
+    for (const v of values) {
+      assert.ok(!/[\p{Cc}\p{Cf}]/u.test(v), "no control or format character in " + JSON.stringify(v));
+      assert.ok(!removed.test(v) && ![...v].some((c) => alsoRemoved.has(c.codePointAt(0)!)), "nothing cleanSiteText removes in " + JSON.stringify(v));
+    }
     assert.ok(values.some((v) => v === "not-a-url" || v === "main"), "the typed text itself comes back: " + JSON.stringify(values));
   }
 });
@@ -699,5 +708,73 @@ test("Tek-1034 X4: a message that a second redaction would change is printed red
     const page = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 422, report: r, field }))))).text();
     assert.equal(inlineErr(page, `mpc-${field}-err`), once.trim(), field + ": the inline error is redacted once");
     assert.equal(resultVerr(page), once.trim(), field + ": the result is redacted once");
+  }
+});
+
+// Tek-1035: fixes from the tenth Antigravity re-read of 2026-12-18 (findings Y1 to Y4, site 3.308.9 to 3.308.10).
+const allCssOf = (page: string) => [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]!).join("\n");
+const unHtml = (s: string) => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, e: string) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" } as Record<string, string>)[e]!);
+
+test("Tek-1035 Y1: the home page's contact row wraps as a flex row with space below it and no indent on the address", async () => {
+  const css = allCssOf(await html("/"));
+  const row = rulesOf(css).find((r) => r.sel === ".cta-row");
+  assert.ok(row, "the home page's .cta-row rule");
+  assert.match(row!.body, /display:flex;/, "a flex row");
+  assert.match(row!.body, /flex-wrap:wrap;/, "the address wraps under the button");
+  assert.match(row!.body, /gap:\.5rem 14px;/, "space between the button and the address, across and down");
+  assert.match(row!.body, /margin:1\.25rem 0 1\.3rem;/, "space below the row, before the paragraph that follows");
+  const mail = rulesOf(css).find((r) => r.sel === ".mail-link");
+  assert.ok(mail, "the .mail-link rule");
+  assert.ok(!/margin-left/.test(mail!.body), "the address has no margin of its own that would indent it on a wrapped line");
+  assert.ok(!css.includes(".mail-link{margin-left:0;margin-top:.5rem;}"), "the narrow-screen patch is gone with the margin it undid");
+});
+
+test("Tek-1035 Y2: a tab or line break in the selector comes back as a space, so the echoed selector still matches", async () => {
+  for (const code of [9, 10, 12, 13]) {
+    const page = await (await post({ url: "https://turva.dev/tools", selector: "main" + String.fromCharCode(code) + "section" }, "text/html", { PARITY_LIMITER: limiter() })).text();
+    const v = (page.match(/<input[^>]*\sid="mpc-selector"[^>]*\svalue="([^"]*)"/) || [])[1];
+    assert.equal(v, "main section", "character " + code + " becomes a space");
+  }
+});
+
+test("Tek-1035 Y3: a filtered blog list names its filter in a line that only print shows", async () => {
+  const page = await html("/blog");
+  assert.ok(page.includes('<p class="bprint" id="bprint" hidden></p>'), "the page serves the empty, hidden line");
+  const css = allCssOf(page);
+  assert.ok(rulesOf(css).some((r) => r.sel === ".bprint" && /display:none;/.test(r.body)), "the line is not shown on screen");
+  assert.ok(rulesOf(printBlock(css)).some((r) => r.sel === ".sec .bprint:not([hidden])" && r.body === "display:block;"), "print shows the line when the script filled it");
+  const js = await (await get("/blog-filter.js", "*/*")).text();
+  const mk = (search: string) => ({ hidden: false, getAttribute: (n: string) => (n === "data-search" ? search : "Research") });
+  const posts = [mk("agent readiness"), mk("tla models")];
+  const el = (): any => ({ hidden: true, textContent: "", value: "", addEventListener(this: any, t: string, fn: () => void) { this[t] = fn; }, querySelectorAll: () => [], focus() {} });
+  const els: Record<string, any> = { bfilter: el(), bsearch: el(), bcount: el(), bempty: el(), bclear: el(), bprint: el() };
+  const doc = { getElementById: (id: string) => els[id], querySelectorAll: () => posts };
+  new Function("document", "setTimeout", "clearTimeout", js)(doc, (fn: () => void) => { fn(); return 0; }, () => {});
+  const search = (q: string) => { els.bsearch.value = q; els.bsearch.input(); };
+  search(" Agent ");
+  assert.equal(els.bprint.textContent, 'Filtered by search "Agent": 1 of 2 articles.');
+  assert.equal(els.bprint.hidden, false);
+  assert.equal(els.bcount.textContent, "1 article.", "the count on screen is unchanged");
+  search("zebra");
+  assert.equal(els.bprint.textContent, 'Filtered by search "zebra": 0 of 2 articles.', "an empty result still names its filter");
+  search("");
+  assert.equal(els.bprint.textContent, "");
+  assert.equal(els.bprint.hidden, true, "an unfiltered list prints no filter line");
+});
+
+test("Tek-1035 Y4: the JSON report of a finished remote check is redacted exactly once", async () => {
+  const msg = "http://e/(s:" + "\\".repeat(2) + "name@?a=b";
+  for (const kind of ["pass", "fail-delivery"] as const) {
+    const r: any = remoteReport(kind);
+    r.limitations = [msg];
+    const once = (redactReport(structuredClone(r)) as any).limitations[0] as string;
+    const twice = (redactReport(redactReport(structuredClone(r))) as any).limitations[0] as string;
+    assert.notEqual(once, twice, "the case tells one redaction from two");
+    const status = kind === "pass" ? 200 : 422;
+    const page = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status, report: r }))))).text();
+    const pre = page.match(/<pre id="mpc-json" tabindex="0">([\s\S]*?)<\/pre>/);
+    assert.ok(pre, kind + ": the page embeds the JSON report");
+    const json = JSON.parse(unHtml(pre![1]!));
+    assert.equal(json.limitations[0], once, kind + ": the embedded report is redacted once");
   }
 });
