@@ -1,5 +1,7 @@
 // src/worker.ts
+// turva.dev worker v3.308.8 - eighth re-read follow-up: the parity check redacts a refused comparison's report once and prints that one redacted message both next to the field and in the result, drops invisible and control characters from the message, and accepts a remote check's answer only with a status of 200 or 400 to 599.
 // turva.dev worker v3.308.7 - seventh re-read follow-up: a link inside a table cell keeps its words whole on screen, the guides' contents list and the check rows of both tools follow the text size, and the parity check reads a refused comparison's message one way for the form and the result, so an empty or blank message neither prints nor marks a field.
+// turva.dev worker v3.308.6 - sixth re-read follow-up: the home score card labels keep whole words, stacked tables use a 40em breakpoint, and the parity result's mark names the field whose error it repeats and is set only for an error the form writes next to that field.
 // turva.dev worker v3.308.5 - fifth re-read follow-up: at normal text size the home score card keeps its measured date whole and its scores on the label's line, a focus outline stays off paper, the contact and company key-value lists and the home step and service grids follow the text size, and editing a field the parity check refused hides the result that only repeated that field's error.
 // turva.dev worker v3.308.4 - text zoom and print follow-up: the home score card stacks by an em breakpoint and scales its score to the card, so its lines wrap inside it at 200 % text size; paper drops shadows, frames the buttons and pills, keeps one underline per link, keeps headings with what follows and cards whole; printing closes again the folds it opened.
 // turva.dev worker v3.308.3 - print follow-up: a closed JSON report leaves no heading on paper, the copy and save buttons, their status line and the report's show row stay off paper, list markers, step numbers and table labels print black, fold markers are not printed, and duplicate pre width, focus, margin and selector rules are removed.
@@ -9680,7 +9682,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.308.7",
+    "version": "3.308.8",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10002,7 +10004,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.308.7",
+  "version": "3.308.8",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -19536,6 +19538,8 @@ async function parityFetchSelf(start: URL, accept: string, env: Env, field = "ur
 // Defence in depth for the disabled phase-2 path (audit R4-1): a PARITY report is used only when it has
 // every field parityResultHtml and the JSON renderer read, so a malformed answer takes remote_failed, not a
 // 500. The tool's own error report carries extraction and summary.coverage as null, which is accepted.
+// Tek-1029 V2: the status must be a whole number, 200 or from 400 to 599. Response refuses any other number with a
+// thrown error, which was a 500, and the form read a status of 0 as no status and answered 200.
 function parityReportShape(r: unknown): r is ParityReport {
   const isObj = (x: unknown): x is Record<string, any> => !!x && typeof x === "object" && !Array.isArray(x);
   if (!isObj(r) || !isObj(r.summary) || !isObj(r.sources)) return false;
@@ -19565,7 +19569,7 @@ async function parityRemote(input: ParityInput, env: Env) {
   if (res.status !== 200) throw new ParityError("remote_failed", 503, "The comparison service did not answer. Try again later.");
   let out: { status?: unknown; report?: ParityReport; field?: string } | null;
   try { out = await res.json() as typeof out; } catch { out = null; }
-  if (!out || !parityReportShape(out.report) || typeof out.status !== "number") throw new ParityError("remote_failed", 503, "The comparison service sent an answer this page cannot read.");
+  if (!out || !parityReportShape(out.report) || typeof out.status !== "number" || !Number.isInteger(out.status) || (out.status !== 200 && (out.status < 400 || out.status > 599))) throw new ParityError("remote_failed", 503, "The comparison service sent an answer this page cannot read.");
   return { status: out.status, report: out.report, field: out.field || null };
 }
 
@@ -19739,8 +19743,11 @@ function parityFormHtml(state: ParityState | null) {
   </form>`;
 }
 
-function parityResultHtml(input: ParityReport, status: number | undefined, fieldError: string | null = null) {
-  const r = mpcRedactReport(input);
+// Tek-1029 V1: serveParityHtml passes the report it has already redacted, because the package's redaction is not
+// idempotent and a second pass can cut a masked value short. input stays the raw report for mpcRenderJson, which
+// redacts it itself. A caller without a redacted copy gets one made here.
+function parityResultHtml(input: ParityReport, status: number | undefined, fieldError: string | null = null, redacted?: ParityReport) {
+  const r = redacted || mpcRedactReport(input);
   const s = r.summary;
   const word = { pass: "Pass", fail: "Fail", error: "Error" };
   const sev = { error: "Error", warning: "Warning", info: "Information" };
@@ -19812,8 +19819,11 @@ function parityResultHtml(input: ParityReport, status: number | undefined, field
 // Tek-1028 T4: a refused comparison's message as both the form and the result print it, or "" when the report is not
 // an error or its message is missing, empty, only bidi controls or only white space. One reading for both places, so
 // the form never prints "undefined" or a blank error, and a result with no message to show is not marked as a field's.
+// Tek-1029 V1: both places read the report serveParityHtml redacted once, and the message loses every invisible
+// character (stripInvisible, which also takes the bidi controls), the C0 and C1 controls other than tab, line feed and
+// carriage return, and the braille blank U+2800, so a message made only of them is empty in both places alike.
 function parityErrorText(report: ParityReport | null | undefined): string {
-  return report && report.summary.result === "error" ? stripBidi(report.summary.error || "").trim() : "";
+  return report && report.summary.result === "error" ? stripInvisible(report.summary.error || "").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F\u2800]/g, "").trim() : "";
 }
 
 // Tek-1027 S3: the field whose error the form writes next to it, or null. Only an error result counts, and only the
@@ -19826,13 +19836,17 @@ function parityInlineField(state: ParityState): string | null {
 }
 
 function serveParityHtml(canonicalUrl: string, state: ParityState | null) {
+  // Tek-1029 V1: the report is redacted once, here. The form, its inline error, the result's field mark and the result
+  // all read this one copy, so a value the result masks is not printed raw next to the field.
+  const redacted = state && state.report ? mpcRedactReport(state.report) : null;
+  const shownState = state && redacted ? Object.assign({}, state, { report: redacted }) : state;
   const head = cardPageHead(buildMetaBlock("/markdown-parity-check", canonicalUrl), buildGuideJsonLd("/markdown-parity-check", canonicalUrl) + "\n" + buildParityAppJsonLd(canonicalUrl), canonicalUrl, `<script src="${PARITY_SCRIPT_PATH}" defer></script>`);
   const body = `${head}
 ${cardPageNav("/markdown-parity-check", "", "/tools")}
 <main id="main" tabindex="-1">
   ${mdPageStart("/markdown-parity-check")}
-  ${parityFormHtml(state)}
-  ${state && state.report ? parityResultHtml(state.report, state.status, parityInlineField(state)) : ""}
+  ${parityFormHtml(shownState)}
+  ${state && state.report && redacted && shownState ? parityResultHtml(state.report, state.status, parityInlineField(shownState), redacted) : ""}
   ${replaceExactlyOnce(mdOpenSec("/markdown-parity-check", "How to use it"), 'In a browser: open <a href="/markdown-parity-check">https://turva.dev/markdown-parity-check</a>, enter the page address and press Check parity.', "In a browser: enter the page address in the field above and press Check parity.")}
   ${mdOpenSec("/markdown-parity-check", "What this version checks", "scope")}
   ${mdOpenSec("/markdown-parity-check", "What the check compares", "what-is-compared")}

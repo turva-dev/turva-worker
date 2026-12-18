@@ -586,3 +586,69 @@ test("Tek-1028 T4: a refused comparison without a message neither prints one nor
   assert.ok(page.includes('<p class="verr" id="mpc-url-err">The Markdown request failed.</p>'), "the field's inline error, trimmed");
   assert.ok(page.includes('data-field-error="url"'), "the result is marked as the field's");
 });
+
+// ---- Tek-1029: eighth re-read, V1 (one redaction for the form and the result) and V2 (remote status) ----
+// The text of the first <p ... id="ID"> and of the result's first <p class="verr">, as the page prints them.
+const inlineErr = (page: string, id: string) => (page.match(new RegExp('<p class="verr" id="' + id + '">([^<]*)</p>')) || [])[1];
+const resultVerr = (page: string) => (page.slice(page.indexOf('id="result"')).match(/<p class="verr">([^<]*)<\/p>/) || [])[1];
+const resultOf = (page: string) => page.slice(page.indexOf('id="result"'));
+
+test("Tek-1029 V1: a credential in a refused self path is masked in the inline error as in the result and the JSON", async () => {
+  // Tek-1029: the form used to print the raw report while the result printed the redacted one.
+  const url = "https://turva.dev/nope/https://alice:DummySecret123@example.invalid/p";
+  const res = await post({ url }, "text/html", { PARITY_LIMITER: limiter() });
+  assert.equal(res.status, 403);
+  const page = await res.text();
+  const inline = inlineErr(page, "mpc-url-err");
+  const shown = resultVerr(page);
+  assert.ok(inline && inline.length > 0, "the form writes the inline error");
+  assert.ok(!inline!.includes("DummySecret123"), "the inline error does not hold the password: " + inline);
+  assert.ok(!resultOf(page).includes("DummySecret123"), "the result does not hold the password");
+  assert.equal(inline, shown, "the inline error and the result print the same text");
+  const json = await post({ url }, "application/json", { PARITY_LIMITER: limiter() });
+  assert.equal(json.status, 403);
+  assert.ok(!(await json.text()).includes("DummySecret123"), "the JSON error does not hold the password");
+});
+
+test("Tek-1029 V1: a remote error message with a credential and a query value is redacted once, in both places", async () => {
+  const r: any = remoteReport("error-after-html");
+  r.summary = { ...r.summary, error: "The page could not be read: https://alice:DummySecret99@internal.example/path?example_param=DummyVal42" };
+  const page = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 422, report: r, field: "url" }))))).text();
+  const inline = inlineErr(page, "mpc-url-err");
+  assert.ok(inline && inline.length > 0, "the form writes the inline error");
+  assert.equal(inline, resultVerr(page), "the inline error and the result print the same text");
+  assert.ok(!inline!.includes("DummySecret99") && !inline!.includes("DummyVal42"), "the inline error holds neither value: " + inline);
+  assert.ok(!resultOf(page).includes("DummySecret99") && !resultOf(page).includes("DummyVal42"), "the result holds neither value");
+});
+
+test("Tek-1029 V1: a message made only of invisible and control characters is no message, in the form and the result alike", async () => {
+  const invisible = String.fromCharCode(0x200b, 0x2800, 0x200f, 0x1b);
+  const r: any = remoteReport("error-after-html");
+  r.summary = { ...r.summary, error: invisible };
+  const page = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 422, report: r, field: "url" }))))).text();
+  assert.ok(!page.includes('id="mpc-url-err"'), "no inline error");
+  assert.ok(!page.includes("data-field-error="), "the result is not marked as the field's");
+  assert.ok(page.includes('<p class="verr">The comparison could not be completed.</p>'), "the result says the comparison could not be completed");
+});
+
+test("Tek-1029 V2: a remote status other than 200 or 400 to 599 is a 503 that can be retried, never a 500 or a 200", async () => {
+  for (const status of [-1, 0, 100, 199, 204, 304, 301, 600, 200.5]) {
+    for (const accept of ["text/html", "application/json"]) {
+      const res = await post(EXAMPLE, accept, remoteEnv(async () => new Response(JSON.stringify({ status, report: remoteReport("pass") }))));
+      assert.equal(res.status, 503, `status ${status}, ${accept}`);
+      assert.ok(res.headers.get("retry-after"), `status ${status}, ${accept}: retry-after is set`);
+      assert.ok(!(await res.text()).includes("DummySecret"), "no stray text");
+    }
+  }
+  const control = await post(EXAMPLE, "application/json", remoteEnv(async () => new Response(JSON.stringify({ status: 422, report: remoteReport("fail-delivery") }))));
+  assert.equal(control.status, 422, "a 422 answer still answers 422");
+  // The two ends of the accepted error range pass through as they are, and the values next to them do not.
+  for (const status of [400, 599]) {
+    const edge = await post(EXAMPLE, "application/json", remoteEnv(async () => new Response(JSON.stringify({ status, report: remoteReport("fail-delivery") }))));
+    assert.equal(edge.status, status, "a " + status + " answer still answers " + status);
+  }
+  for (const status of [399, 600]) {
+    const outside = await post(EXAMPLE, "application/json", remoteEnv(async () => new Response(JSON.stringify({ status, report: remoteReport("fail-delivery") }))));
+    assert.equal(outside.status, 503, "a " + status + " answer is refused as 503");
+  }
+});
