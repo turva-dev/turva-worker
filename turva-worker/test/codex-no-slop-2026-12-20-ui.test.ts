@@ -36,10 +36,12 @@ test("B04: the blog search field stops at 100 characters and the address keeps a
 
 test("Tek-1040 B04: a shared address with a search or a kind and no fragment scrolls to the list heading", async () => {
   const js = await (await get("/blog-filter.js")).text();
+  let last: Stub = null;
   const run = (search: string, hash: string) => {
     let scrolled = 0;
     const e = (): Stub => el({}, { hidden: true, querySelectorAll: () => [] });
     const heading = el({}, { scrollIntoView() { scrolled++; } });
+    last = heading;
     const els: Record<string, Stub> = { bfilter: el({}, { hidden: true, querySelectorAll: () => [] }), bsearch: e(), bcount: e(), bempty: e(), bclear: e(), bprint: e(), "browse-all-articles": heading };
     const loc = { search, pathname: "/blog", hash };
     new Function("document", "location", "history", "window", "setTimeout", "clearTimeout", js)(
@@ -47,6 +49,8 @@ test("Tek-1040 B04: a shared address with a search or a kind and no fragment scr
     return scrolled;
   };
   assert.equal(run("?q=cloudflare", ""), 1, "a search opens at the heading");
+  assert.equal(last.attrs.tabindex, "-1", "the heading can take focus, so Tab continues from the list");
+  assert.equal(last.focused, true, "the heading is focused after the scroll");
   assert.equal(run("", ""), 0, "a plain /blog stays at the top");
   assert.equal(run("?q=cloudflare", "#all-posts"), 0, "an address with a fragment keeps the fragment's own target");
 });

@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.309.4 - Codex no-slop round 4: sample report anchors and invented-readings notes, services audit link after the exclusions, blog search focus, parity JSON caption paths; versions.mcp unchanged.
 // turva.dev worker v3.309.3 - Codex no-slop round 3 item C03: the audit page says each of the 20 recorded questions is put to all three assistants named in the written scope; versions.mcp unchanged.
 // turva.dev worker v3.309.2 - Codex no-slop round 3 content fixes: the decision, rate limit and cheaper pages posts no longer present my own reading as audit findings, with dated correction lines, the sample report marks F2 to F9 as fictional examples and its F4 names the edge sitemap check, the services and audit pages say the add-on implements the fix list and the two mail buttons carry their own subjects, the home page's lower button says see all ways to ask, the rebuild post speaks of the home page in the past tense, the guides index and the gate post drop repeated lists, the Finnish health sites post counts the 31 readings, the parity check names where the Markdown comes from and captions its JSON export, and the validator keeps its log sentence before the button and repeats a refused address for print; versions.mcp unchanged.
 // turva.dev worker v3.309.1 - Codex no-slop content fixes: the MCP security test section links to active security testing, the card payments post states the scope condition before the checkout links, the sample report marks F1 as fictional and ends with one back link to the contents, the contact page button and home link name the audit card, the audit page lede and terms carry the review, customer and order sentences, the guides lead absorbs the Start here leftover, the code hosts and relaunch posts carry dated correction lines, the legal page and MCP card mirror name the query string in server logs, and two share cards narrow their claims; MCP server card 1.15.38.
@@ -4410,7 +4411,7 @@ Corrected 2026-12-20. A sentence in the middle of the post called this the exact
 
 A comparison of selected Microsoft security-update datasets examines changes in reported vulnerability counts and severity, with the comparison limits stated.
 
-Corrected 2026-10-14: the severity comparison below does not hold for Microsoft-assigned CVEs alone. The note at the end says why.
+Corrected 2026-10-14: the severity comparison below does not hold for Microsoft-assigned CVEs alone. For those, the median CVSS was 7,8 in both July 2025 and July 2026. The note of the same date among the corrections at the end says why.
 
 On 9 July 2026 the head of Windows published a post about AI-powered vulnerability discovery. One line in it was a warning to customers: "As AI helps defenders discover more issues, customers will see a higher volume of security updates included in each security release."
 
@@ -5724,15 +5725,15 @@ Fix the problems affecting buyers first. The table separates a correction made a
 
 | Order | Finding | Checks moved | Correction at the edge | Correction at the source | Edge hours | Source hours |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | F1 product data on all three surfaces | None, manual | Correct the JSON-LD Product node on every product page from the fields the page renders. When turva.dev does the fixes, this includes the whole-catalog acceptance script the company keeps | Fix the plugin mapping and the API price visibility so the origin publishes the right data itself | 4 | 2,5 |
-| 2 | F9 the old address | None, manual | Add the current address to the Organization node | Remove or update the 2022 price list PDF. The implementer that D1 names asks the directory to correct its listing, and the correction is the directory's own action | 0,5 | 1 |
-| 3 | F2 markdown next to HTML | markdownNegotiation | Edge worker with the acceptance list in F2 | None | 4 | 0 |
-| 4 | F3 llms.txt, Link header, security.txt | linkHeaders | Serve llms.txt and /.well-known/security.txt, and add the describedby and alternate Link relations | Read and approve the llms.txt text, D3. A company decision, not implementation work | 1,5 | 0,5 |
-| 5 | F4 sitemap content | None, manual | Serve a sitemap index over a product sitemap generated from the API and a content sitemap, the CMS sitemap without the two template pages | Four plugin settings: three so the origin sitemap is right on its own, and the Sitemap line in robots.txt | 0,5 | 0,5 |
-| 6 | F5 robots.txt | robotsTxtAiRules, contentSignals | Serve the file | Decide the preference, D2. A company decision, not implementation work | 0,5 | 0 |
-| 7 | F6 api-catalog and real 404s | apiCatalog | Serve the linkset and the 404s | None | 0,5 | 0 |
-| 8 | F7 DNSSEC, the DNS-AID record waits | None in this round. dnsAid waits for an agent registry | None. DNS is not served by the edge | Enable DNSSEC in the DNS zone and at the registrar. The _index._agents record waits until the company publishes an agent registry for it to point at | 0 | 0,5 |
-| 9 | F8 commerce | None in this round, on purpose | None in this round. F8 gives the fix for when D5 changes | Decision D5 | 0 | 0 |
+| 1 | [F1](#f1-product-prices-and-availability-disagree-across-the-page-structured-data-and-api) product data on all three surfaces | None, manual | Correct the JSON-LD Product node on every product page from the fields the page renders. When turva.dev does the fixes, this includes the whole-catalog acceptance script the company keeps | Fix the plugin mapping and the API price visibility so the origin publishes the right data itself | 4 | 2,5 |
+| 2 | [F9](#f9-correct-the-published-address) the old address | None, manual | Add the current address to the Organization node | Remove or update the 2022 price list PDF. The implementer that D1 names asks the directory to correct its listing, and the correction is the directory's own action | 0,5 | 1 |
+| 3 | [F2](#f2-offer-markdown-alongside-html) markdown next to HTML | markdownNegotiation | Edge worker with the acceptance list in [F2](#f2-offer-markdown-alongside-html) | None | 4 | 0 |
+| 4 | [F3](#f3-publish-llms-txt-and-link-to-it-in-response-headers) llms.txt, Link header, security.txt | linkHeaders | Serve llms.txt and /.well-known/security.txt, and add the describedby and alternate Link relations | Read and approve the llms.txt text, D3. A company decision, not implementation work | 1,5 | 0,5 |
+| 5 | [F4](#f4-add-the-product-catalog-to-the-sitemap) sitemap content | None, manual | Serve a sitemap index over a product sitemap generated from the API and a content sitemap, the CMS sitemap without the two template pages | Four plugin settings: three so the origin sitemap is right on its own, and the Sitemap line in robots.txt | 0,5 | 0,5 |
+| 6 | [F5](#f5-state-the-company-s-ai-crawler-preferences-in-robots-txt) robots.txt | robotsTxtAiRules, contentSignals | Serve the file | Decide the preference, D2. A company decision, not implementation work | 0,5 | 0 |
+| 7 | [F6](#f6-make-the-existing-rest-api-discoverable) api-catalog and real 404s | apiCatalog | Serve the linkset and the 404s | None | 0,5 | 0 |
+| 8 | [F7](#f7-enable-dnssec-now-and-hold-the-dns-discovery-record) DNSSEC, the DNS-AID record waits | None in this round. dnsAid waits for an agent registry | None. DNS is not served by the edge | Enable DNSSEC in the DNS zone and at the registrar. The _index._agents record waits until the company publishes an agent registry for it to point at | 0 | 0,5 |
+| 9 | [F8](#f8-keep-agent-checkout-undeclared-until-it-is-supported) commerce | None in this round, on purpose | None in this round. [F8](#f8-keep-agent-checkout-undeclared-until-it-is-supported) gives the fix for when D5 changes | Decision D5 | 0 | 0 |
 
 Edge total for F1 to F7 and F9: about eleven and a half hours. Source total: about five hours, of which the largest is the plugin work behind F1. Both totals are inside the fix list, and D1 decides who makes the implementation work in them. One part of the source total is not implementation work: the half hour for F3 is the company reading and approving the llms.txt text under D3. The F9 hour includes the request to the directory, sent by the implementer that D1 names. The directory's correction of its listing is its own action and takes none of these hours.
 
@@ -5819,7 +5820,7 @@ What was not measured. No code was read, no credentials were used, no penetratio
 
 ## Technical scan results
 
-These are the sample's readings from 2026-09-03. PASS and FAIL are the scanner's labels. INFO is not scored. Each failing row links to the finding that gives its fix, and the reason where the gap stays open. The last column reads the check against what the company asked for, because a red check is not a defect when the company does not need what it measures.
+These are the sample's invented readings from 2026-09-03. PASS and FAIL are the scanner's labels. INFO is not scored. Each failing row links to the finding that gives its fix, and the reason where the gap stays open. The last column reads the check against what the company asked for, because a red check is not a defect when the company does not need what it measures.
 
 | Category | Check | Reading | What the scanner saw | Fix | What it means for Northwind |
 | --- | --- | --- | --- | --- | --- |
@@ -5852,22 +5853,22 @@ After F2, F3, F5 and F6: Discoverability 3 of 4, Content 1 of 1, Bot access cont
 
 ## Findings from the manual review
 
-The surfaces the scanner does not score, read by hand on 2026-09-03 and 2026-09-04.
+All readings are invented. The surfaces the scanner does not score, read by hand on 2026-09-03 and 2026-09-04.
 
 | Surface | Reading | Finding |
 | --- | --- | --- |
 | First response as a bot | Every page returns its full HTML on the first response. No script shell, no prerender. | No finding. The content is there, it is only expensive to read. |
-| JSON-LD, product pages | Product node on all 138 pages: price 0.00, priceCurrency EUR, availability InStock. The 19 products with variants publish one node for the whole product and nothing per variant. The 12 products priced per box of 100 carry no unit. | F1 |
-| JSON-LD, home and category pages | Organization node with name and logo, no address, no taxID, no sameAs. WebSite node present. No BreadcrumbList. | F9 adds the address. The rest is recorded, no fix in this round. Completeness, not correctness. |
+| JSON-LD, product pages | Product node on all 138 pages: price 0.00, priceCurrency EUR, availability InStock. The 19 products with variants publish one node for the whole product and nothing per variant. The 12 products priced per box of 100 carry no unit. | [F1](#f1-product-prices-and-availability-disagree-across-the-page-structured-data-and-api) |
+| JSON-LD, home and category pages | Organization node with name and logo, no address, no taxID, no sameAs. WebSite node present. No BreadcrumbList. | [F9](#f9-correct-the-published-address) adds the address. The rest is recorded, no fix in this round. Completeness, not correctness. |
 | Head metadata and Open Graph | Title and description present on all seven pages read. og:image missing on the five product pages. | Recorded, no fix in this round. The missing image changes how a shared link looks and changes no fact on the page. |
-| HTTP response headers | Content-Type correct. No Link, no RateLimit-Policy, no security headers except HSTS. | F3 adds the Link relations. Security headers are in the internet.nl reading below. |
-| /.well-known/ | Empty. Every path under it returns the HTML 404 page with status 200. | F3 and F6 populate it. The soft 404 is F6's first line. |
-| robots.txt | The CMS default. One wildcard group, Disallow: /wp-admin/, no Sitemap line, no AI crawler, no Content-Signal. | F5, and F4 adds the Sitemap line |
-| sitemap.xml | 14 URLs. The front page, eleven content pages and two template pages titled Sample Page and Privacy Policy Draft. No product page. | F4 |
-| ai.txt and llms.txt | Neither exists. | F3 publishes llms.txt. ai.txt is not published: F5 states the AI preferences in the Content-Signal line of robots.txt, and ai.txt is an optional second place for them. |
-| REST API | /wp-json/wc/store/v1/products, the WooCommerce Store API v1, answers publicly, 100 products per page, two pages, X-WP-Total 138. As the Store API does by default, the listing leaves the variations out. Every row has prices.price as an empty string and is_purchasable true. The other stock fields show 90 rows in stock with no backorder, is_on_backorder true on 41 and is_in_stock false on 7. No field in the response carries a price basis. | F1 corrects the data, F6 declares the API. |
-| OpenAPI description | None. The index at /wp-json/ lists its routes in WordPress's own JSON format, which is not an OpenAPI document, and the site publishes no OpenAPI file. | F6 declares the REST index. An OpenAPI description is added under F6 when the company asks for one. |
-| Old documents still served | /wp-content/uploads/2022/hinnasto-2022.pdf is a 2022 price list with the company's previous Tampere address on its cover, linked from nowhere on the site and indexed by two search engines. | F9 |
+| HTTP response headers | Content-Type correct. No Link, no RateLimit-Policy, no security headers except HSTS. | [F3](#f3-publish-llms-txt-and-link-to-it-in-response-headers) adds the Link relations. Security headers are in the internet.nl reading below. |
+| /.well-known/ | Empty. Every path under it returns the HTML 404 page with status 200. | [F3](#f3-publish-llms-txt-and-link-to-it-in-response-headers) and [F6](#f6-make-the-existing-rest-api-discoverable) populate it. The soft 404 is F6's first line. |
+| robots.txt | The CMS default. One wildcard group, Disallow: /wp-admin/, no Sitemap line, no AI crawler, no Content-Signal. | [F5](#f5-state-the-company-s-ai-crawler-preferences-in-robots-txt), and [F4](#f4-add-the-product-catalog-to-the-sitemap) adds the Sitemap line |
+| sitemap.xml | 14 URLs. The front page, eleven content pages and two template pages titled Sample Page and Privacy Policy Draft. No product page. | [F4](#f4-add-the-product-catalog-to-the-sitemap) |
+| ai.txt and llms.txt | Neither exists. | [F3](#f3-publish-llms-txt-and-link-to-it-in-response-headers) publishes llms.txt. ai.txt is not published: [F5](#f5-state-the-company-s-ai-crawler-preferences-in-robots-txt) states the AI preferences in the Content-Signal line of robots.txt, and ai.txt is an optional second place for them. |
+| REST API | /wp-json/wc/store/v1/products, the WooCommerce Store API v1, answers publicly, 100 products per page, two pages, X-WP-Total 138. As the Store API does by default, the listing leaves the variations out. Every row has prices.price as an empty string and is_purchasable true. The other stock fields show 90 rows in stock with no backorder, is_on_backorder true on 41 and is_in_stock false on 7. No field in the response carries a price basis. | [F1](#f1-product-prices-and-availability-disagree-across-the-page-structured-data-and-api) corrects the data, [F6](#f6-make-the-existing-rest-api-discoverable) declares the API. |
+| OpenAPI description | None. The index at /wp-json/ lists its routes in WordPress's own JSON format, which is not an OpenAPI document, and the site publishes no OpenAPI file. | [F6](#f6-make-the-existing-rest-api-discoverable) declares the REST index. An OpenAPI description is added under F6 when the company asks for one. |
+| Old documents still served | /wp-content/uploads/2022/hinnasto-2022.pdf is a 2022 price list with the company's previous Tampere address on its cover, linked from nowhere on the site and indexed by two search engines. | [F9](#f9-correct-the-published-address) |
 
 ## What the assistants answered
 
@@ -5891,7 +5892,7 @@ What this measures. Whether an assistant names the company when a buyer describe
 
 ## Public security checks
 
-Run on 2026-09-04, recorded so that the client can re-run them without turva.dev.
+All readings are invented. Run on 2026-09-04, recorded so that the client can re-run them without turva.dev.
 
 | Scan | Reading | What it means for agents |
 | --- | --- | --- |
@@ -6461,8 +6462,6 @@ The audit covers up to two targets named in the written scope, at one fixed pric
 
 [Read the full scope and the deliverables](/agent-readiness-audit).
 
-[Ask about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
-
 ### Active security testing
 
 Active security testing is an add-on to an audit, priced by quote for each written scope. It starts only after you sign a written authorization and I have checked that you control every target. A target on a provider's infrastructure, such as a cloud host or a CDN, needs the provider's written permission, unless its published testing policy allows the test. For your own AI agent or a web application, the scope names the test environment, which can hold synthetic data.
@@ -6492,6 +6491,8 @@ The scope names which of these you buy. The test targets the limits you set, not
 - Changes to production data, apart from test records created through your test accounts, which must not trigger payments or messages to real people.
 - A hosting provider's own infrastructure, its other customers and anything else outside the written scope.
 - Use of credentials, tokens or keys found during the test, which appear in the evidence only in redacted form.
+
+[Ask about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
 
 ## Implementation
 
@@ -9704,7 +9705,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.309.3",
+    "version": "3.309.4",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10026,7 +10027,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.309.3",
+  "version": "3.309.4",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11388,7 +11389,7 @@ const META_BY_PATH = {
     kind: "Research",
     modified: "2026-12-13",
     image: "/og-website-agent-readiness-567-sites.jpg",
-    imageAlt: "turva.dev blog card: 567 company sites read with one independent scanner in ten weeks: 85,5 percent at Level 1 of 5 and 13,1 percent at Level 0. The floor is the same in Finland and elsewhere.",
+    imageAlt: "turva.dev blog card: 567 selected company sites read with one independent scanner in ten weeks: 85,5 percent at Level 1 of 5 and 13,1 percent at Level 0. The floor is the same in Finland and elsewhere.",
   },
   "/blog/trace-runtime-attestation": {
     title: "TRACE signs how an agent ran, not what it was allowed to reach · turva.dev",
@@ -14358,6 +14359,7 @@ ${TOC_SUB_CSS}
 .posts .post:hover{border-color:#5DF18F;}
 .posts .post:focus-within{outline:2px solid #5DF18F;outline-offset:3px;}
 @supports selector(:has(a)){.posts .post:focus-within{outline:none;}.posts .post:has(a:focus-visible){outline:2px solid #5DF18F;outline-offset:3px;}}
+#browse-all-articles:focus{outline:none;}
 [hidden]{display:none !important;}
 .post .pt{display:block;color:#F2F4F3;font-weight:700;font-size:1.1rem;line-height:1.3;letter-spacing:-0.01em;}
 .post .pt a{color:inherit;text-decoration:none;outline:none;}
@@ -19803,6 +19805,10 @@ function parityResultHtml(input: ParityReport, status: number | undefined, field
   } else {
     out += `<p class="result-sum"><span><b>Errors</b> ${s.errors}</span><span><b>Warnings</b> ${s.warnings}</span><span><b>Information</b> ${s.infos}</span><span><b>Strict</b> ${s.strict ? "on" : "off"}</span></p>`;
   }
+  // A17: the JSON caption below names the two compared pages by path alone, so no host and no query string reaches the line.
+  const pathOf = (m: ParityReport["sources"]["html"]) => { if (!m || m.kind !== "url" || !m.url) return ""; try { return stripBidi(new URL(m.url).pathname); } catch (_e) { return ""; } };
+  const hPath = pathOf(r.sources.html), mPath = pathOf(r.sources.markdown);
+  const pathsNote = hPath && mPath ? `, comparing HTML ${escapeHtml(hPath)} with Markdown ${escapeHtml(mPath)}` : "";
   out += src("HTML", r.sources.html) + src("Markdown", r.sources.markdown);
   if (r.extraction) {
     const e = r.extraction;
@@ -19834,7 +19840,7 @@ function parityResultHtml(input: ParityReport, status: number | undefined, field
   if (fieldError || s.result === "error") return out + `\n  </section>`;
   out += `<h3>Limits of this result</h3><ul>${r.limitations.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
   if (embedJson) {
-    out += `<p class="fine" id="mpc-json-for">This JSON report is for the result above: ${word[s.result] || "Error"}, ${countOf(s.errors, "error")}, Strict ${s.strict ? "on" : "off"}.</p>
+    out += `<p class="fine" id="mpc-json-for">This JSON report is for the result above: ${word[s.result] || "Error"}, ${countOf(s.errors, "error")}, Strict ${s.strict ? "on" : "off"}${pathsNote}.</p>
     <h3>JSON report</h3>
     <p class="fine"><button type="button" class="copy-btn" id="mpc-copy" hidden>Copy JSON</button><button type="button" class="copy-btn" id="mpc-save" hidden>Save JSON</button></p>
     <p class="fine" id="mpc-json-status" role="status" aria-live="polite"></p>
@@ -20354,7 +20360,11 @@ const BLOG_FILTER_JS = `(function () {
   box.hidden = false;
   // A shared address with a search or a kind and no #fragment opens at the list heading, because the first match sits below the first screen.
   var head = (q0 || kind) && typeof location !== "undefined" && !location.hash ? document.getElementById("browse-all-articles") : null;
-  if (head && head.scrollIntoView) head.scrollIntoView();
+  if (head && head.scrollIntoView) {
+    head.scrollIntoView();
+    // The heading takes focus without a second scroll, so Tab continues from the list and not from the top of the page.
+    if (head.setAttribute && head.focus) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
+  }
 })();
 `;
 

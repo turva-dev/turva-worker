@@ -116,7 +116,7 @@ test("SL2 (c): every line of the sample that names the acceptance script carries
   const md = await sample();
   const lines = md.split("\n").filter((l) => /\bscript\b/i.test(l) && !/script shell/.test(l));
   const homes = [
-    "| 1 | F1 product data on all three surfaces |",
+    "| 1 | [F1](#f1-product-prices-and-availability-disagree-across-the-page-structured-data-and-api) product data on all three surfaces |",
     "For the acceptance, when turva.dev does the fixes",
     "plus one hour for the whole-catalog acceptance script",
     "**How to check the fix.** A script the company keeps",
