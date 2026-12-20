@@ -95,7 +95,8 @@ test("A22: the example button says that it resets the options", async () => {
 test("A20: a refused address focuses the field with its reason beside it, and a service error keeps the result section", async () => {
   const bad = await (await get("/llms-txt-validator?url=not_a_domain")).text();
   assert.ok(!bad.includes('id="result"'));
-  assert.match(bad, /<input [^>]*id="vurl"[^>]*aria-describedby="vurl-err" autofocus required>\s*<p class="verr" id="vurl-err">/);
+  // Tek-1043 AA1: the reason follows the button, and the field is tied to it by aria-describedby.
+  assert.match(bad, /<input [^>]*id="vurl"[^>]*aria-describedby="vurl-err" autofocus required>\s*<button type="submit">Check llms.txt<\/button>\s*<p class="verr" id="vurl-err">/);
 });
 
 function validatorRun() {
@@ -238,10 +239,12 @@ test("B03: the parity check frees the button on pagehide and after the timer say
 });
 
 // Tek-1042 (Codex round 5, site 3.309.5): Z12 and Z13, the blog search address and the shared-address focus.
-const blogRun = (search: string) => {
+// Tek-1043: kinds names the .bkind buttons the page would carry, so a kind in the address can be recognised.
+const blogRun = (search: string, kinds: string[] = []) => {
+  const buttons = kinds.map((k) => el({ "data-kind": k }));
   const e = (): Stub => el({}, { hidden: true, querySelectorAll: () => [] });
   const heading = el({}, { scrollIntoView(this: Stub) { this.scrolled = (this.scrolled || 0) + 1; } });
-  const els: Record<string, Stub> = { bfilter: el({}, { hidden: true, querySelectorAll: () => [] }), bsearch: e(), bcount: e(), bempty: e(), bclear: e(), bprint: e(), "browse-all-articles": heading };
+  const els: Record<string, Stub> = { bfilter: el({}, { hidden: true, querySelectorAll: () => buttons }), bsearch: e(), bcount: e(), bempty: e(), bclear: e(), bprint: e(), "browse-all-articles": heading };
   const loc = { search, pathname: "/blog", hash: "" };
   const written: string[] = [];
   return { els, heading, written, loc, run: (js: string) => new Function("document", "location", "history", "window", "setTimeout", "clearTimeout", js)(
@@ -276,6 +279,49 @@ test("Tek-1042 Z13: an address whose search is only spaces does not filter, scro
   assert.equal(t.els.bsearch.value, "", "the field stays empty");
 });
 
+// Tek-1043 W5 (AA3 and AA5): an invisible search is an empty one, a cut never leaves a lone surrogate, and the print line obeys the same cap.
+test("Tek-1043 AA3: an address whose search is blank or invisible is cleaned off the address and does not scroll or focus", async () => {
+  const js = await (await get("/blog-filter.js")).text();
+  for (const raw of ["%20%20%20", "%C2%A0", "%09", "%0B", "%E2%80%8B", "%E2%A0%80"]) {
+    const t = blogRun("?q=" + raw);
+    t.run(js);
+    assert.equal(t.written[t.written.length - 1], "/blog", raw + ": the address is written without the search");
+    assert.equal(t.heading.scrolled || 0, 0, raw + ": no scroll");
+    assert.ok(!t.heading.focused, raw + ": no focus");
+    assert.equal(t.els.bsearch.value, "", raw + ": the field stays empty");
+  }
+  const k = blogRun("?q=%20&kind=Research", ["Research"]);
+  k.run(js);
+  assert.equal(k.written[k.written.length - 1], "/blog?kind=Research", "the kind stays and the blank search goes");
+  assert.equal(k.heading.scrolled, 1, "a kind still opens at the list heading");
+  assert.equal(k.heading.focused, true);
+});
+
+test("Tek-1043 AA5: a cut or an odd search leaves no lone surrogate and no trailing joiner, and the print line stays at 100", async () => {
+  const js = await (await get("/blog-filter.js")).text();
+  const family = String.fromCodePoint(0x1F468, 0x200D, 0x1F469, 0x200D, 0x1F467);
+  const t = blogRun("");
+  t.run(js);
+  t.els.bsearch.value = "a".repeat(94) + family + String.fromCharCode(0xD83D);
+  t.els.bsearch.on.input();
+  const q = new URLSearchParams(t.written[t.written.length - 1]!.split("?")[1]).get("q")!;
+  assert.ok(!/\p{Cs}/u.test(q), "no lone surrogate in the address");
+  assert.ok(!q.endsWith(String.fromCharCode(0x200D)), "no joiner at the end");
+  for (const lone of [0xD83D, 0xDE00]) {
+    const u = blogRun("");
+    u.run(js);
+    u.els.bsearch.value = String.fromCharCode(lone);
+    u.els.bsearch.on.input();
+    assert.ok(!u.written.some((w) => w.includes("q=")), "a lone surrogate writes no search");
+  }
+  const w = blogRun("");
+  w.run(js);
+  w.els.bsearch.value = "a".repeat(150);
+  w.els.bsearch.on.input();
+  assert.ok(!/a{101}/.test(w.els.bprint.textContent), "the print line names at most 100 characters of the search");
+  assert.ok(w.els.bprint.textContent.includes("a".repeat(100)));
+});
+
 // Tek-1042 W1 (Z3): the dead .pill rule and its two mentions are gone.
 const styleOf = (page: string) => [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]!).join("\n");
 
@@ -303,12 +349,23 @@ test("Tek-1042 Z5: the scanner line in the My own site card keeps a top margin a
   assert.ok(card.includes('class="svc'), "the line sits inside a .svc card");
 });
 
-// Tek-1042 W3 (Z1): on wide screens the validator's label and log note come before the input and button, so the button shares the input's row.
-test("Tek-1042 Z1: a rule reorders the validator form above 560 px and leaves the parity form alone", async () => {
-  const css = styleOf(await (await get("/llms-txt-validator")).text());
-  assert.ok(css.includes("@media (min-width:561px){.vform:not(.pform)>label{order:-2;}.vform:not(.pform)>.fine{order:-1;}}"));
+// Tek-1043 W1 (AA1): the DOM order is the visual order, label, log note, field, button, then the reason; only narrow screens move the button.
+test("Tek-1043 AA1: the validator form is label, note, field, button, reason in the DOM, with no order rule above 560 px", async () => {
   const page = await (await get("/llms-txt-validator")).text();
-  assert.ok(page.indexOf('<p class="fine">') < page.indexOf('<button type="submit">Check llms.txt'), "the sentence still stands before the button in the DOM");
+  const css = styleOf(page);
+  assert.ok(!/\.vform[^{}]*\{[^}]*order:-[12]/.test(css), "no rule gives .vform children a negative order");
+  assert.ok(css.includes("@media (max-width:560px){.vform:not(.pform)>button{order:1;}}"), "narrow screens keep the reason under the field");
+  const l = page.indexOf('<label for="vurl">');
+  const n = page.indexOf('<p class="fine">', l);
+  const i = page.indexOf('<input type="text" id="vurl"', l);
+  const b = page.indexOf('<button type="submit">Check llms.txt', l);
+  assert.ok(l > 0 && l < n && n < i && i < b, "label, note, input, button");
+  const bad = await (await get("/llms-txt-validator?url=not_a_domain")).text();
+  const bb = bad.indexOf('<button type="submit">Check llms.txt');
+  const be = bad.indexOf('id="vurl-err"', bad.indexOf('<label for="vurl">'));
+  assert.ok(bb > 0 && be > bb, "the reason comes after the button");
+  const parity = styleOf(await (await get("/markdown-parity-check")).text());
+  assert.ok(!/\.vform:not\(\.pform\)>label\{order/.test(parity));
 });
 
 // Tek-1042 W4 (Z6): the URL error comes before the long hint.
@@ -322,4 +379,37 @@ test("Tek-1042 Z6: on a refused parity address the inline error stands before th
   const h = page.indexOf('id="mpc-url-hint"');
   assert.ok(e > 0 && h > 0, "both elements are on the page");
   assert.ok(e < h, "the error comes first");
+});
+
+// Tek-1043 W3 (AA4), W4 (AA6) and W2 (AA2): the sibling fields, the print line and the selector echo.
+const postParity = async (fields: Record<string, string>) => (await worker.fetch(new Request("https://turva.dev/markdown-parity-check", {
+  method: "POST",
+  headers: { accept: "text/html", "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": "203.0.113.9" },
+  body: new URLSearchParams(fields).toString()
+}), { PARITY_LIMITER: { async limit() { return { success: true }; } } })).text();
+
+test("Tek-1043 AA4: the Markdown URL and selector errors also stand before their hints", async () => {
+  const m = await postParity({ url: "https://turva.dev/tools", markdown_url: "not_a_url" });
+  assert.ok(m.includes('id="mpc-markdownUrl-err"'), "the Markdown URL error is shown");
+  assert.ok(m.indexOf('id="mpc-markdownUrl-err"') < m.indexOf('id="mpc-markdownUrl-hint"'), "before its hint");
+  assert.ok(m.includes('aria-describedby="mpc-markdownUrl-hint mpc-markdownUrl-err"'), "the field still names the hint first");
+  const s = await postParity({ url: "https://turva.dev/tools", selector: "main[" });
+  assert.ok(s.includes('id="mpc-selector-err"'), "the selector error is shown");
+  assert.ok(s.indexOf('id="mpc-selector-err"') < s.indexOf('id="mpc-selector-hint"'), "before its hint");
+});
+
+test("Tek-1043 AA6: the print line follows a refused field only, not a refused front matter value", async () => {
+  const f = await postParity({ url: "https://turva.dev/tools", front_matter: "bogus" });
+  assert.ok(f.includes("frontMatter must be keep or strip."), "the refusal is shown");
+  assert.ok(!f.includes('class="bprint"'), "no print line for a field the form has no marked input for");
+  const u = await postParity({ url: "not-a-url" });
+  assert.ok(u.includes('class="bprint"'), "a refused address keeps its print line");
+});
+
+test("Tek-1043 AA2: a vertical tab in the selector is not turned into a space, because the selector parser does not read it as one", async () => {
+  const page = await postParity({ url: "not-a-url", selector: "main" + String.fromCharCode(11) + "section" });
+  const m = /id="mpc-selector"[^>]*value="([^"]*)"/.exec(page);
+  assert.ok(m, "the selector field is echoed");
+  assert.equal(m![1], "mainsection", "the echo is the form the error report gives");
+  assert.ok(!page.includes('value="main section"'));
 });

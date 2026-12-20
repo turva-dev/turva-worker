@@ -369,7 +369,7 @@ test("Tek-1024 Q1: the home score card stacks by the text size and its score and
   assert.match(await html("/"), /<p class="rc-src">[^<]*&nbsp;· <span>[^<]+<\/span><\/p>/, "the date is still its own span");
 });
 
-test("Tek-1024 Q2: paper drops shadows, frames buttons and pills, draws one underline per link and keeps headings and cards whole", async () => {
+test("Tek-1024 Q2: paper drops shadows, frames buttons, draws one underline per link and keeps headings and cards whole", async () => {
   for (const p of ["/", "/samples/audit-report", "/contact"]) {
     const print = rulesOf(printBlock(cssOf(await html(p))));
     const has = (sel: string, body: string) => print.some((r) => r.sel === sel && r.body.includes(body));

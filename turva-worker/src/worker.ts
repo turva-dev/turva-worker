@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.309.6 - Antigravity round 6: the validator form reads label, log note, field, button and then the error in the DOM so Tab follows the picture, the parity check keeps a vertical tab out of the selector echo, shows the Markdown URL and selector errors before their hints and prints its error line only for a field it marks, and the blog search cleans invisible characters and lone surrogates from the address and the print line; versions.mcp unchanged.
 // turva.dev worker v3.309.5 - Codex no-slop round 5: the dead pill style is gone, the scanner line in the My own site card keeps its own margin and size, the validator form puts its label and log note above the input and button on wide screens, the parity check shows a URL error before its long hint and treats a vertical tab in the selector as a space, and the blog search address never ends in half of a surrogate pair and ignores a search made only of spaces; versions.mcp unchanged.
 // turva.dev worker v3.309.4 - Codex no-slop round 4: sample report anchors and invented-readings notes, services audit link after the exclusions, blog search focus, parity JSON caption paths; versions.mcp unchanged.
 // turva.dev worker v3.309.3 - Codex no-slop round 3 item C03: the audit page says each of the 20 recorded questions is put to all three assistants named in the written scope; versions.mcp unchanged.
@@ -9706,7 +9707,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.309.5",
+    "version": "3.309.6",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10028,7 +10029,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.309.5",
+  "version": "3.309.6",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -14401,7 +14402,7 @@ search.bfilter:not([hidden]){display:block;}
 .vform button{font-family:inherit;min-height:50px;background:#5DF18F;color:#06100F;border:0;border-radius:7px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:.9375rem;transition:background-color .15s ease;}
 .vform button:not([aria-disabled="true"]):not(.copy-btn):hover,.vform button:not([aria-disabled="true"]):not(.copy-btn):active{background:#7df7a6;}
 @media (max-width:560px){.vform input,.vform button{flex-basis:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}.pform #mpc-submit{order:1;}.pform>details,.pform>#mpc-status,.pform>p:last-child{order:2;}}
-@media (min-width:561px){.vform:not(.pform)>label{order:-2;}.vform:not(.pform)>.fine{order:-1;}}
+@media (max-width:560px){.vform:not(.pform)>button{order:1;}}
 .sec .result-sum{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:0 0 1rem;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;color:#C9D1CE;}
 .result-sum b{color:#F2F4F3;}
 .chk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.15rem .7rem;align-items:baseline;margin:0 0 .9rem;padding:0 0 .9rem;border-bottom:0.5px solid rgba(255,255,255,0.08);}
@@ -18983,10 +18984,10 @@ ${cardPageNav("/llms-txt-validator", "", "/tools")}
   ${mdPageStart("/llms-txt-validator")}
   <form class="vform" method="get" action="/llms-txt-validator#result">
     <label for="vurl">Domain or website address to check</label>
-    <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${inputRejected ? ' aria-invalid="true" aria-describedby="vurl-err" autofocus' : ""} required>
-    ${inputRejected && error ? `<p class="verr" id="vurl-err">${escapeHtml(error)}</p>` : ""}
     <p class="fine">${logLine}</p>
+    <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${inputRejected ? ' aria-invalid="true" aria-describedby="vurl-err" autofocus' : ""} required>
     <button type="submit">Check llms.txt</button>
+    ${inputRejected && error ? `<p class="verr" id="vurl-err">${escapeHtml(error)}</p>` : ""}
   </form>
   ${inputRejected && error ? `<p class="bprint">${escapeHtml(error)}</p>` : ""}
   <p class="fine" id="vurl-status" role="status" aria-live="polite"></p>
@@ -19758,12 +19759,12 @@ function parityFormHtml(state: ParityState | null) {
       <summary>More options</summary>
       <label for="mpc-markdownUrl">Markdown URL, optional</label>
       <input type="url" id="mpc-markdownUrl" name="markdown_url" inputmode="url" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(shown(v.markdownUrl))}"${desc("markdownUrl")}>
-      <p class="fine" id="mpc-markdownUrl-hint">For a Markdown version at its own address on the same site.</p>
       ${errFor("markdownUrl")}
+      <p class="fine" id="mpc-markdownUrl-hint">For a Markdown version at its own address on the same site.</p>
       <label for="mpc-selector">CSS selector for the HTML content, optional</label>
-      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(cleanSiteText((v.selector || "").replace(/[\t\n\r\f\v]/g, " ")))}"${desc("selector")}>
-      <p class="fine" id="mpc-selector-hint">Without one: main, article or role="main", then body.</p>
+      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(cleanSiteText((v.selector || "").replace(/[\t\n\r\f]/g, " ")))}"${desc("selector")}>
       ${errFor("selector")}
+      <p class="fine" id="mpc-selector-hint">Without one: main, article or role="main", then body.</p>
       <p class="pcheck"><input type="checkbox" id="mpc-strict" name="strict" value="on"${v.strict ? " checked" : ""}><label for="mpc-strict">Strict: count warnings as failures</label></p>
       <fieldset class="pradio"><legend>Front matter at the top of the Markdown</legend>
         <p class="pcheck"><input type="radio" id="mpc-fm-keep" name="front_matter" value="keep"${v.frontMatter !== "strip" ? " checked" : ""}><label for="mpc-fm-keep">Keep it and compare it, the default</label></p>
@@ -19772,7 +19773,7 @@ function parityFormHtml(state: ParityState | null) {
     </details>
     <p class="fine" id="mpc-status" role="status" aria-live="polite"></p>
     <p class="fine"><button type="button" class="copy-btn" id="mpc-example" data-url="${PARITY_EXAMPLE_URL}" hidden>Fill in an example and reset options</button> <a href="/blog/html-and-markdown-can-disagree">What the example found on 11 September 2026</a></p>
-  </form>${field ? `<p class="bprint">${escapeHtml(err!)}</p>` : ""}`;
+  </form>${field === "url" || field === "markdownUrl" || field === "selector" ? `<p class="bprint">${escapeHtml(err!)}</p>` : ""}`;
 }
 
 // Tek-1029 V1: serveParityHtml passes the report it has already redacted, because the package's redaction is not
@@ -20286,7 +20287,8 @@ const BLOG_FILTER_JS = `(function () {
   var kind = "";
   var timer = 0;
   function apply() {
-    var q = input.value.trim().toLowerCase();
+    var typed = cap(clean(input.value));
+    var q = typed.toLowerCase();
     // Every word must be in the title or summary, in any order, so "etag cloudflare" finds the
     // post that has both words apart.
     var words = q ? q.split(/\\s+/u) : [];
@@ -20301,12 +20303,11 @@ const BLOG_FILTER_JS = `(function () {
     count.textContent = n === 1 ? "1 article." : n + " articles.";
     empty.hidden = n !== 0;
     clear.hidden = !(q || kind);
-    remember(input.value.trim());
+    remember(typed);
     // Tek-1035 Y3: print hides the search box and the clear button, so a printed filtered list names its filter here.
     // The line is shown in print only.
     if (note) {
       var parts = [];
-      var typed = input.value.trim();
       if (typed) parts.push('search "' + typed + '"');
       if (kind) parts.push("kind " + kind);
       note.textContent = parts.length ? "Filtered by " + parts.join(" and ") + ": " + n + " of " + posts.length + " articles." : "";
@@ -20317,11 +20318,17 @@ const BLOG_FILTER_JS = `(function () {
   // a reload or a copied link comes back to the same list and the history gets no entry. The server answers the same page
   // for any query and the page's canonical link names /blog, so an address with a query is not a page of its own.
   // Caps a search at 100 UTF-16 units, the field's maxlength, without leaving half of a surrogate pair at the end.
+  // A lone surrogate left by the cut or by the address is dropped; a pair is one code point and stays whole.
   function cap(s) {
-    s = s.slice(0, 100);
-    var last = s.charCodeAt(s.length - 1);
-    return last >= 0xD800 && last <= 0xDBFF ? s.slice(0, -1) : s;
+    return s.slice(0, 100).replace(/\\p{Cs}/gu, "");
   }
+  // Mirrors the server's cleanSiteText: control, format, default-ignorable, line and paragraph separator and noncharacter
+  // code points, U+FFFC and the Braille blank U+2800 go, so an invisible search reads as an empty one; then the ends are trimmed.
+  // A tab, a line break and the line and paragraph separators first become spaces, because they still separate words (Tek-1043).
+  var HIDDEN = /[\\p{Cc}\\p{Cf}\\p{Default_Ignorable_Code_Point}\\p{Zl}\\p{Zp}\\p{Noncharacter_Code_Point}]/gu;
+  var BREAKS = /[\\t\\n\\v\\f\\r\\p{Zl}\\p{Zp}]/gu;
+  var HIDDEN_MORE = new RegExp("[" + String.fromCharCode(0xFFFC, 0x2800) + "]", "g");
+  function clean(s) { return s.replace(BREAKS, " ").replace(HIDDEN, "").replace(HIDDEN_MORE, "").trim(); }
   function remember(typed) {
     if (typeof location === "undefined" || typeof history === "undefined" || !history.replaceState) return;
     var params = new URLSearchParams(location.search);
@@ -20357,13 +20364,14 @@ const BLOG_FILTER_JS = `(function () {
   // buttons is ignored.
   if (typeof location !== "undefined") {
     var wanted = new URLSearchParams(location.search);
-    var q0 = cap((wanted.get("q") || "").trim());
+    var q0 = cap(clean(wanted.get("q") || ""));
     var k0 = wanted.get("kind") || "";
     for (var j = 0; k0 && j < kinds.length; j++) {
       if (kinds[j].getAttribute("data-kind") === k0) { kind = k0; press(kinds[j]); }
     }
     if (q0) input.value = q0;
-    if (q0 || kind) apply();
+    // A search or kind that the cleaning emptied still runs apply(), so the address is written without it; the scroll below stays tied to what is left.
+    if (q0 || kind || wanted.has("q") || wanted.has("kind")) apply();
   }
   box.hidden = false;
   // A shared address with a search or a kind and no #fragment opens at the list heading, because the first match sits below the first screen.
