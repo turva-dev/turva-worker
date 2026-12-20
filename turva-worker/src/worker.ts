@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.309.2 - Codex no-slop round 3 content fixes: the decision, rate limit and cheaper pages posts no longer present my own reading as audit findings, with dated correction lines, the sample report marks F2 to F9 as fictional examples and its F4 names the edge sitemap check, the services and audit pages say the add-on implements the fix list and the two mail buttons carry their own subjects, the home page's lower button says see all ways to ask, the rebuild post speaks of the home page in the past tense, the guides index and the gate post drop repeated lists, the Finnish health sites post counts the 31 readings, the parity check names where the Markdown comes from and captions its JSON export, and the validator keeps its log sentence before the button and repeats a refused address for print; versions.mcp unchanged.
 // turva.dev worker v3.309.1 - Codex no-slop content fixes: the MCP security test section links to active security testing, the card payments post states the scope condition before the checkout links, the sample report marks F1 as fictional and ends with one back link to the contents, the contact page button and home link name the audit card, the audit page lede and terms carry the review, customer and order sentences, the guides lead absorbs the Start here leftover, the code hosts and relaunch posts carry dated correction lines, the legal page and MCP card mirror name the query string in server logs, and two share cards narrow their claims; MCP server card 1.15.38.
 // turva.dev worker v3.309.0 - Codex no-slop read: the home page's hero card is a fictional example from the sample report (one product, three different answers) and the site's own scanner reading moves to the My own site card with its source line; the share cards drop the score cells; contact buttons say who the email goes to, the sample report marks its fictional readings, the terms name the customers and the order, the guides and blog indexes get plain section names, and the parity check marks a result as stale after an edit.
 // turva.dev worker v3.308.10 - tenth re-read follow-up: the home page's contact button and address sit in a wrapping row with space below it and no stray indent, the parity form echoes a tab or line break in a selector as a space so a resubmit still matches, a printed filtered blog list says which filter made it, and wrangler 4.176.0.
@@ -1184,7 +1185,7 @@ I read 33 Finnish public and private health service sites with an agent-readines
 - 33 sites: all 21 wellbeing services counties, the City of Helsinki and HUS, plus Mehiläinen, Terveystalo, Pihlajalinna, Aava, Coronaria, Oral, Plusterveys, Omaolo, Kanta and Terveyskylä. Read on 23 November 2026.
 - 31 sites gave a reading. 25 sat at isitagentready Level 1 of 5, four at Level 0, one at Level 2 and one at Level 3.
 - Mehiläinen answered 429 Too Many Requests and Omaolo 403 Forbidden to the scanner in three runs each, so neither has a reading.
-- No site passed any of the scanner's checks for API catalogs, OAuth discovery, MCP server cards, A2A agent cards, Agent Skills or WebMCP.
+- None of the 31 sites with a reading passed any of the scanner's checks for API catalogs, OAuth discovery, MCP server cards, A2A agent cards, Agent Skills or WebMCP.
 - Two sites declare a content signal in robots.txt. Both robots.txt files mark that part as Cloudflare managed content, and the two are the same for their first 90 lines.
 
 ## Who is in the set
@@ -1272,6 +1273,8 @@ Corrected 2026-11-28. Two sentences said the rules for all user agents apply to 
 Corrected 2026-11-29. Three sentences said more than the reading shows. Two said every crawler in the disallowed list collects content for training or for an index, which I did not check for each of the 32. One now says so, and the answer above on blocking training crawlers no longer makes the claim. The other said a model trained on last year's guidance does not help anyone, which this reading of front pages does not measure, so it now says only that such a model may not have the current text.
 
 Corrected 2026-12-04. A sentence said Cloudflare's edge blocking is not visible from outside. [Cloudflare's AI Crawl Control documentation](https://developers.cloudflare.com/ai-crawl-control/features/manage-ai-crawlers/) says a site on a paid plan can choose which HTTP response code to return when it blocks an AI crawler, so a blocked crawler does see the result. The sentence now says only that the blocking cannot be read from robots.txt.
+
+Corrected 2026-12-20. A line under Key figures said no site passed any of the scanner's checks for API catalogs, OAuth discovery, MCP server cards, A2A agent cards, Agent Skills or WebMCP. Mehiläinen and Omaolo gave the scanner no reading, so the line now says none of the 31 sites with a reading.
 
 ## Related
 
@@ -3301,13 +3304,15 @@ The updated site puts a sample report beside the service it describes, with evid
 
 Updated 2026-12-20. This post describes the site as it stood on 2026-09-07. I no longer offer the Shopify check it describes, and one public sample report remains.
 
-I have rewritten turva.dev and rebuilt the pages around the work a buyer receives. The home page now leads into two services and their sample reports. Each report shows how an observation becomes a finding, a correction and a check that the correction worked.
+Corrected 2026-12-20. Two sentences described the home page in the present tense, and one of them linked to the current home page. They now say how the page stood on 2026-09-07, and the link is gone.
+
+I have rewritten turva.dev and rebuilt the pages around the work a buyer receives. The home page then led into two services and their sample reports. Each report shows how an observation becomes a finding, a correction and a check that the correction worked.
 
 That is the part I want someone to be able to inspect before buying an audit.
 
 ## What changed on the site
 
-The [home page](/) separates the focused Shopify storefront check from the broader website and API audit. Each has its own scope and a public example of the deliverable. The process is written out too: agree the question and scope, receive the findings, then make and verify the corrections.
+The home page then separated the focused Shopify storefront check from the broader website and API audit. Each had its own scope and a public example of the deliverable. The process was written out too: agree the question and scope, receive the findings, then make and verify the corrections.
 
 The pages share a common layout. Headings, navigation and report sections follow the same structure across the site. The reports put the summary or decision before the contents and engagement details. Someone opening a long report can see the recommended action first, then follow the evidence behind it.
 
@@ -4021,16 +4026,6 @@ Corrected 2026-11-13. The answer on gates in the Frequently asked list said "Sev
 
 A passing validation gate missed elements it never expected. The investigation shows why checking required members differs from checking the complete set.
 
-In this post:
-
-- The gate asked the wrong question
-- Three shapes of one defect
-- The fourth one was in the tool doing the checking
-- What a set check has to do instead
-- The version that transfers
-- About the hostile read
-- What these gates still do not read
-
 I built a gate that checks that the five agent-readiness categories are declared the same way on six surfaces. It went green and it stayed green. 79 static checks with no failures, 212 checks against the live site with no failures and 53 mutation cases across three runners that all reported no holes. Then I had a hostile reader go through the gate itself, and it came back with three holes. All three were one defect in three shapes.
 
 The two posts before this one came at the same thing from other sides. The first was about a check that keeps passing after it has stopped measuring the right thing. The second was about a red reading that turned out to be about my own client rather than the server. This one is neither. The gate measured what it measured correctly, and it was blind by construction to everything it did not measure.
@@ -4326,7 +4321,7 @@ One function in this site's Worker attaches security headers to every response i
 
 No code enforced either number. The Worker had no rate limiting logic and no path that returned a 429, and the config declared no limiter. The 100 had never been connected to a counter, so every response was advertising a budget the server had no way to spend. It surfaced while I was preparing answers to the hardest questions this site could be asked, which is the only reason it surfaced at all.
 
-That is the exact defect this business sells finding. A declared surface that no code resolves is the first thing an agent-readiness audit looks for, and an agent polite enough to trust the header would have been rationing itself against a limit that lived only in text.
+The limit I advertised was only a claim. My audit compares published claims and does not read code, so I had to read the code here to know that nothing enforced the limit. An agent polite enough to trust the header would have been rationing itself against a limit that lived only in text.
 
 ## What enforcement looks like
 
@@ -4399,6 +4394,8 @@ Corrected 2026-12-01. The Worker now counts an IPv6 client by its /64 prefix ins
 Corrected 2026-12-04. A sentence called RateLimit and RateLimit-Policy the current pair of fields. [Revision 12 of the draft](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-ratelimit-headers-12) also defines RateLimit-Partition, so the sentence now names the two fields the draft defined when I checked and says revision 12 added a third. Another said revision 11 made the r parameter required, and it now says revision 10 already required it. A sentence on a split result across two networks called it eventual consistency behaving as advertised. It now says the result is consistent with the documented eventual consistency and that the two networks may have reached different locations. Two sentences described my local run and a refill rate as general facts, and they now say what my wrangler dev run did and what the configured threshold is. No number changed.
 
 Updated 2026-12-04. [Cloudflare's Rate Limiting documentation](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) now carries a last-updated date of 12 November 2026, and I read it again on 4 December 2026. Its Performance section no longer mentions a backing store or the cost of a call. It says each check uses a locally cached count, that Cloudflare updates shared counts in the background within the same Cloudflare location and that the limit() promise resolves with the decision without waiting for counts to synchronize across every running instance. The sentence above about the Performance section describes the page as I first read it.
+
+Corrected 2026-12-20. A sentence in the middle of the post called this the exact defect this business sells finding and said an audit looks for a declared surface that no code resolves first. The audit reads what a site publishes and does not read code, as the closing line says, so the sentence now says I needed the code to know that nothing enforced the limit.
 
 ## Related
 
@@ -5419,7 +5416,7 @@ A cheaper page is easier to read in full. When the content fits comfortably insi
 
 It also widens who can reach you. The assistants that answer questions and cite sources may read more of a page that costs less to process, so your pages are more likely to be used in full and represented accurately. The work an agent does against your site gets cheaper for whoever runs it, which makes you the easier site to integrate with when an agent is choosing where to act.
 
-The benefit is measurable. An independent scanner checks for markdown content negotiation and for an llms.txt, and the result shows up as a higher score in the categories that name it. You do not take the improvement on faith. You read the number before the change and after it.
+The benefit is measurable. An independent scanner checks for markdown content negotiation, and the result shows up as a higher score. You do not take the improvement on faith. You read the number before the change and after it.
 
 Updated 2026-11-01. The scanner checks markdown content negotiation. It does not score llms.txt today, so of the two changes above only the first shows in its score.
 
@@ -5454,6 +5451,8 @@ Corrected 2026-10-30. The opening and the first FAQ answer said that navigation,
 Corrected 2026-11-11. The closing line offered an audit of how cheaply agents can read a site. The audit page names no token cost measurement, so the line now offers what the audit checks.
 
 Corrected 2026-12-04. A sentence said every agent pays for a heavy page's weight on every visit. [OpenAI's prompt caching guide](https://platform.openai.com/docs/guides/prompt-caching) says a reused prompt prefix is billed at a reduced cached-input rate, so the sentence now says the cost is in tokens, less any such discount.
+
+Corrected 2026-12-20. A sentence said the scanner checks for an llms.txt as well as markdown content negotiation and that both changes raise the score. The update of 2026-11-01 already says the scanner does not score llms.txt today, so the sentence now names only markdown content negotiation.
 
 ## Related
 
@@ -5533,13 +5532,13 @@ Corrected 2026-12-04. Two passages said an IP range drifts as providers move the
 
 Usable inputs and explicit operating limits matter for agent decisions, alongside model uncertainty. The article asks where control and verification belong.
 
-In the audits I have run, including this site's own, one thing keeps surfacing. An agent that is instructed well, and given the right settings and checks, can take in data and make the decision the rules call for, consistently. The capability is real, and in my reading it is wider than most of the conversation around it. The limits are not always the model. They also sit in two places that are easy to overlook.
+My audits read the files, metadata and access rules that affect discovery and access. What follows is my own reading, not an audit finding. An agent that is instructed well, and given the right settings and checks, can take in data and make the decision the rules call for, consistently. The capability is real, and in my reading it is wider than most of the conversation around it. The limits are not always the model. They also sit in two places that are easy to overlook.
 
 ## A decision is only as good as its inputs
 
 The decision an agent reaches is bounded by the data that reaches the agent. In a clean datacenter that is invisible, so it gets ignored. Move the same agent to where the work actually happens and it becomes the whole problem. A link drops as a crane passes over it. A geostationary satellite hop can add roughly half a second to a full second of round-trip time, by my own rough estimate. On a transport that delivers in order, one lost packet can stall every packet queued behind it, and whether it does depends on the transport and the application. The agent waits on stale input while the moment it needed to act goes by.
 
-The agent did not get worse. Its inputs did. By my own reading of these audits, a large share of the reliability of an autonomous decision lives in the unglamorous layer below the model, where data either arrives in order and on time or it does not. A site or a system that wants an agent to act on live data has to earn that layer first.
+The agent did not get worse. Its inputs did. By my own reading, a large share of the reliability of an autonomous decision lives in the unglamorous layer below the model, where data either arrives in order and on time or it does not. A site or a system that wants an agent to act on live data has to earn that layer first.
 
 ## The settings decide what is allowed
 
@@ -5588,6 +5587,8 @@ Corrected 2026-10-31. Two more comparisons, how wide the capability is next to t
 Corrected 2026-11-13. The opening said "In the audits I have run, including this site's own, one thing keeps surfacing". The audits read the files, metadata and access rules that affect discovery and access. So the examples of a dropped link, a satellite hop and a lost packet are my own reading and not audit findings.
 
 Corrected 2026-12-04. Two passages gave the added time of a satellite hop without naming the orbit or the kind of delay. [RFC 2488](https://www.rfc-editor.org/rfc/rfc2488) gives at least 558 ms of round-trip time over one geostationary hop, so both passages now say geostationary and round-trip time.
+
+Corrected 2026-12-20. The opening and one later sentence still presented these examples as findings from my audits, although the correction of 2026-11-13 says they are my own reading. Both now say that.
 
 ## Related
 
@@ -5936,6 +5937,8 @@ The fix is accepted when four things hold. Every price row and every availabilit
 
 ### F2. Offer Markdown alongside HTML
 
+Fictional example.
+
 **Category and scanner effect.** Content accessibility. Scored check markdownNegotiation.
 
 **What was found.** GET / with Accept: text/markdown on 2026-09-03 returns Content-Type text/html and a 217 kB body. The same request to /products/ and to a product page returns HTML of 340 kB and 188 kB. No .md address exists for any page. The markdown form of the home page, produced from the same HTML on 2026-09-03, is 9 kB.
@@ -5961,6 +5964,8 @@ The fix is accepted when four things hold. Every price row and every availabilit
 
 ### F3. Publish llms.txt and link to it in response headers
 
+Fictional example.
+
 **Category and scanner effect.** Discoverability. Scored check linkHeaders.
 
 **What was found.** GET /llms.txt on 2026-09-03 returns the HTML 404 page with status 200. No response on the site carries a Link header. GET /.well-known/security.txt returns the same soft 404.
@@ -5977,13 +5982,15 @@ The fix is accepted when four things hold. Every price row and every availabilit
 
 ### F4. Add the product catalog to the sitemap
 
+Fictional example.
+
 **Category and scanner effect.** Discoverability. Manual review, not scored. The sitemap check passes and stays green.
 
 **What was found.** GET /sitemap.xml on 2026-09-03 lists 14 URLs: the front page, eleven content pages and two CMS template pages titled Sample Page and Privacy Policy Draft. None of the 138 product URLs is in it. robots.txt carries no Sitemap line.
 
 **Why it matters.** No scanner points. Observed: a sitemap with 14 pages and no product, and two template pages that two search engines index today. Possible and not observed: a reader that starts from the sitemap and reads only what it lists never reaches a product page. The report does not claim any assistant read the sitemap on 2026-09-04.
 
-**What to change.** At the source: let the catalog plugin generate a product sitemap, reference it from a sitemap index and remove the two template pages from the site or from the sitemap. Then add one Sitemap line to robots.txt. Four settings, no code. At the edge, when turva.dev implements the list, /sitemap.xml is answered with a sitemap index that references two files and nothing else. The first is /sitemap-products.xml, generated from the API. The second is /sitemap-pages.xml, the content sitemap: the CMS sitemap read from the origin and served without the two template pages, which the edge drops by the exact URLs the company confirms, so the old sitemap never reaches a reader with them in it. The Sitemap line in robots.txt names the index and comes with F5. This lets the acceptance test pass before the source settings are made. Two inputs come from the company first: the exact URLs of the two template pages and decision D4, which fixes the expected product count. The Sitemap line waits on the robots.txt file that F5 serves. The two template pages stay on the site until the source setting removes them, because the edge only takes them out of the sitemap. The origin's own sitemap is still read on its own, as What each party delivers sets out, and it passes only once the source settings are made.
+**What to change.** At the source: let the catalog plugin generate a product sitemap, reference it from a sitemap index and remove the two template pages from the site or from the sitemap. Then add one Sitemap line to robots.txt. Four settings, no code. At the edge, when turva.dev implements the list, /sitemap.xml is answered with a sitemap index that references two files and nothing else. The first is /sitemap-products.xml, generated from the API. The second is /sitemap-pages.xml, the content sitemap: the CMS sitemap read from the origin and served without the two template pages, which the edge drops by the exact URLs the company confirms, so the old sitemap never reaches a reader with them in it. The Sitemap line in robots.txt names the index and comes with F5. The edge sitemap check can pass before the source settings are made, and the source correction stays open until it is read from the origin. Two inputs come from the company first: the exact URLs of the two template pages and decision D4, which fixes the expected product count. The Sitemap line waits on the robots.txt file that F5 serves. The two template pages stay on the site until the source setting removes them, because the edge only takes them out of the sitemap. The origin's own sitemap is still read on its own, as What each party delivers sets out, and it passes only once the source settings are made.
 
 **Who does it and estimated effort.** The four settings are about half an hour in the CMS. The edge sitemap is about half an hour. Both are on the fix list, and D1 decides who makes them.
 
@@ -5992,6 +5999,8 @@ The fix is accepted when four things hold. Every price row and every availabilit
 **Guide.** [Sitemaps, robots.txt and agents](/guides/sitemaps-and-robots-for-agents).
 
 ### F5. State the company's AI crawler preferences in robots.txt
+
+Fictional example.
 
 **Category and scanner effect.** Bot access control. Scored checks robotsTxtAiRules and contentSignals.
 
@@ -6008,6 +6017,8 @@ The fix is accepted when four things hold. Every price row and every availabilit
 **Guide.** [Sitemaps, robots.txt and agents](/guides/sitemaps-and-robots-for-agents).
 
 ### F6. Make the existing REST API discoverable
+
+Fictional example.
 
 **Category and scanner effect.** API, Auth, MCP & A2A Discovery. Scored check apiCatalog.
 
@@ -6029,6 +6040,8 @@ The other eight checks in the category each have a fix for the day the company r
 
 ### F7. Enable DNSSEC now and hold the DNS discovery record
 
+Fictional example.
+
 **Category and scanner effect.** Discoverability. Scored check dnsAid, which stays red in this round.
 
 **What was found.** No _index._agents record exists under northwind-fasteners.example, and DNSSEC is not enabled at the registrar, which internet.nl also reports.
@@ -6047,6 +6060,8 @@ The other eight checks in the category each have a fix for the day the company r
 
 ### F8. Keep agent checkout undeclared until it is supported
 
+Fictional example.
+
 **Category and scanner effect.** Commerce. Scored checks x402, mpp, ucp, acp and ap2.
 
 **What was found.** The store checks out through a browser form with a card payment page. None of the five agent commerce surfaces the scanner reads is declared: an x402 payment challenge, an MPP payment discovery document, a UCP profile, an ACP discovery document or an AP2 declaration. All five commerce checks read FAIL.
@@ -6064,6 +6079,8 @@ The other eight checks in the category each have a fix for the day the company r
 **Guides.** [Agent commerce discovery](/guides/agent-commerce-discovery) and [Agentic commerce readiness](/guides/agentic-commerce-readiness).
 
 ### F9. Correct the published address
+
+Fictional example.
 
 **Category and scanner effect.** Correctness of published facts. Manual review, not scored, raised by the AI run.
 
@@ -6363,7 +6380,7 @@ The audit does not require production credentials. For active security testing a
 
 Send your website or API URL and the question you have. If you're unsure which service fits, describe the problem in your own words.
 
-[Request an audit](/contact) [info@turva.dev](mailto:info@turva.dev)
+[See all ways to ask](/contact) [info@turva.dev](mailto:info@turva.dev)
 
 I'll send a first reply within one business day by email or Signal and explain the next step.
 
@@ -6477,7 +6494,7 @@ The scope names which of these you buy. The test targets the limits you set, not
 
 ## Implementation
 
-**€1,500. Per day, scoped separately. €499 for the complete fix list from an audit. Prices valid until 2027-06-30.**
+**€1,500. Per day, scoped separately. €499 to implement an audit's complete fix list. Prices valid until 2027-06-30.**
 
 I make your existing website readable by AI agents. The work follows the fix list of an audit, or it is scoped separately in days.
 
@@ -6631,7 +6648,7 @@ I distinguish controls verified in the system from proposed controls and simulat
 
 One round of written questions is included, on the same terms as the audit's. Before kickoff, I confirm the amount, currency, VAT treatment, payment milestones and any third-party costs in the written quote.
 
-[Ask about agent operations](mailto:info@turva.dev?subject=Agent%20operations%20or%20MCP%20server%20design&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20work%20should%20cover%3A%20%0A)
+[Ask about agent operations](mailto:info@turva.dev?subject=Agent%20operations&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20work%20should%20cover%3A%20%0A)
 
 ## MCP server design
 
@@ -6663,7 +6680,7 @@ For every tool, I record tests for a valid request, invalid input, missing data,
 
 One round of written handover questions is included, on the same terms as the audit's. Before kickoff, I confirm the amount, currency, VAT treatment, payment milestones and third-party costs in the written quote.
 
-[Ask about MCP server design](mailto:info@turva.dev?subject=Agent%20operations%20or%20MCP%20server%20design&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20work%20should%20cover%3A%20%0A)
+[Ask about MCP server design](mailto:info@turva.dev?subject=MCP%20server%20design&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20work%20should%20cover%3A%20%0A)
 
 ## Work you can inspect
 
@@ -6822,7 +6839,7 @@ The [engagement terms](/legal#engagement-terms) carry the full wording.
 
 ## If you want help with the fixes
 
-Your team can implement the report, or a €499 correction add-on covers its complete fix list. The services page says when the add-on can be bought, which access it needs and how work outside the list is priced.
+Your team can implement the report, or a €499 correction add-on implements its complete fix list. The services page says when the add-on can be bought, which access it needs and how work outside the list is priced.
 
 [Implementation scope and access requirements](/services#implementation).
 
@@ -6832,7 +6849,7 @@ Corrected 2026-09-28. Named the monthly cadence and the continuous-monitoring ex
 
 ## Active security testing
 
-Active security testing is an add-on to an audit, priced by quote for each written scope. The [services page](/services#active-security-testing) states the conditions, including the written authorization and the retest. One MCP server can also be tested without an audit, in the [MCP server security test](/services#mcp-server-security-test).
+Active security testing is an add-on to an audit, priced by quote for each written scope. The [terms of active security testing](/services#active-security-testing) are on the services page, including the written authorization and the retest. One MCP server can also be tested without an audit, in the [MCP server security test](/services#mcp-server-security-test).
 
 ## Tell me what you want to understand
 
@@ -6842,7 +6859,7 @@ We work in writing, with no calls or meetings.
 
 [Email Erik about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
 
-All prices exclude VAT. The VAT rules are on the [services page](/services#vat).
+All prices exclude VAT. The [VAT rules](/services#vat) are on the services page.
 `,
 
   "/company": `# Work directly with Erik Rekola
@@ -7312,8 +7329,6 @@ No. An llms.txt and a markdown surface give clients a text form of the pages in 
   "/guides": `# Practical guides to agent-readiness
 
 Understand what AI clients can discover, read and use on a website or API. Start with the buying decision, improve a technical surface or explore how AI visibility is measured.
-
-The first two guides in [Audit, visibility and priorities](#audit-visibility-and-priorities) cover what an audit includes and how to choose one.
 
 ## Audit, visibility and priorities
 
@@ -9688,7 +9703,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.309.1",
+    "version": "3.309.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10010,7 +10025,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.309.1",
+  "version": "3.309.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11139,7 +11154,7 @@ const META_BY_PATH = {
     title: "The top Finnish health sites say no to AI training · turva.dev",
     description: "Of 33 Finnish health service sites, the two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.",
     date: "2026-11-23",
-    modified: "2026-12-04",
+    modified: "2026-12-20",
     kind: "Research",
     image: "/og-finnish-health-sites-and-ai-training.jpg",
     imageAlt: "turva.dev blog card: The top Finnish health sites say no to AI training. Two of 33 sites rise above Level 1, both through one Cloudflare setting.",
@@ -11452,7 +11467,7 @@ const META_BY_PATH = {
     titleTag: "Every response promised a rate limit · turva.dev",
     description: "A response header advertised a request limit that no code enforced. The investigation separates a published policy, the code and what a probe can show.",
     date: "2026-07-18",
-    modified: "2026-12-04",
+    modified: "2026-12-20",
     kind: "Build notes",
     image: "/og-enforcing-the-rate-limit-i-advertised.jpg",
     imageAlt: "turva.dev blog card: Every response promised a rate limit. Nothing enforced it."
@@ -11593,7 +11608,7 @@ const META_BY_PATH = {
     title: "What an agent pays to read your site · turva.dev",
     description: "This article examines the publisher's influence on the content a text-based client receives, using a dated HTML-versus-Markdown comparison.",
     date: "2026-06-26",
-    modified: "2026-12-04",
+    modified: "2026-12-20",
     kind: "Build notes",
     image: "/og-cheaper-pages-for-agents.jpg",
     imageAlt: "turva.dev blog card: An agent pays to read your site in tokens, and an HTML-only page is expensive."
@@ -11632,7 +11647,7 @@ const META_BY_PATH = {
     title: "What makes an AI agent's decisions reliable · turva.dev",
     description: "Usable inputs and explicit operating limits matter for agent decisions, alongside model uncertainty. The article asks where control and verification belong.",
     date: "2026-06-22",
-    modified: "2026-12-04",
+    modified: "2026-12-20",
     kind: "Protocol notes",
     image: "/og-reliable-agent-decisions.jpg",
     imageAlt: "turva.dev blog card: What makes an agent's decisions reliable: data that arrives intact, and an envelope of settings that defines what the agent may do."
@@ -13523,7 +13538,7 @@ h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
 .skip{position:absolute;left:-999px;top:-999px;overflow:hidden;}
 .skip:focus{position:fixed;left:14px;top:12px;z-index:20;background:#5DF18F;color:#06100F;font-weight:700;padding:.55rem .95rem;border-radius:8px;text-decoration:none;}
-@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;outline:none!important;}*::before,*::after{color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}#result p.fine:has(>.copy-btn),#result h3:has(+p.fine+#mpc-json-status+details.popts:not([open])),#result h3:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])){display:none!important;}.sec .bprint:not([hidden]){display:block;}#mpc-stale-json{display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}details.popts[open]{border:0!important;padding:0!important;}.btn,.cta-btn,.pill{border:1px solid #999!important;}.btn,.btn-ghost,.cta-btn{text-decoration:none!important;}.rc-more,.mail-link{border-bottom:0!important;}h1,h2,h3,.faq .q{break-after:avoid;}.offer,.ocard,.card,.post,.step,.svc,.chk,tr{break-inside:avoid;}}
+@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;outline:none!important;}*::before,*::after{color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}#result p.fine:has(>.copy-btn),#result h3:has(+p.fine+#mpc-json-status+details.popts:not([open])),#result h3:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+h3+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+h3+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])){display:none!important;}.sec .bprint:not([hidden]){display:block;}.vform:has([aria-invalid="true"])+.bprint:not([hidden]){display:block;}#mpc-stale-json{display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}details.popts[open]{border:0!important;padding:0!important;}.btn,.cta-btn,.pill{border:1px solid #999!important;}.btn,.btn-ghost,.cta-btn{text-decoration:none!important;}.rc-more,.mail-link{border-bottom:0!important;}h1,h2,h3,.faq .q{break-after:avoid;}.offer,.ocard,.card,.post,.step,.svc,.chk,tr{break-inside:avoid;}}
 @media (prefers-contrast:more){
 .next,.rcard,.offer,table.stack tr,.card,.posts .post,.popts{border-color:#647572;}
 .rc-cmp,.offer-covers+.offer-when,.ocard .cov+.when{border-top-color:#647572;}
@@ -14391,6 +14406,7 @@ search.bfilter:not([hidden]){display:block;}
 .chk.pass .s{color:#5DF18F;}.chk.warn .s{color:#E8C15A;}.chk.fail .s{color:#F17F5D;}.chk.info .s{color:#7FB2D9;}
 .pform>p,.pform>details,.pform>.verr{flex-basis:100%;min-width:0;margin:0;}
 .vform>.verr{flex-basis:100%;min-width:0;margin:0;}
+.vform>.fine{flex-basis:100%;min-width:0;margin:0;}
 .pform>#mpc-status:empty+p{margin-top:-10px;}
 .popts{border:1px solid #5A6B68;border-radius:7px;padding:0 14px;margin:.3rem 0 .2rem;}
 .popts>summary{min-height:44px;display:flex;align-items:center;gap:.5rem;list-style:none;cursor:pointer;font-weight:600;color:#F2F4F3;}
@@ -18964,10 +18980,11 @@ ${cardPageNav("/llms-txt-validator", "", "/tools")}
     <label for="vurl">Domain or website address to check</label>
     <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${inputRejected ? ' aria-invalid="true" aria-describedby="vurl-err" autofocus' : ""} required>
     ${inputRejected && error ? `<p class="verr" id="vurl-err">${escapeHtml(error)}</p>` : ""}
+    <p class="fine">${logLine}</p>
     <button type="submit">Check llms.txt</button>
   </form>
+  ${inputRejected && error ? `<p class="bprint">${escapeHtml(error)}</p>` : ""}
   <p class="fine" id="vurl-status" role="status" aria-live="polite"></p>
-  <p class="fine">${logLine}</p>
   ${resultHtml}
   <section class="sec" id="how-to-use-it"><h2>How to use it</h2><ul>
     <li>In a browser: enter a domain in the field above.</li>
@@ -19730,7 +19747,7 @@ function parityFormHtml(state: ParityState | null) {
     <label for="mpc-url">Page URL</label>
     <input type="url" id="mpc-url" name="url" inputmode="url" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" required placeholder="https://turva.dev/tools" value="${escapeHtml(shown(v.url))}"${desc("url")}>
     <button type="submit" id="mpc-submit">Check parity</button>
-    <p class="fine" id="mpc-url-hint">A published turva.dev page, as a full address that starts with https://. The Markdown is requested from the same address.</p>
+    <p class="fine" id="mpc-url-hint">A published turva.dev page, as a full address that starts with https://. Unless you set a Markdown URL under More options, the Markdown is requested from the same address.</p>
     ${errFor("url")}
     <details class="popts"${open ? " open" : ""}>
       <summary>More options</summary>
@@ -19750,7 +19767,7 @@ function parityFormHtml(state: ParityState | null) {
     </details>
     <p class="fine" id="mpc-status" role="status" aria-live="polite"></p>
     <p class="fine"><button type="button" class="copy-btn" id="mpc-example" data-url="${PARITY_EXAMPLE_URL}" hidden>Fill in an example and reset options</button> <a href="/blog/html-and-markdown-can-disagree">What the example found on 11 September 2026</a></p>
-  </form>`;
+  </form>${field ? `<p class="bprint">${escapeHtml(err!)}</p>` : ""}`;
 }
 
 // Tek-1029 V1: serveParityHtml passes the report it has already redacted, because the package's redaction is not
@@ -19816,7 +19833,8 @@ function parityResultHtml(input: ParityReport, status: number | undefined, field
   if (fieldError || s.result === "error") return out + `\n  </section>`;
   out += `<h3>Limits of this result</h3><ul>${r.limitations.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
   if (embedJson) {
-    out += `<h3>JSON report</h3>
+    out += `<p class="fine" id="mpc-json-for">This JSON report is for the result above: ${word[s.result] || "Error"}, ${countOf(s.errors, "error")}, Strict ${s.strict ? "on" : "off"}.</p>
+    <h3>JSON report</h3>
     <p class="fine"><button type="button" class="copy-btn" id="mpc-copy" hidden>Copy JSON</button><button type="button" class="copy-btn" id="mpc-save" hidden>Save JSON</button></p>
     <p class="fine" id="mpc-json-status" role="status" aria-live="polite"></p>
     <details class="popts"><summary>Show the JSON report</summary><pre id="mpc-json" tabindex="0">${escapeHtml(json)}</pre></details>`;
@@ -20333,6 +20351,9 @@ const BLOG_FILTER_JS = `(function () {
     if (q0 || kind) apply();
   }
   box.hidden = false;
+  // A shared address with a search or a kind and no #fragment opens at the list heading, because the first match sits below the first screen.
+  var head = (q0 || kind) && typeof location !== "undefined" && !location.hash ? document.getElementById("browse-all-articles") : null;
+  if (head && head.scrollIntoView) head.scrollIntoView();
 })();
 `;
 

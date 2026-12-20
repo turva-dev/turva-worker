@@ -57,7 +57,8 @@ test("K15: editing the address clears the error state and a result that held onl
 test("K16 and K24: the log sentence is under the field once, and the blog count is already announced after a pause", async () => {
   const page = await (await get("/llms-txt-validator")).text();
   const under = page.indexOf('<p class="fine">The address you enter is part of the request URL');
-  assert.ok(under > page.indexOf("</form>") - 1 && under < page.indexOf('id="how-to-use-it"'), "the sentence follows the form");
+  // Tek-1040 A18: the sentence stands in the form, under the field and before the button, so it is read before the address is sent.
+  assert.ok(under > page.indexOf('<form class="vform"') && under < page.indexOf('<button type="submit">Check llms.txt'), "the sentence stands in the form, before the button");
   assert.equal(page.split("The address you enter is part of the request URL").length - 1, 1, "and appears once on the page");
 });
 

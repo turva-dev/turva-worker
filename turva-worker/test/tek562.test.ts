@@ -292,7 +292,9 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // the contents line (K7) changed the text, so the date moved to the release day with the digest.
 // 2026-12-20 (site 3.309.1, Codex no-slop content fixes): F1 carries the fictional-example line, the contents links have short topics,
 // one back link ends the findings, appendix B says what a missing answer would look like; the date moved to the release day with the digest.
-const SAMPLE_REPORT_PIN = { digest: "12f97c435f6e84e67a28f71a53c55266a04d783797d31ada6bbb619037b6172c", revised: "20 December 2026" };
+// 2026-12-20 (Tek-1040 A25 and C04): F2 to F9 carry the fictional-example line under their headings and F4 names the edge sitemap check that can pass
+// before the source correction, so the digest moved. The revised date is the release day, and it moves with the digest if the ship is on a later day.
+const SAMPLE_REPORT_PIN = { digest: "636410737660174473909599c4da1f2a97ba36aff48de8ea873ed640db35335f", revised: "20 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");

@@ -34,6 +34,36 @@ test("B04: the blog search field stops at 100 characters and the address keeps a
   assert.equal(written[written.length - 1], "/blog?q=" + "a".repeat(100));
 });
 
+test("Tek-1040 B04: a shared address with a search or a kind and no fragment scrolls to the list heading", async () => {
+  const js = await (await get("/blog-filter.js")).text();
+  const run = (search: string, hash: string) => {
+    let scrolled = 0;
+    const e = (): Stub => el({}, { hidden: true, querySelectorAll: () => [] });
+    const heading = el({}, { scrollIntoView() { scrolled++; } });
+    const els: Record<string, Stub> = { bfilter: el({}, { hidden: true, querySelectorAll: () => [] }), bsearch: e(), bcount: e(), bempty: e(), bclear: e(), bprint: e(), "browse-all-articles": heading };
+    const loc = { search, pathname: "/blog", hash };
+    new Function("document", "location", "history", "window", "setTimeout", "clearTimeout", js)(
+      { getElementById: (id: string) => els[id], querySelectorAll: () => [] }, loc, { replaceState() {} }, { addEventListener() {} }, (fn: () => void) => { fn(); return 1; }, () => {});
+    return scrolled;
+  };
+  assert.equal(run("?q=cloudflare", ""), 1, "a search opens at the heading");
+  assert.equal(run("", ""), 0, "a plain /blog stays at the top");
+  assert.equal(run("?q=cloudflare", "#all-posts"), 0, "an address with a fragment keeps the fragment's own target");
+});
+
+test("Tek-1040 C08 and A17: a refused address prints its reason outside the form, and a result names itself above the JSON buttons", async () => {
+  const bad = await (await get("/llms-txt-validator?url=not_a_domain")).text();
+  assert.match(bad, /<\/form>\s*<p class="bprint">[^<]+<\/p>/, "the validator repeats the reason outside the form for print");
+  const css = bad.slice(bad.indexOf("@media print"));
+  assert.ok(css.includes('.vform:has([aria-invalid="true"])+.bprint:not([hidden]){display:block;}'), "print shows it only while the field is marked invalid");
+  const ok = await (await get("/llms-txt-validator")).text();
+  assert.ok(!/<\/form>\s*<p class="bprint">/.test(ok), "no print line without an error");
+  // A17: the rendered parity check result carries the caption directly before the JSON heading, and print hides it with the heading.
+  const result = await (await worker.fetch(new Request("https://turva.dev/markdown-parity-check", { method: "POST", headers: { accept: "text/html", "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": "203.0.113.9" }, body: "url=" + encodeURIComponent("https://turva.dev/tools") }), { PARITY_LIMITER: { async limit() { return { success: true }; } } } as never, {} as never)).text();
+  assert.match(result, /<p class="fine" id="mpc-json-for">This JSON report is for the result above: [^<]+<\/p>\s*<h3>JSON report<\/h3>/, "the caption sits immediately before the JSON heading");
+  assert.ok(result.includes("#mpc-json-for:has(+h3+p.fine+#mpc-json-status+details.popts:not([open]))"), "print hides the caption with the closed JSON report");
+});
+
 test("B02: the open mobile list overlays the page only once the script has marked the menu", async () => {
   const page = await (await get("/")).text();
   assert.ok(page.includes(".turva-nav .nv-mobile.nv-js .nv-list{position:absolute;left:0;right:0;top:100%;"), "the overlay needs the script's class");

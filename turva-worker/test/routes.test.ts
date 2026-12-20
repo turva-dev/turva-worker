@@ -2007,7 +2007,15 @@ test("/services: each of the six contact links carries the href of the matching 
   assert.equal(Object.values(services).flat().length, 6, "six contact links, one per service section");
   assert.equal(services["Ask about agent operations"].length, 1, "the agent operations section has its own button");
   assert.equal(services["Ask about MCP server design"].length, 1, "the MCP server design section has its own button");
-  for (const [label, hrefs] of Object.entries(services)) for (const href of hrefs) assert.equal(href, contact[label === "Ask about MCP server design" || label === "Ask about agent operations" ? "Ask about agent operations or MCP server design" : label][0], "same draft as /contact: " + label);
+  // Tek-1040 A07: the two split buttons carry their own subject, so they match the combined /contact draft apart from the subject.
+  const withoutSubject = (href: string) => href.replace(/subject=[^&]*&/, "");
+  for (const [label, hrefs] of Object.entries(services)) for (const href of hrefs) {
+    const split = label === "Ask about MCP server design" || label === "Ask about agent operations";
+    const draft = contact[split ? "Ask about agent operations or MCP server design" : label][0];
+    assert.equal(split ? withoutSubject(href) : href, split ? withoutSubject(draft) : draft, "same draft as /contact: " + label);
+  }
+  assert.match(services["Ask about agent operations"][0], /\?subject=Agent%20operations&/, "agent operations has its own subject");
+  assert.match(services["Ask about MCP server design"][0], /\?subject=MCP%20server%20design&/, "MCP server design has its own subject");
 });
 
 // Tek-808 (2026-11-12): /services folds the 18 delivery-terms subsections of its five service sections; Tek-885 (2026-11-21) added the MCP server security test section, six service sections and 19 folds: of its five subsections only "How the test runs" is a paragraph and folds, the other four open with a list and render as labelled checklists inside the section (as the add-on's do), with no id and no fold.
