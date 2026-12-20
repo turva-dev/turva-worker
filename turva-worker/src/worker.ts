@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.310.1 - Blog post /blog/what-a-source-scanner-skipped-in-my-repos: two sentences in the author's own words, why he ran the scan and his decision on the MCP Origin check; versions.mcp unchanged.
 // turva.dev worker v3.310.0 - New blog post /blog/what-a-source-scanner-skipped-in-my-repos (Build notes) on running the OpenHack source scanner against the four public repos, what it skipped and what was hardened after its triage, with its OG card, index row, sitemap row, llms.txt line and FAQ; versions.mcp unchanged.
 // turva.dev worker v3.309.10 - markdown-parity-check 0.2.70 pinned for the hosted Markdown parity check (its unexpected-error branch reports a redacted message without stack frames; no page text changed). Before that: v3.309.9 - turva-mcp 1.15.40 (request-body read deadline, per-caller get_page limit): a request body that arrives slower than five seconds is cut off at the read instead of holding the Worker open, in the agent JSON routes, the parity check input and the OAuth token route; the MCP server card moves to 1.15.40; no page text changed.
 // turva.dev worker v3.309.8 - turva-mcp 1.15.39 (Tek-1045, outside review of the three helper repos): the MCP server card moves to 1.15.39 and its server description names the page index, matching the server; no page text changed.
@@ -568,7 +569,7 @@ const PAGE_MARKDOWN = {
 
 2026-12-20
 
-On 20 December I ran [OpenHack](https://github.com/openhackai/OpenHack), an open-source scanner that uses an AI model to read a codebase for vulnerabilities, against the four public repos behind turva.dev. I want to run it myself before someone else does. Its first pass over the site Worker did not finish. My main source file, \`worker.ts\`, is more than 1,8 million bytes, and OpenHack 2.1.1 skips any file over 256 000 bytes and then marks the scan of that whole repo incomplete. It also left out every \`.mts\` file, because \`.mts\` is not on its list of file extensions, and only added each one to a count of skipped files. Two TypeScript files of 369 801 and 19 548 bytes in the scanned copy were missing from the scan, and neither was on its list of omitted files.
+On 20 December I ran [OpenHack](https://github.com/openhackai/OpenHack), an open-source scanner that uses an AI model to read a codebase for vulnerabilities, against the four public repos behind turva.dev. I want to run it myself before someone else does. I wanted to know where things stood, even though I was fairly confident in the work done. Its first pass over the site Worker did not finish. My main source file, \`worker.ts\`, is more than 1,8 million bytes, and OpenHack 2.1.1 skips any file over 256 000 bytes and then marks the scan of that whole repo incomplete. It also left out every \`.mts\` file, because \`.mts\` is not on its list of file extensions, and only added each one to a count of skipped files. Two TypeScript files of 369 801 and 19 548 bytes in the scanned copy were missing from the scan, and neither was on its list of omitted files.
 
 If you run a scanner like this on your own code, a result of zero findings is worth only as much as the files it read. The large-file skip is on the omitted list and marks the scan incomplete, and the extension skip does neither. In the unsplit run OpenHack's planner did note that \`tools/verify.mts\` was not in the snapshot, next to \`worker.ts\`, but in the split run nothing in the report said a \`.mts\` file was missing. Once a copy of the Worker repo had its large files split into parts under the limit and its \`.mts\` files renamed to \`.ts\`, OpenHack finished 133 of 133 review tasks over 110 files after resuming one failed task, with no file on its omitted list, and reported 0 findings. It reported none in the other three repos either. I was a little disappointed, but it is good that the work done is proven.
 
@@ -600,7 +601,7 @@ For the parser question, a session ran a growth test against llms-txt-validator 
 
 ## What was left for my decision
 
-The MCP server checks the hostname in the Origin header of a browser request and not its scheme or port, so \`http://turva.dev\` and \`https://turva.dev:8443\` pass as well as \`https://turva.dev\`. The code comment says this is on purpose. Port 8443 is one of the HTTPS ports Cloudflare serves the same zone on, and every value the endpoint returns is public. The check is there to keep pages of other sites out, and the tests expect the current behavior. Narrowing it would change which requests pass without making anything safer, so the session that made the hardenings did not change it and left the decision to me.
+The MCP server checks the hostname in the Origin header of a browser request and not its scheme or port, so \`http://turva.dev\` and \`https://turva.dev:8443\` pass as well as \`https://turva.dev\`. The code comment says this is on purpose. Port 8443 is one of the HTTPS ports Cloudflare serves the same zone on, and every value the endpoint returns is public. The check is there to keep pages of other sites out, and the tests expect the current behavior. Narrowing it would change which requests pass without making anything safer, so the session that made the hardenings did not change it and left the decision to me. It stays.
 
 ## The two runs in numbers
 
@@ -9803,7 +9804,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.310.0",
+    "version": "3.310.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10125,7 +10126,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.310.0",
+  "version": "3.310.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
