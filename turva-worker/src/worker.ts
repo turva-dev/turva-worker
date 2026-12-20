@@ -1,5 +1,5 @@
 // src/worker.ts
-// turva.dev worker v3.309.9 - turva-mcp 1.15.40 (request-body read deadline, per-caller get_page limit): a request body that arrives slower than five seconds is cut off at the read instead of holding the Worker open, in the agent JSON routes, the parity check input and the OAuth token route; the MCP server card moves to 1.15.40; no page text changed.
+// turva.dev worker v3.309.10 - markdown-parity-check 0.2.70 pinned for the hosted Markdown parity check (its unexpected-error branch reports a redacted message without stack frames; no page text changed). Before that: v3.309.9 - turva-mcp 1.15.40 (request-body read deadline, per-caller get_page limit): a request body that arrives slower than five seconds is cut off at the read instead of holding the Worker open, in the agent JSON routes, the parity check input and the OAuth token route; the MCP server card moves to 1.15.40; no page text changed.
 // turva.dev worker v3.309.8 - turva-mcp 1.15.39 (Tek-1045, outside review of the three helper repos): the MCP server card moves to 1.15.39 and its server description names the page index, matching the server; no page text changed.
 // turva.dev worker v3.309.7 - Outside review of the helper repos: the hosted llms.txt validator removes combining marks, enclosing marks and lone surrogates from the start of an address the checked site supplies before it masks the address, maskLocation cleans the written form of a three-argument call as it cleans the first, and the hosted parity pin moves to markdown-parity-check 0.2.69, which masks the query and fragment of a scheme-less address whose host holds a listed invisible character.
 // turva.dev worker v3.309.6 - Antigravity round 6: the validator form reads label, log note, field, button and then the error in the DOM so Tab follows the picture, the parity check keeps a vertical tab out of the selector echo, shows the Markdown URL and selector errors before their hints and prints its error line only for a field it marks, and the blog search cleans invisible characters and lone surrogates from the address and the print line; versions.mcp unchanged.
@@ -9710,7 +9710,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.309.9",
+    "version": "3.309.10",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10032,7 +10032,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.309.9",
+  "version": "3.309.10",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"

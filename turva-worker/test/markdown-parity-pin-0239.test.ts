@@ -208,12 +208,14 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // information whose host holds a listed invisible character (M2) are masked or removed, and control characters in echoed
 // file names are no longer shown raw. Through this route the shape reaches the HTML form echo of the typed url and
 // markdown_url fields (measured with 0.2.67 swapped in: the query value and the fragment came back in the 400 page).
-test("pin 0.2.69: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.69");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.69");
+// 2026-12-20 (Tek-1047): the pin moved from 0.2.69 to 0.2.70. 0.2.70 changes only text that is shown: the unexpected-error
+// branch reports a redacted message without stack frames, and no finding code, comparison key, result or exit code moved.
+test("pin 0.2.70: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.70");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.70");
 });
 
-test("pin 0.2.69: a typed address with user information and an invisible character in the host shows neither the query value nor the fragment in the HTML or JSON answer, in url and in markdown_url", async () => {
+test("pin 0.2.70: a typed address with user information and an invisible character in the host shows neither the query value nor the fragment in the HTML or JSON answer, in url and in markdown_url", async () => {
   const PW = "pwcanaryP7x3k", Q = "qcanaryQ7x3k", F = "fcanaryF7x3k";
   const typed = `user:${PW}@host${String.fromCharCode(0x200b)}.example/p?tok=${Q}#tok=${F}`;
   for (const field of ["url", "markdown_url"] as const) {
