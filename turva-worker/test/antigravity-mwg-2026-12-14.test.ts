@@ -135,7 +135,7 @@ test("K5: editing a field clears its server error: aria-invalid, the error text 
   assert.equal(t.els["mpc-selector"].getAttribute("aria-describedby"), "mpc-selector-hint", "a field without an error keeps its description");
 });
 
-test("K5: Fill in an example clears every server error state and keeps the hint ids", async () => {
+test("K5: Fill in an example and reset options clears every server error state and keeps the hint ids", async () => {
   const t = parityRun();
   await t.start();
   t.els["mpc-example"].click();

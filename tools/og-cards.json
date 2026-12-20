@@ -236,7 +236,7 @@
   "og-guide-measurement-led-agent-readiness.jpg": {
     "green": "not asserted",
     "kicker": "Guide",
-    "subhead": "A checklist records intentions. An independent scanner records what an agent actually finds.",
+    "subhead": "A checklist records intentions. An independent scanner records what its checks find.",
     "white": "Agent-readiness should be measured,"
   },
   "og-guide-open-knowledge-format.jpg": {
@@ -330,7 +330,7 @@
     "white": "97 of 278 llms.txt files"
   },
   "og-llms-txt-validator.jpg": {
-    "green": "free and instant",
+    "green": "free to use",
     "kicker": "Free tool",
     "subhead": "Fetches a site's /llms.txt and checks the structure against the format. JSON output for agents.",
     "white": "llms.txt validator,"

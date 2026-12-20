@@ -138,10 +138,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-16: card 1.15.35 (turva-mcp 1.15.35, site 3.304.0, Tek-1015; version-only bump, length unchanged at 5595, digest moved).
 // 2026-12-16: card 1.15.36 (turva-mcp 1.15.36, site 3.305.0, Tek-1016 K24; version-only bump, length unchanged at 5595, digest moved).
 // 2026-12-16: card 1.15.37 (turva-mcp 1.15.37, site 3.305.1, Tek-1017 L5; version-only bump, length unchanged at 5595, digest moved).
+// 2026-12-20: card 1.15.38 (turva-mcp 1.15.38, site 3.309.1, Codex no-slop content fixes, legal mirror; version-only bump, length unchanged at 5595, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5595);
-  assert.equal(await sha256Hex(b), "afbc8b5270bf7b3d67e4689a1eafda3346de0449afd931abb6f1910d0d26be9f");
+  assert.equal(await sha256Hex(b), "af21447f8097c3e41b141d004f1810dedee5f2b9e1d3a9d3d69d6090e963f715");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -289,7 +290,9 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-12-15 (site 3.298.0, round 35 K2 and K3): the robots.txt line keeps its comma before "or whichever preference", and the fix list for the sitemap is two sentences without a serial comma; revised 15 December 2026.
 // 2026-12-19 (Tek-1038): the fictional-example line under "The findings in detail" (K6) and the nine finding links of
 // the contents line (K7) changed the text, so the date moved to the release day with the digest.
-const SAMPLE_REPORT_PIN = { digest: "065c2079d4410b454589bdf293f1114b92c39b0b404464e5885799540b173b78", revised: "19 December 2026" };
+// 2026-12-20 (site 3.309.1, Codex no-slop content fixes): F1 carries the fictional-example line, the contents links have short topics,
+// one back link ends the findings, appendix B says what a missing answer would look like; the date moved to the release day with the digest.
+const SAMPLE_REPORT_PIN = { digest: "12f97c435f6e84e67a28f71a53c55266a04d783797d31ada6bbb619037b6172c", revised: "20 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");

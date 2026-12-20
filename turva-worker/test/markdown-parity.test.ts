@@ -508,7 +508,7 @@ test("Tek-488: a guide card is the twin's ### heading and the guide's own descri
   const md = (await served("/guides", "text/markdown")).body.replace(/\r\n/g, "\n");
   const html = (await served("/guides", "text/html")).body;
   const heads = [...md.matchAll(/\n### \[([^\]]+)\]\((?:https:\/\/turva\.dev)?(\/guides\/[a-z0-9-]+)\)\n\n([^\n]+)/g)];
-  // Tek-1038 K9: the three Start here repeats became one paragraph, so three headings fewer.
+  // Tek-1038 K9: the three Start here repeats became one paragraph, so three headings fewer. The last one is a lead paragraph now (2026-12-20).
   assert.ok(heads.length >= 24, "every guide in the twin is a heading with a sentence under it: " + heads.length);
   for (const [, name, path, desc] of heads) {
     assert.ok(html.includes('<div class="card gcard"><h3><a href="' + path + '">' + esc(name) + "</a></h3><p>" + esc(desc) + "</p></div>"), path);
@@ -630,7 +630,7 @@ test("Tek-1038: the hero card is the sample report's fictional F1 example, its r
   const html = (await served("/", "text/html")).body;
   assert.ok(md.includes("\n\nFictional example from the sample report\n\n## One product, three different answers.\n\n"), "the fictional label stands above the heading in the twin");
   assert.ok(html.includes('<p class="rc-top">Fictional example from the sample report</p>') && html.includes('aria-label="Fictional example from the sample report"'), "the card says it is fictional, to the eye and to a screen reader");
-  const rows: [string, string][] = [["Product page", "0,42 EUR per piece"], ["Structured data", "0,00 EUR"], ["API", "empty, still marked purchasable"]];
+  const rows: [string, string][] = [["Product page", "0,42 EUR per piece"], ["Structured data", "0,00 EUR"], ["API", "price empty, still marked purchasable"]];
   for (const [k, v] of rows) {
     assert.ok(md.includes("\n- " + k + " " + v + "\n"), "twin row " + k);
     assert.ok(html.includes('<li class="rc-row"><span class="rc-k">' + k + '</span> <span class="rc-v">' + v + "</span></li>"), "card row " + k);
@@ -661,7 +661,7 @@ test("Tek-1038: the My own site card carries the scanner result once, with the s
   assert.match(html, new RegExp('<span class="svc-t">My own site\\.</span> [^<]*' + claim.replace(/[/.]/g, "\\$&")), "the HTML card states the result");
   assert.ok(html.includes('</p><p class="rc-src">isitagentready.com&nbsp;' + dot + " <span>Measured " + date + "</span></p></div>"), "the scanner and date line sits inside the My own site card");
   assert.equal(html.split('href="' + evidence + '"').length - 1, 1, "the raw response of the same day is linked once, from the My own site card");
-  assert.ok(md.includes("\n\n[Request an audit](/contact) [Read a sample audit report](/samples/audit-report)\n\n") && html.includes('<a class="btn-ghost" href="/samples/audit-report">Read a sample audit report</a>'), "the second hero button opens the sample report");
+  assert.ok(md.includes("\n\n[Request an audit](/contact#website-or-api-audit) [Read a sample audit report](/samples/audit-report)\n\n") && html.includes('<a class="btn-ghost" href="/samples/audit-report">Read a sample audit report</a>'), "the second hero button opens the sample report");
   // The result stands in one place: the old board and the fictional finding are gone from both versions.
   for (const gone of ["board-grid", "board-sum", "rc-flag", "One product. Three different answers.", "Example from a fictional audit"]) assert.ok(!html.includes(gone) && !md.includes(gone), gone);
 });

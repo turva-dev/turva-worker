@@ -85,7 +85,8 @@ test("K17 and K19 and K21: save message, focus after the example, and the stale 
   els.result.hidden = false;
   els["mpc-url"].on.input();
   assert.equal(created.length, 1);
-  assert.equal(created[0].textContent, "Result for the addresses above, before your edits.");
+  // Codex no-slop A17 (2026-12-20): the note names the checked target and the Strict state, never the field "above".
+  assert.equal(created[0].textContent, "Result for the checked address, Strict off, before your edits.");
   els["mpc-url"].on.input();
   els["mpc-url"].on.input();
   assert.equal(created.length, 1, "the note is added once");

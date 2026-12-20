@@ -139,7 +139,10 @@ test("K14: the busy answer of the parity check keeps the typed values", async ()
 // with no role and no script; K17b's #result:focus rule removes the outline the way main:focus does.
 test("K17: the result section of both tool pages takes focus", async () => {
   const v = await html("/llms-txt-validator?url=not_a_domain");
-  assert.ok(v.includes('<section class="sec" id="result" tabindex="-1">'), "the validator's error result");
+  // Codex no-slop A20 (2026-12-20): a refused address is answered next to the field, which takes focus, and has no result section.
+  assert.ok(!v.includes('id="result"'), "a refused address has no result section");
+  assert.match(v, /id="vurl"[^>]*aria-invalid="true"[^>]*autofocus/, "the field takes focus on load");
+  assert.ok(v.includes('<p class="verr" id="vurl-err">'), "the reason is on the page next to the field");
   const own = await html("/llms-txt-validator?url=turva.dev");
   assert.ok(own.includes('<section class="sec" id="result" tabindex="-1"><h2>Result: '), "the validator's result");
   const p = await (await formPost({ url: "https://turva.dev/tools" })).text();
@@ -283,7 +286,9 @@ test("K7: the agent authentication guide links the auth.md post with descriptive
 test("K11: the parity page HTML points at the field above, the twin keeps the address", async () => {
   const h = await html("/markdown-parity-check");
   assert.ok(!h.includes("In a browser: open"), "the HTML page does not tell its reader to open itself");
-  assert.match(h, /In a browser: enter the page address in the field above/, "the HTML item names the field");
+  // Codex no-slop A17 (2026-12-20): the form is hidden in print, so the item no longer says where the field is.
+  assert.match(h, /In a browser: enter the page address and press Check parity\./, "the HTML item names the action");
+  assert.ok(!h.includes("in the field above"), "and no place");
   const t = await md("/markdown-parity-check");
   assert.ok(t.includes("In a browser: open https://turva.dev/markdown-parity-check"), "the twin keeps the address");
 });
