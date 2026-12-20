@@ -521,6 +521,12 @@
     "subhead": "Tool definitions and error text, read from the MCP spec and my own server.",
     "white": "What a publisher owes"
   },
+  "og-what-a-source-scanner-skipped-in-my-repos.jpg": {
+    "green": "skipped in my repos",
+    "kicker": "Blog",
+    "subhead": "OpenHack left out my main source file and every .mts file. With them in, it reported 0 findings.",
+    "white": "What a source scanner"
+  },
   "og-what-ai-assistants-call-an-agent-readiness-audit.jpg": {
     "green": "and assistants often pick the other",
     "kicker": "Blog",

@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.310.0 - New blog post /blog/what-a-source-scanner-skipped-in-my-repos (Build notes) on running the OpenHack source scanner against the four public repos, what it skipped and what was hardened after its triage, with its OG card, index row, sitemap row, llms.txt line and FAQ; versions.mcp unchanged.
 // turva.dev worker v3.309.10 - markdown-parity-check 0.2.70 pinned for the hosted Markdown parity check (its unexpected-error branch reports a redacted message without stack frames; no page text changed). Before that: v3.309.9 - turva-mcp 1.15.40 (request-body read deadline, per-caller get_page limit): a request body that arrives slower than five seconds is cut off at the read instead of holding the Worker open, in the agent JSON routes, the parity check input and the OAuth token route; the MCP server card moves to 1.15.40; no page text changed.
 // turva.dev worker v3.309.8 - turva-mcp 1.15.39 (Tek-1045, outside review of the three helper repos): the MCP server card moves to 1.15.39 and its server description names the page index, matching the server; no page text changed.
 // turva.dev worker v3.309.7 - Outside review of the helper repos: the hosted llms.txt validator removes combining marks, enclosing marks and lone surrogates from the start of an address the checked site supplies before it masks the address, maskLocation cleans the written form of a three-argument call as it cleans the first, and the hosted parity pin moves to markdown-parity-check 0.2.69, which masks the query and fragment of a scheme-less address whose host holds a listed invisible character.
@@ -321,6 +322,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 
 ## Blog
 - [Blog](https://turva.dev/blog.md): Dated studies and technical notes on website agent-readiness, AI answers and implementation. Each study states its method and its limits.
+- [What a source scanner skipped in my repos](https://turva.dev/blog/what-a-source-scanner-skipped-in-my-repos.md): OpenHack skipped my main source file and every .mts file. With them in, it reported 0 findings, and three hardenings from triaging its risks shipped anyway.
 - [My validator signs Web Bot Auth the Cloudflare way](https://turva.dev/blog/web-bot-auth-the-cloudflare-way.md): The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.
 - [Microsoft's own December CVE count was ten times the old level. Its warning list was three times.](https://turva.dev/blog/microsofts-flagged-cves.md): In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.
 - [My audit report kept eight folders it flagged](https://turva.dev/blog/my-audit-report-kept-eight-folders.md): An audit by 92 Sonnet subagents flagged 32 folders for archiving, and its own appendix kept eight in place because my script read it as a reference.
@@ -562,6 +564,96 @@ Corrected 2026-09-28. The engagement principles said no tracking, no analytics, 
 `;
 
 const PAGE_MARKDOWN = {
+  "/blog/what-a-source-scanner-skipped-in-my-repos": `# What a source scanner skipped in my repos
+
+2026-12-20
+
+On 20 December I ran [OpenHack](https://github.com/openhackai/OpenHack), an open-source scanner that uses an AI model to read a codebase for vulnerabilities, against the four public repos behind turva.dev. I want to run it myself before someone else does. Its first pass over the site Worker did not finish. My main source file, \`worker.ts\`, is more than 1,8 million bytes, and OpenHack 2.1.1 skips any file over 256 000 bytes and then marks the scan of that whole repo incomplete. It also left out every \`.mts\` file, because \`.mts\` is not on its list of file extensions, and only added each one to a count of skipped files. Two TypeScript files of 369 801 and 19 548 bytes in the scanned copy were missing from the scan, and neither was on its list of omitted files.
+
+If you run a scanner like this on your own code, a result of zero findings is worth only as much as the files it read. The large-file skip is on the omitted list and marks the scan incomplete, and the extension skip does neither. In the unsplit run OpenHack's planner did note that \`tools/verify.mts\` was not in the snapshot, next to \`worker.ts\`, but in the split run nothing in the report said a \`.mts\` file was missing. Once a copy of the Worker repo had its large files split into parts under the limit and its \`.mts\` files renamed to \`.ts\`, OpenHack finished 133 of 133 review tasks over 110 files after resuming one failed task, with no file on its omitted list, and reported 0 findings. It reported none in the other three repos either. I was a little disappointed, but it is good that the work done is proven.
+
+## What the planner flagged
+
+Before its finder agents start, OpenHack's planner writes down the risks it wants them to check. In the first run, which scanned the four repos and a split copy of the Worker, it listed 47 risks. The finders confirmed none of them. A Sonnet subagent then read each of the 47 against the source at the same commits and grouped the duplicates into 37 rows:
+
+| Class | Rows | Risks |
+| --- | --- | --- |
+| Real vulnerability | 0 | 0 |
+| Not a vulnerability | 22 | 31 |
+| Deliberate design choice | 10 | 11 |
+| Not a claim, such as a note on coverage | 3 | 3 |
+| Unclear from reading alone | 2 | 2 |
+
+The two unclear rows were a branch in markdown-parity-check that wrote the whole stack trace of an unexpected error into its report, and the question whether the hand-written parsers of llms-txt-validator slow down worse than linearly on large input.
+
+## What I hardened anyway
+
+The reading found no real vulnerability among the 47. My instruction to the session was "harden everything first, so I can tell about the findings". That meant the two unclear items and two of the items where the code's own comment named a known cost. Three changes shipped the same day, each with a test that fails without the change:
+
+- markdown-parity-check 0.2.70 reports only the redacted message of an unexpected error and no stack frames. On 0.2.69 the new test found stack frames with local file paths in the report, while the secret in the test input was already masked.
+- Release 3.309.9 of the site Worker gives the read of an incoming request body on four routes a deadline of 5 seconds. The largest body it accepts is 16 KiB, so a read still open after 5 seconds comes from a stalled sender, and it gets the same 400 answer as an unreadable body. Against the old code, an earlier version of the new test found such a request still open past 8 seconds.
+- turva-mcp 1.15.40 limits the get_page tool to 25 calls per 60 seconds for each caller. Every get_page call with an accepted path, like every get_page_index call, reaches the site from one fixed address and draws on the site's shared allowance of 100 requests per 60 seconds. With the per-caller limit, get_page calls alone need at least four callers to use up that allowance.
+
+Release 3.309.10 of the site then moved its hosted Markdown parity check to markdown-parity-check 0.2.70.
+
+For the parser question, a session ran a growth test against llms-txt-validator 0.10.16 with 71 input shapes from 16 KiB to 2 MiB: 69 aimed at the parser and two at its base URL handling, which was fixed earlier. In the recorded run the last doublings of the input raised the time by a factor of 1,0 to 2,4 in every shape, apart from two single ratios of 4,0 and 4,6 that repeat runs put at 1,9 and 2,0. Linear growth gives a factor of 2 and quadratic growth a factor of 4. With the repeat runs in place of those two, the slowest shape took 635 ms at 2 MiB. Nothing was changed there.
+
+## What was left for my decision
+
+The MCP server checks the hostname in the Origin header of a browser request and not its scheme or port, so \`http://turva.dev\` and \`https://turva.dev:8443\` pass as well as \`https://turva.dev\`. The code comment says this is on purpose. Port 8443 is one of the HTTPS ports Cloudflare serves the same zone on, and every value the endpoint returns is public. The check is there to keep pages of other sites out, and the tests expect the current behavior. Narrowing it would change which requests pass without making anything safer, so the session that made the hardenings did not change it and left the decision to me.
+
+## The two runs in numbers
+
+| Target | Files | Bytes | Review tasks | Findings | Seconds |
+| --- | --- | --- | --- | --- | --- |
+| turva-worker as it is | 99 | 1 691 082 | 61, scan marked incomplete | 0 | 153 |
+| turva-mcp | 23 | 473 039 | 17 | 0 | 68 |
+| markdown-parity-check | 109 | 1 664 215 | 63 | 0 | 181 |
+| llms-txt-validator | 56 | 883 852 | 32 | 0 | 124 |
+| turva-worker, large files split | 107 | 3 520 935 | 119 of 120 | 0 | 275 |
+| turva-worker, split and \`.mts\` renamed | 110 | 3 910 284 | 133 of 133 after a resume | 0 | 307 and 21 |
+
+The first run used 8 954 052 input tokens, 275 591 output tokens and 321 requests. The second used 4 117 939 input tokens, 112 292 output tokens and 144 requests.
+
+In both split runs one review task failed for the same reason: the model's explanation was longer than the length limit of the output schema OpenHack checks the answer against. In the second run OpenHack's resume command ran that task again, and the scan finished 133 of 133.
+
+Run it yourself, so you know the weaknesses.
+
+## Method and limits
+
+- OpenHack 2.1.1, commit 886bff26e9b5, ran from source with Bun 1.4.5 in its Claude Code mode on my Claude Max subscription, with the opus model, high reasoning and 4 workers.
+- It ran in a separate Hyper-V virtual machine with a disposable work folder. The run signed in to Claude in a folder of its own, signed out at the end and deleted that folder.
+- The repo commits were turva-worker c30e39982cb7, turva-mcp 06b5f7449252, markdown-parity-check 89d87e562f56 and llms-txt-validator a241fb838b2e. The first run took 19.29 to 19.42 UTC on 20 December 2026.
+- The split copy cut \`worker.ts\` into 8 parts and \`verify.mts\` into 2, each under the limit. A part ended at a top-level statement line once it held 200 000 bytes, or at any line just before the limit, which is where four of the \`worker.ts\` parts ended.
+- Network samples of the scanner's processes every 3 seconds showed every connection going from the Claude process to one address on port 443, which the machine's DNS cache named as api.anthropic.com in the first run. Bun made no outbound connection in the samples.
+- The 47 risks come from the first run. The planner of the second run listed 12 risks for the full Worker copy, and those were not triaged on their own.
+- The triage read the source and ran none of it. The growth test was timing from outside and did not cover the network fetch path, memory use or mixed input shapes. The two base URL shapes grew linearly.
+- This was one scanner with one model on one day. Zero findings does not prove that the code has no vulnerabilities, and the live services were not tested.
+
+## Frequently asked
+
+**Does OpenHack scan files larger than 256 KB?**
+
+No. Version 2.1.1 skips any file over 256 000 bytes, lists it as omitted and marks the scan of that repo incomplete. Splitting the file into parts under the limit in a copy of the repo brought it into the scan.
+
+**Which files does OpenHack leave out without listing them as omitted?**
+
+In version 2.1.1 the \`.mts\` extension is not on its list of file extensions, so TypeScript module files with that extension are not scanned, are only counted as skipped and do not appear among the omitted files. Renaming them to \`.ts\` in a copy brought them into the scan.
+
+**Did the scan find any vulnerabilities?**
+
+No. Both runs reported 0 findings, and a reading of the 47 risks its planner flagged found 0 real vulnerabilities. Three hardenings shipped anyway, each with a test that fails without the change.
+
+**Where did the scanner connect to?**
+
+In network samples taken every 3 seconds, every connection went from the Claude process to one address on port 443, which the DNS cache of the first run named as api.anthropic.com. Bun itself made no outbound connection in the samples.
+
+## Related
+
+- [Keeping my lab and my client work apart](/blog/keeping-my-lab-and-client-work-apart)
+- [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree)
+- [The checks that pass for the wrong reason](/blog/checks-that-pass-for-the-wrong-reason)
+`,
   "/blog/web-bot-auth-the-cloudflare-way": `# My validator signs Web Bot Auth the Cloudflare way
 
 2026-12-13
@@ -5201,8 +5293,9 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 
 ## Browse all articles
 
-56 articles.
+57 articles.
 
+- [What a source scanner skipped in my repos](/blog/what-a-source-scanner-skipped-in-my-repos). 2026-12-20. Build notes. OpenHack skipped my main source file and every .mts file. With them in, it reported 0 findings, and three hardenings from triaging its risks shipped anyway.
 - [My validator signs Web Bot Auth the Cloudflare way](/blog/web-bot-auth-the-cloudflare-way). 2026-12-13. Build notes. The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.
 - [Microsoft's own December CVE count was ten times the old level. Its warning list was three times.](/blog/microsofts-flagged-cves) 2026-12-09. Research. In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.
 - [My audit report kept eight folders it flagged](/blog/my-audit-report-kept-eight-folders). 2026-12-05. Lab notes. An audit by 92 Sonnet subagents flagged 32 folders for archiving, and its own appendix kept eight in place because my script read it as a reference.
@@ -9710,7 +9803,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.309.10",
+    "version": "3.310.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9853,7 +9946,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"HfCVDAAUeVjG_JUaAsLmwFMtNeo0Il9RNt013y9x--gaoHKqejxBYYqQFkTIzqjMQLJ8xfpeL8ljqaGoJDJRBg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"FcWliYHMDNgSQvZ_YKavHPaggwhdGI1BZk5lhnsmYedRd9YiyE8ZF-yRPfAZE5sdAukMsBAitwgP5uXKQGVJCg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"HfCVDAAUeVjG_JUaAsLmwFMtNeo0Il9RNt013y9x--gaoHKqejxBYYqQFkTIzqjMQLJ8xfpeL8ljqaGoJDJRBg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"zllgQw8mhgyO9omrq1c3cIVChyx690P2Ba4yvMyvGbtM_L_Fwm8sDXuyZMRUfkrFj-mNpfvBDq6m1mI8l58cCw\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10032,7 +10125,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.309.10",
+  "version": "3.310.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10842,6 +10935,7 @@ const SITEMAP_ENTRIES = [
   ["/guides/letting-agents-act-on-data", "monthly", "0.7"],
   ["/guides/ai-agent-use-cases", "monthly", "0.7"],
   ["/blog", "weekly", "0.7"],
+  ["/blog/what-a-source-scanner-skipped-in-my-repos", "monthly", "0.6"],
   ["/blog/web-bot-auth-the-cloudflare-way", "monthly", "0.6"],
   ["/blog/microsofts-flagged-cves", "monthly", "0.6"],
   ["/blog/my-audit-report-kept-eight-folders", "monthly", "0.6"],
@@ -11093,7 +11187,7 @@ function getBlogFeedXml() {
   return _blogFeedCache;
 }
 
-const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/web-bot-auth-the-cloudflare-way", "/blog/microsofts-flagged-cves", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
+const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/what-a-source-scanner-skipped-in-my-repos", "/blog/web-bot-auth-the-cloudflare-way", "/blog/microsofts-flagged-cves", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
 
 function getCanonicalForPath(pathname: string) {
   if (CANONICAL_PATHS.has(pathname)) {
@@ -11103,6 +11197,14 @@ function getCanonicalForPath(pathname: string) {
 }
 
 const META_BY_PATH = {
+  "/blog/what-a-source-scanner-skipped-in-my-repos": {
+    title: "What a source scanner skipped in my repos · turva.dev",
+    description: "OpenHack skipped my main source file and every .mts file. With them in, it reported 0 findings, and three hardenings from triaging its risks shipped anyway.",
+    date: "2026-12-20",
+    kind: "Build notes",
+    image: "/og-what-a-source-scanner-skipped-in-my-repos.jpg",
+    imageAlt: "turva.dev blog card: OpenHack left out a file over 256 000 bytes and every .mts file, and reported 0 findings once they were in the scan.",
+  },
   "/blog/web-bot-auth-the-cloudflare-way": {
     title: "My validator signs Web Bot Auth the Cloudflare way · turva.dev",
     description: "The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.",
@@ -13362,6 +13464,7 @@ ${json}
 // (the homepage and /guides do not go through here), against the twins that carry a
 // Frequently asked section. A page in the twins and in neither list fails the run.
 const GUIDE_PAGE_FAQ = {
+  "/blog/what-a-source-scanner-skipped-in-my-repos": mdFaqBlocks("/blog/what-a-source-scanner-skipped-in-my-repos", "Frequently asked").pairs,
   "/blog/web-bot-auth-the-cloudflare-way": mdFaqBlocks("/blog/web-bot-auth-the-cloudflare-way", "Frequently asked").pairs,
   "/blog/microsofts-flagged-cves": mdFaqBlocks("/blog/microsofts-flagged-cves", "Frequently asked").pairs,
   "/blog/my-audit-report-kept-eight-folders": mdFaqBlocks("/blog/my-audit-report-kept-eight-folders", "Frequently asked").pairs,
