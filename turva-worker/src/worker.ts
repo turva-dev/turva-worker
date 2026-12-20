@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.309.7 - Outside review of the helper repos: the hosted llms.txt validator removes combining marks, enclosing marks and lone surrogates from the start of an address the checked site supplies before it masks the address, maskLocation cleans the written form of a three-argument call as it cleans the first, and the hosted parity pin moves to markdown-parity-check 0.2.69, which masks the query and fragment of a scheme-less address whose host holds a listed invisible character.
 // turva.dev worker v3.309.6 - Antigravity round 6: the validator form reads label, log note, field, button and then the error in the DOM so Tab follows the picture, the parity check keeps a vertical tab out of the selector echo, shows the Markdown URL and selector errors before their hints and prints its error line only for a field it marks, and the blog search cleans invisible characters and lone surrogates from the address and the print line; versions.mcp unchanged.
 // turva.dev worker v3.309.5 - Codex no-slop round 5: the dead pill style is gone, the scanner line in the My own site card keeps its own margin and size, the validator form puts its label and log note above the input and button on wide screens, the parity check shows a URL error before its long hint and treats a vertical tab in the selector as a space, and the blog search address never ends in half of a surrogate pair and ignores a search made only of spaces; versions.mcp unchanged.
 // turva.dev worker v3.309.4 - Codex no-slop round 4: sample report anchors and invented-readings notes, services audit link after the exclusions, blog search focus, parity JSON caption paths; versions.mcp unchanged.
@@ -9707,7 +9708,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.309.6",
+    "version": "3.309.7",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10029,7 +10030,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.309.6",
+  "version": "3.309.7",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -15210,11 +15211,17 @@ function maskLocation(href: string, base?: string, written?: string): string {
     return /[\\?#]/.test(t.slice(p + 2, slash >= 0 && slash < lastAt ? slash : lastAt));
   };
   if (written !== undefined) {
-    const w = parserInput(String(written));
+    // A gap between two slashes is removed from the written form as it is from href, so a direct call with three arguments
+    // hides what a call through shownTarget() hides (LTV-2 of the Antigravity run of 2026-12-20). When a gap was removed and
+    // the text holds an @, href is the parsed form of an address that held the gap (the parser percent-encodes it), not the
+    // address the reading sees, and the cleaned written form is masked instead.
+    const writtenText = String(written).replace(SLASH_GAP, "$1");
+    const gapRemoved = writtenText !== String(written);
+    const w = parserInput(writtenText);
     // A written form that lost invisible characters at its ends was resolved by the parser with them, so href is not the
     // address the reading sees, and the written form is masked instead (differential fuzz against 3.260.6).
-    const parserOwn = trimEnds(String(written).replace(/[\t\n\r]/g, ""), isC0OrSpace);
-    if (ambiguous(w) || shapeOf(w).invalid || (w !== parserOwn && w.includes("@"))) return maskLocation(written, base);
+    const parserOwn = trimEnds(writtenText.replace(/[\t\n\r]/g, ""), isC0OrSpace);
+    if (ambiguous(w) || shapeOf(w).invalid || ((w !== parserOwn || gapRemoved) && w.includes("@"))) return maskLocation(writtenText, base);
   }
   if (ambiguous(text)) {
     // The scheme is shown when it is one of the well-known schemes and a slash follows its colon, or when two slashes follow
@@ -15351,7 +15358,18 @@ function maskLocation(href: string, base?: string, written?: string): string {
 // The one place an address from the checked site becomes text of a check's detail: cleaned, then masked, then cut to 120.
 // Every Location, Link header, href and final address goes through it (K2 of the fix plan, 2026-12-06).
 function shownTarget(raw: string, base?: string, written?: string): string {
+  raw = stripSiteAddressLead(raw);
+  if (written !== undefined) written = stripSiteAddressLead(written);
   return cut(maskLocation(cleanAddress(raw), base, written === undefined ? undefined : cleanAddress(written)), 120);
+}
+// The start of an address from the checked site (a Location, a Link header target, a link element): a run of combining marks,
+// enclosing marks, lone surrogates and the characters of the gap class is removed, because a reader sees none of them and
+// reads "//user:pw@host" behind them as an authority (LTV-1 of the Antigravity run of 2026-12-20). This is for addresses from the
+// checked site only. isUrlEdge() is unchanged, so the first such character of a typed target is still not removed (Tek-1016,
+// point 6). A spacing combining mark such as U+0903 is not in the class and stays, as it does between two slashes.
+const SITE_ADDRESS_LEAD = /^[\s\p{Mn}\p{Me}\ud800-\udfff\p{Cc}\p{Cf}\p{Z}\p{Default_Ignorable_Code_Point}\p{Noncharacter_Code_Point}\uFFFC\u0085\u180e\u200b\u2800\ufffd]+/u;
+function stripSiteAddressLead(s: string): string {
+  return String(s).replace(SITE_ADDRESS_LEAD, "");
 }
 // The validator form repeats what was typed. An entry with an @, a ? or a # can carry a user name,
 // a password or a query value, so for such an entry the field shows only the host that
@@ -15642,7 +15660,7 @@ async function fetchLlmsTxt(host: string, path?: string, accept?: string, sign?:
       // marked address did not reach it. Bases one segment deep let ".." and "../x" clear the mark while the hidden
       // segments stayed (F1 of the seventh check, 2026-11-22).
       const inheritsBase = (() => { const u0 = new URL(url); let n = 0; const alt = u0.origin + u0.pathname.replace(/[^\/]+/g, () => "zz9q" + n++) + (u0.search ? "?zz9q" : ""); try { return new URL(locUrl, url).href !== new URL(locUrl, alt).href; } catch { return true; } })();
-      const cleanedShown = cleanAddress(shown);
+      const cleanedShown = cleanAddress(stripSiteAddressLead(shown));
       hidden = maskLocation(cleanedShown, url) !== maskLocation(parsedHref) || maskLocation(next.href, undefined, cleanedShown) !== maskLocation(next.href) || (hidden && inheritsBase);
       if (!redirectedFrom) redirectedFrom = url;
       url = next.href;

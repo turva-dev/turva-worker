@@ -203,9 +203,29 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // a result. It decides the shape of a link target after every character outside printable ASCII is removed, also right
 // after two slashes, and it exports maskEnteredValue, which the route now uses for the selector, the typed addresses of
 // the form and the errors of its own fetch (K20). Every page of the site still passes its own check with no finding.
-test("pin 0.2.67: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.67");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.67");
+// 2026-12-20 (Tek-1044): the pin moved from 0.2.67 to 0.2.69. 0.2.69 changes only text that is shown, never a finding code,
+// a comparison key, a result or an exit code: the query value and the fragment of a scheme-less address with user
+// information whose host holds a listed invisible character (M2) are masked or removed, and control characters in echoed
+// file names are no longer shown raw. Through this route the shape reaches the HTML form echo of the typed url and
+// markdown_url fields (measured with 0.2.67 swapped in: the query value and the fragment came back in the 400 page).
+test("pin 0.2.69: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.69");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.69");
+});
+
+test("pin 0.2.69: a typed address with user information and an invisible character in the host shows neither the query value nor the fragment in the HTML or JSON answer, in url and in markdown_url", async () => {
+  const PW = "pwcanaryP7x3k", Q = "qcanaryQ7x3k", F = "fcanaryF7x3k";
+  const typed = `user:${PW}@host${String.fromCharCode(0x200b)}.example/p?tok=${Q}#tok=${F}`;
+  for (const field of ["url", "markdown_url"] as const) {
+    const input: Record<string, string> = field === "url" ? { url: typed } : { url: PAGE, markdown_url: typed };
+    for (const accept of ["html", "json"] as const) {
+      const r = await viaRoute(shapeHtml, shapeMd, input, accept);
+      assert.ok(r.text.length > 0, field + " " + accept + ": the route answered");
+      for (const [name, canary] of [["password", PW], ["query value", Q], ["fragment", F]]) {
+        assert.ok(!r.text.includes(canary), field + " " + accept + " (status " + r.status + "): the " + name + " is not in the answer: " + r.text.slice(0, 400));
+      }
+    }
+  }
 });
 
 test("pin 0.2.67: a gap right after two slashes before user information is masked in both answers of the route", async () => {
