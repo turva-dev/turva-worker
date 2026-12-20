@@ -375,7 +375,7 @@ test("Tek-1024 Q2: paper drops shadows, frames buttons and pills, draws one unde
     const has = (sel: string, body: string) => print.some((r) => r.sel === sel && r.body.includes(body));
     assert.ok(print.some((r) => r.sel === "*" && r.body.includes("box-shadow:none!important;")), p + ": no shadow on paper");
     assert.ok(has("details.popts[open]", "border:0!important;padding:0!important;"), p + ": an open JSON fold draws no second frame");
-    assert.ok(has(".btn,.cta-btn,.pill", "border:1px solid #999!important;"), p + ": filled buttons and pills get a frame");
+    assert.ok(has(".btn,.cta-btn", "border:1px solid #999!important;"), p + ": filled buttons get a frame");
     assert.ok(has(".btn,.btn-ghost,.cta-btn", "text-decoration:none!important;"), p + ": a framed button is not also underlined");
     assert.ok(has(".rc-more,.mail-link", "border-bottom:0!important;"), p + ": the border underline gives way to the text underline");
     assert.ok(has("h1,h2,h3,.faq .q", "break-after:avoid;"), p + ": a heading stays with what follows");

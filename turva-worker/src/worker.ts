@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.309.5 - Codex no-slop round 5: the dead pill style is gone, the scanner line in the My own site card keeps its own margin and size, the validator form puts its label and log note above the input and button on wide screens, the parity check shows a URL error before its long hint and treats a vertical tab in the selector as a space, and the blog search address never ends in half of a surrogate pair and ignores a search made only of spaces; versions.mcp unchanged.
 // turva.dev worker v3.309.4 - Codex no-slop round 4: sample report anchors and invented-readings notes, services audit link after the exclusions, blog search focus, parity JSON caption paths; versions.mcp unchanged.
 // turva.dev worker v3.309.3 - Codex no-slop round 3 item C03: the audit page says each of the 20 recorded questions is put to all three assistants named in the written scope; versions.mcp unchanged.
 // turva.dev worker v3.309.2 - Codex no-slop round 3 content fixes: the decision, rate limit and cheaper pages posts no longer present my own reading as audit findings, with dated correction lines, the sample report marks F2 to F9 as fictional examples and its F4 names the edge sitemap check, the services and audit pages say the add-on implements the fix list and the two mail buttons carry their own subjects, the home page's lower button says see all ways to ask, the rebuild post speaks of the home page in the past tense, the guides index and the gate post drop repeated lists, the Finnish health sites post counts the 31 readings, the parity check names where the Markdown comes from and captions its JSON export, and the validator keeps its log sentence before the button and repeats a refused address for print; versions.mcp unchanged.
@@ -9705,7 +9706,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.309.4",
+    "version": "3.309.5",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10027,7 +10028,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.309.4",
+  "version": "3.309.5",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -13540,7 +13541,7 @@ h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
 .skip{position:absolute;left:-999px;top:-999px;overflow:hidden;}
 .skip:focus{position:fixed;left:14px;top:12px;z-index:20;background:#5DF18F;color:#06100F;font-weight:700;padding:.55rem .95rem;border-radius:8px;text-decoration:none;}
-@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;outline:none!important;}*::before,*::after{color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}#result p.fine:has(>.copy-btn),#result h3:has(+p.fine+#mpc-json-status+details.popts:not([open])),#result h3:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+h3+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+h3+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])){display:none!important;}.sec .bprint:not([hidden]){display:block;}.vform:has([aria-invalid="true"])+.bprint:not([hidden]){display:block;}#mpc-stale-json{display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}details.popts[open]{border:0!important;padding:0!important;}.btn,.cta-btn,.pill{border:1px solid #999!important;}.btn,.btn-ghost,.cta-btn{text-decoration:none!important;}.rc-more,.mail-link{border-bottom:0!important;}h1,h2,h3,.faq .q{break-after:avoid;}.offer,.ocard,.card,.post,.step,.svc,.chk,tr{break-inside:avoid;}}
+@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;outline:none!important;}*::before,*::after{color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}#result p.fine:has(>.copy-btn),#result h3:has(+p.fine+#mpc-json-status+details.popts:not([open])),#result h3:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+h3+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+h3+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])){display:none!important;}.sec .bprint:not([hidden]){display:block;}.vform:has([aria-invalid="true"])+.bprint:not([hidden]){display:block;}#mpc-stale-json{display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}details.popts[open]{border:0!important;padding:0!important;}.btn,.cta-btn{border:1px solid #999!important;}.btn,.btn-ghost,.cta-btn{text-decoration:none!important;}.rc-more,.mail-link{border-bottom:0!important;}h1,h2,h3,.faq .q{break-after:avoid;}.offer,.ocard,.card,.post,.step,.svc,.chk,tr{break-inside:avoid;}}
 @media (prefers-contrast:more){
 .next,.rcard,.offer,table.stack tr,.card,.posts .post,.popts{border-color:#647572;}
 .rc-cmp,.offer-covers+.offer-when,.ocard .cov+.when{border-top-color:#647572;}
@@ -13551,7 +13552,7 @@ p,li{text-wrap:pretty;}
 #vurl::placeholder,#mpc-url::placeholder{color:#A6AFAC;opacity:1;}
 .sec ul.nope li::before{color:#9AA3A0;}
 }
-@media (forced-colors:active){.btn,.cta-btn,.vform button,.pill{border:1px solid ButtonText;}}
+@media (forced-colors:active){.btn,.cta-btn,.vform button{border:1px solid ButtonText;}}
 @media (pointer:coarse){.tv-foot .ft-row{min-height:44px;}.tv-foot .foot-meta a,.feed a,.toc a,.turva-nav .nv-menu a{display:inline-flex;align-items:center;min-height:44px;}.crumb a{display:inline-block;min-height:44px;line-height:44px;}}`;
 
 // The card shell and the FAQ rows, one home each. The three .faq copies this
@@ -14044,7 +14045,6 @@ main{max-width:none;margin:0;padding:0;}
 .mail-link{display:inline-block;color:#F2F4F3;font-weight:600;border-bottom:1px solid rgba(255,255,255,0.38);padding:.15rem 0;}
 .mail-link:hover,.mail-link:active{color:#5DF18F;border-color:#5DF18F;text-decoration:none;}
 @media (pointer:coarse){.mail-link{display:inline-flex;align-items:center;min-height:44px;border-bottom:0;padding:0;text-decoration:underline;text-decoration-color:rgba(255,255,255,0.38);text-underline-offset:.25em;}.mail-link:hover,.mail-link:active{text-decoration:underline;text-decoration-color:#5DF18F;}}
-.pill{display:inline-block;line-height:1.4;background:#5DF18F;color:#06100F;font-weight:700;border-radius:6px;padding:.1rem .5rem;}
 .sec{padding:1.9rem 0;border-top:0.5px solid rgba(255,255,255,0.07);}
 ${FAQ_CSS}
 .evlist{margin:0 0 1.05rem;padding:0 0 0 1.2rem;color:#C9D1CE;}
@@ -14058,6 +14058,7 @@ ${FAQ_CSS}
 .svc{background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.12);border-radius:12px;padding:1.05rem 1.05rem 1.1rem;}
 .svc-t{display:block;font-size:1.05rem;font-weight:700;color:#5DF18F;margin:0 0 .45rem;min-width:0;}
 .svc p{font-size:.86rem;margin:0;color:#9AA3A0;line-height:1.55;}
+.svc p.rc-src{margin:.6rem 0 0;font-size:.8rem;line-height:1.6;}
 .contact{border-top:1px solid rgba(93,241,143,0.2);}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 14px;margin:1.25rem 0 1.3rem;}
 .cta-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem 1.35rem;font-size:.9375rem;transition:background-color .15s ease;}
@@ -14400,6 +14401,7 @@ search.bfilter:not([hidden]){display:block;}
 .vform button{font-family:inherit;min-height:50px;background:#5DF18F;color:#06100F;border:0;border-radius:7px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:.9375rem;transition:background-color .15s ease;}
 .vform button:not([aria-disabled="true"]):not(.copy-btn):hover,.vform button:not([aria-disabled="true"]):not(.copy-btn):active{background:#7df7a6;}
 @media (max-width:560px){.vform input,.vform button{flex-basis:100%;}.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}.pform #mpc-submit{order:1;}.pform>details,.pform>#mpc-status,.pform>p:last-child{order:2;}}
+@media (min-width:561px){.vform:not(.pform)>label{order:-2;}.vform:not(.pform)>.fine{order:-1;}}
 .sec .result-sum{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:0 0 1rem;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;color:#C9D1CE;}
 .result-sum b{color:#F2F4F3;}
 .chk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.15rem .7rem;align-items:baseline;margin:0 0 .9rem;padding:0 0 .9rem;border-bottom:0.5px solid rgba(255,255,255,0.08);}
@@ -19750,8 +19752,8 @@ function parityFormHtml(state: ParityState | null) {
     <label for="mpc-url">Page URL</label>
     <input type="url" id="mpc-url" name="url" inputmode="url" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" required placeholder="https://turva.dev/tools" value="${escapeHtml(shown(v.url))}"${desc("url")}>
     <button type="submit" id="mpc-submit">Check parity</button>
-    <p class="fine" id="mpc-url-hint">A published turva.dev page, as a full address that starts with https://. Unless you set a Markdown URL under More options, the Markdown is requested from the same address.</p>
     ${errFor("url")}
+    <p class="fine" id="mpc-url-hint">A published turva.dev page, as a full address that starts with https://. Unless you set a Markdown URL under More options, the Markdown is requested from the same address.</p>
     <details class="popts"${open ? " open" : ""}>
       <summary>More options</summary>
       <label for="mpc-markdownUrl">Markdown URL, optional</label>
@@ -19759,7 +19761,7 @@ function parityFormHtml(state: ParityState | null) {
       <p class="fine" id="mpc-markdownUrl-hint">For a Markdown version at its own address on the same site.</p>
       ${errFor("markdownUrl")}
       <label for="mpc-selector">CSS selector for the HTML content, optional</label>
-      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(cleanSiteText((v.selector || "").replace(/[\t\n\r\f]/g, " ")))}"${desc("selector")}>
+      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(cleanSiteText((v.selector || "").replace(/[\t\n\r\f\v]/g, " ")))}"${desc("selector")}>
       <p class="fine" id="mpc-selector-hint">Without one: main, article or role="main", then body.</p>
       ${errFor("selector")}
       <p class="pcheck"><input type="checkbox" id="mpc-strict" name="strict" value="on"${v.strict ? " checked" : ""}><label for="mpc-strict">Strict: count warnings as failures</label></p>
@@ -20314,11 +20316,17 @@ const BLOG_FILTER_JS = `(function () {
   // Codex no-slop K22: the search words and the kind are kept in the address as ?q= and ?kind=, written with replaceState so
   // a reload or a copied link comes back to the same list and the history gets no entry. The server answers the same page
   // for any query and the page's canonical link names /blog, so an address with a query is not a page of its own.
+  // Caps a search at 100 UTF-16 units, the field's maxlength, without leaving half of a surrogate pair at the end.
+  function cap(s) {
+    s = s.slice(0, 100);
+    var last = s.charCodeAt(s.length - 1);
+    return last >= 0xD800 && last <= 0xDBFF ? s.slice(0, -1) : s;
+  }
   function remember(typed) {
     if (typeof location === "undefined" || typeof history === "undefined" || !history.replaceState) return;
     var params = new URLSearchParams(location.search);
     // The field stops at 100 characters and so does the address, the same limit the load below reads back.
-    if (typed) params.set("q", typed.slice(0, 100)); else params.delete("q");
+    if (typed) params.set("q", cap(typed)); else params.delete("q");
     if (kind) params.set("kind", kind); else params.delete("kind");
     var qs = params.toString();
     var next = location.pathname + (qs ? "?" + qs : "") + location.hash;
@@ -20349,7 +20357,7 @@ const BLOG_FILTER_JS = `(function () {
   // buttons is ignored.
   if (typeof location !== "undefined") {
     var wanted = new URLSearchParams(location.search);
-    var q0 = (wanted.get("q") || "").slice(0, 100);
+    var q0 = cap((wanted.get("q") || "").trim());
     var k0 = wanted.get("kind") || "";
     for (var j = 0; k0 && j < kinds.length; j++) {
       if (kinds[j].getAttribute("data-kind") === k0) { kind = k0; press(kinds[j]); }

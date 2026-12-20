@@ -236,3 +236,90 @@ test("B03: the parity check frees the button on pagehide and after the timer say
   assert.equal(t.els["mpc-submit"].textContent, "Check parity");
   assert.equal(t.els["mpc-status"].textContent, "The page could not confirm that the check finished. Press Check parity to run it again.");
 });
+
+// Tek-1042 (Codex round 5, site 3.309.5): Z12 and Z13, the blog search address and the shared-address focus.
+const blogRun = (search: string) => {
+  const e = (): Stub => el({}, { hidden: true, querySelectorAll: () => [] });
+  const heading = el({}, { scrollIntoView(this: Stub) { this.scrolled = (this.scrolled || 0) + 1; } });
+  const els: Record<string, Stub> = { bfilter: el({}, { hidden: true, querySelectorAll: () => [] }), bsearch: e(), bcount: e(), bempty: e(), bclear: e(), bprint: e(), "browse-all-articles": heading };
+  const loc = { search, pathname: "/blog", hash: "" };
+  const written: string[] = [];
+  return { els, heading, written, loc, run: (js: string) => new Function("document", "location", "history", "window", "setTimeout", "clearTimeout", js)(
+    { getElementById: (id: string) => els[id], querySelectorAll: () => [] }, loc, { replaceState(_a: unknown, _b: string, u: string) { written.push(u); } }, { addEventListener() {} }, (fn: () => void) => { fn(); return 1; }, () => {}) };
+};
+const loneHigh = (s: string) => { const c = s.charCodeAt(s.length - 1); return c >= 0xD800 && c <= 0xDBFF; };
+
+test("Tek-1042 Z12: a search cut at 100 units never ends in half of a surrogate pair, in the address or in the field", async () => {
+  const js = await (await get("/blog-filter.js")).text();
+  const emoji = String.fromCodePoint(0x1F600);
+  const typed = "a".repeat(99) + emoji;
+  const t = blogRun("");
+  t.run(js);
+  t.els.bsearch.value = typed;
+  t.els.bsearch.on.input();
+  const addr = t.written[t.written.length - 1]!;
+  const q = new URLSearchParams(addr.split("?")[1]).get("q")!;
+  assert.ok(!loneHigh(q), "the replaced address carries no lone high surrogate");
+  assert.equal(q.length, 99);
+  const u = blogRun("?q=" + encodeURIComponent(typed));
+  u.run(js);
+  assert.ok(!loneHigh(u.els.bsearch.value), "the field read back from the address carries no lone high surrogate");
+  assert.equal(u.els.bsearch.value.length, 99);
+});
+
+test("Tek-1042 Z13: an address whose search is only spaces does not filter, scroll or focus", async () => {
+  const js = await (await get("/blog-filter.js")).text();
+  const t = blogRun("?q=%20%20%20");
+  t.run(js);
+  assert.equal(t.heading.scrolled || 0, 0, "no scroll to the list heading");
+  assert.ok(!t.heading.focused, "no focus on the list heading");
+  assert.equal(t.els.bsearch.value, "", "the field stays empty");
+});
+
+// Tek-1042 W1 (Z3): the dead .pill rule and its two mentions are gone.
+const styleOf = (page: string) => [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]!).join("\n");
+
+test("Tek-1042 Z3: no stylesheet names .pill, and the forced-colors block still frames the validator button", async () => {
+  for (const path of ["/", "/llms-txt-validator", "/markdown-parity-check", "/blog"]) {
+    assert.ok(!/\.pill\b/.test(styleOf(await (await get(path)).text())), path + ": no rule names .pill");
+  }
+  const css = styleOf(await (await get("/")).text());
+  const block = css.match(/@media \(forced-colors:active\)\{[^\n]*\.vform button[^\n]*/);
+  assert.ok(block, "a forced-colors block names .vform button");
+  assert.match(block![0], /\.vform button\{border:1px solid ButtonText;\}/);
+  assert.ok(!/\.skip/.test(block![0]), "the skip link is not touched");
+});
+
+// Tek-1042 W2 (Z5): the scanner line of the My own site card is not flattened by .svc p.
+test("Tek-1042 Z5: the scanner line in the My own site card keeps a top margin and its own size against .svc p", async () => {
+  const page = await (await get("/")).text();
+  const css = styleOf(page);
+  const m = css.match(/\.svc p\.rc-src\{([^}]*)\}/);
+  assert.ok(m, "a rule with the selector .svc p.rc-src");
+  assert.match(m![1]!, /margin:\.6rem 0 0;/);
+  assert.match(m![1]!, /font-size:\.8rem;/);
+  assert.ok(css.indexOf(".svc p.rc-src{") > css.indexOf(".svc p{"), "the rule follows .svc p");
+  const card = page.slice(page.lastIndexOf('class="svc', page.indexOf('<p class="rc-src">')), page.indexOf('<p class="rc-src">'));
+  assert.ok(card.includes('class="svc'), "the line sits inside a .svc card");
+});
+
+// Tek-1042 W3 (Z1): on wide screens the validator's label and log note come before the input and button, so the button shares the input's row.
+test("Tek-1042 Z1: a rule reorders the validator form above 560 px and leaves the parity form alone", async () => {
+  const css = styleOf(await (await get("/llms-txt-validator")).text());
+  assert.ok(css.includes("@media (min-width:561px){.vform:not(.pform)>label{order:-2;}.vform:not(.pform)>.fine{order:-1;}}"));
+  const page = await (await get("/llms-txt-validator")).text();
+  assert.ok(page.indexOf('<p class="fine">') < page.indexOf('<button type="submit">Check llms.txt'), "the sentence still stands before the button in the DOM");
+});
+
+// Tek-1042 W4 (Z6): the URL error comes before the long hint.
+test("Tek-1042 Z6: on a refused parity address the inline error stands before the hint paragraph", async () => {
+  const page = await (await worker.fetch(new Request("https://turva.dev/markdown-parity-check", {
+    method: "POST",
+    headers: { accept: "text/html", "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": "203.0.113.9" },
+    body: new URLSearchParams({ url: "not-a-url" }).toString()
+  }), { PARITY_LIMITER: { async limit() { return { success: true }; } } })).text();
+  const e = page.indexOf('id="mpc-url-err"');
+  const h = page.indexOf('id="mpc-url-hint"');
+  assert.ok(e > 0 && h > 0, "both elements are on the page");
+  assert.ok(e < h, "the error comes first");
+});

@@ -350,13 +350,15 @@ test("K13: the crumb's angle quote is a ::before with the two-line alternative-t
 });
 
 // K14 (A6): the green chip keeps an edge when the system replaces the colours.
-test("K14: the forced-colors block gives .pill a border", () => {
+// Tek-1042 (Z3): the .pill rule was dead and is gone, so the block names the validator button instead.
+test("K14: the forced-colors block gives .vform button a border, and no rule names .pill", () => {
   const blocks = [...SRC.matchAll(/@media \(forced-colors:active\)\{([^\n]*)/g)].map((x) => x[1]!);
   assert.ok(blocks.length >= 2);
-  const pill = blocks.find((b) => /\.pill/.test(b));
-  assert.ok(pill, "a forced-colors block names .pill");
-  assert.match(pill!, /(?:^|[,{])[^{}]*\.pill[^{}]*\{[^}]*border:[^;}]*ButtonText/);
-  assert.ok(/\.skip/.test(pill!) === false, "the skip link is not touched");
+  const form = blocks.find((b) => /\.vform button/.test(b));
+  assert.ok(form, "a forced-colors block names .vform button");
+  assert.match(form!, /(?:^|[,{])[^{}]*\.vform button[^{}]*\{[^}]*border:[^;}]*ButtonText/);
+  assert.ok(/\.skip/.test(form!) === false, "the skip link is not touched");
+  assert.ok(!/\.pill\b/.test(SRC), "no rule in the stylesheet names .pill");
 });
 
 // K15 (A8): the hidden table head follows the standard visually-hidden recipe.
