@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.309.9 - turva-mcp 1.15.40 (request-body read deadline, per-caller get_page limit): a request body that arrives slower than five seconds is cut off at the read instead of holding the Worker open, in the agent JSON routes, the parity check input and the OAuth token route; the MCP server card moves to 1.15.40; no page text changed.
 // turva.dev worker v3.309.8 - turva-mcp 1.15.39 (Tek-1045, outside review of the three helper repos): the MCP server card moves to 1.15.39 and its server description names the page index, matching the server; no page text changed.
 // turva.dev worker v3.309.7 - Outside review of the helper repos: the hosted llms.txt validator removes combining marks, enclosing marks and lone surrogates from the start of an address the checked site supplies before it masks the address, maskLocation cleans the written form of a three-argument call as it cleans the first, and the hosted parity pin moves to markdown-parity-check 0.2.69, which masks the query and fragment of a scheme-less address whose host holds a listed invisible character.
 // turva.dev worker v3.309.6 - Antigravity round 6: the validator form reads label, log note, field, button and then the error in the DOM so Tab follows the picture, the parity check keeps a vertical tab out of the selector echo, shows the Markdown URL and selector errors before their hints and prints its error line only for a field it marks, and the blog search cleans invisible characters and lone surrogates from the address and the print line; versions.mcp unchanged.
@@ -9709,7 +9710,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.309.8",
+    "version": "3.309.9",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9852,7 +9853,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"JXXukCy41HaYlRCAwa-8cUJ9v_RfNg9YkGDjVUtBdZ7yKaxgt0PFqb0XfycX_Go2s-R9_h_-xZEeYhbup60zAA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"FcWliYHMDNgSQvZ_YKavHPaggwhdGI1BZk5lhnsmYedRd9YiyE8ZF-yRPfAZE5sdAukMsBAitwgP5uXKQGVJCg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"HfCVDAAUeVjG_JUaAsLmwFMtNeo0Il9RNt013y9x--gaoHKqejxBYYqQFkTIzqjMQLJ8xfpeL8ljqaGoJDJRBg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"FcWliYHMDNgSQvZ_YKavHPaggwhdGI1BZk5lhnsmYedRd9YiyE8ZF-yRPfAZE5sdAukMsBAitwgP5uXKQGVJCg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9866,7 +9867,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.39",
+  "version": "1.15.40",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9875,7 +9876,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.39",
+    "version": "1.15.40",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10031,7 +10032,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.309.8",
+  "version": "3.309.9",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -12290,6 +12291,11 @@ function a2aError(code: number, message: string, data: unknown, status: number, 
 // short texts, or one item id. Nothing after the parse walks the value recursively, so the cap also
 // bounds the work that a deeply nested body can cause.
 const AGENT_JSON_MAX_BYTES = 16384;
+// Wall-clock deadline for reading an incoming request body, 5 s for the whole read. The largest cap is 16 KB, which a client sends in
+// well under a second, so a body that is still open after 5 s is a stalled sender and not a slow network. It stays below the
+// validator's 8 s fetch budget, so an incoming read never outlasts the outgoing work of the same request. A read past it is
+// cancelled and answers like any unreadable body (400). The fetched remote responses of parityReadCapped keep their own budget.
+const REQUEST_BODY_DEADLINE_MS = 5000;
 // More parts than this is not a question for three fixed skills, and each part is read and joined.
 const A2A_MAX_PARTS = 32;
 
@@ -12299,7 +12305,7 @@ const A2A_MAX_PARTS = 32;
 async function readAgentJson(request: Request) {
   let read;
   try {
-    read = await parityReadCapped(request.body, AGENT_JSON_MAX_BYTES);
+    read = await parityReadCapped(request.body, AGENT_JSON_MAX_BYTES, REQUEST_BODY_DEADLINE_MS);
   } catch {
     return { tooLarge: false, unreadable: true, invalidJson: false, value: undefined };
   }
@@ -19129,21 +19135,35 @@ class ParityError extends Error { declare kind: string; declare status: number; 
   }
 }
 
-async function parityReadCapped(body: ReadableStream<Uint8Array> | null, cap: number): Promise<{ buf: Uint8Array; bytes: number; over: false } | { buf: null; bytes: number; over: true }> {
+async function parityReadCapped(body: ReadableStream<Uint8Array> | null, cap: number, deadlineMs?: number): Promise<{ buf: Uint8Array; bytes: number; over: false } | { buf: null; bytes: number; over: true }> {
   if (!body) return { buf: new Uint8Array(0), bytes: 0, over: false };
   const reader = body.getReader();
   const chunks = [];
   let bytes = 0;
+  // An incoming request passes deadlineMs: one timer for the whole read, raced against every chunk, so a sender that stalls
+  // is cancelled and throws like a broken stream. A fetched response passes nothing and keeps its own budget.
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const expired = deadlineMs ? new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("request body read deadline")), deadlineMs); }) : null;
   for (;;) {
-    const { done, value } = await reader.read();
+    let step;
+    try {
+      step = expired ? await Promise.race([reader.read(), expired]) : await reader.read();
+    } catch (e) {
+      clearTimeout(timer);
+      reader.cancel().catch(() => { /* the deadline is the answer */ });
+      throw e;
+    }
+    const { done, value } = step;
     if (done) break;
     bytes += value.length;
     if (bytes > cap) {
+      clearTimeout(timer);
       try { await reader.cancel(); } catch { /* the size verdict is the answer */ }
       return { buf: null, bytes, over: true };
     }
     chunks.push(value);
   }
+  clearTimeout(timer);
   const buf = new Uint8Array(bytes);
   let o = 0;
   for (const c of chunks) { buf.set(c, o); o += c.length; }
@@ -19178,7 +19198,7 @@ async function parityParseInput(request: Request) {
   // parity page's no-store header (WL-23).
   let read;
   try {
-    read = await parityReadCapped(request.body, PARITY_MAX_REQUEST_BYTES);
+    read = await parityReadCapped(request.body, PARITY_MAX_REQUEST_BYTES, REQUEST_BODY_DEADLINE_MS);
   } catch {
     throw fail("request_unreadable", 400, "The request body could not be read.");
   }
@@ -19719,7 +19739,7 @@ async function handleParityPost(request: Request, env: Env): Promise<Response> {
   const asJson = wantsJson(request) || (request.headers.get("content-type") || "").toLowerCase().startsWith("application/json");
   const refuse = (status: number, message: string, retryAfter: number) => parityResponse(asJson, status, mpcErrorReport(parityOptions(null), null, null, message), null, retryAfter);
   // The limiter answers before the body is read on purpose: a rate-limited client never makes the Worker wait on its
-  // body (parityReadCapped has no deadline of its own), so the 429 and the two limiter 503s give back an empty form
+  // body (the read has a deadline of REQUEST_BODY_DEADLINE_MS, but a refused client still never holds it), so the 429 and the two limiter 503s give back an empty form
   // (R7/n3, 2026-12-15; Tek-1020).
   // Fail closed: without its limiter this endpoint does not run, unlike the site-wide limiter,
   // which fails open because a page must never go dark over it.
@@ -21053,7 +21073,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     let grantType = "";
     if (request.method === "POST") {
       try {
-        const read = await parityReadCapped(request.body, AGENT_JSON_MAX_BYTES);
+        const read = await parityReadCapped(request.body, AGENT_JSON_MAX_BYTES, REQUEST_BODY_DEADLINE_MS);
         if (!read.over) grantType = new URLSearchParams(new TextDecoder("utf-8").decode(read.buf)).get("grant_type") || "";
       } catch {
         grantType = "";
