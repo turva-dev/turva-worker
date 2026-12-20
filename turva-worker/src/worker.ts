@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.309.3 - Codex no-slop round 3 item C03: the audit page says each of the 20 recorded questions is put to all three assistants named in the written scope; versions.mcp unchanged.
 // turva.dev worker v3.309.2 - Codex no-slop round 3 content fixes: the decision, rate limit and cheaper pages posts no longer present my own reading as audit findings, with dated correction lines, the sample report marks F2 to F9 as fictional examples and its F4 names the edge sitemap check, the services and audit pages say the add-on implements the fix list and the two mail buttons carry their own subjects, the home page's lower button says see all ways to ask, the rebuild post speaks of the home page in the past tense, the guides index and the gate post drop repeated lists, the Finnish health sites post counts the 31 readings, the parity check names where the Markdown comes from and captions its JSON export, and the validator keeps its log sentence before the button and repeats a refused address for print; versions.mcp unchanged.
 // turva.dev worker v3.309.1 - Codex no-slop content fixes: the MCP security test section links to active security testing, the card payments post states the scope condition before the checkout links, the sample report marks F1 as fictional and ends with one back link to the contents, the contact page button and home link name the audit card, the audit page lede and terms carry the review, customer and order sentences, the guides lead absorbs the Start here leftover, the code hosts and relaunch posts carry dated correction lines, the legal page and MCP card mirror name the query string in server logs, and two share cards narrow their claims; MCP server card 1.15.38.
 // turva.dev worker v3.309.0 - Codex no-slop read: the home page's hero card is a fictional example from the sample report (one product, three different answers) and the site's own scanner reading moves to the My own site card with its source line; the share cards drop the score cells; contact buttons say who the email goes to, the sample report marks its fictional readings, the terms name the customers and the order, the guides and blog indexes get plain section names, and the parity check marks a result as stale after an edit.
@@ -6771,7 +6772,7 @@ I compare information across your pages, structured data and API and report wher
 
 ### What do AI assistants say about your product?
 
-I ask 20 recorded questions across three assistants named in the written scope. The questions test both what assistants say about your product by name and whether they mention it when asked about its category. They contain only the public product name and the question text, never client material. The synthetic sample report illustrates the format with a different run, 15 questions across four assistants. Assistants can answer differently from day to day, so a changed answer after the fixes is an observation.
+I put each of 20 recorded questions to all three assistants named in the written scope. The questions test both what assistants say about your product by name and whether they mention it when asked about its category. They contain only the public product name and the question text, never client material. The synthetic sample report illustrates the format with a different run, 15 questions across four assistants. Assistants can answer differently from day to day, so a changed answer after the fixes is an observation.
 
 On a large site, structured data, prices and availability are read on every page reachable from the sitemap and the API, unless the written scope agreed before kickoff sets a page limit. The sample report does this for all 138 of its product pages, found through the API. Head metadata and response headers are read on a sample of page templates, and the report lists every page it read.
 
@@ -9703,7 +9704,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.309.2",
+    "version": "3.309.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10025,7 +10026,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.309.2",
+  "version": "3.309.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
