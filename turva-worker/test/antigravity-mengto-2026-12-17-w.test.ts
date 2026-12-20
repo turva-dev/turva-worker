@@ -359,11 +359,9 @@ test("Tek-1024 Q1: the home score card stacks by the text size and its score and
   assert.ok(css.includes("@media (max-width:43.75em){.hero-grid{grid-template-columns:minmax(0,1fr);"), "the hero stacks at 43.75em");
   assert.ok(!/max-width:700px\)\{\.hero-grid/.test(css), "no px breakpoint for the hero is left");
   const rule = (sel: string) => rulesOf(css).find((r) => r.sel === sel)?.body || "";
-  assert.match(rule(".rcard"), /container-type:inline-size;/, "the card is the container the score measures");
-  // The rem value stays first, so a browser without container units keeps the old size.
-  // 20cqi: the narrowest card, about 188 px of content in the two-column hero at 701 px, gives 37.6 px, so at 100 % text
-  // the score keeps 2.25rem at every width, and 20 % of the content width leaves room for seven monospace digits.
-  assert.match(rule(".rc-score"), /^font-size:2\.25rem;font-size:clamp\(1\.25rem,20cqi,2\.25rem\);/, "the score scales with the card, with a rem fallback");
+  assert.match(rule(".rcard"), /container-type:inline-size;/, "the card stays a size container");
+  // Tek-1038: the score left the hero card with the scan result, so its scaling rule left the stylesheet too.
+  assert.equal(rule(".rc-score"), "", "no score rule is left");
   assert.match(rule(".rc-row"), /flex-wrap:wrap;/, "a row wraps its value under its label");
   assert.ok(!css.includes(".rc-src span{white-space:nowrap;}"), "the measured date may wrap");
   assert.match(await html("/"), /<p class="rc-src">[^<]*&nbsp;· <span>[^<]+<\/span><\/p>/, "the date is still its own span");
@@ -450,7 +448,8 @@ test("Tek-1025 R3: the key-value lists and the home grids follow the text size",
 
 test("Tek-1025 R4: only a field error result is marked, and editing the field hides it", async () => {
   const field = await (await post({ url: "http://turva.dev/tools" }, "text/html", { PARITY_LIMITER: limiter() })).text();
-  assert.ok(field.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h" data-field-error="url"><h2 id="result-h">Result: Error</h2>'), "a field error result carries the mark with its field");
+  assert.ok(!field.includes('id="result"'), "a field error page has no result section to repeat the field's error");
+  assert.ok(/id="mpc-url"[^>]*aria-invalid="true"[^>]*autofocus/.test(field), "the field that names the error takes focus on load");
   const done = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("pass") }))))).text();
   assert.ok(done.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: Pass</h2>'), "a finished comparison carries no mark");
   const other = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("error-after-html") }))))).text();
@@ -588,7 +587,7 @@ test("Tek-1028 T4: a refused comparison without a message neither prints one nor
   // A message with text still goes next to its field, and the result carries the mark.
   const page = await (await post(EXAMPLE, "text/html", refused(" The Markdown request failed. "))).text();
   assert.ok(page.includes('<p class="verr" id="mpc-url-err">The Markdown request failed.</p>'), "the field's inline error, trimmed");
-  assert.ok(page.includes('data-field-error="url"'), "the result is marked as the field's");
+  assert.ok(!page.includes('id="result"'), "a field error page has no result section");
 });
 
 // ---- Tek-1029: eighth re-read, V1 (one redaction for the form and the result) and V2 (remote status) ----
@@ -607,8 +606,10 @@ test("Tek-1029 V1: a credential in a refused self path is masked in the inline e
   const shown = resultVerr(page);
   assert.ok(inline && inline.length > 0, "the form writes the inline error");
   assert.ok(!inline!.includes("DummySecret123"), "the inline error does not hold the password: " + inline);
-  assert.ok(!resultOf(page).includes("DummySecret123"), "the result does not hold the password");
-  assert.equal(inline, shown, "the inline error and the result print the same text");
+  // The address field echoes what was typed; the masking rule for a typed address reads a real userinfo part and not
+  // one inside a path, so the echo is left out here as before Tek-1038, when this line read the result section only.
+  assert.ok(!page.replace(/ value="[^"]*"/g, "").includes("DummySecret123"), "the page does not hold the password outside the typed address");
+  assert.equal(shown, undefined, "the field's error is not repeated in a result section");
   const json = await post({ url }, "application/json", { PARITY_LIMITER: limiter() });
   assert.equal(json.status, 403);
   assert.ok(!(await json.text()).includes("DummySecret123"), "the JSON error does not hold the password");
@@ -620,9 +621,9 @@ test("Tek-1029 V1: a remote error message with a credential and a query value is
   const page = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 422, report: r, field: "url" }))))).text();
   const inline = inlineErr(page, "mpc-url-err");
   assert.ok(inline && inline.length > 0, "the form writes the inline error");
-  assert.equal(inline, resultVerr(page), "the inline error and the result print the same text");
+  assert.equal(resultVerr(page), undefined, "the field's error is not repeated in a result section");
   assert.ok(!inline!.includes("DummySecret99") && !inline!.includes("DummyVal42"), "the inline error holds neither value: " + inline);
-  assert.ok(!resultOf(page).includes("DummySecret99") && !resultOf(page).includes("DummyVal42"), "the result holds neither value");
+  assert.ok(!page.includes("DummySecret99") && !page.includes("DummyVal42"), "the page holds neither value");
 });
 
 test("Tek-1029 V1: a message made only of invisible and control characters is no message, in the form and the result alike", async () => {
@@ -707,7 +708,8 @@ test("Tek-1034 X4: a message that a second redaction would change is printed red
     assert.notEqual(once, twice, "the case tells one redaction from two");
     const page = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 422, report: r, field }))))).text();
     assert.equal(inlineErr(page, `mpc-${field}-err`), once.trim(), field + ": the inline error is redacted once");
-    assert.equal(resultVerr(page), once.trim(), field + ": the result is redacted once");
+    // Tek-1038 K18: a field error page has no result section, so the inline error is the one place the message stands.
+    assert.equal(resultVerr(page), undefined, field + ": no result section repeats it");
   }
 });
 

@@ -227,6 +227,7 @@ test("parity check: phase 1 refuses every address outside turva.dev's published 
     [{ url: "https://turva.dev/tools", markdownUrl: "https://turva.dev/llms-txt-validator.html.md" }, 403, /one of turva\.dev's two tool pages/],
     [{ url: "https://turva.dev/tools", markdownUrl: "https://turva.dev/Markdown-Parity-Check.HTML.MD" }, 403, /one of turva\.dev's two tool pages/],
     [{ url: "https://turva.dev/markdown-parity-check.js" }, 403, /not one of turva\.dev's published pages/],
+    [{ url: "https://turva.dev/llms-txt-validator.js" }, 403, /not one of turva\.dev's published pages/],
     [{ url: "https://turva.dev/brief/abcdef" }, 403, /not one of turva\.dev's published pages/],
     [{ url: "https://turva.dev/.well-known/agent.json" }, 403, /not one of/],
     [{ url: "http://turva.dev/tools" }, 400, /must start with https/],
@@ -507,7 +508,8 @@ test("Tek-488: a guide card is the twin's ### heading and the guide's own descri
   const md = (await served("/guides", "text/markdown")).body.replace(/\r\n/g, "\n");
   const html = (await served("/guides", "text/html")).body;
   const heads = [...md.matchAll(/\n### \[([^\]]+)\]\((?:https:\/\/turva\.dev)?(\/guides\/[a-z0-9-]+)\)\n\n([^\n]+)/g)];
-  assert.ok(heads.length >= 27, "every guide in the twin is a heading with a sentence under it: " + heads.length);
+  // Tek-1038 K9: the three Start here repeats became one paragraph, so three headings fewer.
+  assert.ok(heads.length >= 24, "every guide in the twin is a heading with a sentence under it: " + heads.length);
   for (const [, name, path, desc] of heads) {
     assert.ok(html.includes('<div class="card gcard"><h3><a href="' + path + '">' + esc(name) + "</a></h3><p>" + esc(desc) + "</p></div>"), path);
     const page = (await served(path, "text/html")).body;
@@ -623,36 +625,41 @@ test("Tek-488: the home, company and contact pages pass in full, with no warning
   assert.ok(html.includes('<ul class="kvs" role="list">') && html.includes('<li class="kv"><span class="k">Business ID:</span> '), "a key-value row is the twin's list item, colon included");
 });
 
-test("Tek-1018: the hero scan card shows the twin's own rows, and its labels are the facts.json labels", async () => {
-  const facts = JSON.parse(readFileSync(new URL("../../tools/facts.json", import.meta.url), "utf8"));
-  const cats = facts.agentReadiness.isitagentready.categories;
+test("Tek-1038: the hero card is the sample report's fictional F1 example, its rows are the twin's, and it links the audit page's example", async () => {
   const md = (await served("/", "text/markdown")).body.replace(/\r\n/g, "\n");
   const html = (await served("/", "text/html")).body;
-  // Tek-911: a category that does not count toward the score is listed with the suffix from facts.json.
-  const display = (c: { label: string; countsInScore?: boolean }) => c.label + (c.countsInScore === false ? facts.agentReadiness.isitagentready.commerceSuffix : "");
-  const rows = [...md.matchAll(/\n- ([^:\n]+) (\d+\/100)(?=\n)/g)].filter((m) => cats.some((c: { label: string; countsInScore?: boolean }) => display(c) === m[1]));
-  assert.deepEqual(rows.map((m) => m[1]), cats.map(display), "the twin lists every category by its display label, in order");
-  for (const [, label, score] of rows) {
-    assert.ok(html.includes('<li class="rc-row"><span class="rc-k">' + esc(label) + '</span> <span class="rc-v">' + score + "</span></li>"), label);
+  assert.ok(md.includes("\n\nFictional example from the sample report\n\n## One product, three different answers.\n\n"), "the fictional label stands above the heading in the twin");
+  assert.ok(html.includes('<p class="rc-top">Fictional example from the sample report</p>') && html.includes('aria-label="Fictional example from the sample report"'), "the card says it is fictional, to the eye and to a screen reader");
+  const rows: [string, string][] = [["Product page", "0,42 EUR per piece"], ["Structured data", "0,00 EUR"], ["API", "empty, still marked purchasable"]];
+  for (const [k, v] of rows) {
+    assert.ok(md.includes("\n- " + k + " " + v + "\n"), "twin row " + k);
+    assert.ok(html.includes('<li class="rc-row"><span class="rc-k">' + k + '</span> <span class="rc-v">' + v + "</span></li>"), "card row " + k);
   }
-  assert.equal(html.split('<li class="rc-row">').length - 1, cats.length, "the card carries one row per category and no other");
-  assert.ok(md.includes("\n100/100 Level 5 Agent-Native\n") && html.includes('<p class="rc-sum"><span class="rc-score">100/100</span> <span class="rc-lv"><span class="pill">Level 5</span> <span class="pill">Agent-Native</span></span></p>'), "the summary line is the twin's");
+  assert.equal(html.split('<li class="rc-row">').length - 1, rows.length, "the card carries the three rows and no other");
+  // The same three readings stand in the sample report's F1, so the card quotes it and does not invent a fourth.
+  const sample = (await served("/samples/audit-report", "text/markdown")).body;
+  assert.ok(sample.includes("0,42 EUR per piece") && sample.includes("0,00 EUR") && sample.includes("the price empty and marks the product purchasable"), "the sample report carries the three readings");
+  const link = "/agent-readiness-audit#one-example-the-price-is-wrong";
+  assert.ok(md.includes("\n\n[How the audit finds it](" + link + ")\n") && html.includes('<a class="rc-more" href="' + link + '">How the audit finds it</a>'), "the card links the audit page's example");
+  assert.ok((await served("/agent-readiness-audit", "text/html")).body.includes('<h2 id="one-example-the-price-is-wrong">'), "the fragment lands on the audit page's heading");
+  // The hero states no score of this site: the result is the My own site card's.
+  for (const gone of ["rc-sum", "rc-score", "This site on the audit's scanner.", "Independent scan of turva.dev"]) assert.ok(!html.includes(gone) && !md.includes(gone), gone);
 });
 
-test("Tek-1018: the scan card names the scanner, its date, who runs it and where to run it, and the raw response stays below", async () => {
+test("Tek-1038: the My own site card carries the scanner result once, with the scanner, its date and the raw response", async () => {
   const facts = JSON.parse(readFileSync(new URL("../../tools/facts.json", import.meta.url), "utf8"));
   const date = facts.agentReadiness.measuredAt;
+  const iar = facts.agentReadiness.isitagentready;
   const md = (await served("/", "text/markdown")).body.replace(/\r\n/g, "\n");
   const html = (await served("/", "text/html")).body;
   const dot = String.fromCharCode(183);
   const evidence = "/evidence/isitagentready-turva-dev-" + date + ".json";
-  assert.ok(md.includes("\n\nIndependent scan of turva.dev\n\n## This site on the audit's scanner.\n\n"), "the label stands above the heading in the twin");
-  assert.ok(html.includes('<p class="rc-top">Independent scan of turva.dev</p>'), "the card label");
-  assert.ok(md.includes("\n\nisitagentready.com " + dot + " Measured " + date + "\n\n") && html.includes('<p class="rc-src">isitagentready.com&nbsp;' + dot + " <span>Measured " + date + "</span></p>"), "the scanner and the date");
-  const note = "Cloudflare runs the scanner and also hosts this site. Scanner results can change.";
-  assert.ok(md.includes("\n\n" + note + "\n\n") && html.includes('<p class="rc-foot">' + note + "</p>"), "who runs the scanner");
-  // The card is read by people, so its link opens the scanner's own page; the raw JSON is named as such further down.
-  assert.ok(md.includes("\n\n[Run the scan yourself](https://isitagentready.com/)\n\n") && html.includes('<a class="rc-more" href="https://isitagentready.com/">Run the scan yourself</a>'), "the card links the scanner");
+  const claim = iar.score + ", " + iar.level + ", Agent-Native";
+  assert.ok(/\nMy own site\. [^\n]*/.exec(md)?.[0].includes(claim), "the card states the score, the level and the label");
+  assert.equal(md.split(claim).length - 1, 1, "the twin states the result once");
+  assert.ok(md.includes("\n\nisitagentready.com " + dot + " Measured " + date + "\n\n"), "the scanner and the date stand under the card in the twin");
+  assert.match(html, new RegExp('<span class="svc-t">My own site\\.</span> [^<]*' + claim.replace(/[/.]/g, "\\$&")), "the HTML card states the result");
+  assert.ok(html.includes('</p><p class="rc-src">isitagentready.com&nbsp;' + dot + " <span>Measured " + date + "</span></p></div>"), "the scanner and date line sits inside the My own site card");
   assert.equal(html.split('href="' + evidence + '"').length - 1, 1, "the raw response of the same day is linked once, from the My own site card");
   assert.ok(md.includes("\n\n[Request an audit](/contact) [Read a sample audit report](/samples/audit-report)\n\n") && html.includes('<a class="btn-ghost" href="/samples/audit-report">Read a sample audit report</a>'), "the second hero button opens the sample report");
   // The result stands in one place: the old board and the fictional finding are gone from both versions.

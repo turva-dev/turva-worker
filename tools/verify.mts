@@ -538,8 +538,9 @@ check(wm.length>0 && wm.every(d=>allowed.has(d)), `worker.ts "Measured <date>" a
 // are adjacent, with minimum counts so an empty match set cannot pass.
 // Floors reflect prose living once in PAGE_MARKDOWN: the security phrase
 // appears n=1 and agent-readiness n=3 (twin plus two guides). Since Tek-1018 the home twin writes
-// its claim as the scan card's source line, "isitagentready.com · Measured <date>", so the
-// separator is a period or a spaced middle dot and the floor stays at three.
+// its claim as a source line, "isitagentready.com · Measured <date>", so the separator is a period
+// or a spaced middle dot and the floor stays at three. Since Tek-1038 that line stands under the
+// My own site card and no longer in the hero.
 const arNear = [...src.worker.text.matchAll(/isitagentready\.com(?:\.| \u00b7) Measured (\d{4}-\d{2}-\d{2})/g)].map(m=>m[1]);
 check(arNear.length>=3 && arNear.every(d=>d===ar), `worker.ts agent-readiness "Measured" all == ${ar} (saw ${[...new Set(arNear)].join(', ')||'none'}, n=${arNear.length})`);
 // Tek-725: the sentence may name a later Internet.nl run after the date of all three, and then that later date is
@@ -845,16 +846,16 @@ console.log('\nCategory set (facts.json owns which categories exist)');
   // nobody reads is not evidence.
   const SW = (iar && iar.surfaceWording) || {};
   const swMissing = [];
-  for (const [k, keys] of [['evidenceTwin', ['spanFrom', 'spanTo', 'spellingIndex', 'template']],
-                           ['auditGuide', ['introVerb', 'locatingSentence']],
+  // Tek-1038: the evidence twin, the home page's five category rows, left the home page with the hero scan card,
+  // so its wording left facts.json too. The category set stays bound on the README table and the audit guide.
+  for (const [k, keys] of [['auditGuide', ['introVerb', 'locatingSentence']],
                            ['readme', ['countSentence', 'allSentence']]] as [string, string[]][]) {
     if (!SW[k]) { swMissing.push(k); continue; }
     for (const kk of keys) if (!SW[k][kk]) swMissing.push(`${k}.${kk}`);
   }
   check(swMissing.length === 0,
-    `facts.json declares the wording of all three gate-owned surfaces${swMissing.length ? ' :: missing ' + swMissing.join(', ') : ''}`);
-  check(Array.isArray(SW.evidenceTwin && SW.evidenceTwin.spellingIndex) && SW.evidenceTwin.spellingIndex.length === CATS.length,
-    `evidence twin spellingIndex has one entry per category (${(SW.evidenceTwin && SW.evidenceTwin.spellingIndex || []).length} of ${CATS.length})`);
+    `facts.json declares the wording of both gate-owned surfaces${swMissing.length ? ' :: missing ' + swMissing.join(', ') : ''}`);
+  check(!SW.evidenceTwin, 'facts.json declares no evidence twin wording: the home page carries no category rows since Tek-1038');
 
   const spellings = catSpellings;
   const resolve = (item: unknown) => CATS.find((c) => spellings(c).includes(String(item).trim().toLowerCase()));
@@ -939,39 +940,10 @@ console.log('\nCategory set (facts.json owns which categories exist)');
   };
   const sc = iar.score.toLowerCase(), lv = lvl.toLowerCase();
 
-  // A. The evidence twin in PAGE_MARKDOWN. Short and stable enough to reconstruct
-  // WHOLE from facts.json, and compared by equality rather than by includes: an
-  // includes() let a sixth category be prepended to the list and still pass, because
-  // the wanted string was still in there further along. Measured 2026-08-01.
-  {
-    const A = span(src.worker.text, SW.evidenceTwin.spanFrom, SW.evidenceTwin.spanTo, 'evidence twin');
-    // B2-10 (round 12, batch E16). The construction below reads one spelling per category
-    // BY POSITION, so a facts.json that lost a category threw a TypeError out of the whole
-    // static run instead of naming the missing set and failing on it. Two places in this
-    // file promise the opposite behaviour in prose. The live twin already guards the same
-    // string with CATS.length === 5; this is that guard on the static side, and it is a
-    // guard on the CONSTRUCTION, because the throw happens while `want` is built rather
-    // than when it is compared. Wording corrected 2026-09-07: this said "the line below
-    // indexes sp[4] directly", which was true until Tek-225 moved the positions into
-    // facts.json (surfaceWording.evidenceTwin.spellingIndex) and the literal index became
-    // `sp[i][ix]`. The control that watches this guard, in the private workspace, had been
-    // anchored to the same literal and stopped seeing the static side altogether.
-    if (CATS.length !== 5) bad(`evidence twin: facts.json names ${CATS.length} categories, the twin sentence is written for 5`);
-    else if (A) {
-      const sp = CATS.map(spellings);
-      // The sentence shape comes from facts.json (surfaceWording.evidenceTwin), not from
-      // this file. spellingIndex says WHICH declared spelling each position uses, so a
-      // surface that changes its wording changes it in the data the gate reads.
-      const picked = SW.evidenceTwin.spellingIndex.map((ix: number, i: number) => sp[i][ix]);
-      const want = SW.evidenceTwin.template
-        .replace(/\{(\d)\}/g, (_: string, i: string) => picked[Number(i)])
-        .replace(/\{score\}/g, sc)
-        .replace(/\{level\}/g, lv);
-      const gotA = A.toLowerCase().replace(/\s+/g, ' ');
-      check(gotA === want, `evidence twin is exactly the set and both scores${gotA === want ? '' : `\n        want: "${want}"\n        got:  "${gotA}"`}`);
-      picked.forEach((x: string) => used.add(x));
-    }
-  }
+  // A. The evidence twin in PAGE_MARKDOWN was the home page's list of the five category scores, compared whole with
+  // a sentence built from facts.json. It left the home page with the hero scan card (Tek-1038, replacing Tek-1018
+  // points 1 and 4): the home page now states the total score, the level and the date once, in the My own site
+  // card, and the own-site gate further down reads that card. The README table is where the categories are bound.
 
   // B. The audit guide introduces each category as "<name> covers ...". The subjects
   // are extracted and resolved, rather than the five known names being searched for:
@@ -2818,95 +2790,61 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     `every source anchor these gates read resolves${anchorFails.length ? ' :: ' + anchorFails.join(' | ') : ''}`);
 }
 
-// --- The homepage scan board, read STATICALLY from worker.ts source ------------------
-// WHY THIS EXISTS. The board is hand-written HTML in worker.ts. Tek-303 bound each cell's
-// VALUE to its own category's score in facts.json, but the only gate that read the board
-// was the live one further down, which fetches the served page. That means a plain
-// `node tools/verify.mts` could not see the deployed page and facts.json drifting apart,
-// and the gap was noted as a side finding on 2026-08-01 and left open until
-// 2026-08-30 (work queue B2).
+// --- The home page's own scanner result, read STATICALLY from worker.ts source -------------
+// Tek-1038 (2026-12-19). Until then the hero carried this site's scan card, five category cells
+// and a summary, and the board gate bound every cell to facts.json (Tek-303, Tek-1018). Erik
+// decided that the site's own score is evidence of its own work, not the buyer's problem, so
+// the hero now shows a fictional example and the score is stated once, in the My own site card
+// of "See what the work looks like", with the scanner and date line under it. This gate reads
+// that card in the twin: the total score, the level and the Agent-Native label as one phrase,
+// the raw response of the measurement day, and the line "isitagentready.com · Measured <date>".
+// The category scores are no longer stated on the home page, so they are no longer read here;
+// the README table gate binds them (do-not-fix, Tek-218). This changes the set that passes
+// (Tek-160): a home page without category rows passed nothing before and passes now.
 //
-// WHAT THIS CLAIM IS WORTH, said out loud because a green gate proves only what it
-// measures. Reading the source is a WEAKER claim than reading the served bytes: it proves
-// the string is in worker.ts, not that a buyer's browser receives it. That distinction is
-// the whole point of the finding of 2026-07-26, and it is why this block does not
-// replace the live one. What it adds is the half the live gate cannot give: it runs
-// without the network, on every static run, before any deploy, so a source edit that
-// breaks the binding fails at the desk rather than after the fact. The two gates answer
-// two different questions and both stay.
-//
-// BOTH DIRECTIONS ARE FAULTS, and that is deliberate. A cell that no longer matches its
-// category is drift in the surface. A category that has lost its score or its label is
-// drift in the data, and comparing an empty want against an empty got reads as agreement
-// (a second case of the same 2026-08-01 finding, measured in this very file). So a missing or
-// empty expected value is a FAIL here too, never a skip.
-const boardProblems = (source: string, categories: unknown, totalScore: unknown, level: unknown) => {
-  // Since v3.171.0 (Tek-479 P14) a cell carries a space between its label and its value, so a text
-  // reader gets "content 100/100" and not "content100/100". The separator is whitespace either way;
-  // the label, the value, their order and the count are compared exactly as before.
-  const faults = [];
-  // Since Tek-1018 the board is the hero's scan card: the summary line comes first and the rows
-  // follow it, each a label and a value with no colon or period, as the twin's rows read.
-  const gridM = source.match(/<p class="rc-sum">([\s\S]*?)<\/p>\s*<ul class="rc-cmp" role="list">([\s\S]*?)<\/ul>/);
-  if (!gridM) return ['rc-sum / rc-cmp not found in worker.ts source'];
-  const cells = [...gridM[2].matchAll(/<li class="rc-row"><span class="rc-k">([^<]*)<\/span>\s*<span class="rc-v">([^<]*)<\/span><\/li>/g)]
-    .map((m) => ({ cat: twDecode(m[1]).trim(), val: twDecode(m[2]).trim() }));
-  const want = (Array.isArray(categories) ? categories : []);
-  if (!want.length) faults.push('facts.json declares no categories, so the board would be compared against nothing');
-  for (const c of want) {
-    if (typeof c.label !== 'string' || !c.label.trim()) faults.push(`category ${c.id} has no board label in facts.json`);
-    if (typeof c.score !== 'string' || !c.score.trim()) faults.push(`category ${c.id} has no score in facts.json`);
+// Reading the source is the weaker claim; the live block further down reads the served page
+// and the served twin. Both directions are faults: a card that drifted from facts.json, and a
+// facts.json that lost a value, which would otherwise compare empty with empty.
+const ownSiteProblems = (source: string, totalScore: unknown, level: unknown, date: unknown) => {
+  const faults: string[] = [];
+  for (const [k, v] of [['score', totalScore], ['level', level], ['date', date]] as [string, unknown][]) {
+    if (typeof v !== 'string' || !v.trim()) faults.push(`facts.json gives no ${k}, so the card would be compared against nothing`);
   }
-  if (cells.length !== want.length) faults.push(`board has ${cells.length} cells, facts.json declares ${want.length} categories`);
-  const gotLabels = cells.map((c) => c.cat).join(' | ');
-  const wantLabels = want.map((c) => catDisplay(c)).join(' | ');
-  if (!cells.length || gotLabels !== wantLabels) faults.push(`board labels/order [${gotLabels}] != facts.json [${wantLabels}]`);
-  const byLabel = new Map(want.map((c) => [catDisplay(c), c]));
-  for (const c of cells) {
-    const w = (byLabel.get(c.cat) || {}).score;
-    if (typeof w !== 'string' || !w.trim() || c.val !== w) faults.push(`cell "${c.cat}" reads ${JSON.stringify(c.val)}, facts.json says ${JSON.stringify(w)}`);
-  }
-  const sum = twSquash(twDecode(h1Strip(gridM[1])));
-  const wantSum = `${totalScore} ${level} Agent-Native`;
-  if (sum !== wantSum) faults.push(`board summary reads ${JSON.stringify(sum)}, want ${JSON.stringify(wantSum)}`);
+  if (faults.length) return faults;
+  const cards = [...source.matchAll(/^My own site\. (.*)\r?\n\r?\n(.*)$/gm)];
+  if (cards.length !== 1) return [`the My own site card occurs ${cards.length} times in the source, want 1`];
+  const body = cards[0][1], line = cards[0][2].replace(/\r$/, '').trim();
+  const claim = `${totalScore}, ${level}, Agent-Native`;
+  if (!body.includes(claim)) faults.push(`the card does not state "${claim}"`);
+  const raw = `[the scanner API's raw response](/evidence/isitagentready-turva-dev-${date}.json)`;
+  if (!body.includes(raw)) faults.push(`the card does not link the raw response of ${date}`);
+  const want = `isitagentready.com \u00b7 Measured ${date}`;
+  if (line !== want) faults.push(`the line under the card reads ${JSON.stringify(line)}, want ${JSON.stringify(want)}`);
   return faults;
 };
 {
-  // CONTROLS FIRST (Tek-118). A check that has never run is not green, it is unrun
-  // (finding of 2026-08-16), and a negative test can be green for the wrong
-  // reason (a trap recorded on 2026-08-16). So both directions are exercised on synthetic input
-  // whose result does not depend on what is on disk, and the control set is asymmetric
-  // on purpose: the surface drifting from the data, and the data losing its value.
-  const cBoard = (rows: string, total: string) =>
-    `<p class="rc-sum"><span class="rc-score">${total}</span> <span class="rc-lv"><span class="pill">Level 5</span> <span class="pill">Agent-Native</span></span></p>\n<ul class="rc-cmp" role="list">${rows}</ul>`;
-  const cCell = (cat: string, val: string) => `<li class="rc-row"><span class="rc-k">${cat}</span> <span class="rc-v">${val}</span></li>`;
-  const cCats = [{ id: 'a', label: 'alpha', score: '100/100' }, { id: 'b', label: 'beta', score: '90/100' }];
-  const cGood = cBoard(cCell('alpha', '100/100') + cCell('beta', '90/100'), '100/100');
-  const cDrifted = cBoard(cCell('alpha', '100/100') + cCell('beta', '80/100'), '100/100');   // the surface drifted from the data
-  const cMissing = cBoard(cCell('alpha', '100/100'), '100/100');                              // a cell vanished from the surface
-  const cReordered = cBoard(cCell('beta', '90/100') + cCell('alpha', '100/100'), '100/100');    // the cells swapped places
-  const cSummary = cBoard(cCell('alpha', '100/100') + cCell('beta', '90/100'), '42/100');         // the summary drifted (any total that differs from 100/100; kept clear of a claimed score)
-  const cEmptyData = [{ id: 'a', label: 'alpha', score: '100/100' }, { id: 'b', label: 'beta', score: '' }];
-  const c1 = boardProblems(cGood, cCats, '100/100', 'Level 5').length === 0;
-  const c2 = boardProblems(cDrifted, cCats, '100/100', 'Level 5').length > 0;
-  const c3 = boardProblems(cMissing, cCats, '100/100', 'Level 5').length > 0;
-  const c4 = boardProblems(cReordered, cCats, '100/100', 'Level 5').length > 0;
-  const c5 = boardProblems(cSummary, cCats, '100/100', 'Level 5').length > 0;
-  const c6 = boardProblems(cGood, cEmptyData, '100/100', 'Level 5').length > 0;   // the data lost its value
-  const c7 = boardProblems(cGood, [], '100/100', 'Level 5').length > 0;           // empty is not agreement
-  const c8 = boardProblems('<p>no board here</p>', cCats, '100/100', 'Level 5').length > 0;
-  // Tek-911: a category that does not count must carry the suffix on the board, and a board that has it passes.
-  const cNotScored = [{ id: 'a', label: 'alpha', score: '100/100', countsInScore: true }, { id: 'b', label: 'beta', score: '90/100', countsInScore: false }];
-  const c9 = boardProblems(cBoard(cCell('alpha', '100/100') + cCell('beta' + COMMERCE_SUFFIX, '90/100'), '100/100'), cNotScored, '100/100', 'Level 5').length === 0;
-  const c10 = boardProblems(cGood, cNotScored, '100/100', 'Level 5').length > 0;   // the not-scored cell lost its suffix
-  const allCases = c1 && c2 && c3 && c4 && c5 && c6 && c7 && c8 && c9 && c10;
-  if (!allCases) {
-    bad(`static board gate: OWN CONTROLS DO NOT HOLD (clean ${c1}, drifted cell ${c2}, missing cell ${c3}, `
-      + `reordered ${c4}, drifted summary ${c5}, empty data ${c6}, no categories ${c7}, no board ${c8}, suffix kept ${c9}, suffix lost ${c10})`);
+  // CONTROLS FIRST (Tek-118): both directions on synthetic input whose result does not depend on the disk.
+  const cCard = (claim: string, rawDate: string, lineDate: string) =>
+    `x\r\n\r\nMy own site. The scanner read it at ${claim}, with defaults. I publish [the scanner API's raw response](/evidence/isitagentready-turva-dev-${rawDate}.json), unedited.\r\n\r\nisitagentready.com \u00b7 Measured ${lineDate}\r\n\r\ny`;
+  const D = '2026-01-02';
+  const cGood = cCard('100/100, Level 5, Agent-Native', D, D);
+  const o1 = ownSiteProblems(cGood, '100/100', 'Level 5', D).length === 0;
+  const o2 = ownSiteProblems(cCard('90/100, Level 5, Agent-Native', D, D), '100/100', 'Level 5', D).length > 0;   // the score drifted
+  const o3 = ownSiteProblems(cCard('100/100, Level 4, Agent-Native', D, D), '100/100', 'Level 5', D).length > 0;  // the level drifted
+  const o4 = ownSiteProblems(cCard('100/100, Level 5', D, D), '100/100', 'Level 5', D).length > 0;                // the label is gone
+  const o5 = ownSiteProblems(cCard('100/100, Level 5, Agent-Native', '2026-01-01', D), '100/100', 'Level 5', D).length > 0; // an older raw response
+  const o6 = ownSiteProblems(cCard('100/100, Level 5, Agent-Native', D, '2026-01-01'), '100/100', 'Level 5', D).length > 0; // an older date line
+  const o7 = ownSiteProblems(cGood + cGood, '100/100', 'Level 5', D).length > 0;                                 // the card twice
+  const o8 = ownSiteProblems('<p>no card here</p>', '100/100', 'Level 5', D).length > 0;                         // no card
+  const o9 = ownSiteProblems(cGood, '', 'Level 5', D).length > 0;                                                // the data lost its value
+  const all = o1 && o2 && o3 && o4 && o5 && o6 && o7 && o8 && o9;
+  if (!all) {
+    bad(`static own-site card gate: OWN CONTROLS DO NOT HOLD (clean ${o1}, score ${o2}, level ${o3}, label ${o4}, `
+      + `raw date ${o5}, line date ${o6}, twice ${o7}, missing ${o8}, empty data ${o9})`);
   } else {
-    const boardFound = boardProblems(src.worker.text, CATS, iar.score, lvl);
-    check(boardFound.length === 0,
-      `static board gate: worker.ts source board == facts.json (${boardFound.length ? boardFound.join(' | ') : `${CATS.length} cells, labels, order, values and summary; 10 controls green; the SERVED page is proved by --live, not here`})`);
+    const found = ownSiteProblems(src.worker.text, iar.score, lvl, ar);
+    check(found.length === 0,
+      `static own-site card gate: the My own site card states ${iar.score}, ${lvl}, Agent-Native, the raw response and the line of ${ar} (${found.length ? found.join(' | ') : '9 controls green; the SERVED page is proved by --live, not here'})`);
   }
 }
 
@@ -3131,6 +3069,9 @@ console.log('\nEuro amounts in the page prose (PAGE_MARKDOWN), bound to facts.js
     ['/blog/finishing-the-optional-commerce-checks', null, 'dated blog history, quotes the price before the 2026-08-21 correction'],
     // The fictional example report: the product prices in it belong to an invented shop, not to turva.dev.
     ['/samples/audit-report', ['0,42', '0,00'], 'fictional sample report, prices of an invented shop'],
+    // Tek-1038: the home page's hero card is the same fictional example, marked as such, so the same two amounts.
+    // Tek-1018 removed this exemption with the old finding card; this restores it for the new card.
+    ['/', ['0,42', '0,00'], 'fictional example from the sample report, on the home hero card'],
 
   ];
   // Workspace audit E4 (2026-12-04): the euro sign before the figure, EUR before it and the euro sign after it are all
@@ -3527,55 +3468,29 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
         `${p}: every published answer is the text the reader sees${wrong.length ? ' :: ' + wrong.map((x) => x.q).join('; ') : ''}`);
     }
   }
-  // The homepage scan board is a surface that states the category set, and nothing
-  // compared it to anything until 2026-08-01. It is read from the SERVED page rather
-  // than from worker.ts on purpose: a gate that greps the source proves the string is
-  // in the source, which is a different claim from what a buyer's browser receives.
-  // The cells are read as a shaped list in order, so a dropped cell, an extra cell, a
-  // reordered cell and a changed score each fail on their own line. facts.json owns
-  // WHICH categories exist; category.label owns how the board spells them, because the
-  // board wording is user interface text and the id is a machine key, and forcing one
-  // to equal the other would change the page to suit the gate.
+  // The home page's own scanner result, read from the SERVED page (Tek-1038; until then the scan
+  // board, Tek-1018). A source read proves the string is in the source, which is a different claim
+  // from what a buyer's browser receives. The card is the My own site card of "See what the work
+  // looks like": its text carries the total score, the level and the Agent-Native label as one
+  // phrase and links the raw response of the measurement day, and the line under it names the
+  // scanner and the date. A missing or empty expected value is a FAIL, never a skip.
   try {
     const homeHtml = await (await fetch(base + '/')).text();
-    const gridM = homeHtml.match(/<p class="rc-sum">([\s\S]*?)<\/p>\s*<ul class="rc-cmp" role="list">([\s\S]*?)<\/ul>/);
-    if (!gridM) bad('board: rc-sum / rc-cmp not found in the served homepage');
+    const m = homeHtml.match(/<span class="svc-t">My own site\.<\/span> ([\s\S]*?)<\/p><p class="rc-src">([\s\S]*?)<\/p><\/div>/);
+    if (!m) bad('own-site card: the My own site card and its scanner line were not found in the served homepage');
     else {
-      const cells = [...gridM[2].matchAll(/<li class="rc-row"><span class="rc-k">([^<]*)<\/span>\s*<span class="rc-v">([^<]*)<\/span><\/li>/g)]
-        .map((m) => ({ cat: twDecode(m[1]).trim(), val: twDecode(m[2]).trim() }));
-      const wantLabels = CATS.map((c) => catDisplay(c));
-      // Both sides can go empty at once, and then two empty joins compare equal. The
-      // label check and the count check are separate lines so an empty facts.json
-      // cannot make the order check below vacuously true.
-      check(CATS.length > 0 && wantLabels.every((l: unknown) => typeof l === 'string' && l.length > 0),
-        `facts.json gives all ${CATS.length} categories a board label`);
-      check(cells.length === CATS.length, `board shows ${CATS.length} cells (saw ${cells.length})`);
-      check(cells.length > 0 && cells.length === CATS.length && cells.map((c) => c.cat).join(' | ') === wantLabels.join(' | '),
-        `board labels == facts.json labels, in order (saw [${cells.map((c) => c.cat).join(', ')}])`);
-      // Until 2026-08-30 this line read `c.val !== iar.score`, i.e. every cell had to equal
-      // the SITE-WIDE score. That is right only while every category is full, and it is the
-      // trap found on 2026-08-01. The cell is now compared to
-      // its own category's score in facts.json.
-      // A missing or empty expected value is a FAIL, not a skip. Without that, a facts.json
-      // that lost the field and a board that lost the number would compare undefined against
-      // undefined and print `pass ... saw undefined`, which is the second case of the 2026-08-01 finding and
-      // was measured in this very file.
-      const catByLabel = new Map<string, any>(CATS.map((c) => [catDisplay(c), c]));
-      const wrongVal = cells.filter((c) => {
-        const want = (catByLabel.get(c.cat) || {}).score;
-        return typeof want !== 'string' || want.trim().length === 0 || c.val !== want;
-      });
-      check(cells.length > 0 && wrongVal.length === 0,
-        `every board cell reads its own category score from facts.json (${wrongVal.length ? 'wrong: ' + wrongVal.map((c) => c.cat + ' = ' + c.val + ' want ' + JSON.stringify((catByLabel.get(c.cat) || {}).score)).join(', ') : 'all ' + cells.length + ' cells'})`);
-      // The summary carries the same two claims the hero carries, so it is read as a
-      // whole string rather than as two independent substring searches: "100/100" and
-      // "Level 5" both appearing somewhere in the block does not prove they are the
-      // claim the block makes.
-      const sum = twSquash(twDecode(h1Strip(gridM[1])));
-      const wantSum = `${iar.score} ${lvl} Agent-Native`;
-      check(sum === wantSum, `board summary reads "${wantSum}" (saw "${sum}")`);
+      const claim = `${iar.score}, ${lvl}, Agent-Native`;
+      const raw = `/evidence/isitagentready-turva-dev-${ar}.json`;
+      const line = twSquash(twDecode(h1Strip(m[2].replace(/&nbsp;/g, ' '))));
+      const wantLine = `isitagentready.com \u00b7 Measured ${ar}`;
+      check(typeof iar.score === 'string' && iar.score.length > 0 && typeof lvl === 'string' && lvl.length > 0 && twDecode(h1Strip(m[1])).includes(claim),
+        `served own-site card states "${claim}"`);
+      check(typeof ar === 'string' && ar.length > 0 && m[1].includes(`href="${raw}"`), `served own-site card links the raw response of ${ar}`);
+      check(line === wantLine, `served own-site card line reads "${wantLine}" (saw "${line}")`);
+      // The hero carries no score: the card left it, so a score cell or summary that comes back is a second statement of the result.
+      check(!/class="rc-(?:sum|score)"/.test(homeHtml), 'served homepage carries no hero score summary (Tek-1038)');
     }
-  } catch (e) { bad('board: ' + (errWhy(e))); }
+  } catch (e) { bad('own-site card: ' + (errWhy(e))); }
 
   // --- A2A, WebMCP and the agent skills: three surfaces that SERVE data, none of
   // which was compared to anything before 2026-08-01. The MCP gate below proved that
@@ -3593,25 +3508,12 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
   // block did not do it.
   const nonEmpty = SERVICES.length > 0;
 
-  // The evidence twin, read as SERVED. The static section checks it in worker.ts, and
-  // the board block's own argument applies here too: a source read proves the string
-  // is in the source. Agents read the markdown twin, so it is fetched the way they
-  // fetch it.
+  // The My own site card, read in the SERVED markdown twin the way an agent fetches it (Tek-1038;
+  // until then the evidence twin of five category rows). The same reader as the static gate.
   try {
     const md = await (await fetch(base + '/', { headers: { accept: 'text/markdown' } })).text();
-    const sp = CATS.map(catSpellings);
-    const sc = iar.score.toLowerCase(), lv = lvl.toLowerCase();
-    // Since Tek-488 round 3 the served twin is built from the same facts.json template as the static
-    // one, so the two gates cannot drift into two sentence shapes.
-    const ET = (iar.surfaceWording || {}).evidenceTwin || {};
-    // The category count the sentence is written for is read from the template's own placeholders.
-    const tplSlots = new Set([...String(ET.template || '').matchAll(/\{(\d)\}/g)].map((m) => m[1])).size;
-    const want = String(ET.template || '').replace(/\{(\d)\}/g, (_, k) => (ET.spellingIndex || []).map((ix: number, n: number) => sp[n][ix])[Number(k)])
-      .replace(/\{score\}/g, sc).replace(/\{level\}/g, lv) + String(ET.spanTo || '\u0000').toLowerCase();
-    const i = md.toLowerCase().replace(/\s+/g, ' ').indexOf(String(ET.spanFrom || '\u0000').toLowerCase());
-    const gotMd = i < 0 ? '' : md.toLowerCase().replace(/\s+/g, ' ').slice(i, i + want.length);
-    check(tplSlots > 0 && CATS.length === tplSlots && gotMd === want,
-      `served markdown twin states the set and both scores${gotMd === want ? '' : `\n        want: "${want}"\n        got:  "${gotMd}"`}`);
+    const found = ownSiteProblems(md, iar.score, lvl, ar);
+    check(found.length === 0, `served markdown twin: the My own site card states the score, the level, the raw response and the line of ${ar}${found.length ? ' :: ' + found.join(' | ') : ''}`);
   } catch (e) { bad('served markdown twin: ' + (errWhy(e))); }
 
   // EVERY canonical path's markdown twin, not just two of them. Added 2026-08-16 (Tek-237),

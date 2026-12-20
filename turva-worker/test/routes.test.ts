@@ -1960,6 +1960,9 @@ test("K24 W4-12: every same-page or site-internal #anchor link on every sitemap 
         const u = new URL(href, "https://turva.dev" + page);
         if (u.hostname !== "turva.dev") continue;
         target = u.pathname; fragment = u.hash.slice(1);
+        // Tek-1038 K20: a tool link that runs a check (?url=) lands on the result section, which the page renders only
+        // with a query; fetching it here would send the check, so that one fragment is taken as the result's own id.
+        if (u.search && fragment === "result" && (target === "/llms-txt-validator" || target === "/markdown-parity-check")) { checked++; continue; }
       }
       fragment = decodeURIComponent(fragment);
       checked++;

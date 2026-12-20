@@ -73,7 +73,7 @@ test("Tek-1020 F11.2: a server-side validator error does not point the field at 
 // F8.3: one shortcut to run the validator on turva.dev, in How to use it.
 test("Tek-1020 F8.3: the validator page links its own-site run once", async () => {
   const html = await (await get("/llms-txt-validator")).text();
-  assert.equal(html.split('href="/llms-txt-validator?url=turva.dev"').length - 1, 1);
+  assert.equal(html.split('href="/llms-txt-validator?url=turva.dev#result"').length - 1, 1);
   assert.ok(!html.includes("Try it with turva.dev"));
 });
 

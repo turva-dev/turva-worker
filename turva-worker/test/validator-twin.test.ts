@@ -55,9 +55,9 @@ test("WL-06: the validator page's initial content matches its markdown twin exce
   assert.equal(mdBullets[0], "In a browser: open https://turva.dev/llms-txt-validator and enter a domain");
   assert.equal(text(htmlBullets[0]), "In a browser: enter a domain in the field above.");
   // Bullet 2: the browser page links the example, the twin prints its address.
-  assert.equal(mdBullets[1], "Without typing anything: https://turva.dev/llms-txt-validator?url=turva.dev runs the checks against this site's own file");
+  assert.equal(mdBullets[1], "Without typing anything: https://turva.dev/llms-txt-validator?url=turva.dev#result runs the checks against this site's own file");
   assert.equal(text(htmlBullets[1]), "Without typing anything: run the checks against this site's own file.");
-  assert.ok(/<a href="\/llms-txt-validator\?url=turva\.dev" rel="nofollow">/.test(htmlBullets[1]), "bullet 2 links the example on the page, with rel nofollow (Tek-945)");
+  assert.ok(/<a href="\/llms-txt-validator\?url=turva\.dev#result" rel="nofollow">/.test(htmlBullets[1]), "bullet 2 links the example on the page, to its result, with rel nofollow (Tek-945)");
   // Bullet 3: identical words, the page sets the request in a code span, the twin writes it plain.
   assert.equal(noPeriod(text(htmlBullets[2])), noPeriod(mdBullets[2]));
   assert.ok(/<code>GET https:\/\/turva\.dev\/llms-txt-validator\?url=example\.com<\/code>/.test(htmlBullets[2]), "bullet 3 sets the request in a code span");

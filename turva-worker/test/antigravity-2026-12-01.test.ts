@@ -99,7 +99,7 @@ test("K6: the validator marks a port or a non-public address invalid, with the a
     const res = await get("/llms-txt-validator?url=" + encodeURIComponent(addr));
     const html = await res.text();
     assert.match(html, /<input[^>]*id="vurl"[^>]*aria-invalid="true"/, addr + ": aria-invalid on the field");
-    assert.match(html, /<p class="verr" id="vurl-err">Enter a domain or a website URL\./, addr + ": the address prefix, not the fetch-failure one");
+    assert.match(html, /<p class="verr" id="vurl-err">That (?:does not look like|address names a port)/, addr + ": the address's own message, with no generic prefix");
     assert.equal(res.headers.get("x-robots-tag"), "noindex", addr + ": noindex on the HTML answer");
     const json = await get("/llms-txt-validator?url=" + encodeURIComponent(addr), { Accept: "application/json" });
     assert.equal(json.headers.get("x-robots-tag"), "noindex", addr + ": noindex on the JSON answer");

@@ -287,7 +287,9 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-12-14 (same release, QA4-3 and QA4-4): two table cells keep the comma before an item that itself holds and or or; still revised 14 December 2026.
 // 2026-12-14 (same release, QA5-1): the delivery list keeps the comma before the 60 AI answers; still revised 14 December 2026.
 // 2026-12-15 (site 3.298.0, round 35 K2 and K3): the robots.txt line keeps its comma before "or whichever preference", and the fix list for the sitemap is two sentences without a serial comma; revised 15 December 2026.
-const SAMPLE_REPORT_PIN = { digest: "7d51c7d48ff909fad3f3ee7be1fb20af42690be8f7daf66ba832929b6682cb97", revised: "15 December 2026" };
+// 2026-12-19 (Tek-1038): the fictional-example line under "The findings in detail" (K6) and the nine finding links of
+// the contents line (K7) changed the text, so the date moved to the release day with the digest.
+const SAMPLE_REPORT_PIN = { digest: "065c2079d4410b454589bdf293f1114b92c39b0b404464e5885799540b173b78", revised: "19 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");

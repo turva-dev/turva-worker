@@ -14,10 +14,10 @@ const rules = (h: string, sel: string) => [...h.matchAll(/([^{}]+)\{([^{}]*)\}/g
 
 // K1 (R1/n6): the validator's result no longer promises a next step it does not give for every check. The sentence
 // renders only inside a result, so the test reads a result page and not the empty form.
-test("K1: the validator result says what each check found and no longer promises what to do next", async () => {
+test("K1: the validator result no longer promises what to do next", async () => {
   const h = await html("/llms-txt-validator?url=turva.dev");
   assert.ok(h.includes('<section class="sec" id="result" tabindex="-1"><h2>Result: '), "a result was rendered");
-  assert.ok(h.includes('<p class="fine">The result shows what each check found.</p>'), "the sentence without the promise");
+  assert.ok(!h.includes("The result shows what each check found."), "the sentence is gone, the check list says it itself");
   assert.ok(!h.includes("what to do next"), "no promise of a next step");
   assert.ok(!SRC.includes("found and what to do next"), "the source carries no second copy");
 });

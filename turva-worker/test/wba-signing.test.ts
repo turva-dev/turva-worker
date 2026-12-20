@@ -147,7 +147,7 @@ test("the validator limiters fail closed: a missing binding or a limiter that th
         const text = await res.text();
         assert.ok(/rate limiter|Too many validations/.test(text), where);
         if (accept === "application/json") assert.ok(typeof JSON.parse(text).error === "string", where);
-        else assert.ok(text.includes("The check could not be completed."), where);
+        else assert.ok(text.includes('id="vurl-err"'), where);
       }
     }
   }

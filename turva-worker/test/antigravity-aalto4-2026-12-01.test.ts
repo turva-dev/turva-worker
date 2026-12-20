@@ -199,10 +199,10 @@ test("K55: every font-size clamp() has a rem part and keeps its size at 1440 px 
   };
   const px = (v: string, u: string) => parseFloat(v) * (u === "rem" ? 16 : 1);
   const all = [...SRC.matchAll(/font-size:clamp\(([0-9.]+)(rem|px),([^,]+),([0-9.]+)(rem|px)\)/g)];
-  // Tek-1024 Q1: the home score follows the width of its card, so at 200 % text size it stays inside the card. Its bounds
-  // are rem, so a larger root font size still moves it, and it is the one clamp whose middle is a container unit.
+  // Tek-1024 Q1 gave the home score a clamp whose middle was a container unit; Tek-1038 took the score out of the hero
+  // card, so no container-unit clamp is left.
   const container = all.filter((m) => /^[0-9.]+cqi$/.test(m[3]!));
-  assert.deepEqual(container.map((m) => m[0]), ["font-size:clamp(1.25rem,20cqi,2.25rem)"], "one container-unit clamp, the home score");
+  assert.deepEqual(container.map((m) => m[0]), [], "no container-unit clamp is left");
   const found = all.filter((m) => !container.includes(m));
   assert.equal(found.length, 16, "the stylesheets carry sixteen font-size clamp() values on fifteen lines");
   for (const m of found) {

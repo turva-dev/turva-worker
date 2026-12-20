@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.309.0 - Codex no-slop read: the home page's hero card is a fictional example from the sample report (one product, three different answers) and the site's own scanner reading moves to the My own site card with its source line; the share cards drop the score cells; contact buttons say who the email goes to, the sample report marks its fictional readings, the terms name the customers and the order, the guides and blog indexes get plain section names, and the parity check marks a result as stale after an edit.
 // turva.dev worker v3.308.10 - tenth re-read follow-up: the home page's contact button and address sit in a wrapping row with space below it and no stray indent, the parity form echoes a tab or line break in a selector as a space so a resubmit still matches, a printed filtered blog list says which filter made it, and wrangler 4.176.0.
 // turva.dev worker v3.308.9 - ninth re-read follow-up: the parity form's error and options box shrink to the page width on a narrow screen and at 200 % text size, the blog's clear button keeps its text off its border when it wraps, and the form's text fields no longer echo control or invisible characters.
 // turva.dev worker v3.308.8 - eighth re-read follow-up: the parity check redacts a refused comparison's report once and prints that one redacted message both next to the field and in the result, drops invisible and control characters from the message, and accepts a remote check's answer only with a status of 200 or 400 to 599.
@@ -4923,7 +4924,7 @@ This checks the file's structure. It does not give your site an agent-readiness 
 ## How to use it
 
 - In a browser: open https://turva.dev/llms-txt-validator and enter a domain
-- Without typing anything: https://turva.dev/llms-txt-validator?url=turva.dev runs the checks against this site's own file
+- Without typing anything: https://turva.dev/llms-txt-validator?url=turva.dev#result runs the checks against this site's own file
 - As an agent: GET https://turva.dev/llms-txt-validator?url=example.com with Accept: application/json
 
 The browser page and the JSON response run the same checks, listed below.
@@ -5176,6 +5177,8 @@ All free tools on this site are collected on [the tools page](/tools).
   "/blog": `# Research and field notes
 
 Dated studies, protocol notes, build notes and lab notes from turva.dev. Each study explains what was observed, how it was checked and what the result does not establish.
+
+[Browse all articles](#browse-all-articles)
 
 [RSS feed](/blog/feed.xml)
 
@@ -5635,7 +5638,7 @@ Corrected 2026-12-04. The closing section said Mastodon's account-move feature a
 
 Northwind Fasteners Oy and all readings in this report are invented. The example shows what a client receives: the finding, its evidence, who makes the correction and how the result is checked.
 
-Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 15 December 2026.
+Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 19 December 2026.
 
 ## What to fix first
 
@@ -5671,7 +5674,7 @@ Estimated edge work is about eleven hours for F1 to F7, or eleven and a half hou
 - [Findings from the manual review](#findings-from-the-manual-review)
 - [What the assistants answered](#what-the-assistants-answered)
 - [Public security checks](#public-security-checks)
-- [The findings in detail](#the-findings-in-detail), F1 to F9
+- [The findings in detail](#the-findings-in-detail), [F1](#f1-product-prices-and-availability-disagree-across-the-page-structured-data-and-api), [F2](#f2-offer-markdown-alongside-html), [F3](#f3-publish-llms-txt-and-link-to-it-in-response-headers), [F4](#f4-add-the-product-catalog-to-the-sitemap), [F5](#f5-state-the-company-s-ai-crawler-preferences-in-robots-txt), [F6](#f6-make-the-existing-rest-api-discoverable), [F7](#f7-enable-dnssec-now-and-hold-the-dns-discovery-record), [F8](#f8-keep-agent-checkout-undeclared-until-it-is-supported), [F9](#f9-correct-the-published-address)
 - [After the report](#after-the-report)
 - [Scope limits](#scope-limits)
 - [Appendix A. From evidence to a checked fix](#appendix-a-from-evidence-to-a-checked-fix)
@@ -5890,6 +5893,8 @@ Run on 2026-09-04, recorded so that the client can re-run them without turva.dev
 This report acts only on the security.txt and DNSSEC rows, under F3 and F7. The other five Hardenize failures, CAA, HSTS preload, CSP, Referrer-Policy and cookies, are outside its scope and stay on the client's own list.
 
 ## The findings in detail
+
+Fictional example: all readings below are invented.
 
 Nine findings. Each one shows the evidence, why it matters, the correction, the owner and the check used to confirm the result. Observed effects and possible effects are labeled separately. The findings are numbered by impact on a buyer first and on the score second. F9 is the exception: the AI run raised it after the technical findings were numbered, so it comes last here, and the fix table above puts it second in the order of work, right after F1.
 
@@ -6270,27 +6275,21 @@ We work in writing. [Why?](/company#my-background) I send a first reply within o
 
 Business ID 3600281-7, registered in Finland, based in Tampere and run by Erik Rekola.
 
-Independent scan of turva.dev
+Fictional example from the sample report
 
-## This site on the audit's scanner.
+## One product, three different answers.
 
-100/100 Level 5 Agent-Native
+- Product page 0,42 EUR per piece
+- Structured data 0,00 EUR
+- API empty, still marked purchasable
 
-- Discoverability 100/100
-- Content Accessibility 100/100
-- Bot Access Control 100/100
-- API / Auth / MCP 100/100
-- Commerce (optional) 100/100
+An assistant that reads only one source gets only that answer. None of the scanner's checks compares the three. The audit does.
 
-isitagentready.com · Measured 2026-12-08
-
-Cloudflare runs the scanner and also hosts this site. Scanner results can change.
-
-[Run the scan yourself](https://isitagentready.com/)
+[How the audit finds it](/agent-readiness-audit#one-example-the-price-is-wrong)
 
 ## Start with the audit
 
-- [Website and API agent-readiness audit](/agent-readiness-audit). €4,300. Find out what automated clients can access and what selected AI assistants say about your product. I combine a technical scan, manual review and a recorded set of AI questions, and include one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. Delivered within two weeks of the agreed written kickoff, for up to two targets named in the written scope.
+- [Website and API agent-readiness audit](/agent-readiness-audit). €4,300. Find out what automated clients can access and what selected AI assistants say about your product. I combine a technical scan, manual review and a recorded set of AI questions, and include one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. You choose the day, and if you choose no day, the re-scan lapses. I read the finished report and approve it before it is sent. I do not reproduce each finding by hand. Delivered within two weeks of the agreed written kickoff, for up to two targets named in the written scope.
 - [Active security testing](/services#active-security-testing). Price agreed for the engagement. An add-on to the audit. I test the agent surfaces the audit reads, or your own AI agent or web application, after you sign a written authorization.
 - [Implementation](/services#implementation). €1,500 per day. I make your existing website readable by AI agents. Work outside an audit's fix list is scoped separately in days. The complete fix list is a fixed €499 add-on to the audit.
 - [Ongoing advisory](/services#ongoing-advisory). €3,000 per month. Keep track of what changes after the audit or your own baseline scan. I am available every business day and give a first answer to your questions within three working hours. Minimum three months. If you are not satisfied, you can end the retainer by email during the first month. Then only the first month is charged.
@@ -6307,9 +6306,11 @@ Sample report. See how I explain a finding, show the evidence and describe the f
 
 Research. Read what I measured across company websites and AI assistants. Each study includes its methods, dates and limits. These are research observations, not client results. [Website agent-readiness study](/blog/website-agent-readiness-567-sites), [What AI assistants call an agent-readiness audit](/blog/what-ai-assistants-call-an-agent-readiness-audit) and [Thirty days after the brief](/blog/thirty-days-after-the-brief).
 
-My own site. The scan result at the top of this page is from a run on 2026-12-08, made with the check list the scanner's own page sends by default. I publish [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-12-08.json), unedited. It shows Level 5 with every scored check passing. You can run a new check of your own on the [public scanner](https://isitagentready.com/) or [read the source](https://github.com/turva-dev/turva-worker).
+My own site. The audit's scanner read turva.dev at 100/100, Level 5, Agent-Native, with the check list the scanner's own page sends by default. Cloudflare runs the scanner and also hosts this site, and scanner results can change. I publish [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-12-08.json), unedited. [Run the scan yourself](https://isitagentready.com/) or [read the source](https://github.com/turva-dev/turva-worker).
 
-I also publish the site's security checks. Hardenize reads the domain's security configuration. Internet.nl tests the website and the mail against current internet standards. They measure different things from the agent-readiness scan, and like it they are measurable rather than asserted. I measured all three on 2026-12-08. The scanner reading at the top of this page was taken on the same day.
+isitagentready.com · Measured 2026-12-08
+
+I also publish the site's security checks. Hardenize reads the domain's security configuration. Internet.nl tests the website and the mail against current internet standards. They measure different things from the agent-readiness scan, and like it they are measurable rather than asserted. I measured all three on 2026-12-08. The scanner reading above was taken on the same day.
 
 - Hardenize: all 24 categories passed. [hardenize.com/report/turva.dev](https://www.hardenize.com/report/turva.dev)
 - Internet.nl website test: 98/100. [internet.nl/site/turva.dev](https://internet.nl/site/turva.dev/)
@@ -6405,7 +6406,7 @@ Start with the question you need answered. I can audit a website or API and help
 
 I'm Erik Rekola, and I run turva.dev as an independent consultant in Tampere, Finland, Business ID 3600281-7. You work directly with me, in writing. I send a first reply within one business day by email or Signal. All prices exclude VAT.
 
-[Choose a starting point](#choose-a-starting-point) [Read a sample audit report](/samples/audit-report)
+[Read a sample audit report](/samples/audit-report)
 
 ## Choose a starting point
 
@@ -6422,7 +6423,7 @@ See the [sample audit report](/samples/audit-report).
 
 **€4,300. Two weeks. Fixed scope. Price valid until 2027-06-30.**
 
-A technical scan, a manual review of your website and API surfaces, and a recorded question set put to selected AI assistants.
+A technical scan, a manual review of your website and API surfaces, and a recorded question set put to selected AI assistants. I read and approve the finished report before it is sent, without reproducing each finding by hand.
 
 The audit covers up to two targets named in the written scope, at one fixed price. Each hostname is one target: a site and its API count as two on different hostnames and one on the same. Dates in a written scope move by the business days spent waiting for your approval or access. Access counts as arranged when the account named in writing for that access works.
 
@@ -6580,7 +6581,7 @@ Work beyond these limits is agreed in writing before it starts and quoted at the
 - As in active security testing: a written authorization, a control check, notice of a critical issue, an email stop address and the right to block the source addresses.
 
 ### What the test leaves out
-- What active security testing leaves out, including denial of service, social engineering, changes to production data and use of credentials found during the test. Whether the server states a rate limit is recorded as an observation without load.
+- What active security testing leaves out. Whether the server states a rate limit is recorded as an observation without load.
 - The safeguards of the AI model and agent platform that use the server, MCP client programs, other MCP servers, review of source code and a third-party identity provider beyond a routine sign-in.
 - How a model or client program behaves, a certificate and a statement of compliance. The content flow checks show where text travels, and the framework map and observation table do not state that a framework or the specification is met.
 
@@ -6697,7 +6698,9 @@ Email [info@turva.dev](mailto:info@turva.dev) with the URL and your question. I'
 
 We work in writing. There are no calls or calendar links.
 
-[Request an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
+[Email Erik about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
+
+## VAT
 
 For Finnish customers, VAT is 25,5%. Reverse charge applies to business customers in another EU member state with a valid VAT ID. Customers outside the EU pay no Finnish VAT, because the place of supply is outside Finland.
 `,
@@ -6714,7 +6717,7 @@ I'm [Erik Rekola](/company), and you work directly with me, in writing.
 
 We agree the work in writing before it starts. The audit uses public information by default and does not require production credentials. A test account is used only when you name it in writing and the written scope states what it allows.
 
-[Request an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A) [Read the sample report](/samples/audit-report)
+[Email Erik about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A) [Read the sample report](/samples/audit-report)
 
 ## When this helps
 
@@ -6780,13 +6783,13 @@ You also receive:
 
 - The recorded AI questions and answers, with the date and the test conditions.
 - One round of written follow-up questions submitted within 14 calendar days of the report and answered within five business days. The written scope agreed before kickoff sets how many questions that round covers.
-- One re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought.
+- One re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. You choose the day, and if you choose no day, the re-scan lapses.
 
 Each finding includes correction instructions and, where available, a link to the relevant guide. The order follows the effect on users and agent behavior.
 
 A synthetic [sample report](/samples/audit-report) shows the format. It holds the per-check scanner readings, the manual review, the AI visibility run, nine findings with their owners and acceptance tests, as well as the decisions the company makes.
 
-[Request an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
+[Email Erik about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
 
 ## How the two weeks work
 
@@ -6798,6 +6801,8 @@ With or without the correction add-on, you choose the day for the included re-sc
 
 ## Terms in brief
 
+- Customers. The services are sold only to businesses and other organizations acting in their trade or profession, not to consumers.
+- Order. Your email reply that confirms the written scope is the order. Changes need a new written agreement and may affect the price and schedule.
 - Payment. The invoice comes with the report and is due within fourteen days of the invoice date unless agreed otherwise in writing.
 - Cancellation. Before the agreed written kickoff, a canceled engagement is not charged. After kickoff, a canceled audit is charged by the agreed share of the parts already delivered.
 - Delay. If a date in the written scope slips because of turva.dev, you can cancel the part not yet delivered at no charge.
@@ -6826,9 +6831,9 @@ Send the URLs of up to two targets and your question to [info@turva.dev](mailto:
 
 We work in writing, with no calls or meetings.
 
-[Request an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
+[Email Erik about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
 
-All prices exclude VAT. The VAT rules are on the [services page](/services).
+All prices exclude VAT. The VAT rules are on the [services page](/services#vat).
 `,
 
   "/company": `# Work directly with Erik Rekola
@@ -6877,11 +6882,11 @@ Access terms are on the [audit page](/agent-readiness-audit) and under [confiden
 
 ## Invoicing
 
-Payment terms are in the [engagement terms](/legal#payment), and the VAT rules are on the [services page](/services). turva.dev's own VAT ID is FI36002817.
+Payment terms are in the [engagement terms](/legal#payment), and the VAT rules are on the [services page](/services#vat). turva.dev's own VAT ID is FI36002817.
 
 ## Tell me about your project
 
-Send the URL and your question to [info@turva.dev](mailto:info@turva.dev). You can also use the [contact page](/contact).
+Send the URL and your question to [info@turva.dev](mailto:info@turva.dev).
 
 [Discuss a project](/contact)
 `,
@@ -6891,6 +6896,10 @@ Send the URL and your question to [info@turva.dev](mailto:info@turva.dev). You c
 Send your website or API URL and your question.
 
 I'll send a first reply within one business day by email or Signal with a proposed next step, scope and start date. We work in writing.
+
+Each button below opens a draft in your email app. You can edit it before sending.
+
+You can also email [info@turva.dev](mailto:info@turva.dev) or write to me on [Signal](#other-ways-to-reach-me).
 
 ## Website or API audit
 
@@ -6925,8 +6934,6 @@ Include the URL and what you want the work to cover.
 ## Or write your own message
 
 Email [info@turva.dev](mailto:info@turva.dev). Existing scanner results are welcome, but you do not need them to get started.
-
-Each button above opens a draft in your email app. You can edit it before sending.
 
 ## Other ways to reach me
 
@@ -7297,22 +7304,9 @@ No. An llms.txt and a markdown surface give clients a text form of the pages in 
 
 Understand what AI clients can discover, read and use on a website or API. Start with the buying decision, improve a technical surface or explore how AI visibility is measured.
 
-I start an AI re-read of every guide here against its primary sources once a month, and nothing on the site enforces that rhythm. Specifications move, and a sentence that was true the day it shipped can stop being true without anything on this site changing. A layout change is not a technical re-check, so each guide's own check date is the one that counts. A section added or corrected after that date can be newer than it, so a source version dated after a guide's check date is not an error.
-
 ## Start here
 
-### [What an agent-readiness audit covers](/guides/agent-readiness-audit)
-
-A technical scan, manual review and observed AI answers reveal different problems.
-
-### [How to choose an audit](/guides/choosing-an-agent-readiness-audit)
-
-Compare an audit by its scope, evidence, deliverables and follow-up checks.
-
-### [How technical readiness differs from AI visibility](/guides/agent-readiness-aeo-geo)
-
-These labels describe overlapping work around discovery, answers and automated use.
-
+The first two guides in [Audit, visibility and priorities](#audit-visibility-and-priorities) cover what an audit includes and how to choose one.
 
 ## Audit, visibility and priorities
 
@@ -7429,6 +7423,9 @@ Reliable agent operations depend on usable inputs, explicit permissions and obse
 
 Explore examples of agents reading data and taking permitted actions.
 
+## Keeping the guides current
+
+I start an AI re-read of every guide here against its primary sources once a month, and nothing on the site enforces that rhythm. Specifications move, and a sentence that was true the day it shipped can stop being true without anything on this site changing. A layout change is not a technical re-check, so each guide's own check date is the one that counts. A section added or corrected after that date can be newer than it, so a source version dated after a guide's check date is not an error.
 
 ## Frequently asked
 
@@ -9684,7 +9681,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.308.10",
+    "version": "3.309.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10006,7 +10003,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.308.10",
+  "version": "3.309.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10776,7 +10773,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-17";
+const SITEMAP_LASTMOD = "2026-12-19";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -11645,7 +11642,7 @@ const META_BY_PATH = {
   "/": {
     title: "Agent-readiness audits for websites and APIs · turva.dev",
     description: "Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.",
-    imageAlt: "turva.dev: Independent agent-readiness audits. Know what AI assistants can find out about your product. A written report on where your facts disagree and what to fix first. 100/100 and Level 5, Agent-Native, on isitagentready.com, with the four scored categories at 100 and commerce, which is not scored, at 100."
+    imageAlt: "turva.dev: Independent agent-readiness audits. Know what AI assistants can find out about your product. A written report on where your facts disagree and what to fix first."
   },
   "/services": {
     title: "Agent-readiness services and pricing · turva.dev",
@@ -11669,7 +11666,7 @@ const META_BY_PATH = {
     title: "Erik Rekola, independent agent-readiness consultant · turva.dev",
     description: "Work directly with Erik Rekola in Tampere, Finland. Independent technical audits, documented findings and implementation, handled entirely in writing.",
     image: "/og-company.jpg",
-    imageAlt: "turva.dev company card: a one-person audit practice measured by an independent scanner, operated by Erik Rekola in Tampere, Finland."
+    imageAlt: "turva.dev company card: a one-person audit practice with no subcontractors, operated by Erik Rekola in Tampere, Finland."
   },
   "/contact": {
     title: "Contact Erik Rekola · turva.dev",
@@ -13513,7 +13510,7 @@ const FOOTER_CSS = `${READ_CSS}pre:focus-visible{outline:2px solid #5DF18F;outli
 a:focus-visible,button:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
 a:not([class]):focus-visible{border-radius:2px;}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;}
-@media (prefers-reduced-motion:reduce){:root .step:hover,:root .svc:hover{transform:none;}*,*::before,*::after{transition:none!important;}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;}}
 ::selection{background:#5DF18F;color:#06100F;}
 h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
@@ -13893,7 +13890,7 @@ function serveHomeHtml(canonicalUrl: string) {
   const lead = mdLeadCta("/", "cta", ["btn", "btn-ghost"]);
   if (!lead.eyebrow) throw new Error("the home twin carries no eyebrow line above its H1");
   // The lead carries four paragraphs, the lede, the service note, the business line and the
-  // label of the scan card, and the page shows all four (Tek-488 round 3, Tek-1018).
+  // label of the example card, and the page shows all four (Tek-488 round 3, Tek-1018, Tek-1038).
   if (lead.paras.length !== 4) throw new Error("home lead carries " + lead.paras.length + " paragraphs, want 4");
   // The hero H1 is the twin's title. The words "AI assistants" are the one green highlight the
   // layout guide (2026-09-06, Tek-354) allows in the heading; if the title stops carrying them,
@@ -13916,25 +13913,29 @@ function serveHomeHtml(canonicalUrl: string) {
     // stretched link over the card, as on /services.
     return `<li class="offer"><span class="offer-top"><span class="offer-name"><a href="${escapeHtml(href)}">${escapeHtml(name)}</a>.</span> <span class="offer-price${/^€/.test(price) ? "" : " price-note"}">${escapeHtml(price)}.</span></span> <span class="offer-covers">${escapeHtml(covers)}</span>${when ? ` <span class="offer-when">${escapeHtml(when)}</span>` : ""}${retest ? ` <span class="offer-when">${escapeHtml(retest)}</span>` : ""}</li>`;
   }).join("\n      ");
-  // The hero card is this site's own scanner result (Tek-1018). Its heading, source line, note and
-  // link are read from the twin section. The score, the level and the five category rows are
-  // hand-written in the HTML below, as the scan board was: the static and live board gates in
-  // verify.mts bind every cell to facts.json and the evidence twin gate binds the twin's section to
-  // the same file. Here the twin's shape is checked, so a twin edit cannot leave the card behind.
-  const scanHead = "This site on the audit's scanner.";
-  const scan = mdParas("/", scanHead, 4);
-  if (scan[0] !== "100/100 Level 5 Agent-Native") throw new Error("home scan card summary differs from the twin: " + scan[0]);
-  const scanSrc = scan[1].match(/^(isitagentready\.com) · (Measured \d{4}-\d{2}-\d{2})$/);
-  if (!scanSrc) throw new Error("home scan card carries no scanner and Measured date line: " + scan[1]);
-  const scanLink = scan[3].match(/^<a href="([^"]+)">([^<]+)<\/a>$/);
-  if (!scanLink) throw new Error("home scan card does not end in a link line");
-  const scanRows = mdLists("/", scanHead)[0] || [];
-  if (scanRows.length !== 5) throw new Error("home scan card twin does not carry five category rows: " + scanRows.length);
-  // The section carries the three work cards and the security paragraph.
-  const work = mdParas("/", "See what the work looks like", 4);
+  // The hero card is the fictional F1 example of the sample report (Tek-1038; until then this site's
+  // own scanner result, Tek-1018). Its heading, rows, note and link are read from the twin section.
+  // A row is a key and a value; the keys are fixed here and each twin row must start with its key,
+  // so a reworded or reordered row throws instead of splitting in the wrong place.
+  const exHead = "One product, three different answers.";
+  const ex = mdParas("/", exHead, 2);
+  const exLink = ex[1].match(/^<a href="([^"]+)">([^<]+)<\/a>$/);
+  if (!exLink) throw new Error("home example card does not end in a link line");
+  const exKeys = ["Product page", "Structured data", "API"];
+  const exRaw = mdLists("/", exHead)[0] || [];
+  if (exRaw.length !== exKeys.length) throw new Error("home example card twin does not carry three rows: " + exRaw.length);
+  const exRows = exRaw.map((r: string, i: number) => {
+    if (!r.startsWith(exKeys[i] + " ")) throw new Error("home example row does not start with its key " + exKeys[i] + ": " + r);
+    return `<li class="rc-row"><span class="rc-k">${exKeys[i]}</span> <span class="rc-v">${r.slice(exKeys[i].length + 1)}</span></li>`;
+  }).join("\n          ");
+  // The section carries the three work cards, the scanner and date line of the My own site card,
+  // and the security paragraph (Tek-1038: five blocks, the line was the hero card's until then).
+  const work = mdParas("/", "See what the work looks like", 5);
+  const ownSrc = work[3].match(/^(isitagentready\.com) · (Measured \d{4}-\d{2}-\d{2})$/);
+  if (!ownSrc) throw new Error("home My own site card carries no scanner and Measured date line: " + work[3]);
   // Tek-488 round 3: a titled card is one paragraph, the title and its period first, so the card
   // reads as the twin's "Title. Body." paragraph.
-  const workCards = work.slice(0, 3).map((t: string) => titled(t, "inspect")).map((c: { t: string; b: string }) => `<div class="svc"><p><span class="svc-t">${c.t}.</span> ${c.b}</p></div>`).join("\n      ");
+  const workCards = work.slice(0, 3).map((t: string) => titled(t, "inspect")).map((c: { t: string; b: string }, i: number) => `<div class="svc"><p><span class="svc-t">${c.t}.</span> ${c.b}</p>${i === 2 ? `<p class="rc-src">${ownSrc[1]}&nbsp;· <span>${ownSrc[2]}</span></p>` : ""}</div>`).join("\n      ");
   const secList = mdLists("/", "See what the work looks like")[0].map((x) => `<li>${mdTidyUrlText(x)}</li>`).join("\n      ");
   const proc = mdParas("/", "How we work", 4);
   // The step numbers are a CSS counter: the order is the twin's paragraph order, and the number
@@ -13990,12 +13991,10 @@ main{max-width:none;margin:0;padding:0;}
 .rc-top{display:block;margin:0 0 14px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#9AA3A0;}
 .rcard h2.rc-title{margin:0 0 14px;font-size:1.25rem;line-height:1.25;letter-spacing:-0.01em;font-weight:700;color:#F2F4F3;}
 .rc-cmp{list-style:none;padding:0;margin:0 0 14px;border-top:1px solid #2D3D3D;}
-.rc-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8125rem;line-height:1.4;}
-.rc-score{font-size:2.25rem;font-size:clamp(1.25rem,20cqi,2.25rem);line-height:1.1;font-weight:700;color:#5DF18F;}
-.rc-lv{display:flex;flex-wrap:wrap;gap:6px;}
+
 .rc-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:8px 0;border-bottom:1px solid #2D3D3D;}
 .rc-row .rc-k{flex:1 1 8em;max-width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:#9AA3A0;}
-.rc-row .rc-v{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.02rem;font-weight:700;color:#5DF18F;}
+.rc-row .rc-v{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.02rem;font-weight:700;color:#F2F4F3;}
 .rc-src{margin:0 0 10px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;line-height:1.6;letter-spacing:.04em;color:#9AA3A0;overflow-wrap:anywhere;}
 .rc-src span{display:inline-block;max-width:100%;}
 .rc-foot{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.8125rem;letter-spacing:0;line-height:1.5;color:#C9D1CE;}
@@ -14027,14 +14026,12 @@ ${FAQ_CSS}
 .evlist{margin:0 0 1.05rem;padding:0 0 0 1.2rem;color:#C9D1CE;}
 .evlist li{margin:0 0 .5rem;font-size:.92rem;}
 .steps{counter-reset:step;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));gap:.7rem;margin:.2rem 0 1.3rem;}
-.step{background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.12);border-radius:12px;padding:1rem;transition:border-color .15s ease,transform .15s ease;}
-.step:hover{border-color:rgba(93,241,143,0.38);transform:translateY(-1px);}
+.step{background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.12);border-radius:12px;padding:1rem;}
 .step::before{counter-increment:step;content:counter(step,decimal-leading-zero);content:counter(step,decimal-leading-zero) / "";display:block;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.85rem;color:#5DF18F;font-weight:700;margin:0 0 .3rem;}
 .step-t{display:block;font-size:1rem;font-weight:700;color:#F2F4F3;margin:0 0 .45rem;}
 .step p{font-size:.86rem;margin:0;color:#9AA3A0;line-height:1.55;}
 .svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:.7rem;margin:.2rem 0 1.4rem;}
-.svc{background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.12);border-radius:12px;padding:1.05rem 1.05rem 1.1rem;transition:border-color .15s ease,transform .15s ease;}
-.svc:hover{border-color:rgba(93,241,143,0.4);transform:translateY(-1px);}
+.svc{background:rgba(255,255,255,0.02);border:0.5px solid rgba(255,255,255,0.12);border-radius:12px;padding:1.05rem 1.05rem 1.1rem;}
 .svc-t{display:block;font-size:1.05rem;font-weight:700;color:#5DF18F;margin:0 0 .45rem;min-width:0;}
 .svc p{font-size:.86rem;margin:0;color:#9AA3A0;line-height:1.55;}
 .contact{border-top:1px solid rgba(93,241,143,0.2);}
@@ -14078,20 +14075,14 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
         <p class="svcnote">${renderInline(lead.paras[1])}</p>
         <p class="svcnote">${renderInline(lead.paras[2])}</p>
       </div>
-      <div class="rcard" role="group" aria-label="Agent-readiness scan result of turva.dev">
+      <div class="rcard" role="group" aria-label="${escapeHtml(lead.paras[3])}">
         <p class="rc-top">${renderInline(lead.paras[3])}</p>
-        <h2 class="rc-title">${renderInline(scanHead)}</h2>
-        <p class="rc-sum"><span class="rc-score">100/100</span> <span class="rc-lv"><span class="pill">Level 5</span> <span class="pill">Agent-Native</span></span></p>
+        <h2 class="rc-title">${renderInline(exHead)}</h2>
         <ul class="rc-cmp" role="list">
-          <li class="rc-row"><span class="rc-k">Discoverability</span> <span class="rc-v">100/100</span></li>
-          <li class="rc-row"><span class="rc-k">Content Accessibility</span> <span class="rc-v">100/100</span></li>
-          <li class="rc-row"><span class="rc-k">Bot Access Control</span> <span class="rc-v">100/100</span></li>
-          <li class="rc-row"><span class="rc-k">API / Auth / MCP</span> <span class="rc-v">100/100</span></li>
-          <li class="rc-row"><span class="rc-k">Commerce (optional)</span> <span class="rc-v">100/100</span></li>
+          ${exRows}
         </ul>
-        <p class="rc-src">${scanSrc[1]}&nbsp;· <span>${scanSrc[2]}</span></p>
-        <p class="rc-foot">${scan[2]}</p>
-        <a class="rc-more" href="${scanLink[1]}">${scanLink[2]}</a>
+        <p class="rc-foot">${ex[0]}</p>
+        <a class="rc-more" href="${exLink[1]}">${exLink[2]}</a>
       </div>
     </div>
   </section>
@@ -14109,7 +14100,7 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
     <div class="svcgrid">
       ${workCards}
     </div>
-    <p>${work[3]}</p>
+    <p>${work[4]}</p>
     <ul class="evlist">
       ${secList}
     </ul>
@@ -14164,7 +14155,7 @@ function serveServicesHtml(canonicalUrl: string) {
     // search reads machine-readable prices instead of prose and FAQ answers only.
     `\n<script type="application/ld+json">\n{"@context":"https://schema.org","@graph":[\n${SCHEMA_SERVICE}\n]}\n<\/script>`;
   const head = cardPageHead(metaBlock, jsonLd, canonicalUrl);
-  const start = mdParasCta("/services", "Tell me what you need", 3, "cta-row", ["cta-btn"]);
+  const start = mdParasCta("/services", "Tell me what you need", 2, "cta-row", ["cta-btn"]);
   const offers = mdOfferCards("/services", "Choose a starting point");
   const offerParas = mdParas("/services", "Choose a starting point", 1);
   const body = `${head}
@@ -14190,8 +14181,8 @@ ${cardPageNav("/services")}
     <p>${start.paras[0]}</p>
     <p>${start.paras[1]}</p>
     ${start.cta}
-    <p class="fine">${start.paras[2]}</p>
   </div>
+  ${mdOpenSec("/services", "VAT")}
 </main>
 ${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 </body>
@@ -18922,7 +18913,7 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
     if (limited) headers.set("retry-after", "60");
     return new Response(JSON.stringify(payload, null, 2), { status: limited ? limited.status : payload.error ? 400 : 200, headers });
   }
-  const head = cardPageHead(buildMetaBlock("/llms-txt-validator", canonicalUrl), buildGuideJsonLd("/llms-txt-validator", canonicalUrl) + "\n" + buildValidatorAppJsonLd(canonicalUrl), canonicalUrl);
+  const head = cardPageHead(buildMetaBlock("/llms-txt-validator", canonicalUrl), buildGuideJsonLd("/llms-txt-validator", canonicalUrl) + "\n" + buildValidatorAppJsonLd(canonicalUrl), canonicalUrl, '<script src="/llms-txt-validator.js" defer></script>');
   // The result names each check with its status as a word (colour only accompanies it), and
   // opens with the target and the counts. No total and no percentage on purpose: the twin
   // says why. Error wording is the shared form from the 2026-09-06 page instruction, with
@@ -18934,10 +18925,13 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
   // Both errors that blame the typed address, the one that is not a public name and the one that names a port,
   // mark the field invalid and take the address wording. A rate limit or a fetch failure does not.
   const inputRejected = !!error && (error.startsWith("That does not look like") || error.startsWith("That address names a port"));
+  // Codex no-slop K16: the log sentence of "What is fetched" stands under the field instead, read from the twin, and
+  // leaves that section on the page. The Markdown twin keeps it where it is. The field accepts what it accepted.
+  const logLine = mdParas("/llms-txt-validator", "What is fetched").find((p) => p.startsWith("The address you enter"));
+  if (!logLine) throw new Error("serveLlmsValidatorHtml: the twin has no log sentence in What is fetched");
   let resultHtml = "";
   if (error) {
-    const invalid = inputRejected;
-    resultHtml = `<section class="sec" id="result" tabindex="-1"><h2>Result</h2><p class="verr" id="vurl-err">${invalid ? "Enter a domain or a website URL." : "The check could not be completed. Review the reported error and try again."} ${escapeHtml(error)}</p></section>`;
+    resultHtml = `<section class="sec" id="result" tabindex="-1"><h2>Result</h2><p class="verr" id="vurl-err">${escapeHtml(error)}</p></section>`;
   } else if (result) {
     const counts = ["pass", "warn", "fail", "info"].map((k) => `<span><b>${word[k]}</b> ${result.checks.filter((c) => c.status === k).length}</span>`).join("");
     const rows = result.checks.map((c) =>
@@ -18950,7 +18944,6 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
     <p class="aview-cmd">${escapeHtml(result.target)}</p>
     <p class="result-sum">${counts}</p>
     ${rows}
-    <p class="fine">The result shows what each check found.</p>
     <p class="fine">The two v2 discovery checks are informational and do not change the structural result.</p>
     <p class="fine">A structure check against the llms.txt format, not an agent-readiness score.</p>
   </section>`;
@@ -18964,16 +18957,17 @@ ${cardPageNav("/llms-txt-validator", "", "/tools")}
     <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${inputRejected ? ' aria-invalid="true" aria-describedby="vurl-err"' : ""} required>
     <button type="submit">Check llms.txt</button>
   </form>
+  <p class="fine">${logLine}</p>
   ${resultHtml}
   <section class="sec" id="how-to-use-it"><h2>How to use it</h2><ul>
     <li>In a browser: enter a domain in the field above.</li>
-    <li>Without typing anything: <a href="/llms-txt-validator?url=turva.dev" rel="nofollow">run the checks against this site's own file</a>.</li>
+    <li>Without typing anything: <a href="/llms-txt-validator?url=turva.dev#result" rel="nofollow">run the checks against this site's own file</a>.</li>
     <li>As an agent: <code>GET https://turva.dev/llms-txt-validator?url=example.com</code> with <code>Accept: application/json</code>.</li>
   </ul>
   <p>The browser page and the JSON response run the same checks, listed below.</p></section>
   ${mdOpenSec("/llms-txt-validator", "What the validator checks", "what-is-checked")}
   ${mdOpenSec("/llms-txt-validator", "What a valid result tells you", "what-this-result-means")}
-  ${mdOpenSec("/llms-txt-validator", "What is fetched")}
+  ${replaceExactlyOnce(mdOpenSec("/llms-txt-validator", "What is fetched"), "<p>" + logLine + "</p>", "")}
   ${mdOpenSec("/llms-txt-validator", "Use it from an agent or CI", "use-in-an-agent-or-ci")}
   ${mdOpenSec("/llms-txt-validator", "Related", "related-guides")}
 </main>
@@ -19713,7 +19707,8 @@ function parityFormHtml(state: ParityState | null) {
   const err = parityErrorText(report) || null;
   const field = err && state!.field ? state!.field : null;
   const errFor = (f: string) => (field === f ? `<p class="verr" id="mpc-${f}-err">${escapeHtml(err!)}</p>` : "");
-  const desc = (f: string) => (field === f ? ` aria-invalid="true" aria-describedby="mpc-${f}-hint mpc-${f}-err"` : ` aria-describedby="mpc-${f}-hint"`);
+  // Codex no-slop K18: the field that names its error takes focus when the page loads, because that page has no result section.
+  const desc = (f: string) => (field === f ? ` aria-invalid="true" aria-describedby="mpc-${f}-hint mpc-${f}-err" autofocus` : ` aria-describedby="mpc-${f}-hint"`);
   const open = v.markdownUrl || v.selector || v.strict || v.frontMatter === "strip" || field === "markdownUrl" || field === "selector";
   // The addresses come back masked, like everything else a check answers with: a secret in a query
   // string is not repeated in the response, even to the person who sent it. The typed address is read with the package's
@@ -19851,7 +19846,7 @@ ${cardPageNav("/markdown-parity-check", "", "/tools")}
 <main id="main" tabindex="-1">
   ${mdPageStart("/markdown-parity-check")}
   ${parityFormHtml(shownState)}
-  ${state && state.report && redacted && shownState ? parityResultHtml(state.report, state.status, parityInlineField(shownState), redacted) : ""}
+  ${state && state.report && redacted && shownState && !parityInlineField(shownState) ? parityResultHtml(state.report, state.status, null, redacted) : ""}
   ${replaceExactlyOnce(mdOpenSec("/markdown-parity-check", "How to use it"), 'In a browser: open <a href="/markdown-parity-check">https://turva.dev/markdown-parity-check</a>, enter the page address and press Check parity.', "In a browser: enter the page address in the field above and press Check parity.")}
   ${mdOpenSec("/markdown-parity-check", "What this version checks", "scope")}
   ${mdOpenSec("/markdown-parity-check", "What the check compares", "what-is-compared")}
@@ -19920,10 +19915,24 @@ const PARITY_JS = `(function () {
     var result = document.getElementById("result");
     if (result && result.getAttribute("data-field-error") === name) result.hidden = true;
   }
+  // Codex no-slop K21: a finished result describes the addresses and options as they were submitted. After an edit the
+  // page says so in the result, so a Pass or a Fail is not read as the verdict on the text now in the field. It stays
+  // readable and copyable, as Tek-1025 R4 decided.
+  function markStale() {
+    var result = document.getElementById("result");
+    var heading = document.getElementById("result-h");
+    if (!result || !heading || result.hidden || document.getElementById("mpc-stale")) return;
+    if (!document.createElement || !heading.parentNode) return;
+    var stale = document.createElement("p");
+    stale.id = "mpc-stale";
+    stale.className = "fine";
+    stale.textContent = "Result for the addresses above, before your edits.";
+    heading.parentNode.insertBefore(stale, heading.nextSibling);
+  }
   function watch(name) {
     var field = document.getElementById("mpc-" + name);
     // Tek-1009 K16: a visitor who edits is retrying, so a submit whose navigation was cancelled no longer locks the button.
-    if (field) field.addEventListener("input", function () { clearError(name); tell(""); reset(); });
+    if (field) field.addEventListener("input", function () { clearError(name); tell(""); reset(); markStale(); });
   }
   for (var w = 0; w < FIELDS.length; w++) watch(FIELDS[w]);
   // Tek-1011 K4: changing an option after a submit whose navigation was cancelled is a retry too, so the strict box and the
@@ -19933,7 +19942,7 @@ const PARITY_JS = `(function () {
   var OPTIONS = ["mpc-strict", "mpc-fm-keep", "mpc-fm-strip"];
   for (var o = 0; o < OPTIONS.length; o++) {
     var opt = document.getElementById(OPTIONS[o]);
-    if (opt) opt.addEventListener("change", function () { tell(""); reset(); });
+    if (opt) opt.addEventListener("change", function () { tell(""); reset(); markStale(); });
   }
   if (example && url) {
     example.hidden = false;
@@ -19953,6 +19962,8 @@ const PARITY_JS = `(function () {
       for (var c = 0; c < FIELDS.length; c++) clearError(FIELDS[c]);
       tell("");
       if (status) status.textContent = "The example address is in the Page URL field, and the other options are back to their defaults. Press Check parity to run it.";
+      // Focus goes to the button the message names, so the next Tab does not land on the blog link after the example button.
+      if (submit && submit.focus) submit.focus();
     });
   }
   form.addEventListener("submit", function (event) {
@@ -20003,9 +20014,55 @@ const PARITY_JS = `(function () {
       document.body.appendChild(link);
       link.click();
       setTimeout(function () { URL.revokeObjectURL(link.href); link.remove(); }, 2000);
-      tell("The JSON report was saved as markdown-parity-report.json.");
+      tell("The JSON report download was requested as markdown-parity-report.json. Check your downloads.");
     });
   }
+})();
+`;
+
+// Served at /llms-txt-validator.js, allowed by script-src 'self' like /markdown-parity-check.js: no inline
+// script and no CSP change. It only clears a stale address error when the field is edited and locks the
+// button while a check runs; the form works without it. No backticks and no template placeholders in this
+// literal, so the served bytes are the source bytes. Every text it writes goes through textContent.
+const VALIDATOR_JS = `(function () {
+  var input = document.getElementById("vurl");
+  var form = input ? input.form : null;
+  if (!input || !form) return;
+  var submit = form.querySelector('button[type="submit"]');
+  var label = submit ? submit.textContent : "Check llms.txt";
+  var lockTimer = 0;
+  function reset() {
+    clearTimeout(lockTimer);
+    lockTimer = 0;
+    if (!submit) return;
+    submit.removeAttribute("aria-disabled");
+    submit.textContent = label;
+  }
+  // A page restored from the back-forward cache comes back with the busy label it was left with.
+  if (typeof window !== "undefined") window.addEventListener("pageshow", reset);
+  // The error the server wrote describes the address that was submitted. Once the visitor edits the field it
+  // describes nothing: the field stops being invalid, the error text goes, and a result that held only that
+  // error goes with it. A finished result names its target and stays.
+  input.addEventListener("input", function () {
+    reset();
+    input.removeAttribute("aria-invalid");
+    if (input.getAttribute("aria-describedby") === "vurl-err") input.removeAttribute("aria-describedby");
+    var err = document.getElementById("vurl-err");
+    if (!err) return;
+    err.textContent = "";
+    err.hidden = true;
+    var result = document.getElementById("result");
+    if (result && result.contains(err)) result.hidden = true;
+  });
+  form.addEventListener("submit", function (event) {
+    if (!submit) return;
+    if (submit.getAttribute("aria-disabled") === "true") { event.preventDefault(); return; }
+    submit.setAttribute("aria-disabled", "true");
+    submit.textContent = "Checking llms.txt";
+    // A cancelled navigation (Stop, Esc) sends no event, so the button frees itself after 30 seconds.
+    clearTimeout(lockTimer);
+    lockTimer = setTimeout(reset, 30000);
+  });
 })();
 `;
 
@@ -20042,11 +20099,12 @@ function serveGuidesHtml(canonicalUrl: string) {
 ${cardPageNav("/guides")}
 <main id="main" tabindex="-1">
   ${mdPageStart("/guides")}
-  ${mdGuideGroupSec("/guides", "Start here")}
+  ${mdOpenSec("/guides", "Start here")}
   ${mdGuideGroupSec("/guides", "Audit, visibility and priorities")}
   ${mdGuideGroupSec("/guides", "Content and crawl access")}
   ${mdGuideGroupSec("/guides", "Discovery and authentication")}
   ${mdGuideGroupSec("/guides", "Commerce and agent operations")}
+  ${mdOpenSec("/guides", "Keeping the guides current")}
   ${mdFaqSec("/guides", "Frequently asked", "questions")}
 </main>
 ${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
@@ -20133,6 +20191,7 @@ const BLOG_FILTER_JS = `(function () {
     count.textContent = n === 1 ? "1 article." : n + " articles.";
     empty.hidden = n !== 0;
     clear.hidden = !(q || kind);
+    remember(input.value.trim());
     // Tek-1035 Y3: print hides the search box and the clear button, so a printed filtered list names its filter here.
     // The line is shown in print only.
     if (note) {
@@ -20143,6 +20202,18 @@ const BLOG_FILTER_JS = `(function () {
       note.textContent = parts.length ? "Filtered by " + parts.join(" and ") + ": " + n + " of " + posts.length + " articles." : "";
       note.hidden = !parts.length;
     }
+  }
+  // Codex no-slop K22: the search words and the kind are kept in the address as ?q= and ?kind=, written with replaceState so
+  // a reload or a copied link comes back to the same list and the history gets no entry. The server answers the same page
+  // for any query and the page's canonical link names /blog, so an address with a query is not a page of its own.
+  function remember(typed) {
+    if (typeof location === "undefined" || typeof history === "undefined" || !history.replaceState) return;
+    var params = new URLSearchParams(location.search);
+    if (typed) params.set("q", typed); else params.delete("q");
+    if (kind) params.set("kind", kind); else params.delete("kind");
+    var qs = params.toString();
+    var next = location.pathname + (qs ? "?" + qs : "") + location.hash;
+    if (next !== location.pathname + location.search + location.hash) history.replaceState(null, "", next);
   }
   function press(active) {
     kinds.forEach(function (b) { b.setAttribute("aria-pressed", b === active ? "true" : "false"); });
@@ -20164,6 +20235,18 @@ const BLOG_FILTER_JS = `(function () {
   // search field, so the list is filtered again from what the field and the chosen kind hold now. A fresh load is left alone.
   if (typeof window !== "undefined") {
     window.addEventListener("pageshow", function (e) { if (e.persisted) { clearTimeout(timer); apply(); } });
+  }
+  // An address with ?q= or ?kind= sets the search box and the kind before the list is shown. A kind that is not one of the
+  // buttons is ignored.
+  if (typeof location !== "undefined") {
+    var wanted = new URLSearchParams(location.search);
+    var q0 = (wanted.get("q") || "").slice(0, 100);
+    var k0 = wanted.get("kind") || "";
+    for (var j = 0; k0 && j < kinds.length; j++) {
+      if (kinds[j].getAttribute("data-kind") === k0) { kind = k0; press(kinds[j]); }
+    }
+    if (q0) input.value = q0;
+    if (q0 || kind) apply();
   }
   box.hidden = false;
 })();
@@ -20998,6 +21081,9 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
   }
   if (pathname === "/markdown-parity-check.js") {
     return serveStatic(PARITY_JS, "text/javascript; charset=utf-8", "asset");
+  }
+  if (pathname === "/llms-txt-validator.js") {
+    return serveStatic(VALIDATOR_JS, "text/javascript; charset=utf-8", "asset");
   }
   if ((pathname.startsWith("/guides/") || pathname.startsWith("/blog/") || pathname.startsWith("/samples/")) && PAGE_MARKDOWN[pathname as keyof typeof PAGE_MARKDOWN]) {
     return serveGuideHtml(pathname, "https://turva.dev" + pathname);

@@ -3,7 +3,7 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.308.10",
+    "site": "3.309.0",
     "mcp": "1.15.37"
   },
   "mtaSts": {
@@ -11,7 +11,7 @@
     "policySha256": "b056f5c25f57f294adb9e26a6b65f3734fa37ef965d3aa9b3095685f60e54199"
   },
   "released": {
-    "site": "2026-12-17"
+    "site": "2026-12-19"
   },
   "prices": {
     "audit": 4300,
@@ -172,20 +172,8 @@
           "prose": []
         }
       ],
-      "_surfaceWordingComment": "Added 2026-08-16. On three surfaces the gate OWNED the wording: the sentence shape was hardcoded in tools/verify.mts and read from nowhere, so verify.mts was both the rule and the only record of the rule. Published wording belongs next to the published data, the same way category.label does. verify.mts now reads these fields and fails if one is missing, so this is not a second copy of a value: it is the only copy, and the gate is the reader.",
+      "_surfaceWordingComment": "Added 2026-08-16. Since Tek-1038 (2026-12-19) two surfaces: the home page's evidence twin of five category rows left the home page with the hero scan card. On three surfaces the gate OWNED the wording: the sentence shape was hardcoded in tools/verify.mts and read from nowhere, so verify.mts was both the rule and the only record of the rule. Published wording belongs next to the published data, the same way category.label does. verify.mts now reads these fields and fails if one is missing, so this is not a second copy of a value: it is the only copy, and the gate is the reader.",
       "surfaceWording": {
-        "evidenceTwin": {
-          "spanFrom": "This site on the audit's scanner.",
-          "spanTo": "isitagentready.com · Measured",
-          "spellingIndex": [
-            0,
-            0,
-            0,
-            0,
-            1
-          ],
-          "template": "this site on the audit's scanner. {score} {level} agent-native - {0} {score} - {1} {score} - {2} {score} - {3} {score} - {4} {score} "
-        },
         "auditGuide": {
           "introVerb": "covers",
           "locatingSentence": "The audit checks the parts an agent reaches first."
