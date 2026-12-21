@@ -65,9 +65,10 @@ test("Tek-1020 F11.2: a server-side validator error does not point the field at 
   const down = await (await get("/llms-txt-validator?url=example.com")).text();
   assert.ok(down.includes('id="vurl-err"'), "the error is shown");
   const input = down.match(/<input[^>]*id="vurl"[^>]*>/)![0];
-  assert.ok(!input.includes("aria-describedby") && !input.includes("aria-invalid"), "the field is not described by a server error: " + input);
+  // 2026-12-21 (site 3.311.2, A18): the log sentence describes the field on every page, so only the error id and the invalid mark are absent here.
+  assert.ok(!input.includes("vurl-err") && !input.includes("aria-invalid") && input.includes('aria-describedby="vurl-log"'), "the field is not described by a server error: " + input);
   const bad = await (await get("/llms-txt-validator?url=not_a_domain", { VALIDATOR_LIMITER: limiter(), VALIDATOR_HOST_LIMITER: limiter() })).text();
-  assert.match(bad, /id="vurl"[^>]*aria-invalid="true" aria-describedby="vurl-err"/, "a refused address still marks the field");
+  assert.match(bad, /id="vurl"[^>]*aria-invalid="true" aria-describedby="vurl-err vurl-log"/, "a refused address still marks the field");
 });
 
 // F8.3: one shortcut to run the validator on turva.dev, in How to use it.

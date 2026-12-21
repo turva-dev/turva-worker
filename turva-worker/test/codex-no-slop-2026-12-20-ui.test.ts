@@ -96,7 +96,7 @@ test("A20: a refused address focuses the field with its reason beside it, and a 
   const bad = await (await get("/llms-txt-validator?url=not_a_domain")).text();
   assert.ok(!bad.includes('id="result"'));
   // Tek-1043 AA1: the reason follows the button, and the field is tied to it by aria-describedby.
-  assert.match(bad, /<input [^>]*id="vurl"[^>]*aria-describedby="vurl-err" autofocus required>\s*<button type="submit">Check llms.txt<\/button>\s*<p class="verr" id="vurl-err">/);
+  assert.match(bad, /<input [^>]*id="vurl"[^>]*aria-describedby="vurl-err vurl-log" autofocus required>\s*<button type="submit">Check llms.txt<\/button>\s*<p class="verr" id="vurl-err">/);
 });
 
 function validatorRun() {
@@ -356,7 +356,7 @@ test("Tek-1043 AA1: the validator form is label, note, field, button, reason in 
   assert.ok(!/\.vform[^{}]*\{[^}]*order:-[12]/.test(css), "no rule gives .vform children a negative order");
   assert.ok(css.includes("@media (max-width:560px){.vform:not(.pform)>button{order:1;}}"), "narrow screens keep the reason under the field");
   const l = page.indexOf('<label for="vurl">');
-  const n = page.indexOf('<p class="fine">', l);
+  const n = page.indexOf('<p class="fine" id="vurl-log">', l);
   const i = page.indexOf('<input type="text" id="vurl"', l);
   const b = page.indexOf('<button type="submit">Check llms.txt', l);
   assert.ok(l > 0 && l < n && n < i && i < b, "label, note, input, button");

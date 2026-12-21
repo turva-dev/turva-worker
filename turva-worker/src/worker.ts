@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.311.2 - Codex round 5 fixes: the parity result tells a printing reader to open the JSON report, the example link keeps its words together, Tab returns to the table link after a back navigation, the OpenHack post closes with its own next step, the sample report says its measurements are invented, and the validator field is described by its log sentence; versions.mcp unchanged.
 // turva.dev worker v3.311.1 - Blog post /blog/what-a-source-scanner-skipped-in-my-repos: copy edit in the Method and limits section; versions.mcp unchanged.
 // turva.dev worker v3.311.0 - Audit round 37 fixes: the ARD and MCP server card guides name ARD v1.0 (Release, 17 December 2026) with Updated lines; the patch-surge post scopes its severity conclusion to the whole package and its 1150 figure to the 663 Microsoft-assigned CVEs; the red-reading post says what the scanner's server/discover probe shows; dated corrections on the identity-vendors, my-gate, backup and OpenHack posts; three unused Sources entries removed; serial commas removed; the MCP server card moves to 1.15.41.
 // turva.dev worker v3.310.1 - Blog post /blog/what-a-source-scanner-skipped-in-my-repos: two sentences in the author's own words, why he ran the scan and his decision on the MCP Origin check; versions.mcp unchanged.
@@ -5761,7 +5762,7 @@ Corrected 2026-12-04. The closing section said Mastodon's account-move feature a
 
 Northwind Fasteners Oy and all readings in this report are invented. The example shows what a client receives: the finding, its evidence, who makes the correction and how the result is checked.
 
-Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 20 December 2026.
+Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 21 December 2026.
 
 ## What to fix first
 
@@ -5922,7 +5923,7 @@ Four things stay outside it: the directory's own listing in F9, the five commerc
 
 ## What was checked
 
-What was measured, in this order.
+What this invented example measured, in this order.
 
 - The independent scanner. isitagentready.com was run three times in series against the origin with the default profile, and the three runs agreed. The denominator on the day was 22 checks, 21 scored and one informational, webBotAuth. Every check is recorded below individually rather than as one headline number.
 - A manual review of what the scanner does not score. JSON-LD on the home page, one category page and every product page, 138 in all, read through the API rather than from a sample. Head metadata and Open Graph on seven pages. HTTP response headers on the home page and one product page. The /.well-known/ directory. robots.txt, sitemap.xml, ai.txt and llms.txt against the current norms. The first response of each page fetched as a bot, to see whether the content arrives or a script shell does.
@@ -9818,7 +9819,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.311.1",
+    "version": "3.311.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10140,7 +10141,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.311.1",
+  "version": "3.311.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -13792,6 +13793,7 @@ function withAnchorAliases(pathname: string, html: string) {
 // A blog post gets one closing next step too (Tek-805, round 26: 0 of 49 posts linked the audit page or /contact).
 // Lab notes are about the workstation, not a reader's site, so they get none.
 const BLOG_NEXT = 'Need this checked on your own site? <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>';
+const BLOG_NEXT_BY_PATH: Record<string, string> = { "/blog/what-a-source-scanner-skipped-in-my-repos": 'My audit reads what your site publishes for automated clients. It does not read your code. <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>' };
 const GUIDE_NEXT = {
   default: 'Need a broader review? <a class="btn-ghost" href="/services">See the services</a>',
   "/guides/agent-readiness-audit": 'Need the audit itself? <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a>',
@@ -13919,7 +13921,7 @@ function serveGuideHtml(pathname: string, canonicalUrl: string) {
   }
   const next = navSection === "/guides"
     ? `<aside class="next"><p>${GUIDE_NEXT[pathname as keyof typeof GUIDE_NEXT] || GUIDE_NEXT.default}</p></aside>`
-    : (navSection === "/blog" && meta.kind !== "Lab notes" ? `<aside class="next"><p>${BLOG_NEXT}</p></aside>` : "");
+    : (navSection === "/blog" && meta.kind !== "Lab notes" ? `<aside class="next"><p>${BLOG_NEXT_BY_PATH[pathname] || BLOG_NEXT}</p></aside>` : "");
   const body = `<!doctype html>
 <html lang="en">
 <head>
@@ -14571,6 +14573,7 @@ search.bfilter:not([hidden]){display:block;}
 .pform .copy-btn{margin:0;min-height:44px;background:transparent;color:#F2F4F3;border:1px solid rgba(255,255,255,0.38);font-weight:600;}
 .pform .copy-btn:hover,.pform .copy-btn:active{border-color:#5DF18F;color:#5DF18F;}
 .pform #mpc-example{margin-bottom:6px;}
+.pform #mpc-example+a{display:inline-block;}
 ${TBL_CSS}
 @media (max-width:360px){main{padding-left:20px;padding-right:20px;}}`;
 
@@ -19130,8 +19133,8 @@ ${cardPageNav("/llms-txt-validator", "", "/tools")}
   ${mdPageStart("/llms-txt-validator")}
   <form class="vform" method="get" action="/llms-txt-validator#result">
     <label for="vurl">Domain or website address to check</label>
-    <p class="fine">${logLine}</p>
-    <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${inputRejected ? ' aria-invalid="true" aria-describedby="vurl-err" autofocus' : ""} required>
+    <p class="fine" id="vurl-log">${logLine}</p>
+    <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${inputRejected ? ' aria-invalid="true" aria-describedby="vurl-err vurl-log" autofocus' : ' aria-describedby="vurl-log"'} required>
     <button type="submit">Check llms.txt</button>
     ${inputRejected && error ? `<p class="verr" id="vurl-err">${escapeHtml(error)}</p>` : ""}
   </form>
@@ -19989,7 +19992,7 @@ function parityResultHtml(input: ParityReport, status: number | undefined, field
   // The JSON report is embedded only up to PARITY_JSON_EMBED_MAX characters, so the pointer to the full list follows that choice.
   const json = jsonBidiEscape(mpcRenderJson(input));
   const embedJson = json.length <= PARITY_JSON_EMBED_MAX;
-  if (r.findings.length > shown.length) out += `<p class="verr">Showing the first ${shown.length} of ${r.findings.length} findings. ${embedJson ? "The JSON report below lists all of them." : "The JSON report lists all of them. Request it with Accept: application/json."}</p>`;
+  if (r.findings.length > shown.length) out += `<p class="verr">Showing the first ${shown.length} of ${r.findings.length} findings. ${embedJson ? "The JSON report below lists all of them. Open it before printing to include them." : "The JSON report lists all of them. Request it with Accept: application/json."}</p>`;
   if (shown.length) {
     out += `<h3>Findings</h3>\n    ` + shown.map((f) => `<div class="chk ${cls[f.severity] || "info"}"><span class="s">${sev[f.severity] || escapeHtml(f.severity)}</span> <span class="l">${escapeHtml(f.code)}, ${dir[f.direction] || escapeHtml(f.direction)}: ${escapeHtml(stripBidi(f.message))}</span>${where("HTML", f.html)}${where("Markdown", f.markdown)}${f.before !== undefined || f.after !== undefined ? `<span class="d">Before: ${escapeHtml(stripBidi(f.before === undefined ? "none" : f.before))}. After: ${escapeHtml(stripBidi(f.after === undefined ? "none" : f.after))}.</span>` : ""}</div>`).join("\n    ");
   } else if (s.result !== "error") {
@@ -20318,7 +20321,12 @@ const VALIDATOR_JS = `(function () {
   input.addEventListener("input", function () {
     reset();
     input.removeAttribute("aria-invalid");
-    if (input.getAttribute("aria-describedby") === "vurl-err") input.removeAttribute("aria-describedby");
+    // The log sentence stays as the field's description; only the error id leaves it.
+    var described = input.getAttribute("aria-describedby");
+    if (described && (" " + described + " ").indexOf(" vurl-err ") >= 0) {
+      var kept = described.split(" ").filter(function (id) { return id && id !== "vurl-err"; }).join(" ");
+      if (kept) input.setAttribute("aria-describedby", kept); else input.removeAttribute("aria-describedby");
+    }
     var err = document.getElementById("vurl-err");
     if (!err) { markStale(); return; }
     err.textContent = "";
@@ -20551,6 +20559,40 @@ const BLOG_FILTER_JS = `(function () {
 // change, no inline script. Backticks and a dollar-brace pair stay out of this literal so the
 // served bytes are the source bytes. The page works without it: the menu still opens and closes.
 const NAV_JS = `(function () {
+  // A back navigation resets the browser's sequential focus starting point, so after a fragment link inside a table
+  // (the F references of the sample report) Tab restarted from the top of the page. The link that was used is kept in
+  // the history entry it leaves, by its href and its position among the links with that same href, and focus goes
+  // back to it when the entry returns. The address is not touched and the page is not scrolled by the focus.
+  if (typeof document.querySelectorAll === "function" && typeof history !== "undefined" && history.replaceState && typeof window !== "undefined" && window.addEventListener) {
+    var tableLinks = function (href) {
+      var all = document.querySelectorAll("main table a[href^='#']");
+      var same = [];
+      for (var i = 0; i < all.length; i++) if (all[i].getAttribute("href") === href) same.push(all[i]);
+      return same;
+    };
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || (e.button !== undefined && e.button !== 0)) return;
+      var a = e.target && e.target.closest ? e.target.closest("main table a[href^='#']") : null;
+      if (!a) return;
+      var href = a.getAttribute("href");
+      var at = tableLinks(href).indexOf(a);
+      if (at < 0) return;
+      try {
+        var state = {};
+        if (history.state && typeof history.state === "object") for (var k in history.state) state[k] = history.state[k];
+        state.tblLink = { href: href, at: at };
+        history.replaceState(state, "");
+      } catch (x) {}
+    });
+    window.addEventListener("popstate", function (e) {
+      var m = e.state && e.state.tblLink;
+      if (!m || typeof m.href !== "string") return;
+      var t = tableLinks(m.href)[m.at];
+      if (!t || !t.focus) return;
+      var go = function () { t.focus({ preventScroll: true }); };
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(go); else go();
+    });
+  }
   var d = document.querySelector("details.nv-mobile");
   if (!d) return;
   // The overlay rules of the list apply only with this class, so without the script an open menu stays in the page

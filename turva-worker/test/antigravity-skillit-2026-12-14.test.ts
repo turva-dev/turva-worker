@@ -101,7 +101,7 @@ test("K13: a whitespace-only address shows the address error on the validator pa
   const h = await res.text();
   assert.equal(res.status, 200, "the HTML page answers as it does for an unreadable address");
   assert.ok(h.includes('id="vurl-err">That does not look like a public domain name. Enter a domain like example.com.'), "the address error is shown");
-  assert.match(h, /id="vurl"[^>]*aria-invalid="true"[^>]*aria-describedby="vurl-err"/, "the field is marked invalid");
+  assert.match(h, /id="vurl"[^>]*aria-invalid="true"[^>]*aria-describedby="vurl-err vurl-log"/, "the field is marked invalid");
   assert.equal(res.headers.get("x-robots-tag"), "noindex", "the error page is not indexed");
   const bad = await get("/llms-txt-validator?url=not_a_domain", { headers: { accept: "text/html" } });
   assert.equal(bad.status, 200, "the unreadable-address page keeps its status");

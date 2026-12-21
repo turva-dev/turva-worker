@@ -259,12 +259,12 @@ test("A11Y validator: an invalid value ties the error to the input; no error, no
   const input = (html: string) => (html.match(/<input [^>]*id="vurl"[^>]*>/) || [""])[0];
   const bad = await (await get("/llms-txt-validator?url=not%20a%20domain", { Accept: "text/html" })).text();
   assert.match(input(bad), /aria-invalid="true"/, "invalid value is flagged");
-  assert.match(input(bad), /aria-describedby="vurl-err"/, "the input points at the error");
+  assert.match(input(bad), /aria-describedby="vurl-err vurl-log"/, "the input points at the error, then at the log sentence");
   assert.match(bad, /<p class="verr" id="vurl-err">/, "the error paragraph has the id the input points at");
   assert.match(input(bad), /aria-label="Domain or website address to check"/, "the existing aria-label stays");
   const empty = await (await get("/llms-txt-validator", { Accept: "text/html" })).text();
   assert.ok(input(empty).length > 0, "the input is found");
-  assert.ok(!/aria-invalid|aria-describedby/.test(input(empty)), "no error, no aria-invalid and no aria-describedby");
+  assert.ok(!/aria-invalid|vurl-err/.test(input(empty)) && input(empty).includes('aria-describedby="vurl-log"'), "no error, no aria-invalid and only the log sentence in aria-describedby");
   assert.ok(!empty.includes("vurl-err"), "no error paragraph id on a page without an error");
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
@@ -276,7 +276,7 @@ test("A11Y validator: an invalid value ties the error to the input; no error, no
   try {
     const ok = await (await get("/llms-txt-validator?url=example.com", { Accept: "text/html" })).text();
     assert.ok(!ok.includes('class="verr"'), "the valid result renders without an error paragraph");
-    assert.ok(input(ok).length > 0 && !/aria-invalid|aria-describedby/.test(input(ok)), "a valid result leaves the input without error attributes");
+    assert.ok(input(ok).length > 0 && !/aria-invalid|vurl-err/.test(input(ok)), "a valid result leaves the input without error attributes");
   } finally {
     globalThis.fetch = realFetch;
   }
