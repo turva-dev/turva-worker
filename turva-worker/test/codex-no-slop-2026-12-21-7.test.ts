@@ -207,7 +207,7 @@ test("G04: a form post whose Accept refuses HTML gets JSON at 200, 403 and 422, 
   assert.ok((home.headers.get("content-type") || "").startsWith("text/markdown"), "the home page still prefers the markdown it serves");
 });
 
-test("G05: the ARD manifest label carries no version on llms.txt, the API catalog, OpenAPI and the docs table", async () => {
+test("G05: the ARD manifest label carries no version on llms.txt, the API catalog and OpenAPI", async () => {
   const llms = await (await get("/llms.txt")).text();
   assert.ok(llms.includes("- [ARD manifest](https://turva.dev/.well-known/ard.json)"));
   assert.ok(!llms.includes("ARD manifest (v0.91)"));

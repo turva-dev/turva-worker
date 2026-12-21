@@ -301,7 +301,8 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-12-21 (site 3.311.2, Tek-1048 C03): the What was checked section opens with "What this invented example measured, in this order.", so the digest moved and the revised date is the release day.
 // 2026-12-21 (site 3.311.3, Tek-1049 C03): the acceptance section opens with "In this invented example, when turva.dev does the fixes", so the digest moved; the revised date is still the release day.
 // 2026-12-21 (site 3.311.4, Codex round 7 G03): the F2 content line points to the open-source markdown-parity-check CLI with --selector instead of the hosted check that refuses other sites, so the digest moved; the revised date is still the release day.
-const SAMPLE_REPORT_PIN = { digest: "2f6be9c9dbb292804346a3c255f7cc0cfd0d81adfc8e5e620900537d2befafce", revised: "21 December 2026" };
+// 2026-12-21 (site 3.311.5, Codex round 8 H03 and D03): the delivery date is named as invented in its sentence and F1 and F9 are links in the follow-up column of the error table, so the digest moved; the revised date is still the release day.
+const SAMPLE_REPORT_PIN = { digest: "d6c5f2e828c9748afe903b8bce139ae4f67da62cf9d62780df8d665990055d82", revised: "21 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");

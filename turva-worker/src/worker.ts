@@ -1,5 +1,5 @@
 // src/worker.ts
-// turva.dev worker v3.311.4 - Codex round 7 fixes: Tab returns to the link that was used after a back step on every same-page fragment link (the sample report's contents list and the service cards of /services included), the sample report's content line points to the open-source CLI instead of the hosted check that refuses other sites, the parity check answers JSON when the Accept header refuses HTML, and the ARD manifest label drops the stale version; versions.mcp unchanged.
+// turva.dev worker v3.311.5 - Codex round 8 fixes: the parity form asks again for a Markdown URL or selector that the retry note could not keep, a wildcard Accept header no longer hides a refusal of HTML on the parity POST, the OpenAPI entry lists the HTML answers, the sample report names its date as invented and links F1 and F9 in its last table, and the blog page keeps a visible focus ring on its heading; versions.mcp unchanged.
 // turva.dev worker v3.311.3 - Codex round 6 fixes: the blog filter follows the address on a history step, the sample report's contents links keep the Tab position across several back steps, the rate-limit post closes with its own next step, the acceptance section says its example is invented, the tools page shows the MCP address as code, and the MCP server acceptance check allows the writes the written scope names; versions.mcp unchanged.
 // turva.dev worker v3.311.2 - Codex round 5 fixes: the parity result tells a printing reader to open the JSON report, the example link keeps its words together, Tab returns to the table link after a back navigation, the OpenHack post closes with its own next step, the sample report says its measurements are invented, and the validator field is described by its log sentence; versions.mcp unchanged.
 // turva.dev worker v3.311.1 - Blog post /blog/what-a-source-scanner-skipped-in-my-repos: copy edit in the Method and limits section; versions.mcp unchanged.
@@ -5907,7 +5907,7 @@ One item on the list is an outside party's own action. The business directory in
 
 ### Three states, kept apart
 
-The report is complete on the day it is delivered, 2026-09-08. The implementation is accepted on the day its acceptance tests pass, which is a later day and a separate test. A finding is closed when its own check reads clean at the retest, which for F1 means the three surfaces and the confirmed product record agree on every row. F9 is read in two parts, the same two parts its own section and the acceptance list keep apart. Its technical fix is closed when the Organization address check and the 2022 PDF check pass and the request to the directory is documented. Its AI observation is separate, and the retest records whether an answer still carries the old address and which source the answer cites. The AI observation can stay open after the technical fix is closed. A wrong answer is not marked corrected, and it is not a condition of accepting the implementation either. The retest report says which of the three states each finding is in, so that an accepted implementation is never read as a closed finding.
+The report is complete on the day it is delivered, which in this invented example is 2026-09-08. The implementation is accepted on the day its acceptance tests pass, which is a later day and a separate test. A finding is closed when its own check reads clean at the retest, which for F1 means the three surfaces and the confirmed product record agree on every row. F9 is read in two parts, the same two parts its own section and the acceptance list keep apart. Its technical fix is closed when the Organization address check and the 2022 PDF check pass and the request to the directory is documented. Its AI observation is separate, and the retest records whether an answer still carries the old address and which source the answer cites. The AI observation can stay open after the technical fix is closed. A wrong answer is not marked corrected, and it is not a condition of accepting the implementation either. The retest report says which of the three states each finding is in, so that an accepted implementation is never read as a closed finding.
 
 ### When the delivery is accepted
 
@@ -5999,8 +5999,8 @@ Every material error has a cited source on the site or off it, a follow-up in th
 
 | Error | Answers | Source cited | Follow-up | Owner | Retest |
 | --- | --- | --- | --- | --- | --- |
-| The catalog is free | 1 of 12, assistant B | The answer cited the product page URL. That page shows 0,42 EUR in its text and price 0.00 in its JSON-LD, read on 2026-09-03 in appendix A, chain 1. Nothing recorded with the answer shows which of the two it used, so tracing it to the JSON-LD is an interpretation | F1 | The implementer that decision D1 names, at the edge and at the source. The company arranges the CMS and plugin access first | The three by-name questions, same conditions, recorded as an observation: whether any answer still states a price the page does not show, and which source it cites |
-| The company is at the old Tampere address | 2 of 12, assistants A and C | A cited a business directory listing that still carries the old address. C cited the 2022 price list PDF at /wp-content/uploads/2022/hinnasto-2022.pdf. The site's own Organization node has no address at all, so neither assistant could have read the current one from structured data | F9 | The implementer that decision D1 names, for the Organization node, the 2022 PDF and the request sent to the directory. The company arranges the media library access and confirms the address. The listing itself stays the directory's | The three by-name questions, same conditions, recorded as an observation: whether an answer still gives the old address and which source the answer cites. An assistant can repeat it from a copy nobody here controls, so the reading is reported next to the fix and not as a failure of the site |
+| The catalog is free | 1 of 12, assistant B | The answer cited the product page URL. That page shows 0,42 EUR in its text and price 0.00 in its JSON-LD, read on 2026-09-03 in appendix A, chain 1. Nothing recorded with the answer shows which of the two it used, so tracing it to the JSON-LD is an interpretation | [F1](#f1-product-prices-and-availability-disagree-across-the-page-structured-data-and-api) | The implementer that decision D1 names, at the edge and at the source. The company arranges the CMS and plugin access first | The three by-name questions, same conditions, recorded as an observation: whether any answer still states a price the page does not show, and which source it cites |
+| The company is at the old Tampere address | 2 of 12, assistants A and C | A cited a business directory listing that still carries the old address. C cited the 2022 price list PDF at /wp-content/uploads/2022/hinnasto-2022.pdf. The site's own Organization node has no address at all, so neither assistant could have read the current one from structured data | [F9](#f9-correct-the-published-address) | The implementer that decision D1 names, for the Organization node, the 2022 PDF and the request sent to the directory. The company arranges the media library access and confirms the address. The listing itself stays the directory's | The three by-name questions, same conditions, recorded as an observation: whether an answer still gives the old address and which source the answer cites. An assistant can repeat it from a copy nobody here controls, so the reading is reported next to the fix and not as a failure of the site |
 
 What is recorded and is not an error. Two category answers cited a distributor's price list page as markdown. That is an observation about the distributor's site and this report draws no conclusion from it about Northwind's. One category answer named no Finnish source at all. Nothing in this run shows why any assistant chose the sources it chose, and the report does not guess.
 
@@ -9821,7 +9821,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.311.4",
+    "version": "3.311.5",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9941,7 +9941,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/api/acp/checkout_sessions/{session_id}/complete": { "post": { "summary": "Complete an ACP checkout session", "operationId": "acpCompleteCheckoutSession", "description": "Scope is agreed in writing before payment; no API completes it. The response is 422 intervention_required, never 200.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "422": { "description": "intervention_required: human confirmation in writing is required before this session can complete", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/cancel": { "post": { "summary": "Cancel an ACP checkout session", "operationId": "acpCancelCheckoutSession", "description": "Cancels the session in this response only. Sessions are stateless and nothing is stored, so a later GET on the same id returns a session in not_ready_for_payment rather than this one.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "canceled", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/llms-txt-validator": { "get": { "summary": "llms.txt validator, JSON form", "operationId": "validateLlmsTxt", "description": "Send Accept: application/json to get the report as JSON. Without that header the same address answers the HTML page. With Accept: text/markdown it answers the Markdown version of that page instead, which carries no report. The validator always reads /llms.txt at the root of the host, and a path other than / or /llms.txt in the address is reported and not used.", "parameters": [{ "name": "url", "in": "query", "required": true, "description": "A public domain such as example.com.", "schema": { "type": "string" } }], "responses": { "200": { "description": "The report: target, summary and checks", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "No address, an address that is not a public domain or a file that could not be fetched. The body is { error }, or { error, docs } when url is missing", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Rate limited. The site-wide limiter answers in plain text. The validator also has its own limits, about 10 validations per minute per IP address (the /64 prefix for IPv6) and about 30 per minute per checked site, each counted separately at every Cloudflare location, and answers a JSON request with { error }. Retry-After is 60 seconds", "content": { "text/plain": { "schema": { "type": "string" } }, "application/json": { "schema": { "type": "object" } } } }, "503": { "description": "The validator's rate limiter is unavailable, so nothing was fetched; a JSON request gets { error }. Retry-After is 60 seconds", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/markdown-parity-check": { "post": { "summary": "Compare the main content of a turva.dev page with its Markdown version", "operationId": "checkMarkdownParity", "description": "Checks the published pages of turva.dev only. A well-formed address outside turva.dev's published pages answers 403. An address with credentials or the address of a Markdown page answers 400. Localhost, an IP literal or a Markdown address on another site answers 422. The response is the report in the JSON format of the markdown-parity-check package, and summary.exitCode carries 0, 1 or 2.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string", "description": "Full https address of a published turva.dev page" }, "markdownUrl": { "type": "string", "description": "Optional separate Markdown address on the same site" }, "selector": { "type": "string", "description": "Optional CSS selector for the HTML content" }, "strict": { "type": "boolean", "description": "Count warnings as failures" }, "frontMatter": { "type": "string", "enum": ["keep", "strip"], "description": "Keep or strip front matter at the top of the Markdown" } } } }, "application/x-www-form-urlencoded": { "schema": { "type": "object", "required": ["url"], "description": "The form on the /markdown-parity-check page sends these fields.", "properties": { "url": { "type": "string", "description": "Full https address of a published turva.dev page" }, "markdown_url": { "type": "string", "description": "Optional separate Markdown address on the same site" }, "selector": { "type": "string", "description": "Optional CSS selector for the HTML content" }, "strict": { "type": "string", "description": "on counts warnings as failures. Any other value, or none, does not." }, "front_matter": { "type": "string", "enum": ["keep", "strip"], "description": "Keep or strip front matter at the top of the Markdown. Empty or absent is keep." } } } } } }, "responses": { "200": { "description": "A pass or a fail report", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "Malformed request or invalid field", "content": { "application/json": { "schema": { "type": "object" } } } }, "403": { "description": "This version does not check that address", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "Request body larger than 8192 bytes", "content": { "application/json": { "schema": { "type": "object" } } } }, "415": { "description": "Send the check as application/json, or as application/x-www-form-urlencoded from the form on this page. The answer is a JSON report when the request sends Accept: application/json, and the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "422": { "description": "The address was refused or the comparison could not finish", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Too many checks; Retry-After says when to retry. The check's own limiter answers with a JSON report when the request sends Accept: application/json or a JSON body, and with the HTML page otherwise; the site-wide limiter answers with plain text", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "500": { "description": "An unhandled error. The check's own 500 is a JSON report when the request sends Accept: application/json or a JSON body, and the HTML page otherwise. The site-wide handler answers with plain text.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "503": { "description": "Busy or unavailable; Retry-After says when to retry. A JSON report when the request sends Accept: application/json or a JSON body, the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } } } } },
+    "/markdown-parity-check": { "post": { "summary": "Compare the main content of a turva.dev page with its Markdown version", "operationId": "checkMarkdownParity", "description": "Checks the published pages of turva.dev only. A well-formed address outside turva.dev's published pages answers 403. An address with credentials or the address of a Markdown page answers 400. Localhost, an IP literal or a Markdown address on another site answers 422. The response is the report in the JSON format of the markdown-parity-check package, and summary.exitCode carries 0, 1 or 2.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["url"], "properties": { "url": { "type": "string", "description": "Full https address of a published turva.dev page" }, "markdownUrl": { "type": "string", "description": "Optional separate Markdown address on the same site" }, "selector": { "type": "string", "description": "Optional CSS selector for the HTML content" }, "strict": { "type": "boolean", "description": "Count warnings as failures" }, "frontMatter": { "type": "string", "enum": ["keep", "strip"], "description": "Keep or strip front matter at the top of the Markdown" } } } }, "application/x-www-form-urlencoded": { "schema": { "type": "object", "required": ["url"], "description": "The form on the /markdown-parity-check page sends these fields.", "properties": { "url": { "type": "string", "description": "Full https address of a published turva.dev page" }, "markdown_url": { "type": "string", "description": "Optional separate Markdown address on the same site" }, "selector": { "type": "string", "description": "Optional CSS selector for the HTML content" }, "strict": { "type": "string", "description": "on counts warnings as failures. Any other value, or none, does not." }, "front_matter": { "type": "string", "enum": ["keep", "strip"], "description": "Keep or strip front matter at the top of the Markdown. Empty or absent is keep." } } } } } }, "responses": { "200": { "description": "A pass or a fail report. The answer is a JSON report when the request sends Accept: application/json or a JSON body, and the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "400": { "description": "Malformed request or invalid field. The answer is a JSON report when the request sends Accept: application/json or a JSON body, and the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "403": { "description": "This version does not check that address. The answer is a JSON report when the request sends Accept: application/json or a JSON body, and the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "413": { "description": "Request body larger than 8192 bytes. The answer is a JSON report when the request sends Accept: application/json or a JSON body, and the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "415": { "description": "Send the check as application/json, or as application/x-www-form-urlencoded from the form on this page. The answer is a JSON report when the request sends Accept: application/json, and the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "422": { "description": "The address was refused or the comparison could not finish. The answer is a JSON report when the request sends Accept: application/json or a JSON body, and the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "429": { "description": "Too many checks; Retry-After says when to retry. The check's own limiter answers with a JSON report when the request sends Accept: application/json or a JSON body, and with the HTML page otherwise; the site-wide limiter answers with plain text", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "500": { "description": "An unhandled error. The check's own 500 is a JSON report when the request sends Accept: application/json or a JSON body, and the HTML page otherwise. The site-wide handler answers with plain text.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "503": { "description": "Busy or unavailable; Retry-After says when to retry. A JSON report when the request sends Accept: application/json or a JSON body, the HTML page otherwise", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } } } } },
     "/api/acp": { "get": { "summary": "ACP base: lists the checkout session routes and points at the discovery manifest", "operationId": "getAcpIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/v1/tasks/{id}": { "get": { "summary": "A2A task lookup", "operationId": "getA2aTask", "description": "message:send answers at once with a message and never creates a task, so every task id is unknown and this answers the A2A error -32001 task not found.", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "404": { "description": "task not found (-32001)", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/v1/tasks/{id}:cancel": { "post": { "summary": "A2A task cancel", "operationId": "cancelA2aTask", "description": "No task is ever created, so a cancel on any task id answers the A2A error -32001 task not found.", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "404": { "description": "task not found (-32001)", "content": { "application/json": { "schema": { "type": "object" } } } } } } }
@@ -10143,7 +10143,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.311.4",
+  "version": "3.311.5",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -12584,11 +12584,27 @@ function wantsJson(request: Request) {
   return prefersType(request, "application/json", true, ["text/html", "text/markdown"]);
 }
 
+// The weight of a type is the one of the most specific range that names it: the type itself, then its family
+// (application/*), then */*.
+function acceptQ(ranking: Record<string, number>, type: string) {
+  if (ranking[type] !== undefined) return ranking[type];
+  const family = type.slice(0, type.indexOf("/")) + "/*";
+  if (ranking[family] !== undefined) return ranking[family];
+  return ranking["*/*"];
+}
+
 // For a route that serves no markdown form. wantsJson also weighs JSON against text/markdown, so "Accept: text/markdown,
 // application/json;q=0.9, text/html;q=0" on the parity POST ranked the markdown it cannot serve above JSON and got the
-// page, the one form the client had refused (Codex round 7, G04). Here only text/html is a rival.
+// page, the one form the client had refused (Codex round 7, G04). Here only text/html is a rival. prefersType reads exact
+// keys only, so "Accept: text/markdown, */*;q=0.5, text/html;q=0" gave the refused page too (Codex round 8, H02): this one
+// reads wildcards, and prefersType stays as it is because the markdown negotiation of the other routes depends on it.
 function wantsJsonOnly(request: Request) {
-  return prefersType(request, "application/json", true, ["text/html"]);
+  const ranking = acceptRanking(request);
+  const json = acceptQ(ranking, "application/json");
+  if (!(json > 0)) return false;
+  const html = acceptQ(ranking, "text/html");
+  // A tie goes to the page, as before: only a client that weighs JSON above HTML, or refuses HTML, gets JSON.
+  return html === undefined || html < json;
 }
 
 // v2 of the llms.txt proposal asks for the markdown version of a page at a URL an
@@ -14504,7 +14520,7 @@ ${TOC_SUB_CSS}
 .posts .post:hover{border-color:#5DF18F;}
 .posts .post:focus-within{outline:2px solid #5DF18F;outline-offset:3px;}
 @supports selector(:has(a)){.posts .post:focus-within{outline:none;}.posts .post:has(a:focus-visible){outline:2px solid #5DF18F;outline-offset:3px;}}
-#browse-all-articles:focus{outline:none;}
+#browse-all-articles:focus:not(:focus-visible){outline:none;}#browse-all-articles:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
 [hidden]{display:none !important;}
 .post .pt{display:block;color:#F2F4F3;font-weight:700;font-size:1.1rem;line-height:1.3;letter-spacing:-0.01em;}
 .post .pt a{color:inherit;text-decoration:none;outline:none;}
@@ -20167,6 +20183,16 @@ const PARITY_JS = `(function () {
   // when a page that is not a refusal loads. Every storage call sits in try, because a browser may block the storage.
   var LAST_KEY = "mpc-last";
   var LAST_MS = 600000;
+  // Codex round 8 H01: a field the visitor filled in that was left out of the entry on purpose is owed again before a retry,
+  // because an empty Markdown URL or selector is a different comparison, not the same one without a value. Only a flag
+  // (dm, dx) is stored for it, never the dropped value. The first submit says what is missing and a second one without
+  // typing is the visitor choosing the default.
+  var OWED = {
+    markdownUrl: "The Markdown URL was not kept. Enter it again, or press Check parity again to use the page address.",
+    selector: "The CSS selector was not kept. Enter it again, or press Check parity again to use the default content area."
+  };
+  var owed = [];
+  var owedAsked = false;
   function plainText(v, max) {
     if (!v || v.length > max) return "";
     for (var i = 0; i < v.length; i++) if (v.charCodeAt(i) <= 32 || v.charCodeAt(i) === 127 || v.charAt(i) === "@") return "";
@@ -20188,9 +20214,33 @@ const PARITY_JS = `(function () {
       var c = inputValue("mpc-selector");
       if (a) rec.u = a;
       if (b) rec.m = b;
+      else if (inputValue("mpc-markdownUrl").trim()) rec.dm = 1;
       if (c && c.length <= 500 && c.indexOf("@") < 0) rec.x = c;
+      else if (c.trim()) rec.dx = 1;
       window.sessionStorage.setItem(LAST_KEY, JSON.stringify(rec));
     } catch (e) {}
+  }
+  function flagOwed(name) {
+    var field = document.getElementById("mpc-" + name);
+    if (!field || !field.parentNode || !document.createElement) return;
+    var err = document.getElementById("mpc-" + name + "-err");
+    if (!err) {
+      err = document.createElement("p");
+      err.id = "mpc-" + name + "-err";
+      err.className = "verr";
+      field.parentNode.insertBefore(err, field.nextSibling);
+    }
+    err.hidden = false;
+    err.textContent = OWED[name];
+    field.setAttribute("aria-invalid", "true");
+    var described = field.getAttribute("aria-describedby") || "";
+    field.setAttribute("aria-describedby", described ? described + " mpc-" + name + "-err" : "mpc-" + name + "-err");
+  }
+  function settle(name) {
+    var left = [];
+    for (var i = 0; i < owed.length; i++) if (owed[i] !== name) left.push(owed[i]);
+    owed = left;
+    if (!owed.length) owedAsked = false;
   }
   function recall() {
     var store = null;
@@ -20212,10 +20262,20 @@ const PARITY_JS = `(function () {
       if (typeof rec.x === "string" && sel && !sel.value && rec.x.indexOf("@") < 0 && rec.x.length <= 500) sel.value = rec.x;
       if (rec.s === true && strict) strict.checked = true;
       if (rec.f === true && strip) { strip.checked = true; if (keep) keep.checked = false; }
+      owed = [];
+      owedAsked = false;
+      if (rec.dm === 1 && md && !md.value) owed.push("markdownUrl");
+      if (rec.dx === 1 && sel && !sel.value) owed.push("selector");
       var opts = form.querySelector ? form.querySelector("details.popts") : null;
-      if (opts && ((md && md.value) || (sel && sel.value) || rec.s === true || rec.f === true)) opts.open = true;
-      keepNote = "Your entries are back. Press Check parity to try again.";
+      if (opts && (owed.length || (md && md.value) || (sel && sel.value) || rec.s === true || rec.f === true)) opts.open = true;
+      var lost = owed.length > 1 ? "the Markdown URL and the CSS selector" : (owed[0] === "markdownUrl" ? "the Markdown URL" : "the CSS selector");
+      keepNote = owed.length
+        ? "Your entries are back, except " + lost + ". Enter " + (owed.length > 1 ? "them" : "it") + " again before retrying."
+        : "Your entries are back. Press Check parity to try again.";
       if (status) status.textContent = keepNote;
+      for (var n = 0; n < owed.length; n++) flagOwed(owed[n]);
+      var firstOwed = owed.length ? document.getElementById("mpc-" + owed[0]) : null;
+      if (firstOwed && firstOwed.focus) firstOwed.focus();
     } catch (e) {
       try { store.removeItem(LAST_KEY); } catch (e2) {}
     }
@@ -20259,7 +20319,7 @@ const PARITY_JS = `(function () {
   function watch(name) {
     var field = document.getElementById("mpc-" + name);
     // Tek-1009 K16: a visitor who edits is retrying, so a submit whose navigation was cancelled no longer locks the button.
-    if (field) field.addEventListener("input", function () { clearError(name); tell(""); reset(); markStale(); });
+    if (field) field.addEventListener("input", function () { settle(name); clearError(name); tell(""); reset(); markStale(); });
   }
   for (var w = 0; w < FIELDS.length; w++) watch(FIELDS[w]);
   // Tek-1011 K4: changing an option after a submit whose navigation was cancelled is a retry too, so the strict box and the
@@ -20287,6 +20347,8 @@ const PARITY_JS = `(function () {
       if (keep) keep.checked = true;
       if (result) result.hidden = true;
       for (var c = 0; c < FIELDS.length; c++) clearError(FIELDS[c]);
+      owed = [];
+      owedAsked = false;
       tell("");
       if (status) status.textContent = "The example address is in the Page URL field, and the other options are back to their defaults. Press Check parity to run it.";
       // Focus goes to the button the message names, so the next Tab does not land on the blog link after the example button.
@@ -20296,6 +20358,15 @@ const PARITY_JS = `(function () {
   form.addEventListener("submit", function (event) {
     if (!submit) return;
     if (submit.getAttribute("aria-disabled") === "true") { event.preventDefault(); return; }
+    if (owed.length && !owedAsked) {
+      // The first press only says what is missing. A second press without typing is the visitor choosing the default.
+      event.preventDefault();
+      owedAsked = true;
+      var first = document.getElementById("mpc-" + owed[0]);
+      if (status) status.textContent = OWED[owed[0]];
+      if (first && first.focus) first.focus();
+      return;
+    }
     remember();
     submit.setAttribute("aria-disabled", "true");
     submit.textContent = "Checking parity";

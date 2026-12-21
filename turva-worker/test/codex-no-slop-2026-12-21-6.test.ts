@@ -168,6 +168,9 @@ async function session(page: Page, startHash = "") {
   return { doc, win, hist, loc, js, click, back, settle, frames: () => frames.length, entries: () => entries, state: () => entries[idx].state };
 }
 
+// Picks the LAST in-page match of a target. Since 3.311.5 the sample report links F1 and F9 in four tables (the fix order,
+// two evidence tables and the follow-up column of the error table), so for an in-table filter this is the link of the last
+// table, not the one of the fix-order table. Contents links (not in a table) are unique per target.
 const lastLink = (page: Page, raw: string, test: (l: Stub) => boolean = () => true) => {
   const all = page.links.filter((l) => l.raw === raw && test(l));
   assert.ok(all.length > 0, "the page has a link " + raw);
