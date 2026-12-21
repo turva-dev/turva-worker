@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.313.0 - New blog post /blog/zero-findings-one-day-six-the-next (Build notes) on running Strix with DeepSeek V4.1 Flash against the four public repos, with its OG card, index row, sitemap row, llms.txt line and FAQ; markdown-parity-check 0.2.71 pinned for the hosted Markdown parity check; versions.mcp unchanged.
 // turva.dev worker v3.312.1 - the MCP server card names turva-mcp 1.15.43, whose get_page_index shares the per-caller get_page limit and whose request key bound counts array elements; no page text changed; versions.mcp 1.15.43.
 // turva.dev worker v3.312.0 - security work moves from GLM 5.3 to DeepSeek V4.1 Flash through Melious AI GmbH (Tek-1053): the legal page, the services, audit and MCP server security test pages, the FAQ, llms.txt, the MCP server card, the services skill and HOME_JSON name the new model, its MIT License and the hosting statement on Melious's model page; versions.mcp 1.15.42.
 // turva.dev worker v3.311.6 - Codex round 9 fixes: the parity form asks again after an edit and names every field still missing, a blocked press opens a closed More options and the load refocus returns focus to the first owed field, the OpenAPI entry says how the parity POST picks JSON or HTML, and a history step to a card or section id focuses the heading inside it; versions.mcp unchanged.
@@ -330,6 +331,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 
 ## Blog
 - [Blog](https://turva.dev/blog.md): Dated studies and technical notes on website agent-readiness, AI answers and implementation. Each study states its method and its limits.
+- [Zero findings one day, six real ones the next](https://turva.dev/blog/zero-findings-one-day-six-the-next.md): An AI penetration tester running on DeepSeek reported nine findings in the four repos where a source scanner had found none a day earlier. Six were real.
 - [What a source scanner skipped in my repos](https://turva.dev/blog/what-a-source-scanner-skipped-in-my-repos.md): OpenHack skipped my main source file and every .mts file. With them in, it reported 0 findings, and three hardenings from triaging its risks shipped anyway.
 - [My validator signs Web Bot Auth the Cloudflare way](https://turva.dev/blog/web-bot-auth-the-cloudflare-way.md): The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.
 - [Microsoft's own December CVE count was ten times the old level. Its warning list was three times.](https://turva.dev/blog/microsofts-flagged-cves.md): In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.
@@ -572,6 +574,103 @@ Corrected 2026-09-28. The engagement principles said no tracking, no analytics, 
 `;
 
 const PAGE_MARKDOWN = {
+  "/blog/zero-findings-one-day-six-the-next": `# Zero findings one day, six real ones the next
+
+2026-12-22
+
+I did not believe the zero. A new scanner and a clean result always make me suspicious. On 20 December [OpenHack, a source code scanner, reported 0 findings in my four public repos](/blog/what-a-source-scanner-skipped-in-my-repos), and on 21 December I ran [Strix](https://github.com/usestrix/strix), an open-source AI penetration tester, against the same four. It reported 9 findings. Six were real, three were limits I had already accepted and none was a false alarm.
+
+One of the six sat right beside a fix from the day before. Three hardenings shipped after the first scan even though it had found nothing. One of them gave the \`get_page\` tool of my MCP server a limit of 25 calls per 60 seconds for each caller, so that one client could not spend the allowance all callers share. The tool next to it, \`get_page_index\`, spends the same allowance and did not get that limit. If you harden one entry point after a scan, look for every other entry point that uses the same resource.
+
+## Why DeepSeek
+
+It was a good thing that I did not believe the zero, because I saw Strix's own benchmark, which the company published on LinkedIn, and DeepSeek did very well in it. It scores each model on 405 known vulnerabilities in 8 live web apps, attacked from the outside, with the findings of three runs combined. The F1 score combines how many of them a model found with how many of its reports were right:
+
+| Model | F1 score | Model cost for all 8 apps |
+| --- | --- | --- |
+| Claude Mythos 5.2 | 84,7 | about 3 407 USD |
+| DeepSeek V4.1 Flash 1214 | 83,5 | about 43 USD |
+| Claude Opus 5 | 79,9 | about 3 032 USD |
+| GLM-5.4 | 72,0 | about 605 USD |
+| GPT-5.6 Sol | 68,8 | about 1 983 USD |
+
+Of the models in that post, only Mythos 5.2 beat DeepSeek. This is the vendor's own test of models inside its own tool, not an independent one. From now on, security work at turva.dev always runs on DeepSeek V4.1 Flash. In my own projects Claude checks the findings. In client work DeepSeek does that checking, and the client can choose whether Claude or DeepSeek does the work outside security, as the [legal page](/legal) describes. For security work, get to know DeepSeek.
+
+## What Strix does, step by step
+
+OpenHack reads source code. Strix reads it and also runs it. The run records show these steps:
+
+- A root agent writes a threat model: what the code does, who can reach it and what an attacker would want.
+- A baseline agent runs static analysis and marks the candidates worth a closer look.
+- Specialist agents take one area each, such as address checks, masking of credentials, parsers or rate limits. They write test scripts and run them against a copy of the code.
+- Candidates go to further agents that try to confirm or refute them.
+- The root agent writes the report, together with a list of what was covered and what was not.
+
+The four runs used 39 agents in all, the four root agents included.
+
+| Repo | Agents | Surfaces reviewed | Findings | Minutes | Model cost |
+| --- | --- | --- | --- | --- | --- |
+| turva-worker | 10 | 53 | 0 | 27 | 9,59 EUR |
+| turva-mcp | 7 | 35 | 2 | 17 | 2,96 EUR |
+| markdown-parity-check | 10 | 69 | 6 | 30 | 6,41 EUR |
+| llms-txt-validator | 12 | 55 | 1 | 25 | 5,82 EUR |
+
+Strix also took many times longer: 5 912 seconds for the four repos, against 701 seconds for the OpenHack scans of the same four that ran to the end. That says a lot about thoroughness.
+
+The total cost was 24,78 EUR. Of the 601 million input tokens, 98,7 % came from the cache, because an agent reads its whole context again on every turn. A cached token cost a tenth of an uncached one, and the cached reads were still 72 % of the cost.
+
+## The six real findings
+
+Strix rated five of the six real findings medium and one low. A Claude session and its subagents then checked each finding against the source and ran the proofs of concept again where the test machine allowed it. After that check all six rate as low. Five of them need input the user supplies or a server the user chose to check, or affect only the availability of a public endpoint with no private data behind it. The sixth is an input file that could be swapped between the check and the read, which needs another local process that can rename the file.
+
+| Where | What was wrong | Fixed in |
+| --- | --- | --- |
+| turva-mcp | \`get_page_index\` did not have the per-caller limit that \`get_page\` had. | 1.15.43 |
+| turva-mcp | The limit of 1 000 keys in a request did not count array items. | 1.15.43 |
+| markdown-parity-check | A password containing \`<\` or \`>\` in a link without a scheme was shown in the report. | 0.2.71 |
+| markdown-parity-check | An input file was checked in one step and read in another, so it could be swapped in between. | 0.2.71 |
+| markdown-parity-check | A response sent one byte at a time made the tool use over 2 GB of memory, although its size was within the limit. | 0.2.71 |
+| markdown-parity-check | In two unusual cases the tool read a page's character set differently from what the web standards say. A third case, an empty first charset value, is skipped on purpose, and the README now says so. | 0.2.71 |
+
+The array finding was also about a limit that missed one case. The key limit was there to stop a small request from causing a lot of validation work, and it counted only object keys. A 64 KiB request holding an array of 32 690 zeros produced 32 690 validation errors and took a median of 14,6 ms, against 2,1 ms for the same array under a key that is not validated. Two existing tests expected an array of 5 000 numbers to pass, so they had to change with the fix.
+
+By default markdown-parity-check caps a response at 5 MiB, but it kept one object for every chunk it received. Sent as single bytes, those 5 MiB took about 2,1 GB of memory. After the fix the peak was 174 MB.
+
+The other three findings were already written down as deliberate limits, each with its reason, so nothing changed there. The hosted parity check on this site moved to 0.2.71 in the release that carries this post.
+
+## What it did not cover
+
+Strix found nothing in turva-worker, the code behind this site. It did read the main file, which OpenHack had skipped for its size until a copy of it was split. Its coverage list also names 8 gaps for that repo. Four are classes of vulnerability the agents were told to look for and left no record of: business logic, cross-site request forgery, access to other users' objects and semantic confusion. Strix says to treat those as unexamined and not as clean. The other three runs listed 11, 7 and 6 gaps.
+
+## Method and limits
+
+- Strix 1.8.1 ran in deep mode with DeepSeek V4.1 Flash 1214 on 21 December 2026, from 18.47 to 20.34 UTC, once per repo.
+- It ran in a virtual machine on disposable copies of the repos, with outbound traffic limited to the model provider. Strix mounts the target folder as writable, so do not point it at your working tree.
+- The network limit had a cost: the package registry was out of reach, so some dependencies could not be installed or checked against advisories.
+- The commits were turva-worker 25584b96, turva-mcp 45cfef6b, markdown-parity-check 17cb5946 and llms-txt-validator a241fb83. Three of the four had changed since the OpenHack run, and that run used a Claude model. The two results differ in tool, model and code, so they do not show which of the three made the difference.
+- The proofs of concept were run again in the virtual machine, except the file swap, which needs a kind of file Windows does not have. That one was confirmed by reading the source. The character set finding also rests on a comparison with a browser, and that comparison was not repeated.
+- The cost is calculated from the provider's list prices and the token counts, and is not taken from an invoice.
+- The live services were not tested. A single run on one day does not prove that nothing is left.
+
+## Frequently asked
+
+**Does a scan with zero findings mean the code is safe?**
+
+No. In my four public repos a source scanner reported 0 findings, and a day later a tool that also runs the code reported 9, of which 6 were real. Three of the four repos had changed in between. Read what the scan covered before you trust the number.
+
+**What does it cost to run Strix on repos like these?**
+
+These four runs cost between 2,96 and 9,59 EUR each in model use with DeepSeek V4.1 Flash, and they took 27, 17, 30 and 25 minutes.
+
+**Does Strix change the code it tests?**
+
+It can, because it mounts a local target folder as writable. In these runs it changed nothing in the target copies, but a disposable copy is the safe choice.
+
+## Related
+
+- [What a source scanner skipped in my repos](/blog/what-a-source-scanner-skipped-in-my-repos)
+- [The checks that pass for the wrong reason](/blog/checks-that-pass-for-the-wrong-reason)
+`,
   "/blog/what-a-source-scanner-skipped-in-my-repos": `# What a source scanner skipped in my repos
 
 2026-12-20
@@ -5315,8 +5414,9 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 
 ## Browse all articles
 
-57 articles.
+58 articles.
 
+- [Zero findings one day, six real ones the next](/blog/zero-findings-one-day-six-the-next). 2026-12-22. Build notes. An AI penetration tester running on DeepSeek reported nine findings in the four repos where a source scanner had found none a day earlier. Six were real.
 - [What a source scanner skipped in my repos](/blog/what-a-source-scanner-skipped-in-my-repos). 2026-12-20. Build notes. OpenHack skipped my main source file and every .mts file. With them in, it reported 0 findings, and three hardenings from triaging its risks shipped anyway.
 - [My validator signs Web Bot Auth the Cloudflare way](/blog/web-bot-auth-the-cloudflare-way). 2026-12-13. Build notes. The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.
 - [Microsoft's own December CVE count was ten times the old level. Its warning list was three times.](/blog/microsofts-flagged-cves) 2026-12-09. Research. In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.
@@ -9825,7 +9925,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.312.1",
+    "version": "3.313.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9968,7 +10068,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Oio_W4svrpXiqG4QXTWLeADLgJlunKYuG4j_7mQr5ipnBfeJwmYKRoib5T6QYIsN68-0adOuzl0ZiofGgRheDA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Su_fkcns8cyjRDVTaoinjDGIEC9Dfw0TcBA0xpp0BGiDsmjrMJpVYeqJzzeZ2b6zWCd9qH2B5jV2NA2kKjJpDQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Oio_W4svrpXiqG4QXTWLeADLgJlunKYuG4j_7mQr5ipnBfeJwmYKRoib5T6QYIsN68-0adOuzl0ZiofGgRheDA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"h23qOj9Iuc9o8712hySAzIBuF66ihVVdg5tzp0_NqMpnrk9Y58Ej5iipV7-NxkW08u3kHs4o0LYwsztdqPWLDg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10147,7 +10247,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.312.1",
+  "version": "3.313.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10957,6 +11057,7 @@ const SITEMAP_ENTRIES = [
   ["/guides/letting-agents-act-on-data", "monthly", "0.7"],
   ["/guides/ai-agent-use-cases", "monthly", "0.7"],
   ["/blog", "weekly", "0.7"],
+  ["/blog/zero-findings-one-day-six-the-next", "monthly", "0.6"],
   ["/blog/what-a-source-scanner-skipped-in-my-repos", "monthly", "0.6"],
   ["/blog/web-bot-auth-the-cloudflare-way", "monthly", "0.6"],
   ["/blog/microsofts-flagged-cves", "monthly", "0.6"],
@@ -11209,7 +11310,7 @@ function getBlogFeedXml() {
   return _blogFeedCache;
 }
 
-const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/what-a-source-scanner-skipped-in-my-repos", "/blog/web-bot-auth-the-cloudflare-way", "/blog/microsofts-flagged-cves", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
+const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/zero-findings-one-day-six-the-next", "/blog/what-a-source-scanner-skipped-in-my-repos", "/blog/web-bot-auth-the-cloudflare-way", "/blog/microsofts-flagged-cves", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
 
 function getCanonicalForPath(pathname: string) {
   if (CANONICAL_PATHS.has(pathname)) {
@@ -11219,6 +11320,14 @@ function getCanonicalForPath(pathname: string) {
 }
 
 const META_BY_PATH = {
+  "/blog/zero-findings-one-day-six-the-next": {
+    title: "Zero findings one day, six real ones the next · turva.dev",
+    description: "An AI penetration tester running on DeepSeek reported nine findings in the four repos where a source scanner had found none a day earlier. Six were real.",
+    date: "2026-12-22",
+    kind: "Build notes",
+    image: "/og-zero-findings-one-day-six-the-next.jpg",
+    imageAlt: "turva.dev blog card: a source scanner reported 0 findings in four repos, and Strix reported 9 the next day, of which 6 were real.",
+  },
   "/blog/what-a-source-scanner-skipped-in-my-repos": {
     title: "What a source scanner skipped in my repos · turva.dev",
     description: "OpenHack skipped my main source file and every .mts file. With them in, it reported 0 findings, and three hardenings from triaging its risks shipped anyway.",
@@ -13511,6 +13620,7 @@ ${json}
 // (the homepage and /guides do not go through here), against the twins that carry a
 // Frequently asked section. A page in the twins and in neither list fails the run.
 const GUIDE_PAGE_FAQ = {
+  "/blog/zero-findings-one-day-six-the-next": mdFaqBlocks("/blog/zero-findings-one-day-six-the-next", "Frequently asked").pairs,
   "/blog/what-a-source-scanner-skipped-in-my-repos": mdFaqBlocks("/blog/what-a-source-scanner-skipped-in-my-repos", "Frequently asked").pairs,
   "/blog/web-bot-auth-the-cloudflare-way": mdFaqBlocks("/blog/web-bot-auth-the-cloudflare-way", "Frequently asked").pairs,
   "/blog/microsofts-flagged-cves": mdFaqBlocks("/blog/microsofts-flagged-cves", "Frequently asked").pairs,
@@ -13823,6 +13933,7 @@ function withAnchorAliases(pathname: string, html: string) {
 // Lab notes are about the workstation, not a reader's site, so they get none.
 const BLOG_NEXT = 'Need this checked on your own site? <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>';
 const BLOG_NEXT_BY_PATH: Record<string, string> = {
+  "/blog/zero-findings-one-day-six-the-next": 'My audit reads what your site publishes for automated clients. It does not read your code. <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>',
   "/blog/what-a-source-scanner-skipped-in-my-repos": 'My audit reads what your site publishes for automated clients. It does not read your code. <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>',
   "/blog/enforcing-the-rate-limit-i-advertised": 'My audit reads what your site publishes for automated clients. It does not read your code. <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>'
 };

@@ -3072,7 +3072,8 @@ console.log('\nEuro amounts in the page prose (PAGE_MARKDOWN), bound to facts.js
     // Tek-1038: the home page's hero card is the same fictional example, marked as such, so the same two amounts.
     // Tek-1018 removed this exemption with the old finding card; this restores it for the new card.
     ['/', ['0,42', '0,00'], 'fictional example from the sample report, on the home hero card'],
-
+    // 2026-12-22: the post states what four model runs cost, per repo and in total. They are run costs, not turva.dev prices.
+    ['/blog/zero-findings-one-day-six-the-next', ['9,59', '2,96', '6,41', '5,82', '24,78'], 'model cost of the four Strix runs, not a turva.dev price'],
   ];
   // Workspace audit E4 (2026-12-04): the euro sign before the figure, EUR before it and the euro sign after it are all
   // read, and a decimal part such as .50 stays in the captured text, so '€4,300.50' is read as 4,300.50 and not as 4,300.

@@ -557,6 +557,12 @@
     "subhead": "The rules move monthly, so I read them before a client needs them.",
     "white": "Why I publish every guide"
   },
+  "og-zero-findings-one-day-six-the-next.jpg": {
+    "green": "six real ones the next",
+    "kicker": "Blog",
+    "subhead": "What Strix found with DeepSeek in repos where a source scanner found nothing.",
+    "white": "Zero findings one day,"
+  },
   "og.jpg": {
     "green": "AI assistants",
     "kicker": "Independent agent-readiness audits",

@@ -210,9 +210,22 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // markdown_url fields (measured with 0.2.67 swapped in: the query value and the fragment came back in the 400 page).
 // 2026-12-20 (Tek-1047): the pin moved from 0.2.69 to 0.2.70. 0.2.70 changes only text that is shown: the unexpected-error
 // branch reports a redacted message without stack frames, and no finding code, comparison key, result or exit code moved.
-test("pin 0.2.70: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.70");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.70");
+// 2026-12-22 (Tek-1054): the pin moved from 0.2.70 to 0.2.71. Through this route the change that can show is the masking of
+// a scheme-less link target whose password holds an angle bracket; the file and network changes of 0.2.71 are not reachable here.
+test("pin 0.2.71: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.71");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.71");
+});
+
+test("pin 0.2.71: a scheme-less link target whose password holds an angle bracket is masked in both answers of the route", async () => {
+  const PW = "pwcanaryA7x3k";
+  const markdown = `# Tools\n\nRead the [guide](user:>${PW}@host.example/p).\n`;
+  for (const accept of ["json", "html"] as const) {
+    const r = await viaRoute(shapeHtml, markdown, { url: PAGE }, accept);
+    assert.equal(r.status, 200, accept);
+    assert.ok(r.text.includes("host.example"), accept + ": the target is shown");
+    assert.ok(!r.text.includes(PW), accept + ": the password is not in the answer");
+  }
 });
 
 test("pin 0.2.70: a typed address with user information and an invisible character in the host shows neither the query value nor the fragment in the HTML or JSON answer, in url and in markdown_url", async () => {
