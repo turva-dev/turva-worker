@@ -3,8 +3,8 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.311.6",
-    "mcp": "1.15.41"
+    "site": "3.312.0",
+    "mcp": "1.15.42"
   },
   "mtaSts": {
     "txtId": "20260910202321",
@@ -43,7 +43,7 @@
       "price": "on request",
       "requires": "audit",
       "url": "https://turva.dev/services#active-security-testing",
-      "scope": "Tests the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so, with GLM 5.3 and Burp Suite Professional for web traffic, and starts only after you sign a written authorization."
+      "scope": "Tests the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so, with DeepSeek V4.1 Flash and Burp Suite Professional for web traffic, and starts only after you sign a written authorization."
     }
   ],
   "services": [
