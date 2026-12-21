@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.311.3 - Codex round 6 fixes: the blog filter follows the address on a history step, the sample report's contents links keep the Tab position across several back steps, the rate-limit post closes with its own next step, the acceptance section says its example is invented, the tools page shows the MCP address as code, and the MCP server acceptance check allows the writes the written scope names; versions.mcp unchanged.
 // turva.dev worker v3.311.2 - Codex round 5 fixes: the parity result tells a printing reader to open the JSON report, the example link keeps its words together, Tab returns to the table link after a back navigation, the OpenHack post closes with its own next step, the sample report says its measurements are invented, and the validator field is described by its log sentence; versions.mcp unchanged.
 // turva.dev worker v3.311.1 - Blog post /blog/what-a-source-scanner-skipped-in-my-repos: copy edit in the Method and limits section; versions.mcp unchanged.
 // turva.dev worker v3.311.0 - Audit round 37 fixes: the ARD and MCP server card guides name ARD v1.0 (Release, 17 December 2026) with Updated lines; the patch-surge post scopes its severity conclusion to the whole package and its 1150 figure to the 663 Microsoft-assigned CVEs; the red-reading post says what the scanner's server/discover probe shows; dated corrections on the identity-vendors, my-gate, backup and OpenHack posts; three unused Sources entries removed; serial commas removed; the MCP server card moves to 1.15.41.
@@ -5243,7 +5244,7 @@ Read the eligibility criteria and get the embed code. The badge is self-declared
 
 - The validator answers in JSON as well as HTML, and the open npm package [turva-llms-txt-validator](https://www.npmjs.com/package/turva-llms-txt-validator) runs the same checks. Its source is in the [llms-txt-validator repository](https://github.com/turva-dev/llms-txt-validator).
 - The parity check runs from the command line as the open npm package [markdown-parity-check](https://www.npmjs.com/package/markdown-parity-check). Its source is in the [markdown-parity-check repository](https://github.com/turva-dev/markdown-parity-check).
-- The read-only MCP endpoint is https://mcp.turva.dev/mcp. It uses Streamable HTTP and requires no authentication. Connect with an MCP client rather than a browser. Its server card is published at https://turva.dev/.well-known/mcp/server-card.json, and its source is in the [turva-mcp repository](https://github.com/turva-dev/turva-mcp).
+- The read-only MCP endpoint is \`https://mcp.turva.dev/mcp\`. It uses Streamable HTTP and requires no authentication. Connect with an MCP client rather than a browser. Its server card is published at https://turva.dev/.well-known/mcp/server-card.json, and its source is in the [turva-mcp repository](https://github.com/turva-dev/turva-mcp).
 
 ## Need the whole picture?
 
@@ -5909,7 +5910,7 @@ The report is complete on the day it is delivered, 2026-09-08. The implementatio
 
 ### When the delivery is accepted
 
-When turva.dev does the fixes, the acceptance tests of F1 to F7 and F9 are run on the day it declares the work done, and their output is delivered with the changes. When a re-scan day is chosen, the retest report repeats it. The delivery is accepted when all five of the following hold on that day. When the company's team does the work, each finding writes out the same tests for the team to run.
+In this invented example, when turva.dev does the fixes, the acceptance tests of F1 to F7 and F9 are run on the day it declares the work done, and their output is delivered with the changes. When a re-scan day is chosen, the retest report repeats it. The delivery is accepted when all five of the following hold on that day. When the company's team does the work, each finding writes out the same tests for the team to run.
 
 - The whole-catalog run from F1 reports zero rows where the visible page, the JSON-LD, the API and the confirmed product record disagree, counted against the published product list decision D4 settles. The ten exception products are exempt from the ordinary rule that every row carries the same price on every surface, not from the rules F1 writes for them and not from the run. The price basis is compared on the page, in the JSON-LD and in the record, because the API has no field for it, and F1 records that as a remaining limit.
 - The edge acceptance list in F2 is green in every line.
@@ -6790,7 +6791,7 @@ I need API documentation, representative data, permission to expose the agreed f
 
 ### Server acceptance checks
 
-For every tool, I record tests for a valid request, invalid input, missing data, an unavailable source and the agreed limits. I check the returned data against the source API, confirm that the interface exposes no write capability and compare the server card with the running endpoint. I deliver the two named clients' connection and tool-call results with their versions. Failed or untested checks stay open, and payment does not depend on an outside scanner's result.
+For every tool, I record tests for a valid request, invalid input, missing data, an unavailable source and the agreed limits. I check the returned data against the source API, confirm that the interface exposes only the operations in the written scope and compare the server card with the running endpoint. I deliver the two named clients' connection and tool-call results with their versions. Failed or untested checks stay open, and payment does not depend on an outside scanner's result.
 
 ### Server follow-up and price
 
@@ -9819,7 +9820,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.311.2",
+    "version": "3.311.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10141,7 +10142,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.311.2",
+  "version": "3.311.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -13793,7 +13794,10 @@ function withAnchorAliases(pathname: string, html: string) {
 // A blog post gets one closing next step too (Tek-805, round 26: 0 of 49 posts linked the audit page or /contact).
 // Lab notes are about the workstation, not a reader's site, so they get none.
 const BLOG_NEXT = 'Need this checked on your own site? <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>';
-const BLOG_NEXT_BY_PATH: Record<string, string> = { "/blog/what-a-source-scanner-skipped-in-my-repos": 'My audit reads what your site publishes for automated clients. It does not read your code. <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>' };
+const BLOG_NEXT_BY_PATH: Record<string, string> = {
+  "/blog/what-a-source-scanner-skipped-in-my-repos": 'My audit reads what your site publishes for automated clients. It does not read your code. <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>',
+  "/blog/enforcing-the-rate-limit-i-advertised": 'My audit reads what your site publishes for automated clients. It does not read your code. <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>'
+};
 const GUIDE_NEXT = {
   default: 'Need a broader review? <a class="btn-ghost" href="/services">See the services</a>',
   "/guides/agent-readiness-audit": 'Need the audit itself? <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a>',
@@ -20523,21 +20527,37 @@ const BLOG_FILTER_JS = `(function () {
     apply();
     input.focus();
   });
-  // Tek-1011 K5: a page restored from the back-forward cache keeps the list as it was left, while the browser empties the
-  // search field, so the list is filtered again from what the field and the chosen kind hold now. A fresh load is left alone.
-  if (typeof window !== "undefined") {
-    window.addEventListener("pageshow", function (e) { if (e.persisted) { clearTimeout(timer); apply(); } });
-  }
-  // An address with ?q= or ?kind= sets the search box and the kind before the list is shown. A kind that is not one of the
-  // buttons is ignored.
-  if (typeof location !== "undefined") {
+  // An address with ?q= or ?kind= sets the search box and the kind. A kind that is not one of the buttons is ignored.
+  // On a history step (reset) an empty or unknown value returns the field and the buttons to the default, which is all kinds
+  // and an empty search; on the first load the field is left as the browser has it unless the address names a search.
+  var q0 = "";
+  function readAddress(reset) {
     var wanted = new URLSearchParams(location.search);
-    var q0 = cap(clean(wanted.get("q") || ""));
+    q0 = cap(clean(wanted.get("q") || ""));
     var k0 = wanted.get("kind") || "";
+    if (reset) { kind = ""; press(kinds[0]); }
     for (var j = 0; k0 && j < kinds.length; j++) {
       if (kinds[j].getAttribute("data-kind") === k0) { kind = k0; press(kinds[j]); }
     }
-    if (q0) input.value = q0;
+    if (q0) input.value = q0; else if (reset) input.value = "";
+    return wanted;
+  }
+  // Tek-1011 K5: a page restored from the back-forward cache keeps the list as it was left, while the browser empties the
+  // search field, so the list is filtered again from what the field and the chosen kind hold now. A fresh load is left alone.
+  // Codex no-slop F01 (2026-12-21): remember() rewrites the entry it stands on, so a step back over a fragment link lands on an
+  // entry whose address names another filter than the list shows. popstate reads the address again and filters from it; the
+  // apply() it runs finds the address already equal, so remember() writes nothing and no loop starts.
+  if (typeof window !== "undefined") {
+    window.addEventListener("pageshow", function (e) { if (e.persisted) { clearTimeout(timer); apply(); } });
+    window.addEventListener("popstate", function () {
+      if (typeof location === "undefined") return;
+      clearTimeout(timer);
+      readAddress(true);
+      apply();
+    });
+  }
+  if (typeof location !== "undefined") {
+    var wanted = readAddress(false);
     // A search or kind that the cleaning emptied still runs apply(), so the address is written without it; the scroll below stays tied to what is left.
     if (q0 || kind || wanted.has("q") || wanted.has("kind")) apply();
   }
@@ -20560,19 +20580,20 @@ const BLOG_FILTER_JS = `(function () {
 // served bytes are the source bytes. The page works without it: the menu still opens and closes.
 const NAV_JS = `(function () {
   // A back navigation resets the browser's sequential focus starting point, so after a fragment link inside a table
-  // (the F references of the sample report) Tab restarted from the top of the page. The link that was used is kept in
+  // (the F references of the sample report) or in the contents list (nav.toc) Tab restarted from the top of the page, and
+  // a chain of contents, fix order, F1 and F9 lost its third step when the contents link stored nothing. The link that was used is kept in
   // the history entry it leaves, by its href and its position among the links with that same href, and focus goes
   // back to it when the entry returns. The address is not touched and the page is not scrolled by the focus.
   if (typeof document.querySelectorAll === "function" && typeof history !== "undefined" && history.replaceState && typeof window !== "undefined" && window.addEventListener) {
     var tableLinks = function (href) {
-      var all = document.querySelectorAll("main table a[href^='#']");
+      var all = document.querySelectorAll("main table a[href^='#'], nav.toc a[href^='#']");
       var same = [];
       for (var i = 0; i < all.length; i++) if (all[i].getAttribute("href") === href) same.push(all[i]);
       return same;
     };
     document.addEventListener("click", function (e) {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || (e.button !== undefined && e.button !== 0)) return;
-      var a = e.target && e.target.closest ? e.target.closest("main table a[href^='#']") : null;
+      var a = e.target && e.target.closest ? e.target.closest("main table a[href^='#'], nav.toc a[href^='#']") : null;
       if (!a) return;
       var href = a.getAttribute("href");
       var at = tableLinks(href).indexOf(a);

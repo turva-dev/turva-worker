@@ -131,7 +131,7 @@ test("SL2 (c): every line of the sample that names the acceptance script carries
   }
   assert.doesNotMatch(md, /script from F1 is run again\b/);
   assert.doesNotMatch(md, /The delivery is accepted when four things hold/);
-  assert.match(md, /When turva\.dev does the fixes, the acceptance tests of F1 to F7 and F9 are run/);
+  assert.match(md, /In this invented example, when turva\.dev does the fixes, the acceptance tests of F1 to F7 and F9 are run/);
 });
 
 test("SL3 (d): the directory request is sent by the implementer D1 names, and only the listing is the directory's", async () => {

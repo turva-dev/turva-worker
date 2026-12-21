@@ -86,7 +86,7 @@ test("K4: the sample report delivers the acceptance-test output with the changes
   const services = flat(await twin("/services"));
   assert.ok(services.includes("At the deadline, I deliver the changes with test results"), "the premise: the services deadline paragraph");
   for (const t of await both("/samples/audit-report")) {
-    assert.ok(t.includes("When turva.dev does the fixes, the acceptance tests of F1 to F7 and F9 are run on the day it declares the work done, and their output is delivered with the changes. When a re-scan day is chosen, the retest report repeats it."));
+    assert.ok(t.includes("In this invented example, when turva.dev does the fixes, the acceptance tests of F1 to F7 and F9 are run on the day it declares the work done, and their output is delivered with the changes. When a re-scan day is chosen, the retest report repeats it."));
     assert.doesNotMatch(t, /their output is delivered with the retest report/);
   }
 });

@@ -299,7 +299,8 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // before the source correction, so the digest moved. The revised date is the release day, and it moves with the digest if the ship is on a later day.
 // 2026-12-20 (Tek-1041): the three tables say the readings are invented and the F references in the manual review and fix order tables link to their findings, so the digest moved.
 // 2026-12-21 (site 3.311.2, Tek-1048 C03): the What was checked section opens with "What this invented example measured, in this order.", so the digest moved and the revised date is the release day.
-const SAMPLE_REPORT_PIN = { digest: "cb92fcbea92d2c4b4e8914dd92798449c9349b8b40a80d8dd324fd63f585c399", revised: "21 December 2026" };
+// 2026-12-21 (site 3.311.3, Tek-1049 C03): the acceptance section opens with "In this invented example, when turva.dev does the fixes", so the digest moved; the revised date is still the release day.
+const SAMPLE_REPORT_PIN = { digest: "51c79348f0a0371f46b7ef6d0202f9c332868ce51dc26a0c6a270040276116c7", revised: "21 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");
