@@ -13,7 +13,7 @@ The public routes this Worker serves. The [README](../README.md) links here for 
 | `/.well-known/ai-plugin.json` | ai-plugin manifest, byte-identical to `agent.json` and signed with it |
 | `/.well-known/mcp/server-card.json` | MCP server card |
 | `/.well-known/agent-card.json` | A2A agent card |
-| `/.well-known/ard.json` | Agentic Resource Discovery manifest, ARD v0.91 path (same entries as ai-catalog.json) |
+| `/.well-known/ard.json` | Agentic Resource Discovery manifest (same entries as ai-catalog.json) |
 | `/.well-known/ai-catalog.json` | Agentic Resource Discovery catalog at the AI Catalog path, which ARD consumers also read (same entries as ard.json) |
 | `/.well-known/agent-skills/index.json` | Agent skills index |
 | `/openapi.json` | OpenAPI description |

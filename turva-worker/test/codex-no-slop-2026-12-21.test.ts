@@ -44,11 +44,14 @@ function navRun(links: Stub[], withHistory = true) {
   const doc: Stub = { on: {} as Record<string, (e?: any) => void>, querySelector: () => null, querySelectorAll: () => links, addEventListener(t: string, fn: (e?: any) => void) { this.on[t] = fn; }, hasFocus: () => true };
   const win: Stub = { on: {} as Record<string, (e?: any) => void>, addEventListener(t: string, fn: (e?: any) => void) { this.on[t] = fn; } };
   const hist: Stub = { state: null, calls: [] as unknown[][], replaceState(s: unknown, t: string) { this.calls.push([s, t]); this.state = s; } };
-  return { doc, win, hist, run: async () => { const js = await (await get("/nav.js")).text(); new Function("document", "window", "history", js)(doc, win, withHistory ? hist : undefined); } };
+  // Site 3.311.4: the script resolves each link against the page's own address, so the stub carries a location.
+  const loc = { href: "https://turva.dev/samples/audit-report", hash: "" };
+  return { doc, win, hist, run: async () => { const js = await (await get("/nav.js")).text(); new Function("document", "window", "history", "location", js)(doc, win, withHistory ? hist : undefined, loc); } };
 }
 
 test("E05: a click on a table fragment link stores its identity and popstate returns focus to it without scrolling", async () => {
-  const a0 = el({ href: "#f1" }), a1 = el({ href: "#f2" }), a2 = el({ href: "#f1" });
+  const at = (hash: string) => ({ href: "https://turva.dev/samples/audit-report" + hash, hash });
+  const a0 = el({ href: "#f1" }, at("#f1")), a1 = el({ href: "#f2" }, at("#f2")), a2 = el({ href: "#f1" }, at("#f1"));
   const t = navRun([a0, a1, a2]);
   await t.run();
   assert.equal(typeof t.doc.on.click, "function", "a click listener is registered");

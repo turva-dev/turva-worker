@@ -357,7 +357,8 @@ test("K21: enteredPath hides a typed word, a colon and a slash that a reader tak
 const AGENT_ENDPOINTS: Array<[string, string]> = [
   ["Agent registration", "https://turva.dev/auth.md"],
   ["API catalog", "https://turva.dev/.well-known/api-catalog"],
-  ["ARD manifest (v0.91)", "https://turva.dev/.well-known/ard.json"],
+  // 2026-12-21 (site 3.311.4, Codex round 7 G05): the label no longer carries a version, because the manifest is v1.0 and a number in the label goes stale again.
+  ["ARD manifest", "https://turva.dev/.well-known/ard.json"],
   // 2026-12-16 (guide source check K1): the label no longer calls the AI Catalog path the ARD predecessor.
   ["AI catalog (AI Catalog path, also read by ARD)", "https://turva.dev/.well-known/ai-catalog.json"],
   ["OpenAPI", "https://turva.dev/openapi.json"],

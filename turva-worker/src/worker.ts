@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.311.4 - Codex round 7 fixes: Tab returns to the link that was used after a back step on every same-page fragment link (the sample report's contents list and the service cards of /services included), the sample report's content line points to the open-source CLI instead of the hosted check that refuses other sites, the parity check answers JSON when the Accept header refuses HTML, and the ARD manifest label drops the stale version; versions.mcp unchanged.
 // turva.dev worker v3.311.3 - Codex round 6 fixes: the blog filter follows the address on a history step, the sample report's contents links keep the Tab position across several back steps, the rate-limit post closes with its own next step, the acceptance section says its example is invented, the tools page shows the MCP address as code, and the MCP server acceptance check allows the writes the written scope names; versions.mcp unchanged.
 // turva.dev worker v3.311.2 - Codex round 5 fixes: the parity result tells a printing reader to open the JSON report, the example link keeps its words together, Tab returns to the table link after a back navigation, the OpenHack post closes with its own next step, the sample report says its measurements are invented, and the validator field is described by its log sentence; versions.mcp unchanged.
 // turva.dev worker v3.311.1 - Blog post /blog/what-a-source-scanner-skipped-in-my-repos: copy edit in the Method and limits section; versions.mcp unchanged.
@@ -394,7 +395,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 ## Agent endpoints
 - [Agent registration](https://turva.dev/auth.md)
 - [API catalog](https://turva.dev/.well-known/api-catalog)
-- [ARD manifest (v0.91)](https://turva.dev/.well-known/ard.json)
+- [ARD manifest](https://turva.dev/.well-known/ard.json)
 - [AI catalog (AI Catalog path, also read by ARD)](https://turva.dev/.well-known/ai-catalog.json)
 - [OpenAPI](https://turva.dev/openapi.json)
 - [MCP Server Card](https://turva.dev/.well-known/mcp/server-card.json)
@@ -6074,7 +6075,7 @@ Fictional example.
 - Canonicals. The .md twin carries Link: rel="canonical" pointing at the HTML page, and the HTML page carries rel="alternate" type="text/markdown" pointing at the twin, so the HTML page is the declared preferred URL and the twin its alternate.
 - HTTP statuses. A page the origin serves with 404 is 404 in markdown. A 301 from the origin is passed through as a 301, not converted. An origin 500 is passed through as 500 and is never cached as markdown.
 - Scope. /cart/, /checkout/, /my-account/, /wp-admin/, /wp-login.php, every /wp-json/ route and every response that sets a cookie or carries a session are passed through untouched and never converted or cached. Checked by requesting each with Accept: text/markdown and reading the response unchanged.
-- Content. On every checked product page the markdown form carries the same price, price basis, availability and lead time as the HTML page and the confirmed product record from F1. [markdown-parity-check](/markdown-parity-check), run with a selector for the product content, reports no missing or changed block in that content. A conversion that drops one of these facts fails this line even when the format is right.
+- Content. On every checked product page the markdown form carries the same price, price basis, availability and lead time as the HTML page and the confirmed product record from F1. The open-source [markdown-parity-check CLI](https://github.com/turva-dev/markdown-parity-check), run with --selector set to the product content, reports no missing or changed block in that content. A conversion that drops one of these facts fails this line even when the format is right.
 - The scanner. markdownNegotiation reads PASS on the next full scan.
 
 **Guide.** [Serving Markdown to AI clients](/guides/markdown-for-agents).
@@ -9794,7 +9795,7 @@ const API_CATALOG = JSON.stringify({
       { "href": "https://turva.dev/", "type": "text/html" }
     ],
     "service-meta": [
-      { "href": "https://turva.dev/.well-known/ard.json", "type": "application/json", "title": "ARD manifest (v0.91)" },
+      { "href": "https://turva.dev/.well-known/ard.json", "type": "application/json", "title": "ARD manifest" },
       { "href": "https://turva.dev/.well-known/ai-catalog.json", "type": "application/json", "title": "AI catalog (AI Catalog path, also read by ARD)" },
       { "href": "https://turva.dev/.well-known/mcp/server-card.json", "type": "application/json", "title": "MCP Server Card" },
       { "href": "https://turva.dev/.well-known/agent-card.json", "type": "application/json", "title": "A2A Agent Card" },
@@ -9820,7 +9821,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.311.3",
+    "version": "3.311.4",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9917,7 +9918,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/.well-known/mcp/server-card.json": { "get": { "summary": "MCP Server Card", "operationId": "getMcpCard", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/agent-skills/index.json": { "get": { "summary": "Agent Skills index", "operationId": "getSkillsIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/api-catalog": { "get": { "summary": "API catalog", "operationId": "getApiCatalog", "responses": { "200": { "description": "ok", "content": { "application/linkset+json": { "schema": { "type": "object" } } } } } } },
-    "/.well-known/ard.json": { "get": { "summary": "ARD manifest (v0.91)", "operationId": "getArdManifest", "responses": { "200": { "description": "Agentic Resource Discovery manifest, the same four resources as ai-catalog.json, with representativeQueries on each entry and the MCP Server Card media type on the MCP entry", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/.well-known/ard.json": { "get": { "summary": "ARD manifest", "operationId": "getArdManifest", "responses": { "200": { "description": "Agentic Resource Discovery manifest, the same four resources as ai-catalog.json, with representativeQueries on each entry and the MCP Server Card media type on the MCP entry", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/ai-catalog.json": { "get": { "summary": "AI catalog (AI Catalog path, also read by ARD)", "operationId": "getAiCatalog", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/v1/message:send": { "post": { "summary": "A2A message:send (HTTP+JSON transport, revision 0.3.0)", "operationId": "a2aMessageSend", "description": "Send an A2A message. Name one of the agent card skills with message.metadata.skillId (services, contact-info, company-info), or leave it out and the skills named in the message text are returned, falling back to all three. Responds with { message } carrying data parts. No authentication.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["message"], "properties": { "message": { "type": "object", "required": ["parts"], "properties": { "messageId": { "type": "string", "description": "A unique identifier for the message, typically a UUID, generated by the sender." }, "kind": { "type": "string", "enum": ["message"] }, "role": { "type": "string" }, "parts": { "type": "array", "maxItems": 32, "items": { "type": "object", "properties": { "kind": { "type": "string" }, "text": { "type": "string", "description": "Read for skill names when metadata.skillId is absent" } } } }, "metadata": { "type": "object", "properties": { "skillId": { "type": "string", "enum": ["services", "contact-info", "company-info"] } } } } } } }, "example": { "message": { "kind": "message", "messageId": "3f8c1a52-7e4b-4d19-9a6e-5c0b2d7f8e41", "role": "user", "parts": [{ "kind": "text", "text": "What does turva.dev sell?" }], "metadata": { "skillId": "services" } } } } } }, "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "invalid params or more than 32 parts gives -32602, a body that is not valid JSON gives -32700 and a body that cannot be read gives -32600", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "body larger than 16384 bytes", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/agent-card.json": { "get": { "summary": "A2A Agent Card", "operationId": "getAgentCard", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -9963,7 +9964,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"VHKDZXfY72-ftXlRaKbyM7kvDS1WEzHTI5FvQTc5ios16OOD1RLqs6SwbYkBwVUnfh78cysH1AHSiFkGmdLjBg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"zllgQw8mhgyO9omrq1c3cIVChyx690P2Ba4yvMyvGbtM_L_Fwm8sDXuyZMRUfkrFj-mNpfvBDq6m1mI8l58cCw\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"VHKDZXfY72-ftXlRaKbyM7kvDS1WEzHTI5FvQTc5ios16OOD1RLqs6SwbYkBwVUnfh78cysH1AHSiFkGmdLjBg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"667QLqaow5GrVAhOwsDjRD5PyWfAHroL_0ZB0Lcsi_i1SbC2qhrL--06GMMdr-yVlhAbYzp6kAyGdDbL95VtAQ\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10142,7 +10143,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.311.3",
+  "version": "3.311.4",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -12581,6 +12582,13 @@ function wantsMarkdown(request: Request, routeServesJson = false) {
 
 function wantsJson(request: Request) {
   return prefersType(request, "application/json", true, ["text/html", "text/markdown"]);
+}
+
+// For a route that serves no markdown form. wantsJson also weighs JSON against text/markdown, so "Accept: text/markdown,
+// application/json;q=0.9, text/html;q=0" on the parity POST ranked the markdown it cannot serve above JSON and got the
+// page, the one form the client had refused (Codex round 7, G04). Here only text/html is a rival.
+function wantsJsonOnly(request: Request) {
+  return prefersType(request, "application/json", true, ["text/html"]);
 }
 
 // v2 of the llms.txt proposal asks for the markdown version of a page at a URL an
@@ -19864,7 +19872,7 @@ function parityResponse(asJson: boolean, status: number, report: ParityReport, s
 }
 
 async function handleParityPost(request: Request, env: Env): Promise<Response> {
-  const asJson = wantsJson(request) || (request.headers.get("content-type") || "").toLowerCase().startsWith("application/json");
+  const asJson = wantsJsonOnly(request) || (request.headers.get("content-type") || "").toLowerCase().startsWith("application/json");
   const refuse = (status: number, message: string, retryAfter: number) => parityResponse(asJson, status, mpcErrorReport(parityOptions(null), null, null, message), null, retryAfter);
   // The limiter answers before the body is read on purpose: a rate-limited client never makes the Worker wait on its
   // body (the read has a deadline of REQUEST_BODY_DEADLINE_MS, but a refused client still never holds it), so the 429 and the two limiter 503s give back an empty form
@@ -19916,7 +19924,11 @@ function parityFormHtml(state: ParityState | null) {
   // Tek-1034 X3: the echoed text drops control, format and invisible characters with the same class the validator's echo uses
   // (cleanSiteText), so a typed BEL, ESC, right-to-left mark or tag character does not come back inside the field.
   const shown = (s: string | undefined) => (s ? cleanSiteText(mpcMaskEnteredValue(s, "address")) : "");
-  return `<form class="vform pform" id="mpc-form" method="post" action="/markdown-parity-check#result" novalidate>
+  // Codex round 7 G02: a refusal before the body is read (429 and the two limiter 503s) gives back an empty form on purpose, so
+  // the page marks itself and the script offers the entries the visitor typed in this tab, never an address or selector the
+  // server would have masked.
+  const refused = !!(state && state.report && !state.values);
+  return `<form class="vform pform"${refused ? ' data-refused="1"' : ""} id="mpc-form" method="post" action="/markdown-parity-check#result" novalidate>
     <label for="mpc-url">Page URL</label>
     <input type="url" id="mpc-url" name="url" inputmode="url" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" required placeholder="https://turva.dev/tools" value="${escapeHtml(shown(v.url))}"${desc("url")}>
     <button type="submit" id="mpc-submit">Check parity</button>
@@ -20085,12 +20097,15 @@ const PARITY_JS = `(function () {
   var example = document.getElementById("mpc-example");
   var label = submit ? submit.textContent : "Check parity";
   var lockTimer = 0;
+  // The note of a restore after a refusal. The first reset (the pageshow of the load) writes it, every later one clears it.
+  var keepNote = "";
   function reset() {
     // Tek-1021: a reset cancels the release timer, so the timer cannot clear a status message written after it.
     clearTimeout(lockTimer);
     lockTimer = 0;
     // A page restored from the back-forward cache comes back with the busy message it was left with.
-    if (status) status.textContent = "";
+    if (status) status.textContent = keepNote;
+    keepNote = "";
     if (pre && copy) copy.hidden = false;
     if (pre && save) save.hidden = false;
     if (!submit) return;
@@ -20144,6 +20159,68 @@ const PARITY_JS = `(function () {
   function snapshot() {
     return JSON.stringify([inputValue("mpc-url"), inputValue("mpc-markdownUrl"), inputValue("mpc-selector"), inputChecked("mpc-strict"), inputChecked("mpc-fm-strip")]);
   }
+  // Codex round 7 G02: the entries of the last submit in this tab, kept in sessionStorage for ten minutes, so a refusal
+  // that gives back an empty form does not cost the visitor what was typed. An address is kept only when the server
+  // would echo it unchanged (no user information, query, fragment, at sign or white space), and a selector only without
+  // an at sign, because the server masks those and a masked value is never stored. A field that does not qualify is left
+  // out whole, and the visitor types it again. Nothing is sent anywhere, nothing outlives the tab, and the entry goes
+  // when a page that is not a refusal loads. Every storage call sits in try, because a browser may block the storage.
+  var LAST_KEY = "mpc-last";
+  var LAST_MS = 600000;
+  function plainText(v, max) {
+    if (!v || v.length > max) return "";
+    for (var i = 0; i < v.length; i++) if (v.charCodeAt(i) <= 32 || v.charCodeAt(i) === 127 || v.charAt(i) === "@") return "";
+    return v;
+  }
+  function plainAddress(v) {
+    var s = plainText(v, 2048);
+    if (!s) return "";
+    try {
+      var u = new URL(s);
+      return u.username || u.password || u.search || u.hash || s.indexOf("?") >= 0 || s.indexOf("#") >= 0 ? "" : s;
+    } catch (e) { return ""; }
+  }
+  function remember() {
+    try {
+      var rec = { t: Date.now(), s: inputChecked("mpc-strict"), f: inputChecked("mpc-fm-strip") };
+      var a = plainAddress(inputValue("mpc-url"));
+      var b = plainAddress(inputValue("mpc-markdownUrl"));
+      var c = inputValue("mpc-selector");
+      if (a) rec.u = a;
+      if (b) rec.m = b;
+      if (c && c.length <= 500 && c.indexOf("@") < 0) rec.x = c;
+      window.sessionStorage.setItem(LAST_KEY, JSON.stringify(rec));
+    } catch (e) {}
+  }
+  function recall() {
+    var store = null;
+    try { store = window.sessionStorage; } catch (e) { return; }
+    if (!store) return;
+    try {
+      var raw = store.getItem(LAST_KEY);
+      if (!raw) return;
+      var rec = form.getAttribute("data-refused") === "1" ? JSON.parse(raw) : null;
+      var age = rec && typeof rec.t === "number" ? Date.now() - rec.t : -1;
+      if (!rec || age < 0 || age >= LAST_MS) { store.removeItem(LAST_KEY); return; }
+      var md = document.getElementById("mpc-markdownUrl");
+      var sel = document.getElementById("mpc-selector");
+      var strict = document.getElementById("mpc-strict");
+      var keep = document.getElementById("mpc-fm-keep");
+      var strip = document.getElementById("mpc-fm-strip");
+      if (typeof rec.u === "string" && url && !url.value) url.value = plainAddress(rec.u);
+      if (typeof rec.m === "string" && md && !md.value) md.value = plainAddress(rec.m);
+      if (typeof rec.x === "string" && sel && !sel.value && rec.x.indexOf("@") < 0 && rec.x.length <= 500) sel.value = rec.x;
+      if (rec.s === true && strict) strict.checked = true;
+      if (rec.f === true && strip) { strip.checked = true; if (keep) keep.checked = false; }
+      var opts = form.querySelector ? form.querySelector("details.popts") : null;
+      if (opts && ((md && md.value) || (sel && sel.value) || rec.s === true || rec.f === true)) opts.open = true;
+      keepNote = "Your entries are back. Press Check parity to try again.";
+      if (status) status.textContent = keepNote;
+    } catch (e) {
+      try { store.removeItem(LAST_KEY); } catch (e2) {}
+    }
+  }
+  recall();
   var sent = snapshot();
   var sentStrict = inputChecked("mpc-strict");
   var sentUrl = inputValue("mpc-url");
@@ -20219,6 +20296,7 @@ const PARITY_JS = `(function () {
   form.addEventListener("submit", function (event) {
     if (!submit) return;
     if (submit.getAttribute("aria-disabled") === "true") { event.preventDefault(); return; }
+    remember();
     submit.setAttribute("aria-disabled", "true");
     submit.textContent = "Checking parity";
     if (status) status.textContent = "Checking. Both versions are being read and compared.";
@@ -20579,39 +20657,64 @@ const BLOG_FILTER_JS = `(function () {
 // change, no inline script. Backticks and a dollar-brace pair stay out of this literal so the
 // served bytes are the source bytes. The page works without it: the menu still opens and closes.
 const NAV_JS = `(function () {
-  // A back navigation resets the browser's sequential focus starting point, so after a fragment link inside a table
-  // (the F references of the sample report) or in the contents list (nav.toc) Tab restarted from the top of the page, and
-  // a chain of contents, fix order, F1 and F9 lost its third step when the contents link stored nothing. The link that was used is kept in
-  // the history entry it leaves, by its href and its position among the links with that same href, and focus goes
-  // back to it when the entry returns. The address is not touched and the page is not scrolled by the focus.
+  // A back navigation resets the browser's sequential focus starting point, so after a fragment link that leads to another
+  // place of the same document Tab restarted from the top of the page: the table references and the contents list of the
+  // sample report (a plain list), the contents of a guide (nav.toc) and the service cards of /services, whose links read
+  // /services#x. A link counts as one of the same document when its resolved address without the fragment is the page's
+  // own, so "#x" and "/path#x" are alike and a link to another page is left alone. The link that was used is kept in the
+  // history entry it leaves, by its fragment and its position among the links with that fragment, and focus goes back to
+  // it when the entry returns. An entry that kept no link (the last of a chain) gives focus to its fragment target when
+  // that is a heading inside main. The address is not touched and the focus does not scroll, except to bring a link that
+  // is not fully on the screen into view.
   if (typeof document.querySelectorAll === "function" && typeof history !== "undefined" && history.replaceState && typeof window !== "undefined" && window.addEventListener) {
-    var tableLinks = function (href) {
-      var all = document.querySelectorAll("main table a[href^='#'], nav.toc a[href^='#']");
+    var SAME_DOC = "main a[href*='#'], nav.toc a[href*='#']";
+    var sameDoc = function (a) {
+      if (!a || typeof a.href !== "string" || typeof a.hash !== "string" || a.hash.length < 2) return false;
+      return a.href.split("#")[0] === String(location.href).split("#")[0];
+    };
+    var pageLinks = function (hash) {
+      var all = document.querySelectorAll(SAME_DOC);
       var same = [];
-      for (var i = 0; i < all.length; i++) if (all[i].getAttribute("href") === href) same.push(all[i]);
+      for (var i = 0; i < all.length; i++) if (all[i].hash === hash && sameDoc(all[i])) same.push(all[i]);
       return same;
     };
     document.addEventListener("click", function (e) {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || (e.button !== undefined && e.button !== 0)) return;
-      var a = e.target && e.target.closest ? e.target.closest("main table a[href^='#'], nav.toc a[href^='#']") : null;
-      if (!a) return;
-      var href = a.getAttribute("href");
-      var at = tableLinks(href).indexOf(a);
+      var a = e.target && e.target.closest ? e.target.closest(SAME_DOC) : null;
+      if (!a || !sameDoc(a)) return;
+      var at = pageLinks(a.hash).indexOf(a);
       if (at < 0) return;
       try {
         var state = {};
         if (history.state && typeof history.state === "object") for (var k in history.state) state[k] = history.state[k];
-        state.tblLink = { href: href, at: at };
+        state.tblLink = { href: a.hash, at: at };
         history.replaceState(state, "");
       } catch (x) {}
     });
     window.addEventListener("popstate", function (e) {
       var m = e.state && e.state.tblLink;
-      if (!m || typeof m.href !== "string") return;
-      var t = tableLinks(m.href)[m.at];
-      if (!t || !t.focus) return;
-      var go = function () { t.focus({ preventScroll: true }); };
-      if (typeof requestAnimationFrame === "function") requestAnimationFrame(go); else go();
+      var t = m && typeof m.href === "string" ? pageLinks(m.href)[m.at] : null;
+      var go;
+      if (t && t.focus) {
+        go = function () {
+          t.focus({ preventScroll: true });
+          var r = t.getBoundingClientRect ? t.getBoundingClientRect() : null;
+          var h = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+          if (r && h && (r.top < 0 || r.bottom > h) && t.scrollIntoView) t.scrollIntoView({ block: "center" });
+        };
+      } else {
+        var id = "";
+        try { id = decodeURIComponent(String(location.hash).slice(1)); } catch (x) {}
+        var target = id ? document.getElementById(id) : null;
+        var tag = target && target.tagName ? String(target.tagName) : "";
+        if (!target || tag.length !== 2 || tag.charAt(0) !== "H" || "123456".indexOf(tag.charAt(1)) < 0 || !target.closest || !target.closest("main")) return;
+        go = function () {
+          target.setAttribute("tabindex", "-1");
+          target.focus({ preventScroll: true });
+        };
+      }
+      // Two frames: WebKit can still hold its own starting point after one.
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(function () { requestAnimationFrame(go); }); else go();
     });
   }
   var d = document.querySelector("details.nv-mobile");
@@ -21033,7 +21136,7 @@ const worker_default: SatisfiesExportedHandler<{ fetch(request: Request, env: En
               || isMarkdownTwinPath(rlPath)
               || (rlPath === "/llms-txt-validator" && wantsJson(request))
               || (rlPath === "/markdown-parity-check" && request.method === "POST"
-                && (wantsJson(request) || (request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")));
+                && (wantsJsonOnly(request) || (request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")));
             applySecurityHeaders(rlHeaders, rlAgent ? "agent-api" : "default");
             if (rlAgent) rlHeaders.set("access-control-allow-origin", "*");
             rlHeaders.set("Retry-After", "60");
