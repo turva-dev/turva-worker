@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.311.1 - Blog post /blog/what-a-source-scanner-skipped-in-my-repos: copy edit in the Method and limits section; versions.mcp unchanged.
 // turva.dev worker v3.311.0 - Audit round 37 fixes: the ARD and MCP server card guides name ARD v1.0 (Release, 17 December 2026) with Updated lines; the patch-surge post scopes its severity conclusion to the whole package and its 1150 figure to the 663 Microsoft-assigned CVEs; the red-reading post says what the scanner's server/discover probe shows; dated corrections on the identity-vendors, my-gate, backup and OpenHack posts; three unused Sources entries removed; serial commas removed; the MCP server card moves to 1.15.41.
 // turva.dev worker v3.310.1 - Blog post /blog/what-a-source-scanner-skipped-in-my-repos: two sentences in the author's own words, why he ran the scan and his decision on the MCP Origin check; versions.mcp unchanged.
 // turva.dev worker v3.310.0 - New blog post /blog/what-a-source-scanner-skipped-in-my-repos (Build notes) on running the OpenHack source scanner against the four public repos, what it skipped and what was hardened after its triage, with its OG card, index row, sitemap row, llms.txt line and FAQ; versions.mcp unchanged.
@@ -623,7 +624,7 @@ Run it yourself, so you know the weaknesses.
 
 ## Method and limits
 
-- OpenHack 2.1.1, commit 886bff26e9b5, ran from source with Bun 1.4.5 in its Claude Code mode on my Claude Max subscription, with the opus model, high reasoning and 4 workers.
+- OpenHack 2.1.1, commit 886bff26e9b5, ran from source with Bun 1.4.5 in its Claude Code mode, with the opus model, high reasoning and 4 workers.
 - It ran in a separate Hyper-V virtual machine with a disposable work folder. The run signed in to Claude in a folder of its own, signed out at the end and deleted that folder.
 - The repo commits were turva-worker c30e39982cb7, turva-mcp 06b5f7449252, markdown-parity-check 89d87e562f56 and llms-txt-validator a241fb838b2e. The first run took 19.29 to 19.42 UTC on 20 December 2026.
 - The split copy cut \`worker.ts\` into 8 parts and \`verify.mts\` into 2, each under the limit. A part ended at a top-level statement line once it held 200 000 bytes, or at any line just before the limit, which is where four of the \`worker.ts\` parts ended.
@@ -9817,7 +9818,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.311.0",
+    "version": "3.311.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10139,7 +10140,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.311.0",
+  "version": "3.311.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
