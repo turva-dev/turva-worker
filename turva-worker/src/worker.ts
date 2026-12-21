@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.311.0 - Audit round 37 fixes: the ARD and MCP server card guides name ARD v1.0 (Release, 17 December 2026) with Updated lines; the patch-surge post scopes its severity conclusion to the whole package and its 1150 figure to the 663 Microsoft-assigned CVEs; the red-reading post says what the scanner's server/discover probe shows; dated corrections on the identity-vendors, my-gate, backup and OpenHack posts; three unused Sources entries removed; serial commas removed; the MCP server card moves to 1.15.41.
 // turva.dev worker v3.310.1 - Blog post /blog/what-a-source-scanner-skipped-in-my-repos: two sentences in the author's own words, why he ran the scan and his decision on the MCP Origin check; versions.mcp unchanged.
 // turva.dev worker v3.310.0 - New blog post /blog/what-a-source-scanner-skipped-in-my-repos (Build notes) on running the OpenHack source scanner against the four public repos, what it skipped and what was hardened after its triage, with its OG card, index row, sitemap row, llms.txt line and FAQ; versions.mcp unchanged.
 // turva.dev worker v3.309.10 - markdown-parity-check 0.2.70 pinned for the hosted Markdown parity check (its unexpected-error branch reports a redacted message without stack frames; no page text changed). Before that: v3.309.9 - turva-mcp 1.15.40 (request-body read deadline, per-caller get_page limit): a request body that arrives slower than five seconds is cut off at the read instead of holding the Worker open, in the agent JSON routes, the parity check input and the OAuth token route; the MCP server card moves to 1.15.40; no page text changed.
@@ -571,7 +572,7 @@ const PAGE_MARKDOWN = {
 
 On 20 December I ran [OpenHack](https://github.com/openhackai/OpenHack), an open-source scanner that uses an AI model to read a codebase for vulnerabilities, against the four public repos behind turva.dev. I want to run it myself before someone else does. I wanted to know where things stood, even though I was fairly confident in the work done. Its first pass over the site Worker did not finish. My main source file, \`worker.ts\`, is more than 1,8 million bytes, and OpenHack 2.1.1 skips any file over 256 000 bytes and then marks the scan of that whole repo incomplete. It also left out every \`.mts\` file, because \`.mts\` is not on its list of file extensions, and only added each one to a count of skipped files. Two TypeScript files of 369 801 and 19 548 bytes in the scanned copy were missing from the scan, and neither was on its list of omitted files.
 
-If you run a scanner like this on your own code, a result of zero findings is worth only as much as the files it read. The large-file skip is on the omitted list and marks the scan incomplete, and the extension skip does neither. In the unsplit run OpenHack's planner did note that \`tools/verify.mts\` was not in the snapshot, next to \`worker.ts\`, but in the split run nothing in the report said a \`.mts\` file was missing. Once a copy of the Worker repo had its large files split into parts under the limit and its \`.mts\` files renamed to \`.ts\`, OpenHack finished 133 of 133 review tasks over 110 files after resuming one failed task, with no file on its omitted list, and reported 0 findings. It reported none in the other three repos either. I was a little disappointed, but it is good that the work done is proven.
+If you run a scanner like this on your own code, a result of zero findings is worth only as much as the files it read. The large-file skip is on the omitted list and marks the scan incomplete, and the extension skip does neither. In the unsplit run OpenHack's planner did note that \`tools/verify.mts\` was not in the snapshot, next to \`worker.ts\`, but in the split run nothing in the report said a \`.mts\` file was missing. Once a copy of the Worker repo had its large files split into parts under the limit and its \`.mts\` files renamed to \`.ts\`, OpenHack finished 133 of 133 review tasks over 110 files after resuming one failed task. No file was on its omitted list, and it reported 0 findings. It reported none in the other three repos either. I was a little disappointed, but it is good to see the work hold up under the scan.
 
 ## What the planner flagged
 
@@ -648,6 +649,8 @@ No. Both runs reported 0 findings, and a reading of the 47 risks its planner fla
 **Where did the scanner connect to?**
 
 In network samples taken every 3 seconds, every connection went from the Claude process to one address on port 443, which the DNS cache of the first run named as api.anthropic.com. Bun itself made no outbound connection in the samples.
+
+Corrected 2026-12-21. The opening said "it is good that the work done is proven". A scan with zero findings does not prove that, as the last section of this post says, so the sentence now says it is good to see the work hold up under the scan.
 
 ## Related
 
@@ -1035,7 +1038,7 @@ For a site owner the conclusion is the same either way. If your llms.txt is gene
 
 These are counts of links. The run did not request the link targets, so it does not show whether a linked .md file or llms-full.txt exists or matches an HTML page.
 
-Relative links were rarer. 61 of the 278 files had at least one. Version 2.1 of the format allows relative links in the file lists, and my validator has followed that since version 0.9.0.
+Relative links were rarer. 61 of the 278 files had at least one. [Version 2.1 of the format](https://llmstxt.org/changes.html) allows relative links in the file lists, and my validator has followed that since version 0.9.0.
 
 ## Method and limits
 
@@ -1640,7 +1643,7 @@ Five incidents from my records since August, and none of them forced me to start
 
 - 24 August. The Proton Drive client died silently for about 39 hours, and nothing in my workspace showed it. A morning check then tested that the client ran and had written a fresh log, until I stopped the sync on 10 November.
 - 17 September. A second cloud sync service I ran then started with an empty sync state and rolled 1 380 files back to their July versions. I recovered them from the renamed files that the client left on my local disk, so no backup layer was used. I removed that service a week later.
-- 30 September. I reinstalled Windows and restored my workspace from a Proton file copy made before my first sign-in to the new Windows. Proton had not downloaded its online-only files, so the work folder came back as empty folders, and I refilled it from Proton. Whatever I wrote that day before the reinstall is lost. My secrets vault would not decrypt under the new Windows profile, and the private keys came back from encrypted copies kept elsewhere. I did not read the nightly disk, and no image was on a schedule yet.
+- 30 September. I reinstalled Windows and restored my workspace from a Proton file copy made before my first sign-in to the new Windows. Proton had not downloaded its online-only files, so the work folder came back as empty folders, and I refilled it from Proton. Whatever I wrote that day before the reinstall is lost. My secrets vault would not decrypt under the new Windows profile, and the private keys came back from encrypted copies kept elsewhere. I did not restore anything from the nightly clone, and no image was on a schedule yet.
 - 15 October. I deleted my first two images on the NAS by accident. No snapshot existed yet and the share had no recycle bin, so both are gone for good. I set up snapshots the same day.
 - 18 and 19 October. The image failed on both nights because the power cord of the NAS was not pressed fully into its UPS, so the NAS path was not found. The clone ran normally. I did not follow it up until 27 October, when an agent session read the header of every log. A morning check now also goes red when the newest successful clone or image is older than 30 hours.
 
@@ -1679,6 +1682,8 @@ Updated 2026-11-10. I stopped syncing my workspace to Proton that day. The post 
 Updated 2026-11-12. The question "Is a mirrored NAS a backup?" was removed from the Frequently asked list, because the section "Is a mirrored NAS already a backup?" answers it.
 
 Updated 2026-11-17. The sentence on the Macrium logs said there was an image on each of the 20 days "with those two failures". It now says that an image was attempted on each day and that 18 completed and 2 failed.
+
+Corrected 2026-12-21. The entry for 30 September said "I did not read the nightly disk", which left open what was not done. The restore that day came from the Proton copy, so the sentence now says I did not restore anything from the nightly clone.
 
 ## Related
 
@@ -3532,7 +3537,7 @@ The finding is not that one company forgot a file. All 19 landed on zero in the 
 
 ## One last thing, and it cuts against me
 
-These checks come from one scanner and the rules move every month. The set of applicable checks grows as new ones are added, so a count from an older run is not comparable with today's. My own site reads Level 5 on that same scanner today, with all 16 applicable checks passing, and that is a snapshot from one instrument on one day, exactly like every number above.
+These checks come from one scanner and the rules move every month. The set of applicable checks grows as new ones are added, so a count from an older run is not comparable with today's. My own site read Level 5 on that same scanner on the measurement day, 2026-09-05, with all 16 applicable checks passing, and that is a snapshot from one instrument on one day, exactly like every number above.
 
 ## Frequently asked
 
@@ -3559,6 +3564,8 @@ Corrected 2026-11-01. The FAQ called the nine checks nine addresses. One of them
 Corrected 2026-11-04. One sentence said "Not one of the 19 publishes" five kinds of document. The scan read only the addresses its checks use on each company's front-page host, so the sentence now says served at those addresses. No reading changed.
 
 Corrected 2026-12-04. One sentence said a robots.txt file with no wildcard rule says nothing about most crawlers. [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309) says that when no group matches a crawler and there is no wildcard group, no rules apply to it, so the sentence now speaks of crawlers the file does not name. No reading changed.
+
+Corrected 2026-12-21. The last section said my own site reads Level 5 "today, with all 16 applicable checks passing". That reading is from the measurement day, so the sentence now gives the date, 2026-09-05. No reading changed.
 
 ## Related
 
@@ -4182,7 +4189,9 @@ It was a tool of mine in a session of mine. It is not an audit and I am not goin
 
 ## What these gates still do not read
 
-The gates watch what they watch. The category set is now compared across six surfaces where it used to be compared across two. Two things they do not touch at all: the markdown twins on pages other than the homepage, and the values inside the well-known manifests. Nothing here says the site cannot drift. It says that one specific way of drifting now costs a red run, and that I know the names of the next two.
+The gates watch what they watch. The category set is now compared as a whole across all six surfaces. Before, the gate asked on every surface only whether the five were present, and it compared the set itself across two. Two things they do not touch at all: the markdown twins on pages other than the homepage, and the values inside the well-known manifests. Nothing here says the site cannot drift. It says that one specific way of drifting now costs a red run, and that I know the names of the next two.
+
+Corrected 2026-12-21. The opening says the gate checks six surfaces, and this section said the set "used to be compared across two". Both held, but the page did not say how. On every surface the gate asked whether the five were present, and only on two did it compare the set itself, so this section now says that.
 
 ## Related
 
@@ -4235,13 +4244,15 @@ Yesterday it was a green check reading a lane the server no longer serves. Today
 
 So the habit, for anything with a compatibility layer beneath it. Before reading the result, work out which lane answered. If the protocol will not tell you, put the discriminator in the request yourself and check that the answer moves.
 
-None of this is visible to the agent-readiness scanner I measure with. It checks for an MCP server card and, going by its published recipe, does not open an MCP session, so a passing readiness level says nothing about whether an MCP endpoint serves the current revision. That one belongs to whoever runs the server.
+Little of this is visible to the agent-readiness scanner I measure with. It checks for an MCP server card, and its report on turva.dev of 21 December 2026 shows that it also sends the endpoint a server/discover request on the 2026-07-28 revision and reads the tools from the answer. That shows the new lane answers a request built for it. It does not show what the legacy lane answers or how the server reads a request that a client builds wrong, so a passing readiness level says nothing about the misreading this post is about. That one belongs to whoever runs the server.
 
 Corrected 2026-09-27. The heading above the results said four requests. The first row covers two, so it now says five.
 
 Corrected 2026-11-02. Two sentences spoke of scanners in general. They now name the one scanner I measure with, which checks for an MCP server card and, going by its published recipe, does not open an MCP session.
 
 Corrected 2026-12-04. [The specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) defines the version, method and name headers for the Streamable HTTP transport, so the sentence on reaching the new lane now says so. The sentence saying a request without the new keys is not malformed now says that holds on a server that serves both eras. The cheap test now says a successful initialize shows the legacy lane, and that a server supporting only the new versions may refuse it. No number changed.
+
+Corrected 2026-12-21. The closing paragraph said the scanner, "going by its published recipe, does not open an MCP session". Its report on turva.dev of 21 December 2026 shows it sending a server/discover request to the MCP endpoint, so the paragraph now says what that request shows and what it does not.
 
 ## Related
 
@@ -4333,7 +4344,7 @@ Corrected 2026-08-21. The agent-readiness audit price and its checkout link move
 
 Corrected 2026-11-22. The note above linked to one of my other posts, which I have since withdrawn. That link is removed. No figure about this site changed.
 
-Corrected 2026-12-07. The monthly advisory link below gave the three month minimum and left out that the first month can be ended by email if the client is not satisfied. The [services page](https://turva.dev/services) states that term, and the line now states it too. No price changed.
+Corrected 2026-12-07. The advisory link below, now named Ongoing advisory, gave the three month minimum and left out that the first month can be ended by email if the client is not satisfied. The [services page](https://turva.dev/services) states that term, and the line now states it too. No price changed.
 
 Corrected 2026-12-13. The settlement paragraph said the 402 challenge and the OpenAPI discovery both declared a surface priced in USDC and payable by card. The 402 challenge offers payment in USDC on Base only, and the card link is in the OpenAPI discovery, so the paragraph now says which surface declares which. No price changed.
 
@@ -4552,7 +4563,7 @@ I am not using it, because choosing your denominator is how honest people produc
 
 ## It is not noise
 
-The obvious objection is that volume without quality is just a bigger pile. If AI were generating low-value findings that got patched anyway, the severity distribution would sag. It did the opposite.
+The obvious objection is that volume without quality is just a bigger pile. If AI were generating low-value findings that got patched anyway, the severity distribution would sag. Counted across the whole package it did the opposite. Counted as Microsoft-assigned CVEs only, it held still, as the correction of 14 October below shows.
 
 | Measure | 2025-07 | 2026-07 |
 | --- | --- | --- |
@@ -4566,9 +4577,9 @@ The obvious objection is that volume without quality is just a bigger pile. If A
 | Remote code execution | 42 | 165 |
 | Elevation of privilege | 58 | 256 |
 
-More than twice the volume of the same month a year earlier, and the median CVE is a full point more severe. The Moderate band fell from about two fifths of the package to under five percent. Remote code execution roughly quadrupled.
+More than twice the volume of the same month a year earlier, and across the whole package the median CVE is a full point more severe. The Moderate band fell from about two fifths of the package to under five percent. Remote code execution roughly quadrupled.
 
-One caveat, stated plainly. The share of CVEs Microsoft did not assign a CVSS score to rose from 5 % to 38 %. Those are likely Chromium-inherited Edge issues, which Microsoft does not usually score itself. The severity claim above holds for what Microsoft scored. I cannot speak for the rest, and neither can anyone who has not opened the file.
+One caveat, stated plainly. The share of CVEs Microsoft did not assign a CVSS score to rose from 5 % to 38 %. Those are likely Chromium-inherited Edge issues, which Microsoft does not usually score itself. The severity figures above cover only the CVEs that carry a score in the file. I cannot speak for the rest, and neither can anyone who has not opened the file.
 
 ## Why the count kept rising
 
@@ -4594,9 +4605,9 @@ That has a consequence worth sitting with. Anthropic gives access to Claude Myth
 
 In January 2026 the curl project shut down its bug bounty. Twenty reports arrived in the first twenty-one days of the year, seven of them in one 16-hour window, and none was a real vulnerability, according to [Bugcrowd's account of the shutdown](https://www.bugcrowd.com/blog/hacker-opinion-piece-how-lazy-hacking-killed-curls-bug-bounty/). Daniel Stenberg called such reports AI slop. HackerOne reported March 2026 submissions up 76 % year over year, with the share of valid findings steady at roughly 25 % ([HackerOne](https://www.hackerone.com/blog/continuous-threat-exposure-management-remediation-crisis)). Google raised the proof it requires in its open-source reward program after a surge of low-quality reports ([Google's rule update](https://bughunters.google.com/blog/ossvrp-rule-updates-2026)). GitHub now asks for a working proof of concept with demonstrated security impact ([GitHub's May 2026 post](https://github.blog/security/raising-the-bar-quality-shared-responsibility-and-the-future-of-githubs-bug-bounty-program/)).
 
-So in the same six months, one organization shipped 1150 real CVEs and said AI-assisted discovery would raise update volume, and another ended its bug bounty when its share of real findings collapsed, with AI slop the first of three causes its lead developer names.
+So in the same six months, one organization shipped a July package that listed 1150 real CVEs, 663 of them Microsoft-assigned on the October recount, and said AI-assisted discovery would raise update volume, and another ended its bug bounty when its share of real findings collapsed, with AI slop the first of three causes its lead developer names.
 
-Same technology. The difference is the prove pipeline. Microsoft built one, with dedicated cloud infrastructure behind it. curl has paid backing too: its [sponsor page](https://curl.se/sponsors.html) names Haxx as the primary sponsor and says wolfSSL employs Daniel Stenberg and lets him spend paid work hours on curl. For bounty reports it relied on the platform's reputation system and program settings, and in [his account of the shutdown](https://daniel.haxx.se/blog/2026/01/26/the-end-of-the-curl-bug-bounty/) Stenberg writes that these were not enough to keep the bad reports out. The share of submissions confirmed as vulnerabilities fell from above 15 % in earlier years to below 5 % in 2025, and curl dropped the rewards to remove the incentive to submit made-up reports. Pull requests are a different case, Stenberg writes: tests, scanners and 200 CI jobs check a contribution before anyone spends human time on it, so they are not a problem for curl.
+Same technology. My reading is that the difference is the prove pipeline. Microsoft built one, with dedicated cloud infrastructure behind it. curl has paid backing too: its [sponsor page](https://curl.se/sponsors.html) names Haxx as the primary sponsor and says wolfSSL employs Daniel Stenberg and lets him spend paid work hours on curl. For bounty reports it relied on the platform's reputation system and program settings, and in [his account of the shutdown](https://daniel.haxx.se/blog/2026/01/26/the-end-of-the-curl-bug-bounty/) Stenberg writes that these were not enough to keep the bad reports out. The share of submissions confirmed as vulnerabilities fell from above 15 % in earlier years to below 5 % in 2025, and curl dropped the rewards to remove the incentive to submit made-up reports. Pull requests are a different case, Stenberg writes: tests, scanners and 200 CI jobs check a contribution before anyone spends human time on it, so they are not a problem for curl.
 
 ## Check it yourself
 
@@ -4616,7 +4627,7 @@ This is the method I sell, pointed at someone else.
 
 A vendor made a qualitative claim: volume will go up. The receipt was public, machine-readable and free the whole time. The gap between the press release and the API was the entire story, and closing it took an afternoon and no privileged access.
 
-That is what measurement is for. Not to catch anyone out. Microsoft's post is accurate, and the data supports the direction it describes more strongly than the post itself does. The point is that "higher volume" and "3,0 times, and the median CVE gained a full point of severity" are different sentences, and only one of them can be checked.
+That is what measurement is for. Not to catch anyone out. Microsoft's post is accurate, and the data supports the direction it describes more strongly than the post itself does. The point is that "higher volume" and "3,0 times the sampled baseline" are different sentences, and only one of them can be checked.
 
 Agent-readiness works the same way. A site can assert it is ready for AI agents. A scanner reads the site and returns a number. One of those is an opinion.
 
@@ -4641,6 +4652,8 @@ Updated 2026-11-30. The paragraph on access to Mythos now also reports the 6 Oct
 Corrected 2026-12-04. [Microsoft's 9 July post](https://blogs.windows.com/windowsexperience/2026/07/09/evolving-windows-vulnerability-management-to-meet-the-speed-of-ai-powered-discovery/) is a forecast. It says customers will see a higher volume of security updates as AI helps defenders discover more issues. It does not say the July count was caused by AI-assisted discovery. Two sentences that said it attributes the higher volume to AI-assisted discovery, or that Microsoft credited it for the rise, now say it predicts the volume. The note added September 27 calls this an attribution and is left as written. The MDASH sentence said the prove pipeline proves candidates before a human ever sees them. Microsoft says its Windows prove pipeline helps eliminate remaining false positives so that only the highest-confidence findings reach the engineering team, in a Windows post of 9 July 2026, and the sentence now says that and links that post. [CyberGym](https://arxiv.org/abs/2506.02548) is now described as a benchmark where agents mainly reproduce a known vulnerability, as its paper says. The 2026-10-23 note says [curl's sponsor page](https://curl.se/sponsors.html) contradicts the claim that curl had no money to fund a filter. The page shows that curl has paid backing and says nothing about the cost of a filter. It supports the new paragraph and does not contradict the old claim outright.
 
 Corrected 2026-12-09. A sentence said MDASH's orchestration "is controlled by nobody". Microsoft's [12 May 2026 announcement](https://www.microsoft.com/en-us/security/blog/2026/05/12/defense-at-ai-speed-microsofts-new-multi-model-agentic-security-system-tops-leading-industry-benchmark/) presents MDASH as Microsoft's own system, so the sentence now says that and that only its description is public. The bounty paragraph said GitHub tightened its requirements without a source. It now cites [GitHub's post of 15 May 2026](https://github.blog/security/raising-the-bar-quality-shared-responsibility-and-the-future-of-githubs-bug-bounty-program/), which asks for a working proof of concept with demonstrated security impact.
+
+Corrected 2026-12-21. The correction of 14 October said the severity table does not hold for Microsoft-assigned CVEs, while four sentences kept the severity conclusion without that limit. "It did the opposite." now says the whole package moved and the Microsoft-assigned CVEs did not. The median sentence now says it covers the whole package. "The severity claim above holds for what Microsoft scored." now says the figures cover the CVEs that carry a score in the file. The closing example no longer says "the median CVE gained a full point of severity". The bounty section's "1150 real CVEs" now names the 663 Microsoft-assigned CVEs of the October recount, and "The difference is the prove pipeline." is now marked as my reading. No count changed.
 
 ## Related
 
@@ -5008,7 +5021,7 @@ For an audit of the whole surface an agent sees, not just this one file, contact
 
 Corrected 2026-10-02. The build note stated the same-zone fetch limit for any Worker. Cloudflare documents it for Route targets, and turva.dev is served by a Route. It now says: "A Cloudflare Worker cannot fetch a same-zone URL that a Route serves, and turva.dev is served by a Route, so asking the validator about turva.dev started a request that could never return and timed out after eight seconds."
 
-Updated 2026-11-30. llms.txt v2.1, published in November 2026, allows relative links in file lists and H3 headings in the top section. Since site version 3.271.0 the validator follows v2.1, so a relative link passes. The list above describes the checks at launch, and the [validator page](/llms-txt-validator) describes them as they run now.
+Updated 2026-11-30. [llms.txt v2.1](https://llmstxt.org/changes.html), published in November 2026, allows relative links in file lists and H3 headings in the top section. Since site version 3.271.0 the validator follows v2.1, so a relative link passes. The list above describes the checks at launch, and the [validator page](/llms-txt-validator) describes them as they run now.
 
 Corrected 2026-12-04. A sentence said the blockquote under the title carries a one line summary. [llmstxt.org](https://llmstxt.org/) calls it a short summary and names the H1 as the only required section, so the sentence now says so.
 
@@ -5573,7 +5586,7 @@ A site that wants to let an AI agent act has a problem it rarely says out loud. 
 
 ## What Web Bot Auth actually is
 
-Web Bot Auth is the piece that removes the guess. It comes from active work at the IETF and is already in production at Cloudflare, and it lets an agent prove who it is on every request it signs. The agent generates a signing key and publishes the public half as a key set at an HTTPS address. Cloudflare requires that address to be /.well-known/http-message-signatures-directory, while the IETF draft of 29 October 2026 lets the Signature-Agent header name any such address directly. The agent then signs the requests it sends, either every request or only when a site asks for a signature with the Accept-Signature header. The receiving site, or Cloudflare at its edge, checks that signature against the published key. A match is a verifiable claim about the sender. Copying the header does not let anyone sign a new request, because only the holder of the private key can sign. A captured signed request can still be replayed until its expiry passes, and Cloudflare documents that it does not check nonces and relies on a short expires.
+Web Bot Auth is the piece that removes the guess. It comes from active work at the IETF and is already in production at Cloudflare, and it lets an agent prove who it is on every request it signs. The agent generates a signing key and publishes the public half as a key set at an HTTPS address. Cloudflare requires that address to be /.well-known/http-message-signatures-directory, while the IETF draft of 29 October 2026, added in the update of 30 November, lets the Signature-Agent header name any such address directly. The agent then signs the requests it sends, either every request or only when a site asks for a signature with the Accept-Signature header. The receiving site, or Cloudflare at its edge, checks that signature against the published key. A match is a verifiable claim about the sender. Copying the header does not let anyone sign a new request, because only the holder of the private key can sign. A captured signed request can still be replayed until its expiry passes, and Cloudflare documents that it does not check nonces and relies on a short expires.
 
 Cloudflare calls the end-user-directed form of this a signed agent, and opened the program in August 2025 with a first cohort: ChatGPT agent, Goose, Browserbase and Anchor Browser. The list lives in the public bots and agents directory on Cloudflare Radar, readable by anyone, customer or not. That public directory is the part that matters to me, because it makes the identity checkable by a third party instead of asserted by the agent itself.
 
@@ -7772,7 +7785,6 @@ Corrected 2026-12-16. The paragraph on turva.dev's own file said it "lists its a
 - [Ahrefs, study of llms.txt requests across 137 210 domains](https://ahrefs.com/blog/llmstxt-study/)
 - [SE Ranking, study of llms.txt and AI citations](https://seranking.com/blog/llms-txt/)
 - [Google, Gemini API docs for coding agents](https://aistudio.google.com/docs/coding-agents)
-- [Mintlify, agent-ready documentation](https://www.mintlify.com/library/mintlify-agent-ready-docs)
 
 ## Related
 
@@ -7787,7 +7799,7 @@ A server card describes an MCP endpoint for clients that support the relevant di
 
 The server card has two location conventions in use, and they have not converged. The isitagentready.com scanner asks for the card at /.well-known/mcp/server-card.json (it also accepts server-cards.json and /.well-known/mcp.json), and turva.dev serves its card there. [SEP-2127](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127), the proposal behind the card, was merged on 2026-10-06 and reads Status: Final on the Extensions Track, so the protocol's proposal process has accepted it. It recommends the MCP endpoint URL followed by /server-card and lets a card be hosted at any unreserved URI. It does not recommend a /.well-known path for the card itself.
 
-Site-level discovery sits in a catalog instead. An AI Catalog at /.well-known/ai-catalog.json can link to or embed cards, and ARD v0.91 also accepts /.well-known/ard.json and requires its consumers to read both catalog paths. The README of the [extension repository](https://github.com/modelcontextprotocol/ext-server-card) still describes the SEP as under review and labels itself Experimental and not an accepted or official MCP extension. Until the two card locations converge, a client that checks only one of them may miss a card at the other.
+Site-level discovery sits in a catalog instead. An AI Catalog at /.well-known/ai-catalog.json can link to or embed cards. ARD v1.0 also accepts /.well-known/ard.json and requires its consumers to read both catalog paths. The README of the [extension repository](https://github.com/modelcontextprotocol/ext-server-card) still describes the SEP as under review and labels itself Experimental and not an accepted or official MCP extension.
 
 An MCP server card is a small JSON file that describes a site's Model Context Protocol server. A client can find it and learn how to connect before any connection is made.
 
@@ -7856,6 +7868,8 @@ Without a card or a registry listing, a domain alone does not yet tell a client 
 **Where does an MCP server card live?**
 
 The isitagentready.com scanner asks for a card at /.well-known/mcp/server-card.json, and turva.dev serves one there. The accepted proposal recommends a different default, the MCP endpoint URL followed by /server-card. A scanner may check a fixed path, while a catalog-aware client follows the url in the catalog entry. A publisher can serve both until the convention settles.
+
+Updated 2026-12-21. The site-level discovery paragraph named ARD v0.91. It now names v1.0 of the [ARD specification](https://github.com/ards-project/ard-spec/blob/main/spec/ard.md), released on 17 December 2026.
 
 ## Sources
 
@@ -8319,9 +8333,9 @@ The specification appeared in 2026 and is licensed under Apache 2.0. It builds o
 
 ## What the manifest contains
 
-A site advertises its agentic resources by serving a static JSON manifest under /.well-known. ARD v0.91, published 26 August 2026 and revised on 2026-12-15 under the same version and date, accepts the manifest at /.well-known/ai-catalog.json, at /.well-known/ard.json or at both. It says a consumer MUST fetch both paths and MUST honor both link relations, ai-catalog and ard. A publisher adopting it for the first time SHOULD serve ai-catalog.json and emit rel="ai-catalog".
+A site advertises its agentic resources by serving a static JSON manifest under /.well-known. ARD v1.0 accepts the manifest at /.well-known/ai-catalog.json, at /.well-known/ard.json or at both. It says a consumer MUST fetch both paths and MUST honor both link relations, ai-catalog and ard. A publisher adopting it for the first time SHOULD serve ai-catalog.json and emit rel="ai-catalog".
 
-The AI Catalog specification, now a release candidate for v1.0, defines /.well-known/ai-catalog.json as its own discovery path. A site that serves only that path is found by a conformant ARD consumer, because the revised specification requires the consumer to fetch both paths. A client that reads only one path misses the sites that serve only the other.
+The AI Catalog specification, now a release candidate for v1.0, defines /.well-known/ai-catalog.json as its own discovery path. A site that serves only that path is found by a conformant ARD consumer, because the revised specification requires the consumer to fetch both paths.
 
 The current specification defines the manifest as a JSON document holding an entries array. The manifest SHOULD carry specVersion and MAY carry host, and ARD ignores any other top-level member. Each entry builds on the AI Catalog entry and describes one resource, such as an MCP server, an A2A agent, an API or a skill set. It MUST carry an identifier, a type and exactly one of url or inline data, and SHOULD carry a display name.
 
@@ -8337,9 +8351,9 @@ Google [has said publicly](https://developers.google.com/search/docs/fundamental
 
 An ARD registry is a different kind of index. It crawls published catalogs and answers a capability query over them through its own required search API, pointing an agent at the right resource. A general web search engine may still crawl and index such a file, and Google says that does not mean it treats the file in a special way.
 
-## Draft status and how to validate a manifest
+## Specification status and how to validate a manifest
 
-The specification is early. As of December 2026 the repository carries a versioned draft, v0.91, whose own status line calls it a Proposal. Its text changed on 2026-12-15 while the version and the date in its header stayed the same. A normative change to the spec or its schemas starts as an issue before a maintainer lands it. Validate a manifest against the draft revision the client you care about reads, rather than assuming one fixed shape.
+The specification has its first release. As of 21 December 2026 the repository carries ARD v1.0, dated 17 December 2026, with the status Release. A normative change to the spec or its schemas starts as an issue before a maintainer lands it. Validate a manifest against the version that the client you care about reads.
 
 ## What a scan checks, and why it matters now
 
@@ -8355,7 +8369,7 @@ The separate MCP Server Card discovery document, from the extension repository t
 
 **What is an ai-catalog.json?**
 
-An ai-catalog.json is a JSON manifest at /.well-known/ai-catalog.json, or wherever a host serves it. It lists the agentic resources a site offers, such as its MCP server, A2A agent and API. Each entry has an identifier and a type, and a display name that AI Catalog v0.9 makes optional and ARD v0.91 recommends. It carries either a url to the artifact or the artifact inline as data. ARD v0.91, as revised on 2026-12-15, accepts the same manifest at /.well-known/ard.json, and a consumer resolves the two paths the same way.
+An ai-catalog.json is a JSON manifest at /.well-known/ai-catalog.json, or wherever a host serves it. It lists the agentic resources a site offers, such as its MCP server, A2A agent and API. Each entry has an identifier and a type, and a display name that AI Catalog v0.9 makes optional and ARD v1.0 recommends. It carries either a url to the artifact or the artifact inline as data. ARD v1.0 accepts the same manifest at /.well-known/ard.json, and a consumer resolves the two paths the same way.
 
 **Does Agentic Resource Discovery affect search ranking?**
 
@@ -8363,11 +8377,13 @@ Not in Google Search, as far as Google has said. ARD is a discovery layer for AI
 
 **Where does an ai-catalog.json live?**
 
-At /.well-known/ai-catalog.json. ARD v0.91, as revised on 2026-12-15, also accepts /.well-known/ard.json, announced with a link rel="ard" in the page head, and says a consumer must fetch both paths and honor both relations. A first-time publisher should use ai-catalog.json, which is also the path the isitagentready.com scanner checks. Serving both, as turva.dev does, also reaches a client that reads only one of them.
+At /.well-known/ai-catalog.json. ARD v1.0, released on 17 December 2026, also accepts /.well-known/ard.json, announced with a link rel="ard" in the page head, and says a consumer must fetch both paths and honor both relations. A first-time publisher should use ai-catalog.json, which is also the path the isitagentready.com scanner checks. Serving both, as turva.dev does, also reaches a client that reads only one of them.
+
+Updated 2026-12-21. The guide described ARD v0.91, a draft with the status Proposal. It now names v1.0 of the [ARD specification](https://github.com/ards-project/ard-spec/blob/main/spec/ard.md), dated 17 December 2026 with the status Release. The rules it quotes on paths, link relations, entries and representativeQueries are unchanged.
 
 ## Sources
 
-- [ARD specification repository, v0.91 as revised on 2026-12-15](https://github.com/ards-project/ard-spec)
+- [ARD specification repository, v1.0 released on 17 December 2026](https://github.com/ards-project/ard-spec)
 - [Google announcement of Agentic Resource Discovery](https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/)
 - [Server Card discovery document, the AI Catalog side](https://github.com/modelcontextprotocol/ext-server-card/blob/main/docs/discovery.md)
 - [AI Catalog specification](https://ai-catalog.io/spec/)
@@ -8697,7 +8713,6 @@ If an agent passes raw HTML to its model, the markup, scripts and layout can add
 - [The text/markdown media type, RFC 7763](https://www.rfc-editor.org/rfc/rfc7763.html)
 - [HTTP semantics, content negotiation, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html)
 - [llms.txt proposal](https://llmstxt.org/)
-- [Cloudflare, Markdown for Agents reference](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/)
 - [Mintlify, agent-ready documentation](https://www.mintlify.com/library/mintlify-agent-ready-docs)
 
 ## Related
@@ -8938,7 +8953,7 @@ An A2A Agent Card describes the interface, AP2 authorizes agent payments, ACP ca
 
 ## OpenAI's product feed for ChatGPT discovery
 
-OpenAI documents a file-upload product feed. The [feed reference](https://developers.openai.com/commerce/specs/file-upload/products) offers a Stable schema, which it expects to remain the supported path, and a Draft schema for planning and feedback only. A feed has one row per purchasable item or variant, nine required fields, and the required \`target_countries\` and \`store_country\` fields. Standard uploads use \`["US"]\` regardless of the \`target_countries\` column. Checkout needs a separately enabled integration, and setting \`is_eligible_checkout\` does not complete onboarding.
+OpenAI documents a file-upload product feed. The [feed reference](https://developers.openai.com/commerce/specs/file-upload/products) offers a Stable schema, which it expects to remain the supported path, and a Draft schema for planning and feedback only. A feed has one row per purchasable item or variant. Besides nine required fields, it requires \`target_countries\` and \`store_country\` too. Standard uploads use \`["US"]\` regardless of the \`target_countries\` column. Checkout needs a separately enabled integration, and setting \`is_eligible_checkout\` does not complete onboarding.
 
 In Business Hub a merchant [verifies identity before uploading](https://developers.openai.com/commerce/guides/submit-product-feeds), then delivers the feed by manual upload, a hosted HTTPS URL or SFTP. [OpenAI's help page](https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt) says a successful upload confirms only that the file was received, and that connecting a feed does not guarantee a recommendation. A Shopify store connected to Business Hub needs no separate feed. The [ACP repository](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol) calls the protocol beta, and its 2026-04-17 release marks version 2026-01-30 as deprecated.
 
@@ -9197,9 +9212,9 @@ Several assistants retrieve through a search index before they answer. If a page
 
 Whether a site is cited can be observed. Microsoft and Google report to the site owner how often its pages appear in their AI answers.
 
-AI Performance in Bing Webmaster Tools counts, page by page, how often a site's pages are displayed as sources in Microsoft Copilot, Bing's AI-generated summaries and select partner integrations. Microsoft introduced it as a public preview in February 2026 and notes that a count shows neither where the source appeared in the answer nor its ranking. The generative AI performance report in Google Search Console counts the impressions and clicks a site's pages receive in AI Overviews and AI Mode.
+AI Performance in Bing Webmaster Tools counts, page by page, how often a site's pages are displayed as sources in Microsoft Copilot, Bing's AI-generated summaries and select partner integrations. Microsoft introduced it as a public preview in February 2026. It notes that a count shows neither where the source appeared in the answer nor its ranking. The generative AI performance report in Google Search Console counts the impressions and clicks a site's pages receive in AI Overviews and AI Mode.
 
-Each report covers only the surfaces its own platform names, so ask the other assistants the questions a buyer would ask and record which sources they name. turva.dev runs this question check against its own queries. For an audit that records what AI assistants answer and which sources they name, contact info@turva.dev.
+Each report covers only the surfaces its own platform names. Ask the other assistants the questions a buyer would ask, and record which sources they name. turva.dev runs [this question check](/blog/what-ai-assistants-call-an-agent-readiness-audit) on its own buyers' questions. For an audit that records what AI assistants answer and which sources they name, contact info@turva.dev.
 
 ## Frequently asked
 
@@ -9218,8 +9233,6 @@ Facts stated as data rather than prose, and the same fact visible in more than o
 ## Sources
 
 - [Google Search Central, optimizing your website for generative AI features on Google Search](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)
-- [OpenAI crawler and user-agent documentation](https://developers.openai.com/api/docs/bots)
-- [Content Signals](https://contentsignals.org/)
 - [llms.txt proposal](https://llmstxt.org/)
 - [Bing Webmaster Blog, Introducing AI Performance in Bing Webmaster Tools Public Preview](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/)
 - [Search Console Help, Generative AI performance report (Search)](https://support.google.com/webmasters/answer/16984139?hl=en)
@@ -9804,7 +9817,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.310.1",
+    "version": "3.311.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -9947,7 +9960,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"HfCVDAAUeVjG_JUaAsLmwFMtNeo0Il9RNt013y9x--gaoHKqejxBYYqQFkTIzqjMQLJ8xfpeL8ljqaGoJDJRBg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"zllgQw8mhgyO9omrq1c3cIVChyx690P2Ba4yvMyvGbtM_L_Fwm8sDXuyZMRUfkrFj-mNpfvBDq6m1mI8l58cCw\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"VHKDZXfY72-ftXlRaKbyM7kvDS1WEzHTI5FvQTc5ios16OOD1RLqs6SwbYkBwVUnfh78cysH1AHSiFkGmdLjBg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"zllgQw8mhgyO9omrq1c3cIVChyx690P2Ba4yvMyvGbtM_L_Fwm8sDXuyZMRUfkrFj-mNpfvBDq6m1mI8l58cCw\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -9961,7 +9974,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.40",
+  "version": "1.15.41",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -9970,7 +9983,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.40",
+    "version": "1.15.41",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10126,7 +10139,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.310.1",
+  "version": "3.311.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10896,7 +10909,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-20";
+const SITEMAP_LASTMOD = "2026-12-21";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -11202,6 +11215,7 @@ const META_BY_PATH = {
     title: "What a source scanner skipped in my repos · turva.dev",
     description: "OpenHack skipped my main source file and every .mts file. With them in, it reported 0 findings, and three hardenings from triaging its risks shipped anyway.",
     date: "2026-12-20",
+    modified: "2026-12-21",
     kind: "Build notes",
     image: "/og-what-a-source-scanner-skipped-in-my-repos.jpg",
     imageAlt: "turva.dev blog card: OpenHack left out a file over 256 000 bytes and every .mts file, and reported 0 findings once they were in the scan.",
@@ -11292,7 +11306,7 @@ const META_BY_PATH = {
     title: "I can't start over, so I back up every night · turva.dev",
     description: "A nightly disk clone, encrypted images on a mirrored NAS and off-site copies, what has failed so far and what I have not yet restored.",
     date: "2026-11-04",
-    modified: "2026-11-17",
+    modified: "2026-12-21",
     kind: "Lab notes",
     image: "/og-why-i-back-up-every-night.jpg",
     imageAlt: "Card with the headline I can't start over, so I back up every night, and the line A nightly clone, encrypted NAS images and what has failed so far.",
@@ -11455,7 +11469,7 @@ const META_BY_PATH = {
     title: "What 19 identity vendors publish for agents · turva.dev",
     description: "All 19 identity vendors scored zero of nine on the API, auth, MCP and A2A discovery checks. None read above Level 2. The scan read public sites only.",
     date: "2026-09-05",
-    modified: "2026-12-04",
+    modified: "2026-12-21",
     kind: "Research",
     image: "/og-agent-readiness-identity-vendors.jpg",
     imageAlt: "turva.dev blog card: 19 digital identity and trust vendors scanned, every one scored zero of nine on agent, API and MCP discovery.",
@@ -11532,6 +11546,7 @@ const META_BY_PATH = {
     title: "My gate could not see a sixth · turva.dev",
     description: "A passing validation gate missed elements it never expected. The investigation shows why checking required members differs from checking the complete set.",
     date: "2026-08-04",
+    modified: "2026-12-21",
     kind: "Build notes",
     image: "/og-my-gate-could-not-see-a-sixth.jpg",
     imageAlt: "turva.dev blog card: My gate checked five categories on six surfaces and passed a sixth on three of them. A check that asks whether these five are there is not a check of the set.",
@@ -11540,7 +11555,7 @@ const META_BY_PATH = {
     title: "A red reading that measured my own client · turva.dev",
     description: "An MCP request seemed to expose a server regression but selected the wrong compatibility path. The article records how request and response were told apart.",
     date: "2026-07-30",
-    modified: "2026-12-04",
+    modified: "2026-12-21",
     kind: "Build notes",
     image: "/og-red-reading-that-measured-my-own-client.jpg",
     imageAlt: "turva.dev blog card: My MCP server answered Method not found to the request its new revision requires, and the fault was in my request. What a compatibility lane hides."
@@ -11588,7 +11603,7 @@ const META_BY_PATH = {
     description: "A comparison of selected Microsoft security-update datasets examines changes in reported vulnerability counts and severity, with the comparison limits stated.",
     date: "2026-07-15",
     kind: "Research",
-    modified: "2026-12-09",
+    modified: "2026-12-21",
     image: "/og-measuring-the-ai-patch-surge.jpg",
     imageAlt: "turva.dev blog card: Microsoft said the patches would get bigger. I measured how much bigger. Twelve months of MSRC data: the July package is 3,0 times the sampled baseline, and the CVE mix moved the severity figures."
   },
@@ -13746,6 +13761,7 @@ const GUIDE_ANCHOR_ALIASES = {
     "structure-versus-meaning": ["structural-interoperability-not-yet-semantic"]
   },
   "/guides/agentic-resource-discovery": {
+    "specification-status-and-how-to-validate-a-manifest": ["draft-status-and-how-to-validate-a-manifest"],
     "what-the-manifest-contains": ["what-it-is"],
     "where-it-sits-and-how-it-differs-from-llms-txt": ["where-it-sits", "how-it-relates-to-llms-txt"],
     "what-a-scan-checks-and-why-it-matters-now": ["why-it-matters"]

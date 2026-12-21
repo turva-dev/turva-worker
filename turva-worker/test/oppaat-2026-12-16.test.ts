@@ -46,7 +46,8 @@ test("K1: the ARD guide states the revised consumer rule and the SHOULD and MAY 
   assert.match(md, /It says a consumer MUST fetch both paths and MUST honor both link relations, ai-catalog and ard\./);
   assert.match(md, /The manifest SHOULD carry specVersion and MAY carry host/);
   assert.match(md, /and SHOULD carry a display name\./);
-  assert.match(md, /ARD v0\.91 recommends/);
+  // 2026-12-21 (audit round 37 K1): the guide names ARD v1.0, which keeps the display name at SHOULD.
+  assert.match(md, /ARD v1\.0 recommends/);
   assert.doesNotMatch(md, /predecessor/);
 });
 

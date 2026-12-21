@@ -75,7 +75,8 @@ test("K1: the commerce post states the first-month exit beside the advisory paym
   // Round 36 K3 (2026-12-16): the link text names the service Ongoing advisory, as every other surface does (Tek-1013).
   const line = md.split("\n").find((l) => l.includes("Ongoing advisory, €3,000, minimum three months")) || "";
   assert.match(line, /first month/);
-  assert.match(md, /^Corrected 2026-12-07\. The monthly advisory link/m);
+  // 2026-12-21 (audit round 37 K8): the line names the link by its current text, Ongoing advisory.
+  assert.match(md, /^Corrected 2026-12-07\. The advisory link below, now named Ongoing advisory,/m);
 });
 
 // K17 wording: [path, a string that must be gone, a string that must be there].
