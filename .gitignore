@@ -157,9 +157,8 @@ VULN-FINDINGS*
 # (a patched copy of worker.ts, removed when the test ends); never commit a leftover.
 turva-worker/test-support/.hosted-stub-*
 
-# Stale copy of the deploy gate, deleted twice: the first deletion did not hold and the file
-# was on disk again a week later, untracked and unignored. The rule is here so a recreated
-# copy cannot reach the public repo even through a hand-run git add -A.
+# A copy of tools/verify.mts that the author's private mutation run writes beside it, with the base
+# address changed to a local proxy. It is written again on every run and is not part of this repo.
 tools/verify.proxy.mts
 
 # Local secrets, never commit

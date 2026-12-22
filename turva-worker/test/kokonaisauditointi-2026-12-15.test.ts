@@ -1,8 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import worker from "../src/worker.ts";
-import { stripTypes } from "../test-support/strip-types.ts";
+import { loadInternals } from "../test-support/load-internals.ts";
 
 // Regression tests for the three verified findings of the whole-codebase outside audit of 2026-12-15 (Tek-1012, site 3.301.0).
 // H1: the hosted parity check refused no css-what parent combinator (<) and no column combinator (||), and css-select runs a
@@ -109,16 +108,7 @@ interface Internals {
   maskLocation(href: string, base?: string, written?: string): string;
   fetchLlmsTxt(host: string, path?: string, accept?: string, sign?: unknown): Promise<Record<string, unknown>>;
 }
-function loadInternals(): Internals {
-  let src = stripTypes(readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8"));
-  const imp = /^import \{[^}]*\} from "markdown-parity-check";(\r?)$/m;
-  const cssImp = /^import \{[^}]*\} from "css-what";(\r?)$/m;
-  const exp = /\nexport \{[^}]*\};?\s*$/;
-  assert.ok(imp.test(src) && cssImp.test(src) && exp.test(src), "worker.ts has its two imports and its export list");
-  src = src.replace(imp, "$1").replace(cssImp, "$1").replace(exp, "\n");
-  return new Function('"use strict";\n' + src + "\nreturn { maskLocation, fetchLlmsTxt };")();
-}
-const w = loadInternals();
+const w = loadInternals<Internals>(["maskLocation", "fetchLlmsTxt"]);
 const bytes = (s: string): string => String.fromCharCode(...Buffer.from(s, "utf8"));
 const LLMS = "# T\n\n> s\n\n## Docs\n\n- [G](https://example.com/g)\n";
 

@@ -33,7 +33,7 @@ import { dirname, join } from 'node:path';
 import {
   scopeListsAgree, readmeMeasurementDates, homeRequiresMatches, requiredServiceName, markdownTwinProblem,
   htmlTwinProblem, jwkToEd25519Key, isRealIsoDate, headersFileProblems, servicePrerequisiteProblems, advisoryExitProblems, machineSurfaceProblems,
-  optionalRowProblems, dnsSourceLine, signedBytesProblem,
+  optionalRowProblems, dnsSourceLine, signedBytesProblem, pricedSurfaceProblems, rateAge, RATE_NOTE_DAYS, RATE_FAIL_DAYS,
 } from './verify-helpers.mts';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -1113,7 +1113,9 @@ check(!!rmInl && rmInl[1] === I.measuredAt && rmInl[1] === IM.measuredAt, `READM
 // second copy of a measured number is not a second proof; it is the place the number rots.
 const HZ_CATS = (/(\d+)\s+categories/.exec(H.result) || [])[1];
 check(!!HZ_CATS, `facts.security.hardenize.result carries the category count (${H.result})`);
-for (const k of Object.keys(src)) check(new RegExp(HZ_CATS + ' categories').test(src[k].text), `${src[k].rel} states ${HZ_CATS} categories`);
+// Tek-1032 K13: "17 of 24 categories" in a sample report is another domain's result, so a part before the count, written "N of",
+// "N of the", "N out of" or "N/", does not match.
+for (const k of Object.keys(src)) check(new RegExp('(?<![\\d]|\\d\\s*/\\s*|\\d (?:out )?of (?:the )?)' + HZ_CATS + ' categories').test(src[k].text), `${src[k].rel} states ${HZ_CATS} categories`);
 // Timestamped or per-domain report URLs rot: Hardenize report snapshots expire
 // and isitagentready is a SPA whose per-domain URLs render an empty page.
 // Only the canonical forms may appear.
@@ -2738,6 +2740,13 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
       check(chunk !== '' && Number(amount) === facts.prices[key] * 100,
         `OpenAPI ${op} x-payment-info amount ${JSON.stringify(amount)} == ${facts.prices[key] * 100} (facts.json prices.${key} in cents)`);
     }
+    // The payment manifests, the plugin manifests, the services skill and the WebMCP tool. The live block compares the same
+    // lists as served; this reads them before a deploy (Tek-1032 K13).
+    const ADD_ON_PRICES = (facts.bundledImplementation || []).map((x: VerifyBundled) => x.price);
+    for (const r of pricedSurfaceProblems(w, PRICED, facts.prices, ADD_ON_PRICES)) {
+      check(r.problems.length === 0,
+        `${r.label} states exactly the ${PRICED.length} priced services at their facts.json prices (read [${r.rows.join(', ')}]${r.problems.length ? '; ' + r.problems.join('; ') : ''})`);
+    }
     // The audit Service node of its own page carries the price twice, as strings.
     const auditLd = region('function buildAuditServiceJsonLd', '\n}');
     const ldPrices = [...auditLd.matchAll(/"price": "(\d+)"/g)].map((m) => m[1]);
@@ -3148,6 +3157,10 @@ console.log('\nx402 amounts derive from facts.json eurUsdc (round 18, S6-1)');
   const eu = facts.eurUsdc;
   check(!!eu && typeof eu.rate === 'number' && eu.rate > 0, `facts.json eurUsdc.rate is a positive number (saw ${eu ? JSON.stringify(eu.rate) : 'absent'})`);
   check(!!eu && isRealIsoDate(String(eu.measuredAt)), `facts.json eurUsdc.measuredAt is a real ISO date (saw ${eu ? JSON.stringify(eu.measuredAt) : 'absent'})`);
+  // The rate is read by hand, so its age has a bound (Tek-1032 K13). VERIFY_NOW pins the clock here as it does above.
+  const age = rateAge(String(eu?.measuredAt), process.env.VERIFY_NOW ? new Date(process.env.VERIFY_NOW) : new Date());
+  check(age.state !== 'fail', `facts.json eurUsdc.measuredAt is a real date, not later than tomorrow in UTC and under ${RATE_FAIL_DAYS} days old (saw ${age.days} days)`);
+  if (age.state === 'note') console.log(`  note  the EUR/USDC rate is ${age.days} days old: read it again, because this run fails from ${RATE_FAIL_DAYS} days on (note from ${RATE_NOTE_DAYS})`);
   // The key set is NOT named here. The three-key literal was fixed once already
   // (finding B4-19) and grew back into this block, so a fourth priced service or a
   // fourth paid route would have gone unchecked entirely. The set is read from the
@@ -3188,6 +3201,7 @@ console.log('\nAge of every measuredAt in facts.json (note only, no pass or fail
 // Audit 2026-12-03 (G-176). The dates were checked for being real days and for agreeing with the surfaces that print
 // them, but nothing showed how old a measurement is, so the EUR/USDC rate could age for months unseen. This prints the
 // age in days of each measuredAt, as a note only: the rate of refresh is the owner's decision and no threshold fails here.
+// The one bound is on eurUsdc.measuredAt, in the x402 block above.
 {
   const ageLines: string[] = [];
   const walk = (node: unknown, path: string) => {

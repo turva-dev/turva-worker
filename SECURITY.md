@@ -33,10 +33,13 @@ advisory irrelevant.
 `devDependencies` holds `wrangler` and, since 2026-10-20, the type checker
 `typescript` with the type packages `@cloudflare/workers-types` and
 `@types/node`. Advisories against them and their own dependencies are in the
-build and test toolchain. They are still
+build and test toolchain. Since 2026-12-22 `devDependencies` also lists four
+Markdown parsing packages that two test files import. They are part of the runtime tree too,
+through `markdown-parity-check`, so an advisory against one of them is a
+production issue. The toolchain advisories are still
 cleared as they appear, because this repository is a reference implementation
 people fork. `npm audit` finds no advisories in the runtime tree and none in
-the full tree, which adds those development packages. Checked 2026-12-20: both
+the full tree, which adds the development packages. Checked 2026-12-20: both
 reported 0 vulnerabilities. The full tree had held one advisory, GHSA-37g9-w4hg-h9qr
 in `ws` 8.21.0, which `miniflare` pulls in
 through wrangler. The advisory covers 8.0.0 to 8.22.2 and was in the development tree only. Since wrangler

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { stripTypes } from "../test-support/strip-types.ts";
+import { loadInternals } from "../test-support/load-internals.ts";
 
 // Regression tests for the repairs of an outside fuzz run of turva-llms-txt-validator 0.8.0 against this file's copy
 // on 2026-11-22 (V4-1, its base form, V4-3, CT-1). The hosted validator here is canonical, and the package carries the
@@ -25,14 +26,9 @@ function loadMaskLocation(): (href: string, base?: string, written?: string) => 
   return new Function(src.slice(helpers, start + close.index + 2) + "\nreturn maskLocation;")();
 }
 
-function loadInternals() {
-  let src = stripTypes(readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8"));
-  const imp = /^import \{[^}]*\} from "markdown-parity-check";(\r?)$/m;
-  const cssImp = /^import \{[^}]*\} from "css-what";(\r?)$/m;
-  const exp = /\nexport \{[^}]*\};?\s*$/;
-  assert.ok(imp.test(src) && cssImp.test(src) && exp.test(src), "worker.ts has its two imports and its export list");
-  src = src.replace(imp, "$1").replace(cssImp, "$1").replace(exp, "\n");
-  return new Function('"use strict";\n' + src + "\nreturn { validateLlmsTxt, fetchLlmsTxt };")();
+interface Internals {
+  validateLlmsTxt(f: Record<string, unknown>): { id: string; status: string }[];
+  fetchLlmsTxt(host: string): Promise<{ reason?: string; location?: string }>;
 }
 
 test("V4-1: a backslash between a domain and a user name no longer shows the password before a # or a ?", () => {
@@ -75,7 +71,7 @@ test("V4-1, base form: a scheme-less user:password@host resolved against a base 
 });
 
 test("V4-1, base form: a fifth redirect to a scheme-less user:password@host is refused as too many without the password", async () => {
-  const { fetchLlmsTxt } = loadInternals();
+  const { fetchLlmsTxt } = loadInternals<Internals>(["validateLlmsTxt", "fetchLlmsTxt"]);
   const orig = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = (async () => {
@@ -123,10 +119,10 @@ test("third and fourth independent checks: a Unicode space before the scheme, a 
 });
 
 test("CT-1: the content-type check lowercases ASCII only and trims HTTP white space only", () => {
-  const { validateLlmsTxt } = loadInternals();
+  const { validateLlmsTxt } = loadInternals<Internals>(["validateLlmsTxt", "fetchLlmsTxt"]);
   const check = (contentType: string) => validateLlmsTxt({ status: 200, contentType, linkHeader: "", text: "# Example\n\n> Summary.\n", bytes: 22 }).find((c: { id: string }) => c.id === "content-type");
   for (const ok of ["text/plain", "TEXT/Plain; charset=utf-8", " text/markdown", "text/plain\t", "text/markdown ; charset=utf-8"]) {
-    assert.equal(check(ok).status, "pass", JSON.stringify(ok));
+    assert.equal(check(ok)?.status, "pass", JSON.stringify(ok));
   }
   const bad = [
     String.fromCharCode(0xa0) + "text/plain",
@@ -136,7 +132,7 @@ test("CT-1: the content-type check lowercases ASCII only and trims HTTP white sp
     "text/plain" + String.fromCharCode(0x0b),
     "text/markdown" + String.fromCharCode(0x0c),
   ];
-  for (const t of bad) assert.equal(check(t).status, "warn", JSON.stringify(t));
+  for (const t of bad) assert.equal(check(t)?.status, "warn", JSON.stringify(t));
 });
 
 test("ReDoS: trimming the ends of an address and of a media type takes linear time (CodeQL js/polynomial-redos)", () => {
@@ -146,7 +142,7 @@ test("ReDoS: trimming the ends of an address and of a media type takes linear ti
   // CodeQL flagged the same lines in the package turva-llms-txt-validator 0.8.1. The bound below is loose on purpose,
   // so that a loaded machine passes and the quadratic form still fails.
   const maskLocation = loadMaskLocation();
-  const { validateLlmsTxt } = loadInternals();
+  const { validateLlmsTxt } = loadInternals<Internals>(["validateLlmsTxt", "fetchLlmsTxt"]);
   const run = " ".repeat(200000);
   const wide = String.fromCharCode(0x3000).repeat(200000);
   const check = (contentType: string) => validateLlmsTxt({ status: 200, contentType, linkHeader: "", text: "# Example\n\n> Summary.\n", bytes: 22 }).find((c: { id: string }) => c.id === "content-type");
@@ -154,8 +150,8 @@ test("ReDoS: trimming the ends of an address and of a media type takes linear ti
   assert.equal(typeof maskLocation("https://example.com/a" + run + "b"), "string");
   assert.equal(typeof maskLocation("https://example.com/a" + wide + "b"), "string");
   assert.equal(typeof maskLocation("https://example.com/a%20b", BASE, "/a" + run + "b"), "string");
-  assert.equal(check("text/plain" + run + "x").status, "warn");
-  assert.equal(check(run + "text/plain" + run).status, "pass");
+  assert.equal(check("text/plain" + run + "x")?.status, "warn");
+  assert.equal(check(run + "text/plain" + run)?.status, "pass");
   const took = performance.now() - started;
   assert.ok(took < 3000, "the trims took " + Math.round(took) + " ms");
 });

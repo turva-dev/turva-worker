@@ -275,14 +275,31 @@ test("the worst selectors the limits still allow stay cheap on the largest real 
     "*:not(.zz):is(*, li) ".repeat(14) + "~ *",
     "*:not(.zz):is(*, li) ".repeat(7) + "~ " + "*:not(.zz):is(*, li) ".repeat(6),
   ];
-  for (const sel of shapes) {
+  // The limit is a ratio to the plain selector "main" on the same page and machine, not a number of milliseconds, which
+  // failed on a loaded CI runner. The page is fixed and only the selector varies, so there is no input to grow. 12 times
+  // is what the earlier 500 ms limit was of "main" when it was replaced (about 42 ms, 2026-12-22). The fastest run counts,
+  // and a shape is run again, at most ten times, only while it is over the limit.
+  const run = async (sel: string) => {
     const started = performance.now();
     const res = await worker.fetch(new Request("https://turva.dev/markdown-parity-check", { method: "POST", headers: { accept: "application/json", "content-type": "application/json", "cf-connecting-ip": "203.0.113.9" }, body: JSON.stringify({ url: "https://turva.dev/samples/audit-report", selector: sel }) }), { PARITY_LIMITER: limiter });
-    const ms = performance.now() - started;
-    assert.ok(res.status === 200 || res.status === 422, sel + " answered " + res.status);
     const text = await res.text();
-    assert.ok(!HAS_REFUSAL.test(JSON.parse(text).summary.error || "") && !REFUSAL.test(text), sel + " was refused");
-    assert.ok(ms < 500, sel + " took " + ms.toFixed(0) + " ms on /samples/audit-report");
+    return { ms: performance.now() - started, status: res.status, text };
+  };
+  let base = Infinity;
+  for (let i = 0; i < 5; i++) {
+    const plain = await run("main");
+    assert.equal(plain.status, 200, "the plain selector answers");
+    base = Math.min(base, plain.ms);
+  }
+  for (const sel of shapes) {
+    let best = Infinity;
+    for (let i = 0; i < 10 && best >= 12 * base; i++) {
+      const got = await run(sel);
+      assert.ok(got.status === 200 || got.status === 422, sel + " answered " + got.status);
+      assert.ok(!HAS_REFUSAL.test(JSON.parse(got.text).summary.error || "") && !REFUSAL.test(got.text), sel + " was refused");
+      best = Math.min(best, got.ms);
+    }
+    assert.ok(best < 12 * base, sel + " took " + (best / base).toFixed(1) + " times as long as main on /samples/audit-report, limit 12");
   }
 });
 
@@ -1030,15 +1047,17 @@ test("the four selector counters read hostile text in time that grows linearly",
 });
 
 test("a chain of nested :nth-child(n of ...) at the length limit is refused at once, in the nth sentence", async () => {
+  // A refusal counter that once started again at every " of " doubled its time with each level of nesting. Depth 12
+  // is 3.9 times as long as depth 3, so a linear refusal stays under the growth limit, and that counter leaves it once its work is measurable. The
+  // ratio is checked first, on short chains, so that such a counter fails here before it reaches the longest ones.
+  const nested = (depth: number) => rep(":nth-child(n of ", depth) + "*" + rep(")", depth);
+  await assertLinear("the refusal of nested :nth-child(n of ...)", parityPost, nested(3), nested(12));
   for (const depth of [12, 15, 17]) {
-    const sel = rep(":nth-child(n of ", depth) + "*" + rep(")", depth);
+    const sel = nested(depth);
     assert.ok(sel.length <= 300, sel.length + " characters");
-    const started = performance.now();
     const res = await parityPost(sel);
-    const ms = performance.now() - started;
     assert.equal(res.status, 422, "depth " + depth);
     assert.match(JSON.parse(await res.text()).summary.error, NTH_REFUSAL, "depth " + depth);
-    assert.ok(ms < 1000, "depth " + depth + " took " + ms.toFixed(0) + " ms");
   }
 });
 

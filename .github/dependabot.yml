@@ -25,8 +25,9 @@ updates:
       - dependency-name: "@cloudflare/workers-types"
         update-types: ["version-update:semver-major"]
       # @types/node is held on major 22 because the types' major tracks the Node major and
-      # engines declares a lower bound of ^22.18.0 (CI runs Node 22, 24 and 26), so a major jump
-      # would type the tests against APIs the oldest supported Node lacks (Tek-663).
+      # engines declares a lower bound of ^22.19.0, the floor Wrangler sets (CI runs both lower bounds
+      # and a recent Node 22, 24 and 26), so a major jump would type the tests against APIs the
+      # oldest supported Node lacks (Tek-663).
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
     groups:

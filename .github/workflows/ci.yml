@@ -27,7 +27,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24, 26]
+        # 22.19.0 and 24.11.0 are the two lower bounds of the engines range in turva-worker/package.json.
+        # The bare majors resolve to a recent release of each line and not to the bound, so without these
+        # rows the bounds would be stated and never run. Move a row together with the engines range.
+        node: ["22.19.0", 22, "24.11.0", 24, 26]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,11 +42,12 @@ jobs:
           node-version: ${{ matrix.node }}
       # Since v3.154.0 src/worker.ts imports markdown-parity-check for the hosted parity check,
       # and since v3.284.0 css-what for that check's selector limits; tools/verify.mts resolves
-      # both too. Only the runtime dependencies
-      # are installed, from the lock: --omit=dev leaves out wrangler, which the tests do not need,
-      # and --ignore-scripts runs no package install script. Without this step both jobs fail on
+      # both too. Two test files also import four Markdown parsing packages that package.json lists as
+      # development dependencies. Today markdown-parity-check brings them in as well, but the tests
+      # do not rely on that, so the full tree is installed from the lock. --ignore-scripts runs no
+      # package install script. Without this step both jobs fail on
       # ERR_MODULE_NOT_FOUND (run 13, commit 143d2e3).
-      - run: npm ci --omit=dev --ignore-scripts
+      - run: npm ci --ignore-scripts
         working-directory: turva-worker
       # SECURITY.md states the date of the last audit that found no open advisory. This step keeps
       # that statement from resting on a check run by hand: a runtime dependency with a moderate
@@ -57,9 +61,9 @@ jobs:
     # Since phase W4 of the Tek-663 TypeScript migration, tsc checks src/worker.ts with tsconfig.json
     # and the tests with tsconfig.test.json. Since phase W5 it also checks tools/verify.mts with
     # tsconfig.tools.json. The job needs the development dependencies: typescript and the two type
-    # packages. The test job leaves them out with --omit=dev, so this is a job of its own with the
-    # full dependency tree. --ignore-scripts still runs no package install script, because the
-    # compiler comes as a platform package and needs none.
+    # packages. It is a job of its own so that the compiler runs once and not once per Node version.
+    # --ignore-scripts still runs no package install script, because the compiler comes as a
+    # platform package and needs none.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

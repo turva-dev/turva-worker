@@ -3,15 +3,15 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.313.2",
-    "mcp": "1.15.43"
+    "site": "3.314.0",
+    "mcp": "1.15.44"
   },
   "mtaSts": {
     "txtId": "20260910202321",
     "policySha256": "b056f5c25f57f294adb9e26a6b65f3734fa37ef965d3aa9b3095685f60e54199"
   },
   "released": {
-    "site": "2026-12-21"
+    "site": "2026-12-22"
   },
   "prices": {
     "audit": 4300,
@@ -133,7 +133,8 @@
           "label": "Content Accessibility",
           "countsInScore": true,
           "score": "100/100",
-          "prose": [
+          "prose": [],
+          "historicalProse": [
             "content"
           ]
         },

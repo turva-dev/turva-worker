@@ -19,7 +19,7 @@ In Windows PowerShell, use `curl.exe` if `curl` resolves to `Invoke-WebRequest`.
 
 ## Requirements and layout
 
-The Worker needs Node.js `^22.18.0 || >=24.11.0`, the range in the `engines` field of [turva-worker/package.json](turva-worker/package.json). Node runs the TypeScript tests and `tools/verify.mts` by stripping types.
+The Worker needs Node.js `^22.19.0 || >=24.11.0`, the range in the `engines` field of [turva-worker/package.json](turva-worker/package.json). Wrangler sets the 22.19.0 floor. Node runs the TypeScript tests and `tools/verify.mts` by stripping types.
 
 There is no build step. Wrangler bundles `src/worker.ts` when you run or deploy it, and the compiler is used only to check types.
 
@@ -44,9 +44,9 @@ npm --prefix turva-worker run dev -- --local
 - [tools/verify.mts](tools/verify.mts) compares source and documentation with [tools/facts.json](tools/facts.json). It checks published claims and file integrity, including the use of Markdown content sources. These checks are tailored to turva.dev, so update the facts and checks for your own site.
 - `dev` starts Wrangler locally and keeps running until you stop it, so it is the last command. Open the local URL it prints. Local storage starts without the separately managed client briefs, and links in the content still point to turva.dev until you adapt them. Review the [configuration](turva-worker/wrangler.jsonc) before testing features that use bindings.
 
-`tools/verify.mts`, the Worker's tests and the Worker itself import markdown-parity-check and css-what. If you only run the tests and `verify.mts`, `npm --prefix turva-worker ci --omit=dev --ignore-scripts` installs enough.
+`tools/verify.mts`, the Worker's tests and the Worker itself import markdown-parity-check and css-what. Two test files also import four Markdown parsing packages, which are listed as development dependencies. Use the full install for the tests. If you only run `verify.mts`, `npm --prefix turva-worker ci --omit=dev --ignore-scripts` installs enough.
 
-The live variant contacts a fixed list of declared public endpoints and the separate MCP server. It also fetches three third-party pages (the Hardenize and Internet.nl website reports and the isitagentready.com home page). For these three it checks only that each page answers with a success status, and it does not read the result the page shows. For the site's mail domain records it asks the DNS-over-HTTPS resolver at 1.1.1.2 (with the machine's own resolver as a fallback). It sends POST requests to the Worker's A2A message route and to the MCP server, and it verifies the four signed manifests against the published JWKS.
+The live variant contacts a fixed list of declared public endpoints and the separate MCP server. It also fetches three third-party pages (the Hardenize and Internet.nl website reports and the isitagentready.com home page). For these three it checks only that each page answers with a success status, and it does not read the result the page shows. For the site's mail domain records it asks the DNS-over-HTTPS resolver at 1.1.1.2 (with the machine's own resolver as a fallback). It sends POST requests to the Worker's A2A message route and to the MCP server, and verifies the four signed manifests against the published JWKS. The site publishes that key itself, so the check shows that each manifest matches its signature. It does not show who holds the key.
 
 Adding `--twins` to the live run fetches every canonical page and its Markdown twin. Without `--live` the flag does nothing, and the closing hint of a static run names it. The live checks do not deploy changes:
 
@@ -58,8 +58,8 @@ node tools/verify.mts --live
 
 [The workflow](.github/workflows/ci.yml) runs on every push to main and on every pull request, and it can also be started by hand with `workflow_dispatch`. It has read-only permissions and two jobs, and it does not deploy the site.
 
-- `test` runs on Node.js 22, 24 and 26. It installs with `npm ci --omit=dev --ignore-scripts` in `turva-worker` and runs `npm audit --omit=dev --audit-level=moderate` there, which fails the build on a runtime dependency with a moderate or worse advisory. It then runs `node --test`, and after that `node tools/verify.mts` from the repository root.
-- `typecheck` runs on Node.js 24. It installs with `npm ci --ignore-scripts` and runs `npm run typecheck`. It is a separate job because it needs the development dependencies, which the `test` job leaves out.
+- `test` runs on Node.js 22.19.0, 22, 24.11.0, 24 and 26, so both lower bounds of the `engines` range are tested. It installs with `npm ci --ignore-scripts` in `turva-worker` and runs `npm audit --omit=dev --audit-level=moderate` there, which fails the build on a runtime dependency with a moderate or worse advisory. It then runs `node --test` followed by `node tools/verify.mts` from the repository root.
+- `typecheck` runs on Node.js 24, installs with `npm ci --ignore-scripts` and runs `npm run typecheck`. It is a separate job so that the compiler runs once and not once per Node.js version.
 
 ## Command-line tools
 
@@ -126,12 +126,12 @@ The published turva.dev reference build recorded 100/100, Level 5 Agent-Native o
 
 ### isitagentready.com category breakdown
 
-isitagentready.com groups its checks into five categories. In the recorded snapshot turva.dev passes every check the scanner's default run includes, optional rows and commerce included. Four of the five categories count toward the score. Commerce is optional on the scanner's page and does not count. Several checks across the Content and API categories also appear on the page as optional rows that stay out of the score.
+isitagentready.com groups its checks into five categories. In the recorded snapshot turva.dev passes every check the scanner's default run includes, optional rows and commerce included. Four of the five categories count toward the score. Commerce is optional on the scanner's page and does not count. Several checks across the Content Accessibility and API / Auth / MCP categories also appear on the page as optional rows that stay out of the score.
 
 | Category | Result |
 | --- | --- |
 | Discoverability | 100/100 |
-| Content | 100/100 |
+| Content Accessibility | 100/100 |
 | Bot Access Control | 100/100 |
 | API / Auth / MCP | 100/100 |
 | Commerce (optional) | 100/100 |

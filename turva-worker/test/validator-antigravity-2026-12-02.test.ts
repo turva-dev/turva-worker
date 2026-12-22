@@ -1,10 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import worker from "../src/worker.ts";
 import { validatorEnv } from "../test-support/validator-env.ts";
-import { stripTypes } from "../test-support/strip-types.ts";
 import { assertLinear } from "../test-support/growth.ts";
+import { loadInternals } from "../test-support/load-internals.ts";
 
 // Tests for the hosted validator, the Antigravity security audit of 2026-12-02 (Tek-944): K1 (the Base URL line in
 // linear time), K2 (the no-html scan in linear time), K3a and D1 (a Link header target that begins with an invisible
@@ -32,16 +31,7 @@ interface Internals {
   validateLlmsTxt(f: Record<string, unknown>): Check[];
 }
 
-function loadInternals(): Internals {
-  let src = stripTypes(readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8"));
-  const imp = /^import \{[^}]*\} from "markdown-parity-check";(\r?)$/m;
-  const cssImp = /^import \{[^}]*\} from "css-what";(\r?)$/m;
-  const exp = /\nexport \{[^}]*\};?\s*$/;
-  assert.ok(imp.test(src) && cssImp.test(src) && exp.test(src), "worker.ts has its two imports and its export list");
-  src = src.replace(imp, "$1").replace(cssImp, "$1").replace(exp, "\n");
-  return new Function('"use strict";\n' + src + "\nreturn { baseUrlValue, hasHtmlMarkup, validateLlmsTxt };")();
-}
-const internals = loadInternals();
+const internals = loadInternals<Internals>(["baseUrlValue", "hasHtmlMarkup", "validateLlmsTxt"]);
 
 // The two forms the linear code replaced, kept here as the reference of the differential cases below.
 const OLD_BASE = /^ {0,3}Base URL:[ \t]*(.*?)[ \t]*$/;

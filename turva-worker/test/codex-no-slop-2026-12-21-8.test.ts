@@ -207,6 +207,47 @@ test("H01: mutation check, the tests above fail when the flag or the block is ta
   assert.equal(noBlock.prevented(), 0, "without the block the first press submits, so the block test would fail");
 });
 
+// Tek-1058 (2026-12-22): a Page URL that is left out of the entry had no flag, so the retry said that the entries were back while
+// the Page URL field was empty.
+test("Tek-1058: a Page URL that is left out leaves only a flag, and a plain or blank one leaves none", async () => {
+  const t = parityTab({ refused: false, values: { url: "https://turva.dev/blog?q=x" } });
+  await t.run();
+  t.submit();
+  const text = t.store["mpc-last"];
+  const rec = JSON.parse(text);
+  assert.equal(rec.u, undefined);
+  assert.equal(rec.du, 1);
+  for (const dropped of ["turva.dev", "blog", "q=x"]) assert.ok(!text.includes(dropped), "the entry does not carry " + dropped);
+  for (const url of ["https://turva.dev/blog", "", "   "]) {
+    const p = parityTab({ refused: false, values: { url } });
+    await p.run();
+    p.submit();
+    assert.equal(JSON.parse(p.store["mpc-last"]).du, undefined, JSON.stringify(url) + ": no flag");
+  }
+});
+
+test("Tek-1058: the retry says that the Page URL was not kept, alone or with the other dropped fields", async () => {
+  const cases: [object, string][] = [
+    [{ du: 1 }, "The Page URL was not kept. Enter it again before retrying."],
+    [{ du: 1, dm: 1 }, "The Page URL was not kept. Enter it and the Markdown URL again before retrying."],
+    [{ du: 1, dx: 1 }, "The Page URL was not kept. Enter it and the CSS selector again before retrying."],
+    [{ du: 1, dm: 1, dx: 1 }, "The Page URL was not kept. Enter it, the Markdown URL and the CSS selector again before retrying."]
+  ];
+  for (const [flags, note] of cases) {
+    const t = parityTab({ refused: true, store: { "mpc-last": recent({ u: undefined, ...flags }) } });
+    await t.run();
+    assert.equal(t.els["mpc-url"].value, "");
+    assert.equal(t.els["mpc-status"].textContent, note);
+    // The first reset, the pageshow of the load, writes the note once more instead of clearing it.
+    t.win.on.pageshow();
+    assert.equal(t.els["mpc-status"].textContent, note);
+  }
+  // A Page URL that the page already holds is not reported as lost.
+  const held = parityTab({ refused: true, values: { url: "https://turva.dev/blog" }, store: { "mpc-last": recent({ u: undefined, du: 1 }) } });
+  await held.run();
+  assert.equal(held.els["mpc-status"].textContent, "Your entries are back. Press Check parity to try again.");
+});
+
 test("H01: the served script stays ES5 with no backtick and no template placeholder", async () => {
   const js = await (await get("/markdown-parity-check.js")).text();
   assert.ok(!js.includes("`") && !js.includes("${"));

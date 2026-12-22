@@ -240,9 +240,10 @@ test("K15: the audit page, the services list and the choosing guide say the re-s
 });
 
 // 2026-12-13 (Tek-1001 P1): a later change of the same day moved the Terms date, so this test pins the new date.
-test("K15: the /legal terms date is 2026-12-13 and its lead sentence sends the scope and delivery conditions to the service page", async () => {
+// 2026-12-22 (Tek-1058): the page-text sentence under Intellectual property moved it again.
+test("K15: the /legal terms date is 2026-12-22 and its lead sentence sends the scope and delivery conditions to the service page", async () => {
   const md = await twin("/legal");
-  assert.match(md, /\*\*Terms last updated:\*\* 2026-12-13/);
+  assert.match(md, /\*\*Terms last updated:\*\* 2026-12-22/);
   assert.match(md, /The scope and delivery conditions for each service are on its service page and confirmed in writing\./);
 });
 

@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker, { renderInline } from "../src/worker.ts";
-import { stripTypes } from "../test-support/strip-types.ts";
 import { validatorEnv } from "../test-support/validator-env.ts";
+import { loadInternals } from "../test-support/load-internals.ts";
 
 // Regression tests for the verified findings of the rerun of the outside audit of 2026-12-15 (Tek-1015, site 3.304.0).
 // U2: the hosted parity check refuses :lang() and more than 6 descendant combinators. U7: the JSON errorValue hides a selector
@@ -234,16 +234,7 @@ interface Internals {
   validateV2Discovery(found: unknown): unknown;
   fetchLlmsTxt(host: string, path?: string, accept?: string, sign?: unknown): Promise<Record<string, unknown>>;
 }
-function loadInternals(): Internals {
-  let src = stripTypes(readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8"));
-  const imp = /^import \{[^}]*\} from "markdown-parity-check";(\r?)$/m;
-  const cssImp = /^import \{[^}]*\} from "css-what";(\r?)$/m;
-  const exp = /\nexport \{[^}]*\};?\s*$/;
-  assert.ok(imp.test(src) && cssImp.test(src) && exp.test(src), "worker.ts has its two imports and its export list");
-  src = src.replace(imp, "$1").replace(cssImp, "$1").replace(exp, NL);
-  return new Function('"use strict";' + NL + src + NL + "return { maskLocation, shownTarget, findLinkRelations, validateV2Discovery, fetchLlmsTxt };")();
-}
-const w = loadInternals();
+const w = loadInternals<Internals>(["maskLocation", "shownTarget", "findLinkRelations", "validateV2Discovery", "fetchLlmsTxt"]);
 const CANARY = "CANARYU456";
 const PAGE = "# Title" + NL + NL + "> Summary." + NL + NL + "## Docs" + NL + NL + "- [A](https://example.com/a): one" + NL;
 const HOME = "<!doctype html><html><head></head><body></body></html>";

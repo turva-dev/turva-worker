@@ -75,7 +75,8 @@ test("K12: /legal closes the engagement on the delivery of any re-scan or retest
     assert.ok(!t.includes("When no retest is requested"));
     assert.ok(t.includes("when the last deliverable arrives on 1 March and no re-scan or retest is requested, the engagement closes on 30 May."));
   }
-  assert.ok(md.includes("**Terms last updated:** 2026-12-13"), "the changed term moved the Terms date");
+  // 2026-12-22 (Tek-1058): a later change of the terms moved the date from 2026-12-13.
+  assert.ok(md.includes("**Terms last updated:** 2026-12-22"), "the changed term moved the Terms date");
 });
 
 const mcpSource = new URL("../../../turva-mcp/src/index.ts", import.meta.url);
@@ -88,5 +89,5 @@ test("K12: the MCP mirror of the terms carries the same closing sentences and th
   // The example under the closing sentence is mirrored too; the first pass of this fix changed it on /legal only.
   assert.ok(src.includes("when the last deliverable arrives on 1 March and no re-scan or retest is requested, the engagement closes on 30 May."));
   assert.ok(!src.includes("no retest is requested"));
-  assert.equal((src.match(/Terms last updated:\*\* 2026-12-13/g) ?? []).length, 2);
+  assert.equal((src.match(/Terms last updated:\*\* 2026-12-22/g) ?? []).length, 2);
 });

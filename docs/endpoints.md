@@ -13,15 +13,15 @@ The public routes this Worker serves. The [README](../README.md) links here for 
 | `/.well-known/ai-plugin.json` | ai-plugin manifest, byte-identical to `agent.json` and signed with it |
 | `/.well-known/mcp/server-card.json` | MCP server card |
 | `/.well-known/agent-card.json` | A2A agent card |
-| `/.well-known/ard.json` | Agentic Resource Discovery manifest (same entries as ai-catalog.json) |
-| `/.well-known/ai-catalog.json` | Agentic Resource Discovery catalog at the AI Catalog path, which ARD consumers also read (same entries as ard.json) |
+| `/.well-known/ard.json` | Agentic Resource Discovery manifest. It lists the same four resources as ai-catalog.json and adds `representativeQueries` to each |
+| `/.well-known/ai-catalog.json` | Agentic Resource Discovery catalog at the AI Catalog path, which ARD consumers also read. It lists the same four resources as ard.json, without `representativeQueries` |
 | `/.well-known/agent-skills/index.json` | Agent skills index |
 | `/openapi.json` | OpenAPI description |
 | `/.well-known/api-catalog` | API catalog linkset (RFC 9727) |
 | `/.well-known/ap2` | Agent Payments Protocol pointer |
 | `/.well-known/acp` | Agentic Commerce Protocol manifest |
 | `/.well-known/x402` | x402 payment manifest |
-| `/.well-known/ucp` | Universal Commerce Profile |
+| `/.well-known/ucp` | Universal Commerce Protocol business profile |
 | `/.well-known/mpp` | MPP discovery manifest |
 | `/.well-known/oauth-authorization-server` | OAuth / auth discovery |
 | `/.well-known/oauth-protected-resource` | OAuth protected resource metadata |

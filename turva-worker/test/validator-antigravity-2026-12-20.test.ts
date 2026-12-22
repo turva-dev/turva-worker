@@ -1,9 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import worker from "../src/worker.ts";
-import { stripTypes } from "../test-support/strip-types.ts";
 import { validatorEnv } from "../test-support/validator-env.ts";
+import { loadInternals } from "../test-support/load-internals.ts";
 
 // Regression tests for the hosted validator, LTV-1 and LTV-2 of the Antigravity run of 2026-12-20. LTV-1: a combining mark, an
 // enclosing mark or a lone surrogate at the start of an address that the checked site supplies (a Location, a Link header
@@ -22,16 +21,7 @@ interface Internals {
   fetchLlmsTxt(host: string, path?: string, accept?: string, sign?: unknown): Promise<{ redirect?: boolean; reason?: string; location?: string }>;
 }
 
-function loadInternals(): Internals {
-  let src = stripTypes(readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8"));
-  const imp = /^import \{[^}]*\} from "markdown-parity-check";(\r?)$/m;
-  const cssImp = /^import \{[^}]*\} from "css-what";(\r?)$/m;
-  const exp = /\nexport \{[^}]*\};?\s*$/;
-  assert.ok(imp.test(src) && cssImp.test(src) && exp.test(src), "worker.ts has its two imports and its export list");
-  src = src.replace(imp, "$1").replace(cssImp, "$1").replace(exp, "\n");
-  return new Function('"use strict";\n' + src + "\nreturn { maskLocation, validateV2Discovery, findLinkRelations, fetchLlmsTxt };")();
-}
-const w = loadInternals();
+const w = loadInternals<Internals>(["maskLocation", "validateV2Discovery", "findLinkRelations", "fetchLlmsTxt"]);
 
 const CANARY = "CANARYPWD7f3a";
 const PAGE = "# Example\n\n> Summary\n\n## Docs\n\n- [A](https://example.com/a): one\n";

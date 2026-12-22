@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.314.0 - /legal says how the site's public text may be used: for search and AI training, and quoted, or used in AI answers, with credit to Erik Rekola, in line with robots.txt and ai.txt; two other sentences are shorter and one that only said when the page is updated is gone; Terms last updated 2026-12-22. The hosted parity check says that a dropped Page URL was not kept instead of that the entries are back, and the WebMCP search_content example names MCP instead of Shopify. The post on TLA+ in numbers has a dated update on its seven drifted models, and the post on the Strix run links to the vendor's benchmark on LinkedIn; versions.mcp 1.15.44.
 // turva.dev worker v3.313.2 - every Open Graph card is redrawn on the layout of the new home page card: a larger kicker and subhead, and the text centred in the height. Images only, no page text changed; versions.mcp unchanged.
 // turva.dev worker v3.313.1 - the USDC amounts of the three x402 offers follow the EUR/USDC rate read on 2026-12-22 (1.0703, before 1.1404 from 2026-07-01): 4602, 3211 and 1605 USDC; the EUR prices are unchanged; versions.mcp unchanged.
 // turva.dev worker v3.313.0 - New blog post /blog/zero-findings-one-day-six-the-next (Build notes) on running Strix with DeepSeek V4.1 Flash against the four public repos, with its OG card, index row, sitemap row, llms.txt line and FAQ; markdown-parity-check 0.2.71 pinned for the hosted Markdown parity check; versions.mcp unchanged.
@@ -180,7 +181,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-bn6YQQeZThuK0eMqpWyj9oN1XDL7H9E14IEJcIqoYKs='",
+  "script-src 'self' 'sha256-nQokF3RzCS+pZLUpO95GtTeiO1TW/SzrQ7FL8XoIrlA='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -586,7 +587,7 @@ One of the six sat right beside a fix from the day before. Three hardenings ship
 
 ## Why DeepSeek
 
-It was a good thing that I did not believe the zero, because I saw Strix's own benchmark, which the company published on LinkedIn, and DeepSeek did very well in it. It scores each model on 405 known vulnerabilities in 8 live web apps, attacked from the outside, with the findings of three runs combined. The F1 score combines how many of them a model found with how many of its reports were right:
+It was a good thing that I did not believe the zero, because I saw Strix's own benchmark, which the company [published on LinkedIn](https://www.linkedin.com/posts/strix-agent_we-ran-the-new-deepseek-v41-flash-1214-on-activity-7538682272330305536-3Un6), and DeepSeek did very well in it. It scores each model on 405 known vulnerabilities in 8 live web apps, attacked from the outside, with the findings of three runs combined. The F1 score combines how many of them a model found with how many of its reports were right:
 
 | Model | F1 score | Model cost for all 8 apps |
 | --- | --- | --- |
@@ -2323,6 +2324,8 @@ Updated 2026-10-31. The section on the outside reviews now also reports a second
 Corrected 2026-11-02. A sentence defined a vacuity check as showing that a property can fail at all. In the literature vacuity means a property that holds trivially, so the sentence now says this registry uses the word for that negative control.
 
 Updated 2026-11-29. This post called itself the fourth and last part and said that no fifth review was planned. Four more outside reviews followed from 17 to 25 November, and [Four more outside reads of my TLA+ models](/blog/four-more-outside-reads-of-my-tla-plus-models) reports them. The text above is left as it was written.
+
+Updated 2026-12-22. The text above counts seven models as still drifted and says that I had not chosen what to do with them. On 31 October 2026 all seven got the status historical, after each current code path they ran had also been run in a valid model. The text above is left as it was written.
 
 ## Related
 
@@ -7246,7 +7249,7 @@ turva.dev is operated by Erik Rekola, a sole proprietor registered in Finland. V
 
 Business ID: 3600281-7.
 
-The business operates from Tampere, Finland. Postal address: c/o turva.dev, P.O. Box 999, 42011 YRITYSLOKERO, Finland. There are no public premises, because the work is done remotely and in writing.
+The business operates from Tampere, Finland, without public premises. Postal address: c/o turva.dev, P.O. Box 999, 42011 YRITYSLOKERO, Finland.
 
 Erik Rekola holds editorial responsibility for every text published on turva.dev and reads and checks each one before publishing it.
 
@@ -7310,7 +7313,7 @@ turva.dev holds a business insurance policy with If Vahinkovakuutus Oyj, Suomen 
 
 You own the deliverables produced for you. turva.dev retains its generic methods, templates and reusable code. You get a perpetual right to use the delivered code, including any of turva.dev's own parts built into it.
 
-The live Agent API and the data it returns are turva.dev's. You may read, quote and link them. No other license to them is granted. The site's source code is MIT-licensed.
+The live Agent API and the data it returns are turva.dev's. You may read, quote and link them. No other license to them is granted. The site's source code is MIT-licensed. The site's public text may be used for search and AI training, and quoted, or used in AI answers, with credit to Erik Rekola.
 
 ### Governing law
 
@@ -7480,9 +7483,9 @@ If Cloudflare's bot protection or its challenge page is triggered, Cloudflare ca
 
 ## Updates
 
-This page is updated when the terms or the privacy sections change. The terms apply to engagements started on or after the Terms date below, and the privacy sections apply from the Privacy date below.
+The terms apply to engagements started on or after the Terms date below, and the privacy sections from the Privacy date below.
 
-- **Terms last updated:** 2026-12-13
+- **Terms last updated:** 2026-12-22
 - **Privacy last updated:** 2026-12-21
 `,
 
@@ -9927,7 +9930,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.313.2",
+    "version": "3.314.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10070,7 +10073,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Oio_W4svrpXiqG4QXTWLeADLgJlunKYuG4j_7mQr5ipnBfeJwmYKRoib5T6QYIsN68-0adOuzl0ZiofGgRheDA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"h23qOj9Iuc9o8712hySAzIBuF66ihVVdg5tzp0_NqMpnrk9Y58Ej5iipV7-NxkW08u3kHs4o0LYwsztdqPWLDg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"i7iEh4eT1oIZytJ1WxB0XOwiedNix4Ct4n7kNcIi2RLIE_JIBARMoyLC7WLUFis-w-ysBpBqUiz7P3Aa82LrAQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"h23qOj9Iuc9o8712hySAzIBuF66ihVVdg5tzp0_NqMpnrk9Y58Ej5iipV7-NxkW08u3kHs4o0LYwsztdqPWLDg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10084,7 +10087,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.43",
+  "version": "1.15.44",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10093,7 +10096,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.43",
+    "version": "1.15.44",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10249,7 +10252,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.313.2",
+  "version": "3.314.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10875,7 +10878,7 @@ const WEBMCP_SCRIPT = `<script>
  name: 'search_content',
  annotations: { readOnlyHint: true },
  description: 'Search the turva.dev page index for guides, blog posts and pages whose title matches a query, and return each match as a title with the page URL, the markdown URL of the same page and the path that get_page accepts. A match with no markdown twin, such as the site search itself, carries the same URL in both fields. Read-only, and it reads the published llms.txt index rather than a separate search service.',
- inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to look for, for example llms.txt, Shopify or audit.' }, limit: { type: 'integer', description: 'Maximum number of results, 1 to 50. Defaults to 20.' } }, required: ['query'] },
+ inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to look for, such as llms.txt, MCP or audit.' }, limit: { type: 'integer', description: 'Maximum number of results, 1 to 50. Defaults to 20.' } }, required: ['query'] },
  outputSchema: { type: 'object', properties: { query: { type: 'string' }, count: { type: 'number' }, results: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, url: { type: 'string' }, markdownUrl: { type: 'string' }, path: { type: 'string' } }, required: ['title', 'url', 'markdownUrl', 'path'] } }, error: { type: 'string' } }, required: ['query', 'count', 'results'] },
  execute: async function(args) {
  var raw = args && args.query ? String(args.query) : '';
@@ -11019,7 +11022,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-21";
+const SITEMAP_LASTMOD = "2026-12-22";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -11461,7 +11464,7 @@ const META_BY_PATH = {
     title: "TLA+ on my own tools, in numbers · turva.dev",
     description: "Four outside reviews raised 189 claims and none was refuted, which says little, and a full mutation run caught 1 002 of 1 002 in 64 minutes.",
     date: "2026-10-22",
-    modified: "2026-11-29",
+    modified: "2026-12-22",
     kind: "Lab notes",
     image: "/og-tla-plus-in-numbers.jpg",
     imageAlt: "TLA+ on my own tools, in numbers, a turva.dev lab note that closes the series with timeline, reviews, mutation runs and cost.",
@@ -20303,7 +20306,8 @@ const PARITY_JS = `(function () {
   // Codex round 8 H01: a field the visitor filled in that was left out of the entry on purpose is owed again before a retry,
   // because an empty Markdown URL or selector is a different comparison, not the same one without a value. Only a flag
   // (dm, dx) is stored for it, never the dropped value. The first submit says what is missing and a second one without
-  // typing is the visitor choosing the default.
+  // typing is the visitor choosing the default. A dropped Page URL has a flag of its own (du) and is not owed in this way:
+  // it has no default, and the server refuses an empty one, so the note only says that it was not kept (Tek-1058).
   var OWED = {
     markdownUrl: "The Markdown URL was not kept. Enter it again, or press Check parity again to use the page address.",
     selector: "The CSS selector was not kept. Enter it again, or press Check parity again to use the default content area."
@@ -20330,6 +20334,7 @@ const PARITY_JS = `(function () {
       var b = plainAddress(inputValue("mpc-markdownUrl"));
       var c = inputValue("mpc-selector");
       if (a) rec.u = a;
+      else if (inputValue("mpc-url").trim()) rec.du = 1;
       if (b) rec.m = b;
       else if (inputValue("mpc-markdownUrl").trim()) rec.dm = 1;
       if (c && c.length <= 500 && c.indexOf("@") < 0) rec.x = c;
@@ -20396,7 +20401,9 @@ const PARITY_JS = `(function () {
       var opts = form.querySelector ? form.querySelector("details.popts") : null;
       if (opts && (owed.length || (md && md.value) || (sel && sel.value) || rec.s === true || rec.f === true)) opts.open = true;
       var lost = owed.length > 1 ? "the Markdown URL and the CSS selector" : (owed[0] === "markdownUrl" ? "the Markdown URL" : "the CSS selector");
-      keepNote = owed.length
+      var noUrl = rec.du === 1 && url && !url.value;
+      if (noUrl) keepNote = "The Page URL was not kept. Enter it" + (owed.length ? (owed.length > 1 ? ", " : " and ") + lost : "") + " again before retrying.";
+      else keepNote = owed.length
         ? "Your entries are back, except " + lost + ". Enter " + (owed.length > 1 ? "them" : "it") + " again before retrying."
         : "Your entries are back. Press Check parity to try again.";
       if (status) status.textContent = keepNote;

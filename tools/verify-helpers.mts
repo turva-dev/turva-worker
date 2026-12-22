@@ -280,6 +280,65 @@ export function signedBytesProblem(
   return ok ? null : 'the signature does not match these bytes';
 }
 
+// Tek-1032 K13: the USDC amounts of the x402 offers rest on one EUR/USDC rate read by hand. From 90 days on the run prints a
+// note and from 180 days on it fails, so a stale rate cannot stand behind a served amount unseen. A date later than tomorrow
+// fails too, because it would keep the bound from ever being met. The age is counted in whole UTC days from the measured date.
+export const RATE_NOTE_DAYS = 90;
+export const RATE_FAIL_DAYS = 180;
+export function rateAge(measuredAt: string, now: Date): { days: number; state: 'ok' | 'note' | 'fail' } {
+  if (!isRealIsoDate(measuredAt)) return { days: NaN, state: 'fail' };
+  const days = Math.floor((now.getTime() - Date.parse(measuredAt + 'T00:00:00Z')) / 86400000);
+  if (!Number.isFinite(days) || days < -1 || days >= RATE_FAIL_DAYS) return { days, state: 'fail' };
+  return { days, state: days >= RATE_NOTE_DAYS ? 'note' : 'ok' };
+}
+
+// Tek-1032 K13: the six machine surfaces below repeat the fixed price list, and until 2026-12-22 only the live block, which runs
+// after a deploy, compared them with facts.json. This reads the same lists from the source. The MCP server card repeats the list
+// too, and its fixed prices are still compared only by the live block. Each surface below has to state exactly
+// the priced services, each once and at its facts.json price, so a wrong, missing, extra or repeated row is a problem.
+// `key` surfaces name a service by its price key, the others by its display name. The amounts of the list are counted too
+// where they follow a price key, a euro sign or the word EUR and a space: one that is not a row of the list has to be in
+// `others`, the add-on prices of facts.json. An amount in another form, such as 900 EUR or unitPrice, is not read here.
+const PRICE_LISTS: { label: string; start: string; end: string; row: RegExp; by: 'name' | 'key' }[] = [
+  { label: '/.well-known/ap2', start: 'const AP2_MANIFEST = ', end: 'const A2A_AGENT_CARD', row: /"name": "([^"]+)", "price": ([\d.]+)(?=[\s,}])/g, by: 'name' },
+  { label: '/.well-known/mpp', start: 'const MPP_MANIFEST = ', end: 'const UCP_PROFILE', row: /"name": "([^"]+)", "price": ([\d.]+)(?=[\s,}])/g, by: 'name' },
+  { label: '/.well-known/ucp', start: 'const UCP_PROFILE = ', end: 'function buildAgentAuthInstruction', row: /"name": "([^"]+)", "price": ([\d.]+)(?=[\s,}])/g, by: 'name' },
+  { label: 'agent.json and ai-plugin.json', start: 'const AGENT_JSON = ', end: 'const JWKS_JSON', row: /([A-Z][a-z]+(?: [a-z]+)*) \u20ac(\d{1,3}(?:,\d{3})+|\d+)(?![,\d]*\d)/g, by: 'name' },
+  { label: 'services skill', start: 'const SKILL_SERVICES = ', end: 'const SKILL_COMPANY', row: /^- \*\*([^*]+)\.\*\* \u20ac(\d{1,3}(?:,\d{3})+|\d+)(?![,\d]*\d)/gm, by: 'name' },
+  { label: 'WebMCP get_services', start: "name: 'get_services'", end: "name: 'get_company'", row: /([a-z]+): \{ price: ([\d.]+)(?=[\s,}])/g, by: 'key' },
+];
+const ANY_AMOUNT = /(?:\bprice["']?\s*:\s*["']?|\u20ac\s?|\bEUR\s)(\d(?:[\d,.]*\d)?)/g;
+export function pricedSurfaceProblems(
+  workerSource: string,
+  services: { name: string; priceKey: string }[],
+  prices: Record<string, unknown>,
+  others: number[],
+): { label: string; rows: string[]; problems: string[] }[] {
+  return PRICE_LISTS.map(({ label, start, end, row, by }) => {
+    const i = workerSource.indexOf(start);
+    const j = i < 0 ? -1 : workerSource.indexOf(end, i + start.length);
+    if (i < 0 || j < 0) return { label, rows: [], problems: [`the ${i < 0 ? 'start' : 'end'} anchor was not found`] };
+    const found = [...workerSource.slice(i, j).matchAll(row)].map((m) => ({ id: m[1], price: Number(m[2].replace(/,/g, '')) }));
+    const problems: string[] = [];
+    if (!services.length) problems.push('facts.json names no priced service');
+    for (const s of services) {
+      const id = by === 'key' ? s.priceKey : s.name;
+      const hits = found.filter((f) => f.id === id);
+      if (hits.length !== 1) problems.push(`${id} is stated ${hits.length} times, not once`);
+      for (const h of hits) if (h.price !== prices[s.priceKey]) problems.push(`${id} is ${h.price}, not ${String(prices[s.priceKey])}`);
+    }
+    for (const f of found) if (!services.some((s) => (by === 'key' ? s.priceKey : s.name) === f.id)) problems.push(`${f.id} at ${f.price} is not a priced service`);
+    const inRows = found.map((f) => f.price);
+    for (const m of workerSource.slice(i, j).matchAll(ANY_AMOUNT)) {
+      const amount = Number(m[1].replace(/,/g, ''));
+      const at = inRows.indexOf(amount);
+      if (at >= 0) inRows.splice(at, 1);
+      else if (!others.includes(amount)) problems.push(`the amount ${m[1]} is in no row of the price list and is no add-on price of facts.json`);
+    }
+    return { label, rows: found.map((f) => `${f.id} ${f.price}`), problems };
+  });
+}
+
 export function advisoryExitProblems(workerSource: string, price: number): { read: number; problems: string[] } {
   const figure = new RegExp(`(?<![\\d,.])(?:${Math.floor(price / 1000)},${String(price % 1000).padStart(3, '0')}|${price})(?![\\d])`);
   const problems: string[] = [];

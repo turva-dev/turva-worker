@@ -144,10 +144,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-21: card 1.15.41 (turva-mcp 1.15.41, site 3.311.0, audit round 37: serial commas removed from the advisory summary and the skipped_links description; version-only bump of the card, length unchanged at 5611, digest moved).
 // 2026-12-21: card 1.15.42 (turva-mcp 1.15.42, site 3.312.0, Tek-1053): the quotedAddOns scope names DeepSeek V4.1 Flash instead of GLM 5.3 (length 5611 to 5623, digest moved).
 // 2026-12-21: card 1.15.43 (turva-mcp 1.15.43, site 3.312.1, Tek-1054: get_page_index shares the per-caller get_page limit and the request key bound counts array elements; version-only bump of the card, length unchanged at 5623, digest moved).
+// 2026-12-22: card 1.15.44 (turva-mcp 1.15.44, site 3.314.0, Tek-1058: the page-text sentence of the legal mirror and the content-type refusal in two tool descriptions; version-only bump of the card, length unchanged at 5623, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5623);
-  assert.equal(await sha256Hex(b), "9d640d509a09ca37fc9d056c5295a2390fef12dd66eed28f67c71eb042c9af2c");
+  assert.equal(await sha256Hex(b), "b46f0cf986cb6c8802fe0fc3b57f4e6e9310ddb41a731e23975bed6fcdfddba8");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -336,7 +337,8 @@ test("page text: services reply promise, validator implementation sentence, lega
   // 2026-11-21 (Tek-885): the MCP server security test joined the services, so the Terms date moved again.
   // 2026-12-04 (workspace audit E4, Tek-950): the readability release changed the text of the terms and privacy sections, so both dates moved to 2026-12-04.
   // 2026-12-13 (Tek-1001 P1): the engagement closes with any re-scan or retest, so the Terms date moved to 2026-12-13.
-  assert.ok(legal.includes("**Terms last updated:** 2026-12-13"));
+  // 2026-12-22 (Tek-1058): the terms state how the text of the public pages may be used, so the Terms date moved again.
+  assert.ok(legal.includes("**Terms last updated:** 2026-12-22"));
   const audit = await (await get("/samples/audit-report.md")).text();
   await assertRevisionDateBoundToContent(audit);
   assert.ok(audit.includes("today each page weighs between 188 kB and 340 kB of markup"));

@@ -5,6 +5,7 @@ import { parse as cssWhatParse } from "css-what";
 import worker from "../src/worker.ts";
 import { stripTypes } from "../test-support/strip-types.ts";
 import { validatorEnv } from "../test-support/validator-env.ts";
+import { loadInternals } from "../test-support/load-internals.ts";
 
 // Regression tests for the fixes of wave 3 of the plan for the Antigravity skill runs of 2026-12-16 (Tek-1016, site 3.305.0).
 // K14: the ACP session fits the schema of the version it declares, and the two request headers it names are echoed. K15: a JSON
@@ -270,15 +271,7 @@ interface Internals {
   enteredPath(raw: unknown): string;
   validatorEcho(typed: string, shown: string): string;
 }
-function loadInternals(): Internals {
-  let src = stripTypes(readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8"));
-  const imp = /^import \{[^}]*\} from "markdown-parity-check";(\r?)$/m;
-  const cssImp = /^import \{[^}]*\} from "css-what";(\r?)$/m;
-  const exp = /\nexport \{[^}]*\};?\s*$/;
-  src = src.replace(imp, "$1").replace(cssImp, "$1").replace(exp, NL);
-  return new Function('"use strict";' + NL + src + NL + "return { maskLocation, shownTarget, enteredPath, validatorEcho };")();
-}
-const w = loadInternals();
+const w = loadInternals<Internals>(["maskLocation", "shownTarget", "enteredPath", "validatorEcho"]);
 const CANARY = "SECRET_CANARY";
 
 test("K21: a combining mark, an enclosing mark or a lone surrogate between the slashes does not hide user information", () => {

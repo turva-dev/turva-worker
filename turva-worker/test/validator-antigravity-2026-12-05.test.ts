@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { stripTypes } from "../test-support/strip-types.ts";
+import { loadInternals } from "../test-support/load-internals.ts";
 
 // Regression tests for the hosted validator, the second Antigravity security audit of 2026-12-05 (fix plan K2 and the decisions
 // of batch 1): V1 to V7 of the verified findings, the Link header trim (E4), and the four no-html and invisible-text decisions
@@ -23,16 +22,7 @@ interface Internals {
   a2aEchoId(s: string): string;
 }
 
-function loadInternals(): Internals {
-  let src = stripTypes(readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8"));
-  const imp = /^import \{[^}]*\} from "markdown-parity-check";(\r?)$/m;
-  const cssImp = /^import \{[^}]*\} from "css-what";(\r?)$/m;
-  const exp = /\nexport \{[^}]*\};?\s*$/;
-  assert.ok(imp.test(src) && cssImp.test(src) && exp.test(src), "worker.ts has its two imports and its export list");
-  src = src.replace(imp, "$1").replace(cssImp, "$1").replace(exp, "\n");
-  return new Function('"use strict";\n' + src + "\nreturn { maskLocation, shownTarget, validateLlmsTxt, validateV2Discovery, findLinkRelations, fetchLlmsTxt, validatorEcho, a2aEchoId };")();
-}
-const w = loadInternals();
+const w = loadInternals<Internals>(["maskLocation", "shownTarget", "validateLlmsTxt", "validateV2Discovery", "findLinkRelations", "fetchLlmsTxt", "validatorEcho", "a2aEchoId"]);
 
 const head = "# T\n\n> s\n\n## Docs\n\n- [G](https://example.com/g)\n";
 const ZWSP = String.fromCharCode(0x200b);

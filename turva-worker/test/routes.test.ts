@@ -327,9 +327,16 @@ test("A2A: wrong method, bad body, unknown skill and unknown method all answer a
 
   // A deeply nested array used to reach String() and throw RangeError out of the handler,
   // answering 500 to an 8 kB body. Only a string is accepted now.
-  let deep: unknown[] = [];
-  for (let i = 0; i < 4000; i++) deep = [deep];
-  const nested = await a2aSend({ message: { role: "user", parts: [], messageId: "t", metadata: { skillId: deep } } });
+  // The body is written as text, because JSON.stringify recurses and on Node 22.19.0, the lowest
+  // supported version, it ran out of stack here before the request was sent (2026-12-22, Tek-1058).
+  // 8000 levels, just under the 16 KB body limit: on Node 26.15.1 String() still returned at 4001, so
+  // the case could no longer fail there.
+  const deep = "[".repeat(8000) + "]".repeat(8000);
+  const nested = await worker.fetch(new Request("https://turva.dev/v1/message:send", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: `{"message":{"role":"user","parts":[],"messageId":"t","metadata":{"skillId":${deep}}}}`
+  }), env, {});
   assert.equal(nested.status, 200, "a non-string skillId must not crash the handler");
 
   const unknown = await get("/v1/unknown-method");
