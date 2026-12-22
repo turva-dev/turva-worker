@@ -2546,9 +2546,9 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
 
   console.log('\nx402 amounts, two constants (B1-20)');
   // The same three USDC amounts live in X402_MANIFEST and X402_ROUTES with nothing
-  // comparing them, and they encode a EUR/USDC rate. Its measurement date, 2026-07-01,
-  // is in facts.json eurUsdc and in the served price note, but no file names the
-  // source the rate was read from. Consistency is checkable; the rate itself is not.
+  // comparing them, and they encode a EUR/USDC rate. Its measurement date is in
+  // facts.json eurUsdc and in the served price note, and facts.json names the source
+  // the rate was read from. Consistency is checkable; the rate itself is not.
   {
     const man = region('const X402_MANIFEST', '\nconst X402_INDEX_402');
     const acc = [...man.matchAll(/"amount": "(\d+)",\s*\n\s*"resource": "https:\/\/turva\.dev(\/api\/agent\/\w+)"/g)]

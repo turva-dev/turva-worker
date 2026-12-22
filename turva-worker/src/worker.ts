@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.313.1 - the USDC amounts of the three x402 offers follow the EUR/USDC rate read on 2026-12-22 (1.0703, before 1.1404 from 2026-07-01): 4602, 3211 and 1605 USDC; the EUR prices are unchanged; versions.mcp unchanged.
 // turva.dev worker v3.313.0 - New blog post /blog/zero-findings-one-day-six-the-next (Build notes) on running Strix with DeepSeek V4.1 Flash against the four public repos, with its OG card, index row, sitemap row, llms.txt line and FAQ; markdown-parity-check 0.2.71 pinned for the hosted Markdown parity check; versions.mcp unchanged.
 // turva.dev worker v3.312.1 - the MCP server card names turva-mcp 1.15.43, whose get_page_index shares the per-caller get_page limit and whose request key bound counts array elements; no page text changed; versions.mcp 1.15.43.
 // turva.dev worker v3.312.0 - security work moves from GLM 5.3 to DeepSeek V4.1 Flash through Melious AI GmbH (Tek-1053): the legal page, the services, audit and MCP server security test pages, the FAQ, llms.txt, the MCP server card, the services skill and HOME_JSON name the new model, its MIT License and the hosting statement on Melious's model page; versions.mcp 1.15.42.
@@ -9925,7 +9926,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.313.0",
+    "version": "3.313.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10247,7 +10248,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.313.0",
+  "version": "3.313.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10428,7 +10429,7 @@ const X402_MANIFEST = JSON.stringify({
   "network": "eip155:8453",
   "asset": "USDC",
   "scheme": "exact",
-  "priceNote": "The USDC amounts of the three services are the EUR list prices converted at 1.1404 USDC per EUR, the rate read on 2026-07-01, and rounded to the nearest whole USDC. They do not follow the market. The two 0.001 USDC entries are discovery probes and not converted prices. The written quote sets the amount and the currency that are settled.",
+  "priceNote": "The USDC amounts of the three services are the EUR list prices converted at 1.0703 USDC per EUR, the rate read on 2026-12-22, and rounded to the nearest whole USDC. They do not follow the market. The two 0.001 USDC entries are discovery probes and not converted prices. The written quote sets the amount and the currency that are settled.",
   "accepts": [
     {
       "scheme": "exact",
@@ -10457,9 +10458,9 @@ const X402_MANIFEST = JSON.stringify({
     {
       "scheme": "exact",
       "network": "eip155:8453",
-      "amount": "4904000000",
+      "amount": "4602000000",
       "resource": "https://turva.dev/api/agent/audit",
-      "description": "Agent-readiness audit (€4,300 / 4904 USDC)",
+      "description": "Agent-readiness audit (€4,300 / 4602 USDC)",
       "mimeType": "application/json",
       "payTo": X402_PAY_TO,
       "maxTimeoutSeconds": 300,
@@ -10469,9 +10470,9 @@ const X402_MANIFEST = JSON.stringify({
     {
       "scheme": "exact",
       "network": "eip155:8453",
-      "amount": "3421000000",
+      "amount": "3211000000",
       "resource": "https://turva.dev/api/agent/advisory",
-      "description": "Ongoing advisory (€3,000 / 3421 USDC), minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged",
+      "description": "Ongoing advisory (€3,000 / 3211 USDC), minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged",
       "mimeType": "application/json",
       "payTo": X402_PAY_TO,
       "maxTimeoutSeconds": 300,
@@ -10481,9 +10482,9 @@ const X402_MANIFEST = JSON.stringify({
     {
       "scheme": "exact",
       "network": "eip155:8453",
-      "amount": "1711000000",
+      "amount": "1605000000",
       "resource": "https://turva.dev/api/agent/implementation",
-      "description": "Implementation day (€1,500 / 1711 USDC)",
+      "description": "Implementation day (€1,500 / 1605 USDC)",
       "mimeType": "application/json",
       "payTo": X402_PAY_TO,
       "maxTimeoutSeconds": 300,
@@ -21002,19 +21003,19 @@ const X402_ROUTES = {
   "/api/agent/audit": {
     label: "Audit",
     description: "turva.dev: Agent-readiness audit (fixed scope, within two weeks of the agreed written kickoff)",
-    amountUsdcMicro: "4904000000",
+    amountUsdcMicro: "4602000000",
     amountEurCents: 430000
   },
   "/api/agent/advisory": {
     label: "Advisory",
     description: "turva.dev: Ongoing advisory (monthly, min 3 months, can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged)",
-    amountUsdcMicro: "3421000000",
+    amountUsdcMicro: "3211000000",
     amountEurCents: 300000
   },
   "/api/agent/implementation": {
     label: "Implementation",
     description: "turva.dev: Implementation day (scoped per task)",
-    amountUsdcMicro: "1711000000",
+    amountUsdcMicro: "1605000000",
     amountEurCents: 150000
   }
 };

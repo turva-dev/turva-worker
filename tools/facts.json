@@ -3,7 +3,7 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.313.0",
+    "site": "3.313.1",
     "mcp": "1.15.43"
   },
   "mtaSts": {
@@ -19,10 +19,10 @@
     "implementation": 1500,
     "currency": "EUR"
   },
-  "_eurUsdcComment": "Added 2026-09-06. The USDC amount of the three x402 offers is derived from the euro price at this rate. The rate used to be baked into the finished number only: no served surface and no code comment named it, and its date lived in a private decision log. It is here now, and verify.mts recomputes every X402_MANIFEST amount from these two fields, so the rate has one copy and the gate is its reader. measuredAt is the day the rate was read. It does not move by itself, and the offer's own price note states the rate and its date.",
+  "_eurUsdcComment": "Added 2026-09-06. The USDC amount of the three x402 offers is derived from the euro price at this rate. The rate used to be baked into the finished number only: no served surface and no code comment named it, and its date lived in a private decision log. It is here now, and verify.mts recomputes every X402_MANIFEST amount from these two fields, so the rate has one copy and the gate is its reader. measuredAt is the day the rate was read. The 2026-12-22 rate is the mid price of Kraken's USDC/EUR ticker (0.93435 EUR) turned over, and Coinbase's USDC-EUR ticker read the same minute showed the same bid and ask. It does not move by itself, and the offer's own price note states the rate and its date.",
   "eurUsdc": {
-    "rate": 1.1404,
-    "measuredAt": "2026-07-01"
+    "rate": 1.0703,
+    "measuredAt": "2026-12-22"
   },
   "_bundledComment": "Added 2026-08-31 (Tek-317). Implementation of exactly what a diagnosis lists, sold ONLY together with that diagnosis. These are deliberately NOT in prices/services: verify.mts binds a priced service to a price key one to one, and a service listed there is a thing an agent can buy on its own. These add-ons cannot be bought on their own, so they are declared on the catalog surfaces (HOME_JSON, A2A services, WebMCP get_services, llms.txt, the services skill) with their requires field, and they are absent from the checkout surfaces (ACP_SERVICES, x402, AP2/MPP/UCP) on purpose. verify.mts reads this list, so it is the only copy.",
   "bundledImplementation": [
