@@ -58,7 +58,7 @@ function parityTab(opts: { refused: boolean; store?: Record<string, string>; val
   const details: Stub = el({}, { open: false });
   const form = el(opts.refused ? { "data-refused": "1" } : {}, { querySelector: (s: string) => (s === "details.popts" ? details : null) });
   const els: Record<string, Stub> = {
-    "mpc-form": form, "mpc-status": el(), "mpc-submit": el({}, { textContent: "Check parity" }),
+    "mpc-form": form, "mpc-status": el(), "mpc-kept": el(), "mpc-submit": el({}, { textContent: "Check parity" }),
     "mpc-url": el({}, { value: v.url || "" }), "mpc-markdownUrl": el({}, { value: v.md || "" }), "mpc-selector": el({}, { value: v.sel || "" }),
     "mpc-strict": el({}, { checked: !!opts.strict }), "mpc-fm-keep": el({}, { checked: !opts.strip }), "mpc-fm-strip": el({}, { checked: !!opts.strip }),
     "mpc-example": el({}, { hidden: true })
@@ -116,14 +116,14 @@ test("G02: a refused page under ten minutes old gets the entries back, opens Mor
   assert.equal(t.els["mpc-fm-strip"].checked, true);
   assert.equal(t.els["mpc-fm-keep"].checked, false);
   assert.equal(t.details.open, true, "More options opens because an option was set");
-  assert.equal(t.els["mpc-status"].textContent, "Your entries are back. Press Check parity to try again.");
+  assert.equal(t.els["mpc-kept"].textContent, "Your entries are back in the form below.");
   assert.equal(t.els["mpc-submit"].getAttribute("aria-disabled"), null, "no automatic retry");
   assert.ok("mpc-last" in t.store, "the entry stays until the visitor submits or a normal page loads");
-  // The pageshow of the load keeps the sentence once; the next reset clears it.
+  // The sentence stays over a pageshow; an edit clears it.
   t.win.on.pageshow();
-  assert.equal(t.els["mpc-status"].textContent, "Your entries are back. Press Check parity to try again.");
-  t.win.on.pageshow();
-  assert.equal(t.els["mpc-status"].textContent, "");
+  assert.equal(t.els["mpc-kept"].textContent, "Your entries are back in the form below.");
+  t.els["mpc-url"].on.input();
+  assert.equal(t.els["mpc-kept"].textContent, "");
   // Only the address was typed: the options stay closed.
   const plain = parityTab({ refused: true, store: { "mpc-last": JSON.stringify({ t: Date.now(), u: "https://turva.dev/tools", s: false, f: false }) } });
   await plain.run();
@@ -158,7 +158,7 @@ test("G02: an entry older than ten minutes, a normal page and a damaged entry re
 test("G02: the served script uses sessionStorage only, holds no network call, and carries no template residue", async () => {
   const js = await (await get("/markdown-parity-check.js")).text();
   assert.ok(js.includes("sessionStorage") && !js.includes("localStorage") && !js.includes("fetch(") && !js.includes("XMLHttpRequest") && !js.includes("document.cookie"));
-  assert.ok(js.includes("Your entries are back. Press Check parity to try again."));
+  assert.ok(js.includes("Your entries are back in the form below."));
   assert.ok(!js.includes("`") && !js.includes("${"), "no template residue in the served script");
 });
 

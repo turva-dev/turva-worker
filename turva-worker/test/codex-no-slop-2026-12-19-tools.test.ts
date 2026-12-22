@@ -19,22 +19,20 @@ const el = (attrs: Record<string, string> = {}, extra: object = {}): Stub => ({
 
 test("K15: the validator page loads its own script, served as JavaScript, and refuses it as a parity target", async () => {
   const page = await (await get("/llms-txt-validator")).text();
-  assert.equal(page.split('<script src="/llms-txt-validator.js" defer></script>').length - 1, 1);
+  assert.equal((page.match(/<script src="\/llms-txt-validator\.js\?v=[0-9a-f]{8}" defer><\/script>/g) || []).length, 1);
   const js = await get("/llms-txt-validator.js");
   assert.equal(js.status, 200);
   assert.match(js.headers.get("content-type") || "", /^text\/javascript/);
   assert.ok(!(await js.clone().text()).includes("`"), "no template residue");
 });
 
-test("K15: editing the address clears the error state and a result that held only the error; a new submit locks the button", async () => {
+test("K15: editing the address clears the error state; a new submit locks the button", async () => {
   const js = await (await get("/llms-txt-validator.js")).text();
-  const result = el();
   const err = el({}, { textContent: "That does not look like a public domain name." });
-  result.contains = (n: unknown) => n === err;
   const submit = el({}, { textContent: "Check llms.txt" });
   const form = el({}, { querySelector: () => submit });
   const input = el({ "aria-invalid": "true", "aria-describedby": "vurl-err" }, { form });
-  const els: Record<string, Stub> = { vurl: input, "vurl-err": err, result };
+  const els: Record<string, Stub> = { vurl: input, "vurl-err": err };
   const win = { on: {} as Record<string, () => void>, addEventListener(t: string, fn: () => void) { this.on[t] = fn; } };
   const timers: Array<() => void> = [];
   new Function("document", "window", "setTimeout", "clearTimeout", js)({ getElementById: (id: string) => els[id] || null }, win, (fn: () => void) => { timers.push(fn); return timers.length; }, () => {});
@@ -51,7 +49,7 @@ test("K15: editing the address clears the error state and a result that held onl
   assert.equal(input.getAttribute("aria-invalid"), null);
   assert.equal(input.getAttribute("aria-describedby"), null);
   assert.equal(err.textContent, "");
-  assert.equal(result.hidden, true, "the error-only result goes");
+  assert.equal(err.hidden, true);
 });
 
 test("K16 and K24: the log sentence is under the field once, and the blog count is already announced after a pause", async () => {

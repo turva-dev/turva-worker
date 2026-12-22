@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.ts";
+import { unwrapNumbers } from "../test-support/html-text.ts";
 import { validatorEnv } from "../test-support/validator-env.ts";
 
 // Fixes from the second run of the seven Antigravity skill prompts over turva-worker (2026-12-15, Tek-1011, site 3.299.0).
@@ -16,7 +17,7 @@ const rules = (h: string, sel: string) => [...h.matchAll(/([^{}]+)\{([^{}]*)\}/g
 // renders only inside a result, so the test reads a result page and not the empty form.
 test("K1: the validator result no longer promises what to do next", async () => {
   const h = await html("/llms-txt-validator?url=turva.dev");
-  assert.ok(h.includes('<section class="sec" id="result" tabindex="-1"><h2>Result: '), "a result was rendered");
+  assert.ok(h.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: '), "a result was rendered");
   assert.ok(!h.includes("The result shows what each check found."), "the sentence is gone, the check list says it itself");
   assert.ok(!h.includes("what to do next"), "no promise of a next step");
   assert.ok(!SRC.includes("found and what to do next"), "the source carries no second copy");
@@ -35,7 +36,7 @@ async function parityHtml(n: { bytes: number; redirects: number; htmlBlocks: num
   report.summary.coverage = { htmlMatched: n.htmlBlocks, htmlBlocks: n.htmlBlocks, markdownMatched: n.mdBlocks, markdownBlocks: n.mdBlocks };
   const env = { PARITY_LIMITER: limiter(), PARITY_REMOTE_FETCH: "on", PARITY: { fetch: async () => new Response(JSON.stringify({ status: 200, report })) } };
   const res = await get("/markdown-parity-check", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", accept: "text/html" }, body: new URLSearchParams({ url: "https://example.com/page" }).toString() }, env);
-  return res.text();
+  return unwrapNumbers(await res.text());
 }
 test("K2: the parity result counts bytes, redirects and blocks as 1 thing and 0 or 2 things", async () => {
   const one = await parityHtml({ bytes: 1, redirects: 1, htmlBlocks: 1, mdBlocks: 1 });

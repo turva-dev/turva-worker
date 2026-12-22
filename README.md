@@ -25,7 +25,7 @@ There is no build step. Wrangler bundles `src/worker.ts` when you run or deploy 
 
 The repository root holds the docs, `tools/` and `SECURITY.md`. The Worker project is the nested folder `turva-worker/`, with `src/worker.ts`, `test/`, `wrangler.jsonc` and `public/`.
 
-The routes `/nav.js`, `/blog-filter.js` and `/markdown-parity-check.js` serve JavaScript on purpose. Those browser scripts are kept as strings inside `src/worker.ts` and served from the Worker under `script-src 'self'`. They therefore need no inline script and no change to the content security policy.
+The routes `/nav.js`, `/blog-filter.js`, `/llms-txt-validator.js` and `/markdown-parity-check.js` serve JavaScript on purpose. Pages link them with a `?v=` value computed from the script's text, so a browser does not reuse its cached copy of a script that has changed. Those browser scripts are kept as strings inside `src/worker.ts` and served from the Worker under `script-src 'self'`. They therefore need no inline script and no change to the content security policy.
 
 ## Develop
 
@@ -44,7 +44,7 @@ npm --prefix turva-worker run dev -- --local
 - [tools/verify.mts](tools/verify.mts) compares source and documentation with [tools/facts.json](tools/facts.json). It checks published claims and file integrity, including the use of Markdown content sources. These checks are tailored to turva.dev, so update the facts and checks for your own site.
 - `dev` starts Wrangler locally and keeps running until you stop it, so it is the last command. Open the local URL it prints. Local storage starts without the separately managed client briefs, and links in the content still point to turva.dev until you adapt them. Review the [configuration](turva-worker/wrangler.jsonc) before testing features that use bindings.
 
-`tools/verify.mts`, the Worker's tests and the Worker itself import markdown-parity-check and css-what. Two test files also import four Markdown parsing packages, which are listed as development dependencies. Use the full install for the tests. If you only run `verify.mts`, `npm --prefix turva-worker ci --omit=dev --ignore-scripts` installs enough.
+`tools/verify.mts`, the Worker's tests and the Worker itself import markdown-parity-check and css-what. Two test files also import four Markdown parsing packages, and the tests' stand-in for a browser, `test-support/browser.ts`, imports htmlparser2 and css-select. All six are listed as development dependencies. Use the full install for the tests. If you only run `verify.mts`, `npm --prefix turva-worker ci --omit=dev --ignore-scripts` installs enough.
 
 The live variant contacts a fixed list of declared public endpoints and the separate MCP server. It also fetches three third-party pages (the Hardenize and Internet.nl website reports and the isitagentready.com home page). For these three it checks only that each page answers with a success status, and it does not read the result the page shows. For the site's mail domain records it asks the DNS-over-HTTPS resolver at 1.1.1.2 (with the machine's own resolver as a fallback). It sends POST requests to the Worker's A2A message route and to the MCP server, and verifies the four signed manifests against the published JWKS. The site publishes that key itself, so the check shows that each manifest matches its signature. It does not show who holds the key.
 

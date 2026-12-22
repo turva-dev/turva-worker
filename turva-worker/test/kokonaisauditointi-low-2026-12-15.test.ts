@@ -66,8 +66,8 @@ test("L7: print gives borders a visible colour and hides the page foot, the form
   const html = await (await call("/guides/llms-txt")).text();
   assert.ok(html.includes("border-color:#999!important"));
   // Tek-1022 W1 added the blog's clear button and a closed JSON report row to the hidden elements; Tek-1023 N1 and N2 added
-  // the JSON status line, the report's show row and the fold marker.
-  assert.ok(html.includes(".turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}"));
+  // the JSON status line, the report's show row and the fold marker. The notice's line about the form went with the form.
+  assert.ok(html.includes(".turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-kept,#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}"));
 });
 
 // ---------------------------------------------------------------- L8

@@ -163,7 +163,7 @@ function loadGuard(): Guard {
 }
 const g = loadGuard();
 const rep = (s: string, n: number): string => s.repeat(n);
-const BUDGET_SENTENCE = "This selector's total cost is more than 24, the limit of this hosted version. Each comma-separated part and each branch of an :is(), :where(), :not() or :matches() argument counts 1, and each descendant combinator and each ~ in it adds 1. Use a smaller selector.";
+const BUDGET_SENTENCE = "This selector's total cost is more than 24, the limit of this hosted version. Each comma-separated part and each branch of an :is(), :where(), :not() or :matches() argument counts 1, and each descendant combinator and each ~ in it adds 1. When css-select expands a pseudo-class such as :disabled into a longer selector, the pseudo-class adds the cost of that selector. Use a smaller selector.";
 // The report's three worst shapes, with the totals of the model in varmentaja-B/b_budget.mjs (W2).
 const WORST: Array<[string, string, number]> = [
   ["n20", ":is(" + rep("z,", 129) + "z) * * * ~ * * * *", 138],

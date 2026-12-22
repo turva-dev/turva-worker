@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import worker from "../src/worker.ts";
 
 // Site 3.311.6 (Codex round 9, Tek-1052): I01 a press after an edit asks again about what is still missing and names every missing
-// field, I02 the blocked press opens a closed More options and the load refocus keeps the focus on the first owed field, I03 the
+// field, I02 the blocked press opens a closed More options and the script moves no focus while the page loads, I03 the
 // OpenAPI description of how the parity POST picks its answer is true for wildcard ranges, I04 history steps to a card or a section
 // fragment give focus to the heading inside it.
 
@@ -161,32 +161,16 @@ test("I02: a blocked press opens More options when the visitor closed it again, 
   assert.deepEqual(t.focusLog, ["mpc-markdownUrl"]);
 });
 
-test("I02: the refocus after load acts only while the focus is on nothing, on the page body or on #result", async () => {
-  const t = parityTab({ refused: true, store: { "mpc-last": recent({ dm: 1 }) } });
-  await t.run();
-  assert.equal(typeof t.win.on.load, "function", "a load listener is registered when a field is owed");
-  const result = t.el("result");
-  for (const [name, where] of [["#result", result], ["body", t.body], ["documentElement", t.root], ["nothing", null]] as Array<[string, Stub]>) {
-    t.doc.activeElement = where;
-    t.focusLog.length = 0;
-    t.win.on.load();
-    assert.deepEqual(t.focusLog, ["mpc-markdownUrl"], "focus returns to the owed field when it sits on " + name);
+// Until 3.315.0 the script took the focus back from the browser's jump to #result, with a listener for load. A refused page has no
+// #result since Codex round 11, so there is nothing to take back: the browser places the focus on the notice (autofocus), and the
+// page tests in codex-no-slop-2026-12-22-11.test.ts follow it on the served page.
+test("I02: the script moves no focus while the page loads, with and without an owed field", async () => {
+  for (const flags of [{ dm: 1 }, { dm: 1, dx: 1 }, {}]) {
+    const t = parityTab({ refused: true, store: { "mpc-last": recent(flags) } });
+    await t.run();
+    assert.equal(t.win.on.load, undefined, "no load listener");
+    assert.deepEqual(t.focusLog, [], JSON.stringify(flags));
   }
-  // The visitor moved on to another field: the refocus leaves the place they chose.
-  t.doc.activeElement = t.els["mpc-url"];
-  t.focusLog.length = 0;
-  t.win.on.load();
-  assert.deepEqual(t.focusLog, [], "no focus is stolen from the address field");
-  // Nothing is owed any more: nothing to return to.
-  t.els["mpc-markdownUrl"].value = "https://turva.dev/tools.md";
-  t.els["mpc-markdownUrl"].on.input();
-  t.doc.activeElement = result;
-  t.win.on.load();
-  assert.deepEqual(t.focusLog, [], "no owed field, no refocus");
-  // Without a flag no listener is added.
-  const plain = parityTab({ refused: true, store: { "mpc-last": recent({}) } });
-  await plain.run();
-  assert.equal(plain.win.on.load, undefined);
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------

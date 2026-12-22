@@ -144,7 +144,7 @@ test("K17: the result section of both tool pages takes focus", async () => {
   assert.match(v, /id="vurl"[^>]*aria-invalid="true"[^>]*autofocus/, "the field takes focus on load");
   assert.ok(v.includes('<p class="verr" id="vurl-err">'), "the reason is on the page next to the field");
   const own = await html("/llms-txt-validator?url=turva.dev");
-  assert.ok(own.includes('<section class="sec" id="result" tabindex="-1"><h2>Result: '), "the validator's result");
+  assert.ok(own.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: '), "the validator's result");
   const p = await (await formPost({ url: "https://turva.dev/tools" })).text();
   assert.ok(p.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h">'), "the parity result");
   assert.ok(!/id="result"[^>]*role=/.test(v + own + p), "no role on the result");

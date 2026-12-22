@@ -1547,14 +1547,16 @@ const twDecode = (s: string) => s.replace(/&(?:amp|lt|gt|quot|#39|#x27);/g, (m) 
 // instead of a chain of replaces, the same rule as twDecode above (alert #1,
 // 2026-07-26). Strip runs before decode, never after: decoding first would turn
 // &lt;b&gt; into a tag and hand it to the stripper. The entity set is deliberately
-// only these two, exactly what the h1 comparison decoded before, because adding
-// &lt; and friends would decide that new h1 pairs match, which moves the set that
-// passes the gate and is a decision, not a fix (Tek-160).
-const H1_ENTITIES: Record<string, string> = { '&middot;': '\u00b7', '&amp;': '&' };
+// small, because each entity in it decides that new h1 pairs match, which moves the
+// set that passes the gate (Tek-160). The two quote marks are in it since 2026-12-22
+// (Tek-1063): the site writes an apostrophe as &#39;, so six headings that say the
+// same in both versions were reported as different. &lt; and &gt; stay out.
+const H1_ENTITIES: Record<string, string> = { '&middot;': '\u00b7', '&amp;': '&', '&#39;': "'", '&quot;': '"' };
 const h1Strip = (s: string) => { let prev; do { prev = s; s = s.replace(/<[^>]+>/g, ''); } while (s !== prev); return s; };
-const h1Decode = (s: string) => s.replace(/&(?:middot|amp);/g, (m) => H1_ENTITIES[m]);
+const h1Decode = (s: string) => s.replace(/&(?:middot|amp|#39|quot);/g, (m) => H1_ENTITIES[m]);
 const twSquash = (s: string) => s.replace(/https?:\/\//g,'').replace(/\s+/g,' ').replace(/ ([,.;:])/g,'$1').trim();
-const twHtml = (s: string) => twSquash(twDecode(s.replace(/<[^>]+>/g,' ')));
+// The last pass of the Worker holds a date or a number with its unit on one line with a span. That span is no space in the text.
+const twHtml = (s: string) => twSquash(twDecode(s.replace(/<span class="nb">([^<]*)<\/span>/g,'$1').replace(/<[^>]+>/g,' ')));
 const twFnBody = (name: string) => {
   const i = src.worker.text.indexOf('function ' + name + '(');
   if (i < 0) return null;
@@ -1930,15 +1932,16 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
   {
     // Since Tek-355 (2026-09-06) every nav goes through navMenuHtml(lis), which renders the
     // list twice (a plain <ul> for wide screens and a <details> Menu for narrow ones). The
-    // copies are now the call sites: three inline template arguments and one that
+    // copies are now the call sites: two inline template arguments and one that
     // passes cardPageNav's generated `lis`. The invariant is unchanged, the anchor moved.
     const uls = [...w.matchAll(/\$\{navMenuHtml\((`[\s\S]*?`|lis)\)\}/g)]
       .map((m) => [...m[1].matchAll(/<li><a href="([^"]+)"/g)].map((x) => x[1]));
     const itemsSrc = (w.match(/const items = (\[\[[\s\S]*?\]\]);/) || [])[1] || '[]';
     const generated = JSON.parse(itemsSrc).map((p: string[]) => p[0]);
     const inline = uls.filter((u) => u.length > 0);
-    // Four since v3.133.0 (Tek-358): /services moved onto cardPageNav with the other card pages.
-    check(uls.length === 4, `four navMenuHtml call sites in worker.ts (saw ${uls.length})`);
+    // Four since v3.133.0 (Tek-358): /services moved onto cardPageNav with the other card pages. Three since
+    // v3.316.0: the 404 page moved onto it too.
+    check(uls.length === 3, `three navMenuHtml call sites in worker.ts (saw ${uls.length})`);
     check(uls.length - inline.length === 1, `exactly one nav is generated from an items array (saw ${uls.length - inline.length})`);
     const helper = region('function navMenuHtml', '\nfunction ');
     check((helper.match(/\$\{lis\}/g) || []).length === 2 && helper.includes('<details class="nv-mobile">') && helper.includes('<summary>Menu</summary>'),
@@ -1977,7 +1980,8 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     // always fine", because then a page that merely forgets its own path would pass. The
     // exception is named per function, and the separate condition below fails the run if the
     // named function disappears, so the exception cannot outlive a rename.
-    const NAV_EXEMPT = new Set(['briefHtmlPage']);
+    // serve404 is the second (v3.316.0): an address that does not exist is no menu item.
+    const NAV_EXEMPT = new Set(['briefHtmlPage', 'serve404']);
     for (const fnName of NAV_EXEMPT) {
       check(navCalls.some((c) => c.fn === fnName),
         `cardPageNav exception ${fnName} still exists (a rename must not keep the exception alive)`);
@@ -3539,8 +3543,8 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
   // It then checks four things per path. The response is 200. The content type is markdown
   // rather than HTML, because the real failure mode here is silent fallback: a path where
   // negotiation is not wired answers 200 with a full HTML document and looks fine to anything
-  // that only checks the status. The body carries no `<!DOCTYPE`, which catches the same
-  // fallback from the other side. And the markdown's first heading matches the served HTML's
+  // that only checks the status. The body does not start as an HTML document, which catches the
+  // same fallback from the other side. And the markdown's first heading matches the served HTML's
   // <h1>, which is what makes this a comparison rather than a liveness probe.
   //
   // WHAT IT DOES NOT ASK. It does not compare the served markdown byte for byte against the
@@ -3586,7 +3590,8 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
         const mdProblem = markdownTwinProblem(pth, r.status); // WL-27: exactly 200, not any 2xx
         if (mdProblem) { broken.push(mdProblem); continue; }
         if (!ct.includes('markdown')) { broken.push(`${pth}: content-type ${ct || 'none'}`); continue; }
-        if (/<!DOCTYPE/i.test(body)) { broken.push(`${pth}: body is an HTML document`); continue; }
+        // At the start of the body only: the validator's page names `<!doctype` in a sentence (Tek-1063).
+        if (/^\s*<(?:!doctype|html|head|body)/i.test(body)) { broken.push(`${pth}: body is an HTML document`); continue; }
         if (!body.trim()) { broken.push(`${pth}: empty body`); continue; }
         const mdH1 = (body.match(/^#\s+(.+)$/m) || [])[1];
         await sleep(1100);
@@ -3764,10 +3769,11 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
     // attribute list, whitespace, a slash, or the quote that closed the previous value.
     const external = allScripts.filter((s) => /(?:^|[\s/"'])src\s*=/i.test(s.attrs));
     // One named exception (Tek-560): the same-origin /nav.js that closes the mobile menu on
-    // Escape and when focus leaves it. It is allowed only as exactly src="/nav.js" with an empty
-    // body, only once, only when the served file is byte-identical to NAV_JS in this repo and
-    // only when it never mentions modelContext, so every other external script still fails here.
-    const navTags = external.filter((s) => /^\s+src="\/nav\.js"\s+defer\s*$/.test(s.attrs) && s.body === '');
+    // Escape and when focus leaves it. It is allowed only as exactly src="/nav.js?v=" and the hash that
+    // scriptTag adds since v3.316.0, with an empty body, only once, only when the served file is byte-identical
+    // to NAV_JS in this repo and has that hash, and only when it never mentions modelContext, so every other
+    // external script still fails here.
+    const navTags = external.filter((s) => /^\s+src="\/nav\.js\?v=[0-9a-f]{8}"\s+defer\s*$/.test(s.attrs) && s.body === '');
     const otherExternal = external.filter((s) => !navTags.includes(s));
     check(otherExternal.length === 0 && navTags.length <= 1, `served homepage loads no external script other than one /nav.js (saw ${otherExternal.length} other, ${navTags.length} /nav.js)`);
     if (navTags.length === 1) {
@@ -3777,6 +3783,10 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       const navSource = (navAt < 0 || navEnd < 0) ? null : wNav.slice(navAt + 'const NAV_JS = `'.length, navEnd).replace(/\r\n/g, '\n');
       const navServed = await (await fetch(base + '/nav.js')).text();
       check(!!navSource && navServed === navSource && !navServed.includes('modelContext'), `served /nav.js is byte-identical to NAV_JS in this repo and never mentions modelContext (source ${navSource ? navSource.length : 'n/a'} bytes, served ${navServed.length} bytes)`);
+      let navHash = 0x811c9dc5; // FNV-1a over UTF-16 code units, as in scriptTag
+      for (let i = 0; i < navServed.length; i++) navHash = Math.imul(navHash ^ navServed.charCodeAt(i), 0x01000193);
+      const navWant = (navHash >>> 0).toString(16).padStart(8, '0');
+      check(navTags[0].attrs.includes(`?v=${navWant}"`), `the address of /nav.js on the homepage carries the hash of the served file (${navWant})`);
     }
     const inline = allScripts.filter((s) => s.body.includes('modelContext')).map((s) => s.body);
     check(inline.length === 1, `served homepage carries exactly one script mentioning modelContext (saw ${inline.length})`);

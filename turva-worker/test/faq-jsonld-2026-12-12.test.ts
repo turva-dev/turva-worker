@@ -14,7 +14,7 @@ const get = (path: string): Promise<Response> => worker.fetch(new Request("https
 const TW_ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&#x27;": "'" };
 const twDecode = (s: string) => s.replace(/&(?:amp|lt|gt|quot|#39|#x27);/g, (m) => TW_ENTITIES[m]);
 const twSquash = (s: string) => s.replace(/https?:\/\//g, "").replace(/\s+/g, " ").replace(/ ([,.;:])/g, "$1").trim();
-const twHtml = (s: string) => twSquash(twDecode(s.replace(/<[^>]+>/g, " ")));
+const twHtml = (s: string) => twSquash(twDecode(s.replace(/<span class="nb">([^<]*)<\/span>/g, "$1").replace(/<[^>]+>/g, " ")));
 
 type FaqLdNode = { "@type"?: string; mainEntity?: { name: string; acceptedAnswer?: { text?: string } }[]; "@graph"?: FaqLdNode } | FaqLdNode[] | null | undefined;
 

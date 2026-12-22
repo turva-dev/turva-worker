@@ -22,7 +22,7 @@ interface Loaded {
   parseBlocks: (lines: string[], htmlBlocks?: boolean) => Parsed;
   briefCleanupTarget: (p: string) => string | null;
   briefRoute: (p: string) => unknown;
-  parityResultHtml: (r: unknown, status: number | undefined) => string;
+  parityResultHtml: (r: unknown) => string;
 }
 function load(): Loaded {
   let src = stripTypes(readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8"));
@@ -105,7 +105,7 @@ test("K3: the parity result page escapes the confidence word", () => {
     findings: [], limitations: [],
     extraction: { html: { blockCount: 1, notes: [], strategy: "main", confidence: "<img src=x onerror=alert(1)>" }, markdown: { blockCount: 1, notes: [] } },
   };
-  const html = W.parityResultHtml(report, 200);
+  const html = W.parityResultHtml(report);
   assert.ok(!html.includes("<img src=x"), "the raw tag is not in the page");
   assert.ok(html.includes("&lt;img src=x onerror=alert(1)&gt; confidence"), "the word is shown escaped");
 });

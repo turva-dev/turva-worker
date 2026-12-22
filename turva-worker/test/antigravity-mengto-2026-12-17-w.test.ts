@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import worker from "../src/worker.ts";
 import { redactReport } from "markdown-parity-check";
+import { visit } from "../test-support/browser.ts";
 
 // Tek-1022: fixes from the second Antigravity re-read of 2026-12-17 (findings W1 to W5, site 3.308.1 to 3.308.2). Offline,
 // against the module itself. Where a fix changes a stylesheet, the test reads the CSS the page serves and the markup it
@@ -241,7 +242,8 @@ test("Tek-1022 W4.4: an error after the HTML page was fetched shows no limits an
   const failed = await run("fail-delivery", 200);
   assert.ok(failed.includes("Nothing was compared: the Markdown delivery failed."), "the delivery failure is reported as a result");
   assert.ok(failed.includes("<h3>Limits of this result</h3>") && failed.includes("<h3>JSON report</h3>"), "a delivery failure keeps its limits and report");
-  assert.ok(/if \(fieldError \|\| s\.result === "error"\) return out/.test(SRC), "the condition reads the result, not the extraction");
+  assert.ok(err.includes('id="tool-notice"') && !err.includes('id="result"'), "the error is the notice under the heading, not a result");
+  assert.ok(failed.includes('id="result"') && !failed.includes('id="tool-notice"'), "and the delivery failure is a result, not a notice");
   // The JSON answer to the same error still carries the whole report.
   const json = await post(EXAMPLE, "application/json", remoteEnv(async () => new Response(JSON.stringify({ status: 502, report: remoteReport("error-after-html") }))));
   assert.equal((JSON.parse(await json.text()) as { summary: { result: string } }).summary.result, "error");
@@ -300,13 +302,14 @@ test("Tek-1023 N1: a closed JSON report leaves no heading on paper, and the butt
   const hasRule = print.find((r) => r.sel.includes("#result h3:has("));
   assert.ok(hasRule && /display:none!important/.test(hasRule.body), "the orphan heading rule");
   const hasSels = hasRule!.sel.split(",");
-  // Tek-1039: after an edit the stale note #mpc-stale-json stands between the heading and the button row, so a second selector covers that chain.
-  // 2026-12-20 (Tek-1040, site 3.309.2): the "This JSON report is for the result above" caption #mpc-json-for stands before the heading and goes with it, in both chains.
-  assert.deepEqual(hasSels, ["#result p.fine:has(>.copy-btn)", "#result h3:has(+p.fine+#mpc-json-status+details.popts:not([open]))", "#result h3:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open]))", "#mpc-json-for:has(+h3+p.fine+#mpc-json-status+details.popts:not([open]))", "#mpc-json-for:has(+h3+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open]))"]);
+  // Tek-1039: after an edit the stale note #mpc-stale-json stands before the button row, so a second selector covers that chain.
+  // The caption "This JSON report is for the result above" goes with its heading in both chains. It stood before the heading from
+  // site 3.309.2 (Tek-1040) to 3.315.0, under the list of another heading; since 3.316.0 it follows its own.
+  assert.deepEqual(hasSels, ["#result p.fine:has(>.copy-btn)", "#result h3:has(+#mpc-json-for+p.fine+#mpc-json-status+details.popts:not([open]))", "#result h3:has(+#mpc-json-for+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open]))", "#mpc-json-for:has(+p.fine+#mpc-json-status+details.popts:not([open]))", "#mpc-json-for:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open]))"]);
   // The adjacent chain the heading rule reads is the order the markup has, with no element in between.
-  assert.match(result, /<h3>JSON report<\/h3>\s*<p class="fine"><button type="button" class="copy-btn" id="mpc-copy" hidden>Copy JSON<\/button><button type="button" class="copy-btn" id="mpc-save" hidden>Save JSON<\/button><\/p>\s*<p class="fine" id="mpc-json-status" role="status" aria-live="polite"><\/p>\s*<details class="popts"><summary>/);
+  assert.match(result, /<h3>JSON report<\/h3>\s*<p class="fine" id="mpc-json-for">[^<]+<\/p>\s*<p class="fine"><button type="button" class="copy-btn" id="mpc-copy" hidden>Copy JSON<\/button><button type="button" class="copy-btn" id="mpc-save" hidden>Save JSON<\/button><\/p>\s*<p class="fine" id="mpc-json-status" role="status" aria-live="polite"><\/p>\s*<details class="popts"><summary>/);
   // The other headings of the result are not followed by that chain, so Findings and Limits still print.
-  assert.equal((result.match(/<h3>[^<]*<\/h3>\s*<p class="fine"><button/g) || []).length, 1, "only the JSON report heading is followed by the button row");
+  assert.equal((result.match(/<h3>[^<]*<\/h3>\s*<p class="fine"/g) || []).length, 1, "only the JSON report heading is followed by a caption and the button row");
 });
 
 test("Tek-1023 N2: generated markers print black, the fold markers are not printed, and no pseudo-element gets a white background", async () => {
@@ -366,7 +369,7 @@ test("Tek-1024 Q1: the home score card stacks by the text size and its score and
   assert.equal(rule(".rc-score"), "", "no score rule is left");
   assert.match(rule(".rc-row"), /flex-wrap:wrap;/, "a row wraps its value under its label");
   assert.ok(!css.includes(".rc-src span{white-space:nowrap;}"), "the measured date may wrap");
-  assert.match(await html("/"), /<p class="rc-src">[^<]*&nbsp;· <span>[^<]+<\/span><\/p>/, "the date is still its own span");
+  assert.match(await html("/"), /<p class="rc-src">[^<]*&nbsp;· <span>Measured <span class="nb">[\d-]+<\/span><\/span><\/p>/, "the date is still its own span");
 });
 
 test("Tek-1024 Q2: paper drops shadows, frames buttons, draws one underline per link and keeps headings and cards whole", async () => {
@@ -448,35 +451,19 @@ test("Tek-1025 R3: the key-value lists and the home grids follow the text size",
   assert.ok(home.includes(".svcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));"), "the service grid's column minimum is 16rem");
 });
 
-test("Tek-1025 R4: only a field error result is marked, and editing the field hides it", async () => {
+test("Tek-1025 R4: a field error, a finished comparison and any other error each have one place, and an edit clears the field error", async () => {
   const field = await (await post({ url: "http://turva.dev/tools" }, "text/html", { PARITY_LIMITER: limiter() })).text();
   assert.ok(!field.includes('id="result"'), "a field error page has no result section to repeat the field's error");
   assert.ok(/id="mpc-url"[^>]*aria-invalid="true"[^>]*autofocus/.test(field), "the field that names the error takes focus on load");
   const done = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("pass") }))))).text();
-  assert.ok(done.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: Pass</h2>'), "a finished comparison carries no mark");
+  assert.ok(done.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: Pass</h2>'), "a finished comparison is the result section");
   const other = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("error-after-html") }))))).text();
-  assert.ok(other.includes('aria-labelledby="result-h"><h2 id="result-h">Result: Error</h2>'), "an error that is not a field's carries no mark");
-  // The page script against stub elements: an input event hides a marked result and leaves an unmarked one shown.
-  const js = await (await get("/markdown-parity-check.js")).text();
-  for (const marked of [true, false]) {
-    const el = (attrs: Record<string, string> = {}): any => ({
-      hidden: false, textContent: "", value: "", attrs: { ...attrs }, on: {} as Record<string, () => void>,
-      addEventListener(t: string, fn: () => void) { this.on[t] = fn; },
-      removeAttribute(n: string) { delete this.attrs[n]; },
-      setAttribute(n: string, v: string) { this.attrs[n] = v; },
-      getAttribute(n: string) { return this.attrs[n] ?? null; }
-    });
-    const els: Record<string, any> = {
-      "mpc-form": el(), "mpc-status": el(), "mpc-submit": el(),
-      "mpc-url": el({ "aria-invalid": "true", "aria-describedby": "mpc-url-hint mpc-url-err" }), "mpc-url-err": el(),
-      result: el(marked ? { "data-field-error": "url" } : {})
-    };
-    const win = { on: {} as Record<string, () => void>, addEventListener(t: string, fn: () => void) { this.on[t] = fn; } };
-    new Function("document", "window", "navigator", "setTimeout", "clearTimeout", js)({ getElementById: (id: string) => els[id] || null }, win, {}, () => 0, () => {});
-    els["mpc-url"].on.input();
-    assert.equal(els["mpc-url"].getAttribute("aria-invalid"), null, "the field error goes");
-    assert.equal(els.result.hidden, marked, marked ? "the marked result goes with it" : "a finished result stays shown");
-  }
+  assert.ok(other.includes('id="tool-notice"') && !other.includes('id="result"'), "an error that is not a field's is the notice under the heading");
+  const p = await visit("/markdown-parity-check", { init: { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "url=http%3A%2F%2Fturva.dev%2Ftools" } });
+  assert.equal(p.$("#mpc-url")!.getAttribute("aria-invalid"), "true");
+  p.type("x");
+  assert.equal(p.$("#mpc-url")!.getAttribute("aria-invalid"), null, "the field error goes");
+  assert.equal(p.text("#mpc-url-err"), null);
 });
 
 // ---- Tek-1027: sixth re-read, S1 to S4 (S4's gate part is verify.mts's SECURITY.md self-tests) ----
@@ -498,18 +485,18 @@ test("Tek-1027 S2: the stacked tables follow the text size", async () => {
   }
 });
 
-test("Tek-1027 S3: the result mark names its field, only inline field errors are marked, and another field's edit leaves it", async () => {
-  // A refused front matter value has no inline error on the form, so its result is the page's one error message and is not marked.
+test("Tek-1027 S3: only an inline field error stands next to a field, and another field's edit leaves it", async () => {
+  // A refused front matter value has no inline error on the form, so the notice is the page's one error message.
   const fm = await (await post({ url: "https://turva.dev/tools", front_matter: "bogus" }, "text/html", { PARITY_LIMITER: limiter() })).text();
   assert.equal(fm.match(/class="verr" id="mpc-[a-zA-Z]+-err"/g), null, "the form writes no inline error for front matter");
-  assert.ok(fm.includes('aria-labelledby="result-h"><h2 id="result-h">Result: Error</h2>'), "the front matter error result carries no mark");
-  // A finished comparison that names a field is not a field error: no mark, and its Limits and JSON report stay.
+  assert.ok(fm.includes('id="tool-notice"') && !fm.includes('id="result"'), "the front matter error is the notice under the heading");
+  // A finished comparison that names a field is not a field error: its Limits and JSON report stay.
   const named = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("pass"), field: "url" }))))).text();
-  assert.ok(named.includes('aria-labelledby="result-h"><h2 id="result-h">Result: Pass</h2>'), "a passing result that names a field carries no mark");
+  assert.ok(named.includes('aria-labelledby="result-h"><h2 id="result-h">Result: Pass</h2>'), "a passing result that names a field is a result");
   assert.ok(named.includes("<h3>Limits of this result</h3>"), "and keeps its Limits");
-  // The page script: an edit of another field leaves the marked result and that field's error, an edit of the marked field hides it.
+  // The page script: an edit of another field leaves a field's error, an edit of that field clears it.
   const js = await (await get("/markdown-parity-check.js")).text();
-  for (const [mark, edited, hides] of [["url", "mpc-selector", false], ["url", "mpc-markdownUrl", false], ["url", "mpc-url", true], ["selector", "mpc-url", false], ["selector", "mpc-selector", true], ["markdownUrl", "mpc-markdownUrl", true], ["selector", "mpc-markdownUrl", false], ["markdownUrl", "mpc-url", false], ["markdownUrl", "mpc-selector", false]] as const) {
+  for (const [mark, edited, clears] of [["url", "mpc-selector", false], ["url", "mpc-markdownUrl", false], ["url", "mpc-url", true], ["selector", "mpc-url", false], ["selector", "mpc-selector", true], ["markdownUrl", "mpc-markdownUrl", true], ["selector", "mpc-markdownUrl", false], ["markdownUrl", "mpc-url", false], ["markdownUrl", "mpc-selector", false]] as const) {
     const el = (attrs: Record<string, string> = {}): any => ({
       hidden: false, textContent: "", value: "", attrs: { ...attrs }, on: {} as Record<string, () => void>,
       addEventListener(t: string, fn: () => void) { this.on[t] = fn; },
@@ -518,7 +505,7 @@ test("Tek-1027 S3: the result mark names its field, only inline field errors are
       getAttribute(n: string) { return this.attrs[n] ?? null; }
     });
     const errored = "mpc-" + mark;
-    const els: Record<string, any> = { "mpc-form": el(), "mpc-status": el(), "mpc-submit": el(), result: el({ "data-field-error": mark }) };
+    const els: Record<string, any> = { "mpc-form": el(), "mpc-status": el(), "mpc-submit": el() };
     for (const f of ["mpc-url", "mpc-markdownUrl", "mpc-selector"]) {
       els[f] = el(f === errored ? { "aria-invalid": "true", "aria-describedby": f + "-hint " + f + "-err" } : { "aria-describedby": f + "-hint" });
       els[f + "-err"] = el();
@@ -526,8 +513,8 @@ test("Tek-1027 S3: the result mark names its field, only inline field errors are
     const win = { on: {} as Record<string, () => void>, addEventListener(t: string, fn: () => void) { this.on[t] = fn; } };
     new Function("document", "window", "navigator", "setTimeout", "clearTimeout", js)({ getElementById: (id: string) => els[id] || null }, win, {}, () => 0, () => {});
     els[edited].on.input();
-    assert.equal(els.result.hidden, hides, `mark ${mark}, edit ${edited}: the result ${hides ? "goes" : "stays"}`);
-    assert.equal(els[errored].getAttribute("aria-invalid"), hides ? null : "true", `mark ${mark}, edit ${edited}: the marked field's error ${hides ? "goes" : "stays"}`);
+    assert.equal(els[errored].getAttribute("aria-invalid"), clears ? null : "true", `error in ${mark}, edit ${edited}: the error ${clears ? "goes" : "stays"}`);
+    assert.equal(els[errored + "-err"].hidden, clears, `error in ${mark}, edit ${edited}: its text ${clears ? "goes" : "stays"}`);
   }
 });
 
@@ -583,20 +570,70 @@ test("Tek-1028 T4: a refused comparison without a message neither prints one nor
     const label = JSON.stringify(error ?? "undefined");
     assert.ok(!page.includes(">undefined<"), label + ": no literal undefined");
     assert.ok(!page.includes('id="mpc-url-err"'), label + ": no inline error without text");
-    assert.ok(!page.includes("data-field-error="), label + ": the result is not marked as the field's");
-    assert.ok(page.includes('<p class="verr">The comparison could not be completed.</p>'), label + ": the result says the comparison could not be completed");
+    assert.equal(noticeWhy(page), "The comparison could not be completed.", label + ": the notice says the comparison could not be completed");
   }
-  // A message with text still goes next to its field, and the result carries the mark.
+  // A message with text still goes next to its field, and the page has no notice.
   const page = await (await post(EXAMPLE, "text/html", refused(" The Markdown request failed. "))).text();
   assert.ok(page.includes('<p class="verr" id="mpc-url-err">The Markdown request failed.</p>'), "the field's inline error, trimmed");
-  assert.ok(!page.includes('id="result"'), "a field error page has no result section");
+  assert.ok(!page.includes('id="result"') && !hasNotice(page), "a field error page has no result section and no notice");
 });
 
-// ---- Tek-1029: eighth re-read, V1 (one redaction for the form and the result) and V2 (remote status) ----
-// The text of the first <p ... id="ID"> and of the result's first <p class="verr">, as the page prints them.
+test("a notice prints a message with a dollar pattern as it is, and the example button takes the notice away when it is about the address", async () => {
+  const r: any = remoteReport("error-after-html");
+  r.summary = { ...r.summary, error: "No answer from https://example.com/a$&b/$$/c." };
+  const env = remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: r })));
+  assert.equal(noticeWhy(await (await post(EXAMPLE, "text/html", env)).text()), "No answer from https://example.com/a$&amp;b/$$/c.");
+  const p = await visit("/markdown-parity-check", { env, init: { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "url=https%3A%2F%2Fexample.com%2Fpage" } });
+  p.fill("#mpc-url", "https://example.com/other");
+  assert.equal(p.text("#tool-notice-why"), "No answer from https://example.com/a$&b/$$/c.", "the reason stays while the visitor edits");
+  p.click("#mpc-example");
+  assert.equal(p.text("#tool-notice-why"), null, "the example is another address");
+  assert.equal(p.active, "mpc-submit");
+});
+
+test("a finding prints each text once, names the version when the excerpts do not show the difference, and says when nothing here shows it", async () => {
+  const at = (excerpt: string) => ({ line: 3, blockIndex: 1, excerpt });
+  const base = { severity: "error", direction: "both", message: "Example." };
+  const findings = [
+    { ...base, code: "BLOCK_ADDED", direction: "markdown_only", markdown: at("Only here"), after: "Only here" },
+    { ...base, code: "BLOCK_MISSING", direction: "html_only", html: at("Only there"), before: "Only there" },
+    { ...base, code: "TEXT_CHANGED", html: at("One wording"), markdown: at("Another wording"), before: "One wording", after: "Another wording" },
+    { ...base, code: "NUMBER_CHANGED", html: at("Up to targets"), markdown: at("Up to 20 targets"), before: "", after: "20" },
+    { ...base, code: "LINK_MISSING", direction: "html_only", html: at("Ask"), before: "https://example.com/target" },
+    { ...base, code: "LINK_ADDED", direction: "markdown_only", markdown: at("Ask"), after: "https://example.com/added" },
+    { ...base, code: "TABLE_CELL_CHANGED", html: at("Row"), markdown: at("Row"), before: "A long cell that was cut…", after: "Short" },
+    { ...base, code: "TEXT_CHANGED", html: at("A paragraph that differs late…"), markdown: at("A paragraph that differs late…"), before: "A paragraph that differs late…", after: "A paragraph that differs late…" },
+    { ...base, code: "LINK_TARGET_CHANGED", html: at("Ask"), markdown: at("Ask"), before: "https://example.com/p?t=***", after: "https://example.com/p?t=***" },
+    { ...base, code: "CODE_WHITESPACE_CHANGED", html: at("a = 1;"), markdown: at("a = 1;"), message: "Code block differs only in whitespace or indentation." }
+  ];
+  const r: any = { ...remoteReport("pass"), findings };
+  r.summary = { ...r.summary, result: "fail", errors: findings.length, exitCode: 1 };
+  const p = await visit("/markdown-parity-check", { env: remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: r }))), init: { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "url=https%3A%2F%2Fexample.com%2Fpage" } });
+  const rows = p.$$("#result .chk").map((row) => row.textContent);
+  assert.equal(rows.length, findings.length);
+  for (const text of ["Only here", "Only there", "One wording", "Another wording"]) assert.equal(rows.join("\n").split(text).length - 1, 1, text);
+  const unseen = "The difference is in a part that is not shown here.";
+  assert.deepEqual(rows.map((t) => (/(?:In the HTML: |The difference is ).*$/s.exec(t) || [""])[0].trim()), [
+    "", "", "", "In the HTML: none. In the Markdown: 20.", "In the HTML: https://example.com/target. In the Markdown: none.",
+    "In the HTML: none. In the Markdown: https://example.com/added.", "In the HTML: A long cell that was cut… In the Markdown: Short.",
+    unseen, "In the HTML: https://example.com/p?t=***. In the Markdown: https://example.com/p?t=***. " + unseen, ""
+  ]);
+});
+
+test("a date and a size in the JSON report stay plain text, and the same sentence in the result keeps them on one line", async () => {
+  const r = { ...remoteReport("pass"), limitations: ["Read 2026-12-22, at most 256 KB."] };
+  const page = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: r }))))).text();
+  assert.ok(page.includes('<li>Read <span class="nb">2026-12-22</span>, at most <span class="nb">256 KB</span>.</li>'));
+  const json = /<pre id="mpc-json"[^>]*>([^<]*)<\/pre>/.exec(page);
+  assert.ok(json && json[1].includes("Read 2026-12-22, at most 256 KB."), "no element inside the report");
+});
+
+// ---- Tek-1029: eighth re-read, V1 (one redaction for the form and the notice) and V2 (remote status) ----
+// The text of the first <p ... id="ID"> and of the notice under the heading, as the page prints them.
 const inlineErr = (page: string, id: string) => (page.match(new RegExp('<p class="verr" id="' + id + '">([^<]*)</p>')) || [])[1];
-const resultVerr = (page: string) => (page.slice(page.indexOf('id="result"')).match(/<p class="verr">([^<]*)<\/p>/) || [])[1];
-const resultOf = (page: string) => page.slice(page.indexOf('id="result"'));
+const noticeWhy = (page: string) => inlineErr(page, "tool-notice-why");
+// noticeWhy is undefined also for a notice whose text holds an element, such as a date kept on one line, so "no notice" reads this.
+const hasNotice = (page: string) => page.includes('id="tool-notice"');
 
 test("Tek-1029 V1: a credential in a refused self path is masked in the inline error as in the result and the JSON", async () => {
   // Tek-1029: the form used to print the raw report while the result printed the redacted one.
@@ -605,13 +642,12 @@ test("Tek-1029 V1: a credential in a refused self path is masked in the inline e
   assert.equal(res.status, 403);
   const page = await res.text();
   const inline = inlineErr(page, "mpc-url-err");
-  const shown = resultVerr(page);
   assert.ok(inline && inline.length > 0, "the form writes the inline error");
   assert.ok(!inline!.includes("DummySecret123"), "the inline error does not hold the password: " + inline);
   // The address field echoes what was typed; the masking rule for a typed address reads a real userinfo part and not
   // one inside a path, so the echo is left out here as before Tek-1038, when this line read the result section only.
   assert.ok(!page.replace(/ value="[^"]*"/g, "").includes("DummySecret123"), "the page does not hold the password outside the typed address");
-  assert.equal(shown, undefined, "the field's error is not repeated in a result section");
+  assert.ok(!hasNotice(page), "the field's error is not repeated in a notice");
   const json = await post({ url }, "application/json", { PARITY_LIMITER: limiter() });
   assert.equal(json.status, 403);
   assert.ok(!(await json.text()).includes("DummySecret123"), "the JSON error does not hold the password");
@@ -623,7 +659,7 @@ test("Tek-1029 V1: a remote error message with a credential and a query value is
   const page = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 422, report: r, field: "url" }))))).text();
   const inline = inlineErr(page, "mpc-url-err");
   assert.ok(inline && inline.length > 0, "the form writes the inline error");
-  assert.equal(resultVerr(page), undefined, "the field's error is not repeated in a result section");
+  assert.ok(!hasNotice(page), "the field's error is not repeated in a notice");
   assert.ok(!inline!.includes("DummySecret99") && !inline!.includes("DummyVal42"), "the inline error holds neither value: " + inline);
   assert.ok(!page.includes("DummySecret99") && !page.includes("DummyVal42"), "the page holds neither value");
 });
@@ -634,8 +670,7 @@ test("Tek-1029 V1: a message made only of invisible and control characters is no
   r.summary = { ...r.summary, error: invisible };
   const page = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 422, report: r, field: "url" }))))).text();
   assert.ok(!page.includes('id="mpc-url-err"'), "no inline error");
-  assert.ok(!page.includes("data-field-error="), "the result is not marked as the field's");
-  assert.ok(page.includes('<p class="verr">The comparison could not be completed.</p>'), "the result says the comparison could not be completed");
+  assert.equal(noticeWhy(page), "The comparison could not be completed.", "the notice says the comparison could not be completed");
 });
 
 test("Tek-1029 V2: a remote status other than 200 or 400 to 599 is a 503 that can be retried, never a 500 or a 200", async () => {
@@ -711,7 +746,7 @@ test("Tek-1034 X4: a message that a second redaction would change is printed red
     const page = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 422, report: r, field }))))).text();
     assert.equal(inlineErr(page, `mpc-${field}-err`), once.trim(), field + ": the inline error is redacted once");
     // Tek-1038 K18: a field error page has no result section, so the inline error is the one place the message stands.
-    assert.equal(resultVerr(page), undefined, field + ": no result section repeats it");
+    assert.ok(!hasNotice(page), field + ": no notice repeats it");
   }
 });
 

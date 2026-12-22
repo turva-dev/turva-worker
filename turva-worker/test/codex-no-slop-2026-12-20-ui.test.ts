@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/worker.ts";
+import { LIMITED, visit } from "../test-support/browser.ts";
 
 // Tek-1038 follow-up (2026-12-20): the eight verified UI fixes A16, A17, A20, A22, B02, B03, B04 and B07 of the Codex round.
 
@@ -62,10 +63,10 @@ test("Tek-1040 C08 and A17: a refused address prints its reason outside the form
   assert.ok(css.includes('.vform:has([aria-invalid="true"])+.bprint:not([hidden]){display:block;}'), "print shows it only while the field is marked invalid");
   const ok = await (await get("/llms-txt-validator")).text();
   assert.ok(!/<\/form>\s*<p class="bprint">/.test(ok), "no print line without an error");
-  // A17: the rendered parity check result carries the caption directly before the JSON heading, and print hides it with the heading.
+  // A17: the rendered parity check result carries the caption directly after the JSON heading, and print hides it with the heading.
   const result = await (await worker.fetch(new Request("https://turva.dev/markdown-parity-check", { method: "POST", headers: { accept: "text/html", "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": "203.0.113.9" }, body: "url=" + encodeURIComponent("https://turva.dev/tools") }), { PARITY_LIMITER: { async limit() { return { success: true }; } } } as never, {} as never)).text();
-  assert.match(result, /<p class="fine" id="mpc-json-for">This JSON report is for the result above: [^<]+<\/p>\s*<h3>JSON report<\/h3>/, "the caption sits immediately before the JSON heading");
-  assert.ok(result.includes("#mpc-json-for:has(+h3+p.fine+#mpc-json-status+details.popts:not([open]))"), "print hides the caption with the closed JSON report");
+  assert.match(result, /<h3>JSON report<\/h3>\s*<p class="fine" id="mpc-json-for">This JSON report is for the result above: [^<]+<\/p>/, "the caption sits immediately after the JSON heading");
+  assert.ok(result.includes("#mpc-json-for:has(+p.fine+#mpc-json-status+details.popts:not([open]))"), "print hides the caption with the closed JSON report");
 });
 
 test("B02: the open mobile list overlays the page only once the script has marked the menu", async () => {
@@ -107,7 +108,7 @@ function validatorRun() {
   const result = el({}, { querySelector: (s: string) => (s === "h2" ? heading : null), contains: () => false });
   const submit = el({}, { textContent: "Check llms.txt" });
   const form = el({}, { querySelector: () => submit });
-  const input = el({}, { form, value: "example.com" });
+  const input = el({}, { form, value: "example.com", defaultValue: "example.com" });
   const els: Record<string, Stub> = { vurl: input, result, "vurl-status": el() };
   const created: Stub[] = [];
   const doc = { getElementById: (id: string) => els[id] || created.find((n) => n.id === id) || null, createElement: () => { const n = el(); created.push(n); return n; } };
@@ -156,19 +157,19 @@ test("B03: the validator frees the button on pagehide, and after the timer says 
   assert.equal(t.els["vurl-status"].textContent, "", "an edit clears the message");
 });
 
-function parityRun(opts: { summary?: boolean; strict?: boolean } = {}) {
+function parityRun(opts: { strict?: boolean } = {}) {
   const heading = el();
   const hp: Stub = { inserted: [] as Stub[], insertBefore(n: Stub) { this.inserted.push(n); } };
   heading.parentNode = hp;
   heading.nextSibling = null;
-  const result = el({}, { querySelector: (s: string) => (s === ".result-sum" ? (opts.summary === false ? null : el()) : null) });
+  const result = el();
   const rowParent: Stub = { inserted: [] as Stub[], insertBefore(n: Stub) { this.inserted.push(n); } };
   const row: Stub = { parentNode: rowParent };
   const copy = el({}, { hidden: true, parentNode: row });
   const els: Record<string, Stub> = {
     "mpc-form": el(), "mpc-status": el(), "mpc-submit": el({}, { textContent: "Check parity" }),
-    "mpc-url": el({}, { value: "https://turva.dev/tools" }), "mpc-markdownUrl": el(), "mpc-selector": el(),
-    "mpc-strict": el({}, { checked: !!opts.strict }), "mpc-fm-keep": el({}, { checked: true }), "mpc-fm-strip": el({}, { checked: false }),
+    "mpc-url": el({}, { value: "https://turva.dev/tools", defaultValue: "https://turva.dev/tools" }), "mpc-markdownUrl": el(), "mpc-selector": el(),
+    "mpc-strict": el({}, { checked: !!opts.strict, defaultChecked: !!opts.strict }), "mpc-fm-keep": el({}, { checked: true }), "mpc-fm-strip": el({}, { checked: false }),
     "mpc-json": el({}, { textContent: "{}" }), "mpc-json-status": el(), "mpc-copy": copy,
     result, "result-h": heading
   };
@@ -209,12 +210,11 @@ test("A17: the stale note names the target and Strict, goes when the inputs matc
 });
 
 test("A17: a refused request that carries no comparison gets no note, and the JSON-button note is hidden in print", async () => {
-  const js = await (await get("/markdown-parity-check.js")).text();
-  const t = parityRun({ summary: false });
-  t.fn(js);
-  t.els["mpc-url"].value = "https://turva.dev/guides";
-  t.els["mpc-url"].on.input();
-  assert.equal(t.created.length, 0);
+  const refused = await visit("/markdown-parity-check#result", { env: LIMITED, init: { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "url=https%3A%2F%2Fturva.dev%2Ftools" } });
+  assert.equal(refused.status, 429);
+  refused.fill("#mpc-url", "https://turva.dev/guides");
+  assert.equal(refused.$("#mpc-stale"), null);
+  assert.equal(refused.$("#mpc-stale-json"), null);
   const page = await (await get("/markdown-parity-check")).text();
   assert.ok(page.includes("#mpc-stale-json{display:none!important;}"));
 });

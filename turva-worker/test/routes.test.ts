@@ -5,6 +5,7 @@ import { validatorEnv } from "../test-support/validator-env.ts";
 import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { assertLinear } from "../test-support/growth.ts";
+import { unwrapNumbers } from "../test-support/html-text.ts";
 
 // The growth check (a ratio, never a limit in milliseconds) lives in test-support/growth.ts.
 
@@ -177,7 +178,7 @@ test("the article frame sits outside <main>: back link, frame dates and next ste
   assert.match(guide, /<div class="pagehead" role="region" aria-label="Article details">\n<p class="crumb"><a href="\/guides">all guides<\/a><\/p>\n<p class="date"><a href="\/company">Erik Rekola<\/a> &middot; Sources checked <time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time><\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "back link and checked date in the page head");
   assert.match(guide, /<\/main>\n<div class="pagefoot"><aside class="next"><p>/, "the next step follows main");
   const post = await (await get("/blog/html-and-markdown-can-disagree")).text();
-  const pm = mainOf(post);
+  const pm = unwrapNumbers(mainOf(post));
   for (const frame of ['class="crumb"', "Erik Rekola"]) assert.ok(!pm.includes(frame), "not inside the post's main: " + frame);
   assert.match(pm, /<h1>HTML and Markdown can disagree<\/h1>\n<p class="date">2026-09-12<\/p>/, "the twin's bare date line stays under the H1 as the twin has it");
   assert.match(post, /<div class="pagehead" role="region" aria-label="Article details">\n<p class="crumb"><a href="\/blog">all posts<\/a><\/p>\n<p class="date"><a href="\/company">Erik Rekola<\/a>(?: &middot; updated <time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time>)?<\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "the author is in the page head");
@@ -1141,7 +1142,7 @@ test("footer: the copyright year is this year, read per request and not at modul
     const res = await get(path);
     assert.equal(res.status, 200, path);
     const html = await res.text();
-    assert.ok(html.includes("\u00a9 " + year + " turva.dev"), path + " footer carries " + year);
+    assert.ok(html.includes("\u00a9&nbsp;" + year + " turva.dev"), path + " footer carries " + year);
     assert.ok(!html.includes("1970 turva.dev"), path + " footer must not read the epoch year");
   }
 });

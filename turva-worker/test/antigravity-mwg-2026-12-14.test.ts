@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import worker from "../src/worker.ts";
+import { unwrapNumbers } from "../test-support/html-text.ts";
 
 // Waves 1 and 2 of the Modern Web Guidance read of turva-worker (Antigravity, 2026-12-14; fix plan K1 to K10). Offline,
 // against the module itself. Source checks read src/worker.ts as text and anchor to the condition each correction states,
@@ -52,7 +53,8 @@ test("K2: every font-family that names ui-monospace carries the same full stack,
   // Tek-1021 (2026-12-17) removed the unused .card li::before and .scard li::before rules, two stacks fewer.
   // Tek-1022 (2026-12-17) removed the unused .eyebrow rule of the card pages, one stack fewer.
   // Tek-1038 (2026-12-19) removed the home score card's .rc-sum rule, one stack fewer.
-  assert.ok(all.length >= 35, "the stylesheets declare many monospace stacks (saw " + all.length + ")");
+  // 2026-12-22 (site 3.316.0): the 404 page took the card pages' styles, so its own copy of the brand's stack went.
+  assert.ok(all.length >= 34, "the stylesheets declare many monospace stacks (saw " + all.length + ")");
   for (const f of all) assert.ok(f.endsWith(stack), "a monospace stack without Cascadia Mono and Consolas: " + f);
   const css = briefCss(await briefHtml("en"));
   const inBrief = [...css.matchAll(/font-family:[^;}]*ui-monospace[^;}]*/g)];
@@ -317,7 +319,7 @@ const stripTags = (h: string) => {
 };
 
 // K12 (A4, B6): a dark-only page declares it before the first style element.
-test("K12: each of the five HTML templates carries color-scheme dark right after the charset and viewport metas", async () => {
+test("K12: every HTML template carries color-scheme dark right after the charset and viewport metas", async () => {
   const pages: Record<string, string> = {
     home: await htmlOf("/"),
     "markdown page": await htmlOf("/guides/llms-txt"),
@@ -332,7 +334,8 @@ test("K12: each of the five HTML templates carries color-scheme dark right after
     assert.ok(h.indexOf('name="color-scheme"') < h.indexOf("<style"), name + ": before the first style element");
   }
   const viewports = SRC.split('<meta name="viewport"').length - 1;
-  assert.equal(viewports, 5, "five templates in the source");
+  // 2026-12-22 (site 3.316.0): the 404 page opens with the card pages' template, so four are left of the five.
+  assert.equal(viewports, 4, "four templates in the source");
   assert.equal(SRC.split('<meta name="color-scheme" content="dark" />').length - 1, viewports, "one color-scheme meta per template");
 });
 
@@ -421,7 +424,7 @@ test("K11: card, grid and key-value lists carry role=\"list\"; markdown lists, m
 
 // K19 (B21): the Finnish excerpt in the sample report's table cells is marked, the words are unchanged and the twin is untouched.
 test("K19: the sample report marks its two Finnish table excerpts lang=\"fi\" and the Markdown twin has no markup", async () => {
-  const h = await htmlOf("/samples/audit-report");
+  const h = unwrapNumbers(await htmlOf("/samples/audit-report"));
   for (const t of ["0,42 EUR / kpl, ilman alv:tä, toimitusaika 6 viikkoa", "Sivua ei löytynyt"]) {
     assert.equal(h.split('<span lang="fi">' + t + "</span>").length - 1, 1, "marked once: " + t);
     assert.equal(h.split(t).length - 1, 1, "and the words occur once in the page: " + t);

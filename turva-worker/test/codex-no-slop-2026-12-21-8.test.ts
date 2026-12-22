@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/worker.ts";
+import { unwrapNumbers } from "../test-support/html-text.ts";
 
 // Site 3.311.5 (Codex round 8, 2026-12-21): H01 the retry note asks again for a Markdown URL or selector that was left out of the
 // stored entry, H02 the parity POST reads wildcard Accept ranges and the OpenAPI entry lists the HTML answers, H03 the invented date,
@@ -46,7 +47,7 @@ function parityTab(opts: { refused: boolean; store?: Record<string, string>; val
   const v = opts.values || {};
   const details = el("popts", {}, { open: false });
   const form = el("mpc-form", opts.refused ? { "data-refused": "1" } : {}, { querySelector: (s: string) => (s === "details.popts" ? details : null) });
-  el("mpc-status"); el("mpc-submit", {}, { textContent: "Check parity" });
+  el("mpc-status"); el("mpc-kept"); el("mpc-submit", {}, { textContent: "Check parity" });
   el("mpc-url", {}, { value: v.url || "" }); el("mpc-markdownUrl", {}, { value: v.md || "" }); el("mpc-selector", {}, { value: v.sel || "" });
   el("mpc-strict", {}, { checked: false }); el("mpc-fm-keep", {}, { checked: true }); el("mpc-fm-strip", {}, { checked: false });
   el("mpc-example", { "data-url": "https://turva.dev/samples/audit-report" }, { hidden: true });
@@ -94,44 +95,43 @@ test("H01: a Markdown URL or selector that is left out of the entry leaves only 
   }
 });
 
-test("H01: the retry opens More options, marks the owed field, says what is missing and moves focus to it", async () => {
+test("H01: the retry opens More options, marks the owed field and says what is missing", async () => {
   const t = parityTab({ refused: true, store: { "mpc-last": recent({ dm: 1, dx: 1 }) } });
   await t.run();
   assert.equal(t.els["mpc-url"].value, "https://turva.dev/tools");
   assert.equal(t.els["mpc-markdownUrl"].value, "");
   assert.equal(t.els["mpc-selector"].value, "");
   assert.equal(t.details.open, true, "More options opens although no option was set");
-  assert.equal(t.els["mpc-status"].textContent, "Your entries are back, except the Markdown URL and the CSS selector. Enter them again before retrying.");
+  assert.equal(t.els["mpc-kept"].textContent, "The Markdown URL and the CSS selector were not kept. Their fields say what to do.");
   assert.equal(t.els["mpc-markdownUrl"].getAttribute("aria-invalid"), "true");
   assert.equal(t.els["mpc-selector"].getAttribute("aria-invalid"), "true");
   assert.equal(t.els["mpc-markdownUrl-err"].textContent, OWED_MD);
   assert.equal(t.els["mpc-selector-err"].textContent, OWED_SEL);
   assert.equal(t.els["mpc-markdownUrl-err"].className, "verr");
   assert.ok(t.els["mpc-markdownUrl"].getAttribute("aria-describedby")!.includes("mpc-markdownUrl-err"));
-  assert.deepEqual(t.focusLog, ["mpc-markdownUrl"], "focus goes to the first owed field");
+  assert.deepEqual(t.focusLog, [], "the script moves no focus while the page loads (Codex round 11 K01)");
   // Only the selector was dropped: the Markdown URL field is not marked and the note names the selector.
   const dx = parityTab({ refused: true, store: { "mpc-last": recent({ dx: 1 }) } });
   await dx.run();
   assert.equal(dx.details.open, true);
   assert.equal(dx.els["mpc-markdownUrl-err"], undefined);
   assert.equal(dx.els["mpc-markdownUrl"].getAttribute("aria-invalid"), null);
-  assert.equal(dx.els["mpc-status"].textContent, "Your entries are back, except the CSS selector. Enter it again before retrying.");
-  assert.deepEqual(dx.focusLog, ["mpc-selector"]);
+  assert.equal(dx.els["mpc-kept"].textContent, "The CSS selector was not kept. Its field says what to do.");
   // Only the Markdown URL: same, for that field.
   const dm = parityTab({ refused: true, store: { "mpc-last": recent({ dm: 1 }) } });
   await dm.run();
-  assert.equal(dm.els["mpc-status"].textContent, "Your entries are back, except the Markdown URL. Enter it again before retrying.");
+  assert.equal(dm.els["mpc-kept"].textContent, "The Markdown URL was not kept. Its field says what to do.");
   // A flag does not override a value that the page already holds.
   const held = parityTab({ refused: true, values: { md: "https://turva.dev/tools.md" }, store: { "mpc-last": recent({ dm: 1 }) } });
   await held.run();
   assert.equal(held.els["mpc-markdownUrl-err"], undefined);
-  assert.equal(held.els["mpc-status"].textContent, "Your entries are back. Press Check parity to try again.");
+  assert.equal(held.els["mpc-kept"].textContent, "Your other entries are back in the form below.");
 });
 
-test("H01: without a flag the retry is what it was: same sentence, options closed, no marked field, no focus move", async () => {
+test("H01: without a flag the retry says that the entries are back: options closed, no marked field, no focus move", async () => {
   const t = parityTab({ refused: true, store: { "mpc-last": recent({}) } });
   await t.run();
-  assert.equal(t.els["mpc-status"].textContent, "Your entries are back. Press Check parity to try again.");
+  assert.equal(t.els["mpc-kept"].textContent, "Your entries are back in the form below.");
   assert.equal(t.details.open, false);
   assert.equal(t.els["mpc-markdownUrl"].getAttribute("aria-invalid"), null);
   assert.deepEqual(t.focusLog, []);
@@ -228,24 +228,24 @@ test("Tek-1058: a Page URL that is left out leaves only a flag, and a plain or b
 
 test("Tek-1058: the retry says that the Page URL was not kept, alone or with the other dropped fields", async () => {
   const cases: [object, string][] = [
-    [{ du: 1 }, "The Page URL was not kept. Enter it again before retrying."],
-    [{ du: 1, dm: 1 }, "The Page URL was not kept. Enter it and the Markdown URL again before retrying."],
-    [{ du: 1, dx: 1 }, "The Page URL was not kept. Enter it and the CSS selector again before retrying."],
-    [{ du: 1, dm: 1, dx: 1 }, "The Page URL was not kept. Enter it, the Markdown URL and the CSS selector again before retrying."]
+    [{ du: 1 }, "The Page URL was not kept. Enter it again before you retry."],
+    [{ du: 1, dm: 1 }, "The Page URL and the Markdown URL were not kept. Enter the Page URL again before you retry."],
+    [{ du: 1, dx: 1 }, "The Page URL and the CSS selector were not kept. Enter the Page URL again before you retry."],
+    [{ du: 1, dm: 1, dx: 1 }, "The Page URL, the Markdown URL and the CSS selector were not kept. Enter the Page URL again before you retry."]
   ];
   for (const [flags, note] of cases) {
     const t = parityTab({ refused: true, store: { "mpc-last": recent({ u: undefined, ...flags }) } });
     await t.run();
     assert.equal(t.els["mpc-url"].value, "");
-    assert.equal(t.els["mpc-status"].textContent, note);
-    // The first reset, the pageshow of the load, writes the note once more instead of clearing it.
+    assert.equal(t.els["mpc-kept"].textContent, note);
+    // The pageshow of the load does not clear the note.
     t.win.on.pageshow();
-    assert.equal(t.els["mpc-status"].textContent, note);
+    assert.equal(t.els["mpc-kept"].textContent, note);
   }
-  // A Page URL that the page already holds is not reported as lost.
+  // A Page URL that the page already holds is not reported as lost, and not as one that came back.
   const held = parityTab({ refused: true, values: { url: "https://turva.dev/blog" }, store: { "mpc-last": recent({ u: undefined, du: 1 }) } });
   await held.run();
-  assert.equal(held.els["mpc-status"].textContent, "Your entries are back. Press Check parity to try again.");
+  assert.equal(held.els["mpc-kept"].textContent, "");
 });
 
 test("H01: the served script stays ES5 with no backtick and no template placeholder", async () => {
@@ -354,7 +354,7 @@ test("H02: OpenAPI lists the HTML answer next to the JSON one on every response 
 // H03, D03
 test("H03: the sample report names its delivery date as invented in the same sentence, in the page and in the Markdown twin", async () => {
   const sentence = "The report is complete on the day it is delivered, which in this invented example is 2026-09-08.";
-  const html = await (await get("/samples/audit-report")).text();
+  const html = unwrapNumbers(await (await get("/samples/audit-report")).text());
   assert.ok(html.includes(sentence));
   const twin = await (await get("/samples/audit-report.md")).text();
   assert.ok(twin.includes(sentence));

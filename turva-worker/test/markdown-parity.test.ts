@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import worker from "../src/worker.ts";
 import { run, renderJson, TOOL_VERSION, type SourceInput } from "markdown-parity-check";
 import { stripTypes } from "../test-support/strip-types.ts";
+import { unwrapNumbers } from "../test-support/html-text.ts";
 
 // The hosted Markdown parity check (v3.154.0), offline against the module. What these pin: the
 // report is the package's own run() over the bytes the site serves, a check cannot leave turva.dev's
@@ -41,7 +42,7 @@ test("parity page: served as a card page with its form, twin and script, cacheab
   const html = await res.text();
   assert.ok(html.includes('<link rel="canonical" href="https://turva.dev/markdown-parity-check" />'));
   assert.ok(html.includes('<form class="vform pform" id="mpc-form" method="post" action="/markdown-parity-check#result" novalidate>'));
-  assert.ok(html.includes('<script src="/markdown-parity-check.js" defer></script>'));
+  assert.match(html, /<script src="\/markdown-parity-check\.js\?v=[0-9a-f]{8}" defer><\/script>/);
   assert.ok(!html.includes('id="result"'), "a GET runs no check");
   for (const h of ["How to use it", "What this version checks", "What the check compares", "What a result tells you", "Limits", "Use it from an agent or CI", "What is kept"]) {
     // Tek-1021: a section that keeps its own id gives its heading the twin's slug as an id.
@@ -493,7 +494,7 @@ test("Tek-488: /blog, /guides and /services pass in full, with no warning", asyn
 
 test("Tek-488: a blog card and its twin row say the same sentence, with the link on the title", async () => {
   const md = (await served("/blog", "text/markdown")).body.replace(/\r\n/g, "\n");
-  const html = (await served("/blog", "text/html")).body;
+  const html = unwrapNumbers((await served("/blog", "text/html")).body);
   const rows = [...md.slice(md.indexOf("\n## Browse all articles\n")).matchAll(/\n- \[([^\]]+)\]\((\/blog\/[a-z0-9-]+)\)(\.?) (\d{4}-\d{2}-\d{2})\. ([^.\n]+)\. ([^\n]+)/g)];
   const dated = (md.slice(md.indexOf("\n## Browse all articles\n")).match(/\n- \[/g) || []).length;
   assert.ok(rows.length > 30 && rows.length === dated, "every row of the twin carries its kind and summary: " + rows.length + " of " + dated);
@@ -519,7 +520,7 @@ test("Tek-488: a guide card is the twin's ### heading and the guide's own descri
 
 test("Tek-488: an offer card reads as its twin row, and a price line keeps the twin's periods", async () => {
   const md = (await served("/services", "text/markdown")).body.replace(/\r\n/g, "\n");
-  const html = (await served("/services", "text/html")).body;
+  const html = unwrapNumbers((await served("/services", "text/html")).body);
   const sec = md.slice(md.indexOf("\n## Choose a starting point\n"), md.indexOf("\n## ", md.indexOf("\n## Choose a starting point\n") + 4));
   const rows = [...sec.matchAll(/\n- \[([^\]]+)\]\(([^)]+)\)\. ([^.]+)\. /g)];
   assert.equal(rows.length, 6, "six offers: the audit, the active security testing add-on, implementation, ongoing advisory, the MCP server security test and the shared agent operations and MCP server design card (Tek-761, Tek-885)");
@@ -627,7 +628,7 @@ test("Tek-488: the home, company and contact pages pass in full, with no warning
 
 test("Tek-1038: the hero card is the sample report's fictional F1 example, its rows are the twin's, and it links the audit page's example", async () => {
   const md = (await served("/", "text/markdown")).body.replace(/\r\n/g, "\n");
-  const html = (await served("/", "text/html")).body;
+  const html = unwrapNumbers((await served("/", "text/html")).body);
   assert.ok(md.includes("\n\nFictional example from the sample report\n\n## One product, three different answers.\n\n"), "the fictional label stands above the heading in the twin");
   assert.ok(html.includes('<p class="rc-top">Fictional example from the sample report</p>') && html.includes('aria-label="Fictional example from the sample report"'), "the card says it is fictional, to the eye and to a screen reader");
   const rows: [string, string][] = [["Product page", "0,42 EUR per piece"], ["Structured data", "0,00 EUR"], ["API", "price empty, still marked purchasable"]];
@@ -659,7 +660,7 @@ test("Tek-1038: the My own site card carries the scanner result once, with the s
   assert.equal(md.split(claim).length - 1, 1, "the twin states the result once");
   assert.ok(md.includes("\n\nisitagentready.com " + dot + " Measured " + date + "\n\n"), "the scanner and the date stand under the card in the twin");
   assert.match(html, new RegExp('<span class="svc-t">My own site\\.</span> [^<]*' + claim.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")), "the HTML card states the result");
-  assert.ok(html.includes('</p><p class="rc-src">isitagentready.com&nbsp;' + dot + " <span>Measured " + date + "</span></p></div>"), "the scanner and date line sits inside the My own site card");
+  assert.ok(unwrapNumbers(html).includes('</p><p class="rc-src">isitagentready.com&nbsp;' + dot + " <span>Measured " + date + "</span></p></div>"), "the scanner and date line sits inside the My own site card");
   assert.equal(html.split('href="' + evidence + '"').length - 1, 1, "the raw response of the same day is linked once, from the My own site card");
   assert.ok(md.includes("\n\n[Request an audit](/contact#website-or-api-audit) [Read a sample audit report](/samples/audit-report)\n\n") && html.includes('<a class="btn-ghost" href="/samples/audit-report">Read a sample audit report</a>'), "the second hero button opens the sample report");
   // The result stands in one place: the old board and the fictional finding are gone from both versions.

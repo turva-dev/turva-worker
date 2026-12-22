@@ -38,6 +38,9 @@ function dropBlocks(html: string, tag: string): string {
   return out;
 }
 
+/** The page without the spans that keep a number on one line, for a test that compares its markup. */
+export const unwrapNumbers = (html: string): string => html.replace(/<span class="nb">([^<]*)<\/span>/g, "$1");
+
 export function visibleText(html: string): string {
   return dropBlocks(dropBlocks(html, "script"), "style")
     .replace(/<[^>]+>/g, " ")

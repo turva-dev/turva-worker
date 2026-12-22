@@ -31,7 +31,8 @@ function guideTabindexIsBlogOnly(src: string): boolean {
   return writers.length >= 1 && writers.every((l) => /if \(pathname\.startsWith\("\/blog\/"\)\)/.test(l) && l.includes(".replace(/<pre><code>/g,"));
 }
 
-const NAV_TAG = '<script src="/nav.js" defer></script>';
+// Since 3.316.0 the address carries a hash of the script's text (scriptTag); codex-no-slop-2026-12-22-11.test.ts pins the hash.
+const scriptTags = (html: string, name: string) => (html.match(new RegExp('<script src="/' + name + '\\.js\\?v=[0-9a-f]{8}" defer></script>', "g")) || []).length;
 const count = (s: string, needle: string) => s.split(needle).length - 1;
 
 test("/nav.js serves 200 as text/javascript with no template residue", async () => {
@@ -61,7 +62,7 @@ test("every sitemap HTML page includes the nav script exactly once, except the p
     const html = await r.text();
     if (!html.includes('class="turva-nav"')) { withoutNav.push(p); continue; }
     withNav++;
-    assert.equal(count(html, NAV_TAG), 1, p + " carries the nav script once");
+    assert.equal(scriptTags(html, "nav"), 1, p + " carries the nav script once");
     assert.equal(count(html, 'class="nv-mobile"'), 1, p + " has one mobile menu");
   }
   assert.deepEqual(withoutNav.filter((p) => !NAV_EXEMPT.has(p)), [], "HTML sitemap pages that render no nav");
@@ -70,11 +71,11 @@ test("every sitemap HTML page includes the nav script exactly once, except the p
 
 test("the blog index carries both scripts, and the 404 page carries the nav script once", async () => {
   const blog = await (await get("/blog", { Accept: "text/html" })).text();
-  assert.equal(count(blog, NAV_TAG), 1);
-  assert.equal(count(blog, '<script src="/blog-filter.js" defer></script>'), 1);
+  assert.equal(scriptTags(blog, "nav"), 1);
+  assert.equal(scriptTags(blog, "blog-filter"), 1);
   const nf = await get("/no-such-page-tek-560", { Accept: "text/html" });
   assert.equal(nf.status, 404);
-  assert.equal(count(await nf.text(), NAV_TAG), 1);
+  assert.equal(scriptTags(await nf.text(), "nav"), 1);
 });
 
 test("the nav script is not listed in the sitemap", async () => {

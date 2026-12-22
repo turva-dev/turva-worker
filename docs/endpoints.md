@@ -30,7 +30,7 @@ The public routes this Worker serves. The [README](../README.md) links here for 
 | `/oauth/authorize`, `/oauth/token` | OAuth endpoints (spec-valid closed errors, see `/auth.md`) |
 | `/api` | x402 402 challenge. The free endpoint index moved to `/api/v1` in v3.51.0 |
 | `/api/v1` | API index JSON |
-| `POST /v1/message:send` | A2A HTTP+JSON transport, revision 0.3.0. Name a skill with `message.metadata.skillId` |
+| `POST /v1/message:send` | A2A HTTP+JSON transport, revision 0.3.0. Name a skill with `message.metadata.skillId`. The answer is automatic: the message is not stored and nobody reads it |
 | `GET /v1/tasks/{id}`, `POST /v1/tasks/{id}:cancel` | A2A task routes. `message:send` answers at once and never creates a task, so a GET on a task id and a cancel on a task id both answer -32001 task not found with status 404 |
 | `/api/agent/audit`, `/api/agent/advisory`, `/api/agent/implementation` | x402 payable service routes (HTTP 402, quote-on-request) |
 | `/api/acp` | Agentic Commerce Protocol base: lists the checkout session routes and points at the discovery manifest |
@@ -57,14 +57,16 @@ The public routes this Worker serves. The [README](../README.md) links here for 
 | `/site.webmanifest` | Web app manifest (`application/manifest+json`): name, start URL, display `browser`, the site's dark ground as background and theme color, and the SVG and PNG icons. Every page head links it |
 | `/<indexnow-key>.txt` | IndexNow key file. A weekly cron resubmits the canonical pages whose sitemap date falls in the last eight days |
 | Aliases | `/ai.txt`, `/security.txt`, `/.well-known/mcp.json`, `/.well-known/openid-configuration`, `/.well-known/openapi.json`, `/api-catalog`, `/.well-known/ap2.json`, `/.well-known/acp.json`, `/.well-known/acp/config.json`, `/.well-known/acp/manifest.json`, `/.well-known/a2a/agent-card.json`, `/.well-known/ai-catalog`, `/.well-known/x402.json`, `/.well-known/mpp.json`, `/.well-known/ucp.json`, `/index.html.md`, `/agent/auth/revocation`, favicons and fediverse redirects (`host-meta`, `webfinger`, `nodeinfo`) |
-| `/llms-txt-validator` | llms.txt structure checker (HTML form, JSON for agents) |
-| `/markdown-parity-check` | Main-content comparison of this site's pages with the markdown-parity-check package (HTML form, JSON POST for agents); `/markdown-parity-check.js` adds the busy state, the example button and the JSON copy and save, and the form works without it |
+| `/llms-txt-validator` | llms.txt structure checker (HTML form, JSON for agents); `/llms-txt-validator.js` adds the busy state and a note when the address has changed after a check, and the form works without it |
+| `/markdown-parity-check` | Main-content comparison of this site's pages with the markdown-parity-check package (HTML form, JSON POST for agents). The JSON POST takes `url`, `markdownUrl`, `selector`, `strict` and `frontMatter`, and any other field answers 400; `/markdown-parity-check.js` adds the busy state, the example button and the JSON copy and save, and the form works without it |
 | `/badge` and `/badge.svg` | Agent-ready badge criteria and embeddable SVG |
 | `/samples/audit-report` | Public synthetic sample report for the fixed-scope audit, an invented site, markdown twin at `.md` |
 | `/agent-readiness-audit` | Product page of the website and API audit (the guide at `/guides/agent-readiness-audit` stays a guide), with the service comparison at `/services`, markdown twin at `.md` |
 | `/blog-filter.js` | Same-origin script for the blog index search and kind filter, allowed by `script-src 'self'`; the index lists every post without it |
-| `/nav.js` | Same-origin script that closes the mobile menu on Escape and when focus leaves it, allowed by `script-src 'self'`; the menu opens and closes without it |
+| `/nav.js` | Same-origin script that closes the mobile menu on Escape and when focus leaves it, allowed by `script-src 'self'`; the menu opens and closes without it. Each page links its scripts with a `?v=` value computed from the script's own text, so a browser does not reuse its cached copy of a script that has changed. The addresses answer without the value too |
 
 Content negotiation on the page routes is simplified on purpose: the path decides when it names a representation (a `.md` address serves markdown), and otherwise the `Accept` header is read as the explicit types the route serves ranked by q-value: `text/html` and `text/markdown` everywhere, and `application/json` only on a route that also serves JSON. A `text/x-markdown` entry is read as `text/markdown`. Markdown wins a tie against HTML, and JSON loses a tie to HTML. A tie between JSON and Markdown is not settled the same way on every route, so ask for one of them with a higher q-value. Wildcards such as `text/*` and `*/*` and media type parameters other than `q` do not count in the ranking, and a listed type the route does not serve is left out of it, so it cannot outrank one the route does serve. HTML is still served when an unserved type ranks above it, which RFC 9110 allows because a server may ignore `Accept`.
+
+A missing address under `/.well-known/` or `/api/` answers 404 with a short Markdown text that a script on another site can read. A browser, which names `text/html` in its `Accept` header, gets the 404 page instead, except at a `.md` address. A missing address under `/v1/` or `/api/acp/checkout_sessions/` answers with a JSON error of its own.
 
 Back to the [README](../README.md).

@@ -63,7 +63,7 @@ test("Tek-1020 F11.1: after a submit the button frees itself when its timer fire
 // F11.2: the error paragraph describes the field only when the address itself was refused.
 test("Tek-1020 F11.2: a server-side validator error does not point the field at the error paragraph", async () => {
   const down = await (await get("/llms-txt-validator?url=example.com")).text();
-  assert.ok(down.includes('id="vurl-err"'), "the error is shown");
+  assert.ok(down.includes('<p class="verr" id="tool-notice-why">The validator is unavailable'), "the error is shown");
   const input = down.match(/<input[^>]*id="vurl"[^>]*>/)![0];
   // 2026-12-21 (site 3.311.2, A18): the log sentence describes the field on every page, so only the error id and the invalid mark are absent here.
   assert.ok(!input.includes("vurl-err") && !input.includes("aria-invalid") && input.includes('aria-describedby="vurl-log"'), "the field is not described by a server error: " + input);
