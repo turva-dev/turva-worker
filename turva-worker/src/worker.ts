@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.314.2 - the Markdown parsers behind the hosted parity check move to micromark 4.0.3 and mdast-util-from-markdown 2.1.0, which bring in one more runtime package, micromark-util-edit-map 1.0.0; no page text changes, and the check gives the same result for every page in the sitemap as before.
 // turva.dev worker v3.314.1 - the privacy sections of /legal name GitHub as the host of the private repository, say when earlier versions of deleted data leave its history and the backups, say that an audit uses only public information and that outreach is prepared in the Claude app, and describe the Melious agreement in its version of 10 December 2026; Privacy last updated 2026-12-22; versions.mcp 1.15.45.
 // turva.dev worker v3.314.0 - /legal says how the site's public text may be used: for search and AI training, and quoted, or used in AI answers, with credit to Erik Rekola, in line with robots.txt and ai.txt; two other sentences are shorter and one that only said when the page is updated is gone; Terms last updated 2026-12-22. The hosted parity check says that a dropped Page URL was not kept instead of that the entries are back, and the WebMCP search_content example names MCP instead of Shopify. The post on TLA+ in numbers has a dated update on its seven drifted models, and the post on the Strix run links to the vendor's benchmark on LinkedIn; versions.mcp 1.15.44.
 // turva.dev worker v3.313.2 - every Open Graph card is redrawn on the layout of the new home page card: a larger kicker and subhead, and the text centred in the height. Images only, no page text changed; versions.mcp unchanged.
@@ -9945,7 +9946,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.314.1",
+    "version": "3.314.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10267,7 +10268,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.314.1",
+  "version": "3.314.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"

@@ -20,7 +20,7 @@ used through `css-select`, so that the route can count a selector's limits
 before the check runs. Wrangler bundles both into the deployed script together
 with the code they use from their own dependencies, such as `htmlparser2` and
 the `micromark` parsers. `turva-worker/package-lock.json` resolves the
-runtime tree to 69 packages, both of them included.
+runtime tree to 70 packages, both of them included.
 
 An advisory against a package in that tree can reach production, and it is
 handled as a production issue: the pin moves to a fixed version and the Worker

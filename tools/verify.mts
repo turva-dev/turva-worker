@@ -768,8 +768,8 @@ const securityDocDrift = (text: string, packages: Record<string, any>): string[]
   check(!drifts(t, 'runtime package count', { ...lockPackages, 'node_modules/self-test-extra': { version: '1.0.0', dev: true } }), 'SECURITY.md gate self-test: a dev-only package does not change the runtime count');
 }
 
-// THIRD-PARTY-NOTICES.md states how many runtime packages the lockfile resolves and how they split by licence ("resolves 69 of them:
-// 61 under the MIT license, 7 under BSD-2-Clause and 1 under ISC"). Nothing compared that sentence with package-lock.json, so a
+// THIRD-PARTY-NOTICES.md states how many runtime packages the lockfile resolves and how they split by licence ("resolves N of them:
+// N under the MIT license, N under BSD-2-Clause and N under ISC"). Nothing compared that sentence with package-lock.json, so a
 // dependency update could change the tree and leave the notice stale. The runtime tree is counted the way SECURITY.md's count is:
 // every lockfile package except the root entry and the ones marked dev. Named limit: the licence is the lockfile's own license field,
 // so a package that the lockfile gives no license field is counted under "none" and fails the split, never guessed.
