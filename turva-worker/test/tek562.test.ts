@@ -145,10 +145,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-21: card 1.15.42 (turva-mcp 1.15.42, site 3.312.0, Tek-1053): the quotedAddOns scope names DeepSeek V4.1 Flash instead of GLM 5.3 (length 5611 to 5623, digest moved).
 // 2026-12-21: card 1.15.43 (turva-mcp 1.15.43, site 3.312.1, Tek-1054: get_page_index shares the per-caller get_page limit and the request key bound counts array elements; version-only bump of the card, length unchanged at 5623, digest moved).
 // 2026-12-22: card 1.15.44 (turva-mcp 1.15.44, site 3.314.0, Tek-1058: the page-text sentence of the legal mirror and the content-type refusal in two tool descriptions; version-only bump of the card, length unchanged at 5623, digest moved).
+// 2026-12-22: card 1.15.45 (turva-mcp 1.15.45, site 3.314.1, Tek-1059: the privacy sections of the legal mirror; version-only bump of the card, length unchanged at 5623, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5623);
-  assert.equal(await sha256Hex(b), "b46f0cf986cb6c8802fe0fc3b57f4e6e9310ddb41a731e23975bed6fcdfddba8");
+  assert.equal(await sha256Hex(b), "7d3eb207119c499142725646c7fd5ab98bde1dec5d32a6020104a79e806d0f9e");
 });
 
 // ---------------------------------------------------------------- PGP v6 key

@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.314.1 - the privacy sections of /legal name GitHub as the host of the private repository, say when earlier versions of deleted data leave its history and the backups, say that an audit uses only public information and that outreach is prepared in the Claude app, and describe the Melious agreement in its version of 10 December 2026; Privacy last updated 2026-12-22; versions.mcp 1.15.45.
 // turva.dev worker v3.314.0 - /legal says how the site's public text may be used: for search and AI training, and quoted, or used in AI answers, with credit to Erik Rekola, in line with robots.txt and ai.txt; two other sentences are shorter and one that only said when the page is updated is gone; Terms last updated 2026-12-22. The hosted parity check says that a dropped Page URL was not kept instead of that the entries are back, and the WebMCP search_content example names MCP instead of Shopify. The post on TLA+ in numbers has a dated update on its seven drifted models, and the post on the Strix run links to the vendor's benchmark on LinkedIn; versions.mcp 1.15.44.
 // turva.dev worker v3.313.2 - every Open Graph card is redrawn on the layout of the new home page card: a larger kicker and subhead, and the text centred in the height. Images only, no page text changed; versions.mcp unchanged.
 // turva.dev worker v3.313.1 - the USDC amounts of the three x402 offers follow the EUR/USDC rate read on 2026-12-22 (1.0703, before 1.1404 from 2026-07-01): 4602, 3211 and 1605 USDC; the EUR prices are unchanged; versions.mcp unchanged.
@@ -7341,7 +7342,7 @@ Cloudflare records standard request logs, including IP address, user agent, requ
 
 When turva.dev analyzes a traffic spike, it reads the addresses behind it from Cloudflare's analytics. On the Pro plan this site uses, Cloudflare's [security analytics documentation](https://developers.cloudflare.com/waf/analytics/security-analytics/) gives up to 31 days of both security analytics and security events. The site's rate limits count requests per IP address (the /64 prefix for IPv6) inside Cloudflare, and turva.dev does not store those counts. The analysis it saves keeps the network operator and the request counts without the addresses.
 
-Analyses saved before 25 September 2026 also held addresses, which were removed on 25 September 2026. A private version-history copy of those earlier versions is removed when the backup rotation described below replaces the corresponding backup, within 16 weeks.
+Analyses saved before 25 September 2026 also held addresses, which were removed from the saved files on 25 September 2026. Earlier versions of those files, and of notes that quoted addresses from them, are still in the version history of turva.dev's private GitHub repository. By 15 January 2027 turva.dev will move to a repository without them and delete the old one. A deleted repository can be restored for 90 days. turva.dev's backups drop the earlier versions within 16 weeks of the deletion.
 
 Cloudflare's own processing follows its [privacy policy](https://www.cloudflare.com/privacypolicy/).
 
@@ -7357,11 +7358,15 @@ Cloudflare, Inc. in the United States is certified under the EU-U.S. Data Privac
 
 For a customer in the EEA, Anthropic's commercial terms name Anthropic Ireland, Limited as the contracting party. Anthropic's data processing addendum for the Anthropic API incorporates the EU Standard Contractual Clauses, Module Two or Module Three, where data protection law requires them. The Anthropic entity that signed the agreement is the data importer. Anthropic says that data is stored in the US. Its data residency documentation adds that by default inference can run in any available geography.
 
+For the Claude app, which turva.dev uses for its outreach, Anthropic's [privacy policy](https://www.anthropic.com/legal/privacy) names Anthropic Ireland, Limited as the data controller for users in the EEA. For transfers outside the EEA it says Anthropic relies on adequacy decisions of the European Commission or on standard contractual clauses, and in certain situations on derogations in data protection law.
+
 For a business in Finland, the Stripe contracting party is Stripe Payments Europe, Limited in Ireland. Stripe's service terms can name Stripe Technology Europe, Limited as an additional party to the agreement. Stripe relies on the EU-U.S. Data Privacy Framework for transfers to Stripe, LLC in the United States.
 
 Proton AG is in Switzerland, which the European Commission recognizes as providing adequate protection.
 
 Synology Inc. is in Taiwan, and the backup is stored in its Frankfurt region in Germany. Synology's terms say that once a region is chosen it does not transfer the data unless the customer requests its C2 Express Box service. Its data processing agreement includes the EU standard contractual clauses for transfers to countries without adequate protection.
+
+GitHub, Inc. is in the United States. Its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) says that GitHub generally relies on the EU standard contractual clauses for transfers from the EU and also complies with the EU-U.S. Data Privacy Framework.
 
 Signal Messenger LLC in the United States carries a message only when the sender chooses Signal. Signal's own terms say the data goes to the United States and other countries without naming a transfer mechanism.
 
@@ -7377,6 +7382,10 @@ A question sent by email, Signal or LinkedIn that does not lead to an engagement
 
 ### Client material
 
+An audit uses only public information, unless the client names a test account in writing and the written scope states what it allows. Public information means what the client's site and API serve to anyone, security scans of its domain and the answers that AI assistants give in anonymous sessions. An audit does not need production credentials, internal documents or the client's customer data. Active security testing is a separate add-on that runs with DeepSeek V4.1 Flash and uses the test accounts named in its signed authorization.
+
+Send material for an engagement by email, not over Signal or LinkedIn. If some arrives there anyway, it is moved to the client's folder and turva.dev's copy of the message is deleted.
+
 Client material, including findings, evidence and test credentials, is stored only on systems needed for the work. Unless the law requires retention, it is deleted from them within thirty days of the engagement closing. The engagement closes on the day the last deliverable, any re-scan or retest included, is delivered. When no re-scan or retest is requested, or a requested one lapses or is not carried out, it closes 90 days after the last deliverable was delivered.
 
 For example, when the last deliverable arrives on 1 March and no re-scan or retest is requested, the engagement closes on 30 May. The material is then deleted from the working systems by 29 June, and has left every backup by 19 October.
@@ -7385,7 +7394,7 @@ An engagement canceled before its agreed written kickoff, or after kickoff and b
 
 The file backups on turva.dev's own network storage keep earlier versions of a file for up to 30 days and snapshots for up to 11 weeks. The cloud backup, encrypted on turva.dev's own network storage before upload, keeps its versions for up to 11 weeks. Disk images of the workstation, which include the virtual machine's disk file, are kept for up to 14 weeks, plus up to 14 days in the snapshots of the storage that holds them.
 
-One encrypted disk kept off site holds only turva.dev's own keys and passwords, never client material, and is not part of this rotation. Every other backup, version history included, is removed within 16 weeks. A backup is restored only to recover material that was lost or damaged during the engagement, and never for any other purpose. Deleted client material has left every backup within 16 weeks of its deletion.
+One encrypted disk kept off site holds only turva.dev's own keys and passwords, never client material, and is not part of this rotation. Every other backup, including the earlier file versions it holds, is removed within 16 weeks. A backup is restored only to recover material that was lost or damaged during the engagement, and never for any other purpose. Deleted client material has left every backup within 16 weeks of its deletion.
 
 Client material is not committed to the private GitHub repository that keeps the version history of turva.dev's own notes. Earlier versions of client files exist only inside the backups.
 
@@ -7395,9 +7404,15 @@ When turva.dev measures a company's public website and sends a brief, turva.dev 
 
 ### Outreach records
 
-When turva.dev writes to a company, it records the company, the business contact it wrote to, the public page where that contact was found and the date. Keeping it stops the same company from being contacted twice and lets the promised rescan be sent. The lawful basis is legitimate interest.
+When turva.dev researches a company for outreach, it records the company, its domain and any dates of contact. About the business contact it records the name, title, email address, notes and the public page where the contact was found. Keeping the record stops the same company from being contacted twice and lets the promised rescan be sent. The lawful basis is legitimate interest.
 
-The record is kept for 24 months from the latest contact. A company that asks not to be contacted stays on an exclusion list for as long as that request stands. An objection at any time stops further contact.
+The contact person's details are kept for 24 months from the latest contact. If turva.dev never wrote to the person, the 24 months run from the day the record entered turva.dev's deletion register, 11 December 2026 at the earliest. turva.dev then deletes the name, title, email address, notes and the public page's address. The company's name, its domain and the dates of contact stay.
+
+The contact person's details are in turva.dev's private GitHub repository, work folders, mailbox and Claude app sessions. When they are deleted, at 24 months or sooner on request, the earlier versions that hold them are removed from the repository's version history within 12 months, by moving to a new repository and deleting the old one, and from turva.dev's backups within 16 weeks after that.
+
+turva.dev researches companies and prepares its outreach in the Claude app, so Anthropic also processes the contact's details. This is not the Anthropic API route that the AI tools section below describes for client material. Model training is turned off in the settings of turva.dev's Claude account. Anthropic's privacy policy says that Anthropic still uses inputs and outputs for model improvement when conversations or the account are flagged for safety review or when the user has reported the material to Anthropic.
+
+A company that asks not to be contacted stays on an exclusion list for as long as that request stands. An objection at any time stops further contact.
 
 ### AI tools
 
@@ -7421,9 +7436,9 @@ In an audit the tools read what the client's site and API serve publicly. A test
 
 Security work runs with DeepSeek V4.1 Flash, an open-weight model from DeepSeek published under the [MIT License](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/LICENSE). It runs through Melious AI GmbH in Saarbrücken, Germany, under its [terms](https://melious.ai/legal/terms) and [data processing agreement](https://melious.ai/legal/dpa). Their English versions are translations, and the German text prevails. The agent program is Claude Code, which in this work is set to send its model calls only to Melious. Its other traffic to Anthropic, such as telemetry and error reports, is switched off.
 
-Melious's model page states that DeepSeek V4.1 Flash is hosted in the EU on Melious's own GPUs. The agreement names Melious's own hardware at DataCrunch Oy in Finland and OVH SAS in France as the hardware its zero retention clause covers. For processing on that hardware, the agreement states that inputs and outputs are processed only in volatile memory and are not stored, logged or used for training. The exceptions are processing that the law requires and operational metadata such as time stamps, the model used and token counts.
+Melious's model page states that DeepSeek V4.1 Flash is hosted in the EU on Melious's own GPUs. The agreement, in the version updated on 10 December 2026, names Melious's own hardware at DataCrunch Oy in Finland, Leaseweb Deutschland GmbH in Germany and OVH SAS in France as the hardware that its zero retention clause covers. For processing on that hardware, the agreement states that inputs and outputs are processed only in volatile memory and are not logged, used for training or permanently stored. The exceptions are processing that the law requires and operational metadata such as time stamps, the model used and token counts.
 
-Anything stored with Melious's own storage functions, which this work does not use, falls under the same exceptions. The agreement allows Melious to forward data to other providers when its capacity is short. turva.dev's Melious account and the API key it uses are limited to Melious's own route, and Melious states that this stops the forwarding.
+Anything stored with Melious's own storage functions, which this work does not use, falls under the same exceptions. The agreement also lists other providers in the EU that can run models for Melious. turva.dev's Melious account and the API key it uses are limited to Melious's own route, and Melious states that no request is then routed to other providers.
 
 The test requests themselves are sent from the virtual machine, and Melious does not send them. Web test requests go through Burp Suite Professional. turva.dev switches off Burp's own AI features, so no test data goes to PortSwigger's AI service.
 
@@ -7447,9 +7462,9 @@ Deletion removes the files and does not overwrite the freed disk space. Backups,
 
 No data is sold. Client material and correspondence reach only the providers needed for the work.
 
-Cloudflare, Inc. in the United States hosts the site. Proton AG in Switzerland provides email. Synology Inc. in Taiwan provides the encrypted cloud backup storage, in its Frankfurt region in Germany.
+Cloudflare, Inc. in the United States hosts the site. Proton AG in Switzerland provides email. Synology Inc. in Taiwan provides the encrypted cloud backup storage, in its Frankfurt region in Germany. GitHub, Inc. hosts the private repository that holds turva.dev's own notes and the outreach records.
 
-Anthropic Ireland, Limited is the contracting party for Claude, and data can be transferred to Anthropic, PBC in the United States. Melious AI GmbH in Germany provides DeepSeek V4.1 Flash, the model used in security work and, when the client asks for it, in all of an engagement's work with client material. Melious states that it hosts the model in the EU on its own hardware. Its agreement names its own hardware at DataCrunch Oy in Finland and OVH SAS in France.
+Anthropic Ireland, Limited is the contracting party for Claude, and data can be transferred to Anthropic, PBC in the United States. Melious AI GmbH in Germany provides DeepSeek V4.1 Flash, the model used in security work and, when the client asks for it, in all of an engagement's work with client material. Melious states that it hosts the model in the EU on its own hardware. Its agreement names its own hardware at DataCrunch Oy in Finland, Leaseweb Deutschland GmbH in Germany and OVH SAS in France.
 
 Signal Messenger LLC in the United States carries messages sent over Signal. LinkedIn Ireland Unlimited Company, part of Microsoft, carries messages sent over LinkedIn. Masto.host in Portugal hosts the Mastodon server social.turva.dev and carries messages sent over Mastodon. The server's data is stored in France. A card payment made through a payment link is processed by Stripe.
 
@@ -7486,7 +7501,7 @@ If Cloudflare's bot protection or its challenge page is triggered, Cloudflare ca
 The terms apply to engagements started on or after the Terms date below, and the privacy sections from the Privacy date below.
 
 - **Terms last updated:** 2026-12-22
-- **Privacy last updated:** 2026-12-21
+- **Privacy last updated:** 2026-12-22
 `,
 
   "/guides/open-knowledge-format": `# Open Knowledge Format explained
@@ -9930,7 +9945,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.314.0",
+    "version": "3.314.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10073,7 +10088,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"i7iEh4eT1oIZytJ1WxB0XOwiedNix4Ct4n7kNcIi2RLIE_JIBARMoyLC7WLUFis-w-ysBpBqUiz7P3Aa82LrAQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"h23qOj9Iuc9o8712hySAzIBuF66ihVVdg5tzp0_NqMpnrk9Y58Ej5iipV7-NxkW08u3kHs4o0LYwsztdqPWLDg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"buHOpBXvu_ud4Gn9u8KvMEkfzQssVS8kwnbRaXpz9R5-fJ4oo7Ij0XK2WIJnRcywOETnmn5hxEKBXrqVQq7VBA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"h23qOj9Iuc9o8712hySAzIBuF66ihVVdg5tzp0_NqMpnrk9Y58Ej5iipV7-NxkW08u3kHs4o0LYwsztdqPWLDg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10087,7 +10102,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.44",
+  "version": "1.15.45",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10096,7 +10111,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.44",
+    "version": "1.15.45",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10252,7 +10267,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.314.0",
+  "version": "3.314.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
