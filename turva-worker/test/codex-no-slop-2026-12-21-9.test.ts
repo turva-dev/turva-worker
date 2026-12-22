@@ -191,7 +191,7 @@ test("I02: the refocus after load acts only while the focus is on nothing, on th
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // I03
-const SENTENCE = "A JSON report comes back when the request's Content-Type is application/json, or when Accept ranks application/json above text/html or lists JSON where no range matches HTML. The most specific range sets the weight, wildcards included. A tie or a missing Accept gives the HTML page.";
+const SENTENCE = "A JSON report comes back when the request's Content-Type starts with application/json, or when Accept gives JSON a weight above zero and either that weight is higher than HTML's or no range matches HTML. The most specific range sets each weight, wildcards included. Every other request, including one with a tie or no Accept, gets the HTML page.";
 
 test("I03: all nine descriptions of the parity POST say how the answer form is picked, in one sentence that matches the code", async () => {
   const spec = JSON.parse(await (await get("/openapi.json")).text());
@@ -210,6 +210,10 @@ test("I03: all nine descriptions of the parity POST say how the answer form is p
   }), env);
   assert.ok(((await ask("text/markdown, */*;q=0.5, text/html;q=0")).headers.get("content-type") || "").startsWith("application/json"));
   assert.ok(((await ask("application/json;q=0.5, text/html")).headers.get("content-type") || "").startsWith("text/html"));
+  // Codex round 10 J03: a weight of zero refuses JSON, also where no range matches HTML and where it overrides a family range.
+  assert.ok(((await ask("application/json;q=0")).headers.get("content-type") || "").startsWith("text/html"));
+  assert.ok(((await ask("application/json;q=0.1")).headers.get("content-type") || "").startsWith("application/json"));
+  assert.ok(((await ask("application/json;q=0, application/*;q=1")).headers.get("content-type") || "").startsWith("text/html"));
   const jsonBody = await worker.fetch(new Request("https://turva.dev/markdown-parity-check", {
     method: "POST", headers: { "cf-connecting-ip": "203.0.113.7", "content-type": "application/json", accept: "text/html" }, body: "{}"
   }), env);

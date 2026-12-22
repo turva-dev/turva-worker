@@ -347,7 +347,7 @@ test("H02: OpenAPI lists the HTML answer next to the JSON one on every response 
     assert.deepEqual(content["text/html"], { schema: { type: "string" } }, code + " lists HTML");
   }
   // Round 9 (I03) replaced the wording of these descriptions; the new sentence is pinned in codex-no-slop-2026-12-21-9.test.ts.
-  assert.ok(responses["200"].description.includes("A JSON report comes back when the request's Content-Type is application/json"), "the 200 description says when each form is sent");
+  assert.ok(responses["200"].description.includes("A JSON report comes back when the request's Content-Type starts with application/json"), "the 200 description says when each form is sent");
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------
