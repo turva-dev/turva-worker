@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.313.2 - every Open Graph card is redrawn on the layout of the new home page card: a larger kicker and subhead, and the text centred in the height. Images only, no page text changed; versions.mcp unchanged.
 // turva.dev worker v3.313.1 - the USDC amounts of the three x402 offers follow the EUR/USDC rate read on 2026-12-22 (1.0703, before 1.1404 from 2026-07-01): 4602, 3211 and 1605 USDC; the EUR prices are unchanged; versions.mcp unchanged.
 // turva.dev worker v3.313.0 - New blog post /blog/zero-findings-one-day-six-the-next (Build notes) on running Strix with DeepSeek V4.1 Flash against the four public repos, with its OG card, index row, sitemap row, llms.txt line and FAQ; markdown-parity-check 0.2.71 pinned for the hosted Markdown parity check; versions.mcp unchanged.
 // turva.dev worker v3.312.1 - the MCP server card names turva-mcp 1.15.43, whose get_page_index shares the per-caller get_page limit and whose request key bound counts array elements; no page text changed; versions.mcp 1.15.43.
@@ -9926,7 +9927,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.313.1",
+    "version": "3.313.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10248,7 +10249,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.313.1",
+  "version": "3.313.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
