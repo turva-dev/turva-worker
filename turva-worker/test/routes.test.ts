@@ -1720,6 +1720,30 @@ test("K10: /contact lists the five cards, in this order, in the HTML and in the 
   assert.ok(!md.includes("External domain check"), "no withdrawn domain check section");
 });
 
+// Tek-1064 (2026-12-22): the MCP server security test is sold for a server that requires authentication. Nine of its 18
+// checks (1 to 8 and 13) are about tokens or the two accounts, and its walkthrough does not start without credentials for
+// two accounts. The services page, the services skill and llms.txt state the condition. The contact page and both email
+// drafts ask for the type of authentication.
+test("Tek-1064: the services page, the services skill and llms.txt say that the MCP server security test is for a server that requires authentication, and the contact page asks for its type", async () => {
+  const twin = async (p: string) => (await get(p, { headers: { Accept: "text/markdown" } })).text();
+  const section = (md: string) => md.split("\n## ").find((s) => s.startsWith("MCP server security test\n")) ?? "";
+  const services = section(await twin("/services"));
+  assert.match(services, /The server must require authentication\. If yours does not, ask me for a separate quote\./);
+  const contact = section(await twin("/contact"));
+  assert.match(contact, /the type of authentication it requires, if any\./);
+  const skill = await (await get("/.well-known/agent-skills/services/SKILL.md")).text();
+  assert.match(skill, /One MCP server that requires authentication, .* A server without authentication is quoted separately\./);
+  const llms = await (await get("/llms.txt")).text();
+  assert.match(llms, /\n- MCP server security test: price agreed for the engagement \(one MCP server that requires authentication, .*, available without an audit\)\n/);
+  assert.match(llms, / The MCP server security test can be bought without an audit and covers one MCP server that requires authentication\. /);
+  for (const s of [services, contact]) {
+    const draft = /mailto:info@turva\.dev\?([^)]+)/.exec(s);
+    assert.ok(draft, "the section ends with an email draft");
+    const body = new URLSearchParams(draft[1]).get("body") ?? "";
+    assert.deepEqual(body.split("\n").filter(Boolean), ["MCP server address: ", "Number of tools: ", "Authentication type, or none: ", "What the test should answer: "]);
+  }
+});
+
 // Tek-734 point 7 (2026-10-31): the Shopify check is no longer sold; its four old addresses move permanently to the audit pages.
 test("Tek-734: the retired Shopify check addresses answer 301 to the audit pages and their Markdown twins", async () => {
   const pairs = [["/shopify-agent-storefront-check", "/agent-readiness-audit"], ["/shopify-agent-storefront-check/", "/agent-readiness-audit"], ["/shopify-agent-storefront-check.md", "/agent-readiness-audit.md"], ["/samples/shopify-agent-storefront-check", "/samples/audit-report"], ["/samples/shopify-agent-storefront-check/", "/samples/audit-report"], ["/samples/shopify-agent-storefront-check.md", "/samples/audit-report.md"]];

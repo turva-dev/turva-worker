@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.316.1 - the services page says that the MCP server security test is for a server that requires authentication, and that a server without it is quoted separately (Tek-1064). The services skill says the same, llms.txt names the condition, and the contact page and the email drafts for the test ask for the type of authentication. The parity form gives an address back without the white space at its ends, so an address that ended in a no-break space is not refused on the next press. An invisible character in front of https:// no longer makes the validator say that the address names a port. When the blog's script first shows the search box and filters the list, it no longer moves a focused post out of view. After a reload or a history step, it no longer moves the window to the list heading, so Firefox returns a filtered list to the reader's place. On any other visit without a filter, it keeps the topmost post in view at its place, once the reader has scrolled past the start of the list; versions.mcp 1.15.48.
 // turva.dev worker v3.316.0 - on the two tool pages, a refusal that is not about one field shows in a notice under the heading, and a visitor who is typing when the page finishes loading keeps the focus and the text. In the llms.txt validator, submitting the same address a second time runs the check again instead of doing nothing. When a link to a blog search opens slowly, the page no longer jumps to the list while the menu is open or after the reader has scrolled to another part of the page. Numbers with spaces between the thousands stay on one line, as do ISO dates, business IDs and numbers followed by %, EUR, USD or a byte unit such as MB. The 404 page has the header, the menu and the footer of the other pages. At a missing address under /.well-known, a client that does not ask for HTML gets the short Markdown 404, which a script on another site can read. A 204 to OPTIONS always names the allowed methods in an Allow header, and the OpenPGP keys, the favicon, the web app manifest and the IndexNow key also answer a cross-origin preflight. Each script address carries a hash of the script. The parity check answers 400 to a JSON request with an unknown field, and its selector budget counts css-select aliases. Its result prints the text of a finding once and says when the difference is in a part it does not show. The legal page allows client material to be processed on a Claude Team plan as well as through the Anthropic API; versions.mcp 1.15.47.
 // turva.dev worker v3.315.0 - security work is divided between two models (Tek-1060): DeepSeek V4.1 Flash does the testing and Claude checks the findings and writes the report, on /legal, /services, the audit and MCP server security test pages, the FAQ, llms.txt, the services skill and the post on the Strix run, which gets a dated correction. The hosted parity check no longer moves the focus out of a field the visitor has already chosen when some entries were not kept, and the OpenAPI description of its Accept negotiation covers a JSON weight of zero; versions.mcp 1.15.46.
 // turva.dev worker v3.314.2 - the Markdown parsers behind the hosted parity check move to micromark 4.0.3 and mdast-util-from-markdown 2.1.0, which bring in one more runtime package, micromark-util-edit-map 1.0.0; no page text changes, and the check gives the same result for every page in the sitemap as before.
@@ -278,7 +279,7 @@ const LLMS_TXT = `# turva.dev
 - Advisory: €3,000 / month (monthly retainer, three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged)
 - Implementation: €1,500 / day (scoped per task)
 - Correction add-on: €499 (fixed, sold only with the audit, bought together with it or its report, or after the report and before implementation starts, only when the required access is arranged in advance)
-- MCP server security test: price agreed for the engagement (one MCP server, tested from the outside under a signed authorization, bought without an audit)
+- MCP server security test: price agreed for the engagement (one MCP server that requires authentication, tested from the outside under a signed authorization, available without an audit)
 - Agent operations: price agreed for the engagement (written limits for an agent a company already runs)
 - MCP server design: price agreed for the engagement (an MCP interface to product data, read-only by default)
 
@@ -302,7 +303,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 - Email for longer messages, Signal for short questions.
 - Existing production passwords are not requested. Correction add-ons and implementation need delegated access agreed in writing in advance: deployment access or DNS access when a fix requires it. The €499 correction add-on lists its own access conditions in its service description.
 - Write access to repositories is scoped per task.
-- Active security testing is an add-on to an audit, quoted per written scope. The MCP server security test covers one MCP server and is bought without an audit. Each starts only after a signed written authorization and a check that the client controls every target. In both tests, and for an audit's internet.nl tests, published security scans and security headers, DeepSeek V4.1 Flash does the testing through Melious AI GmbH, and Claude checks the findings and writes the report. The scripted walkthrough of the MCP server security test uses no AI model. Claude is the AI tool for the rest of the work by default. At the client's request, DeepSeek V4.1 Flash through Melious AI GmbH processes all client material of an engagement.
+- Active security testing is an add-on to an audit, quoted per written scope. The MCP server security test can be bought without an audit and covers one MCP server that requires authentication. Each starts only after a signed written authorization and a check that the client controls every target. In both tests, and for an audit's internet.nl tests, published security scans and security headers, DeepSeek V4.1 Flash does the testing through Melious AI GmbH, and Claude checks the findings and writes the report. The scripted walkthrough of the MCP server security test uses no AI model. Claude is the AI tool for the rest of the work by default. At the client's request, DeepSeek V4.1 Flash through Melious AI GmbH processes all client material of an engagement.
 
 ## Contact
 - Email: info@turva.dev
@@ -6803,7 +6804,7 @@ If a source or assistant cannot be checked, I record the missing result and agre
 
 **Price agreed for the engagement.**
 
-I test one MCP server from the outside with two test accounts that you provide. You can buy the test without an audit.
+I test one MCP server from the outside with two test accounts that you provide. You can buy the test without an audit. The server must require authentication. If yours does not, ask me for a separate quote.
 
 The test starts only after you sign a written authorization and I have checked that you control the target. A provider's testing rules apply as in [active security testing](/services#active-security-testing). A test does not show that no other issues exist, does not certify that a server is safe and is not a compliance assessment.
 
@@ -6826,14 +6827,14 @@ The report follows a fixed template from turva.dev that holds no client material
 ### Standard test scope
 - One MCP server at one endpoint address.
 - At most 25 tools, and in addition at most 25 resources, resource templates and prompts in total.
-- Two test accounts that you provide, with different rights or in different tenants.
-- One environment, which can be a test environment or production with test accounts.
+- Two test accounts with different rights or in different tenants.
+- One environment: a test environment or production with test accounts.
 
 Work beyond these limits is agreed in writing before it starts and quoted at the day rate. Two checks run only when the authorization marks them Yes: up to five failed sign-ins with an invented account name at a sign-in you run, and single oversized requests.
 
 ### What the test delivers
 - A report of findings, each with its severity, a CVSS vector with its version named, the affected target, a reproducing command, evidence with credentials redacted and a recommended fix.
-- A one-page executive summary without technical vocabulary, and the coverage matrix with a result or a reason in every cell.
+- A one-page executive summary without technical vocabulary, and the coverage matrix.
 - A table of observations on selected requirements of the named and dated MCP specification version.
 - A framework map through the OWASP MCP Top 10 in its beta version, the OWASP API Security Top 10 2023 and the OWASP Top 10 for LLM Applications 2025, saying what the test touched and what an outside test cannot reach.
 - Questions for your own team on what an outside test cannot see, and a timeline of the test traffic.
@@ -6846,7 +6847,7 @@ Work beyond these limits is agreed in writing before it starts and quoted at the
 - The safeguards of the AI model and agent platform that use the server, MCP client programs, other MCP servers, review of source code and a third-party identity provider beyond a routine sign-in.
 - How a model or client program behaves, a certificate and a statement of compliance. The content flow checks show where text travels, and the framework map and observation table do not state that a framework or the specification is met.
 
-[Ask about an MCP security test](mailto:info@turva.dev?subject=MCP%20server%20security%20test&body=MCP%20server%20address%3A%20%0ANumber%20of%20tools%3A%20%0AWhat%20the%20test%20should%20answer%3A%20%0A)
+[Ask about an MCP security test](mailto:info@turva.dev?subject=MCP%20server%20security%20test&body=MCP%20server%20address%3A%20%0ANumber%20of%20tools%3A%20%0AAuthentication%20type%2C%20or%20none%3A%20%0AWhat%20the%20test%20should%20answer%3A%20%0A)
 
 ## Agent operations
 
@@ -7181,9 +7182,9 @@ Include the URL and what you want me to keep track of.
 
 ## MCP server security test
 
-Include the address of the MCP server and the number of tools it has.
+Include the address of the MCP server, the number of tools it has and the type of authentication it requires, if any.
 
-[Ask about an MCP security test](mailto:info@turva.dev?subject=MCP%20server%20security%20test&body=MCP%20server%20address%3A%20%0ANumber%20of%20tools%3A%20%0AWhat%20the%20test%20should%20answer%3A%20%0A)
+[Ask about an MCP security test](mailto:info@turva.dev?subject=MCP%20server%20security%20test&body=MCP%20server%20address%3A%20%0ANumber%20of%20tools%3A%20%0AAuthentication%20type%2C%20or%20none%3A%20%0AWhat%20the%20test%20should%20answer%3A%20%0A)
 
 ## Agent operations and MCP server design
 
@@ -9957,7 +9958,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.316.0",
+    "version": "3.316.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10100,7 +10101,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"XE8EXeL2USzMisszkzZVEgx3JghDUxWAihOQOtM92SODU1FkjAR1Y1Nk_81nWSPAbYbkssHc5thOKwtKHCaFBA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"UNDgS0V-8XrKZTn0ZSihrNaVcudrlvYj0P4VxWsZzvXM1b_dn8jDmwoaIDDywrni8bdnM1NpzGR10_5PUJR_BA\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"hRhkuS_yhJOmvBxfeBleK4NbGDkw-tHjFdN4OL_jQfzbqLnb3LL6TVsRh4AIqGCPwBaaza0XNeSFuLoLudPxAQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"38Im6fF3Q7XawybHrVRMsxSWPNjtGdsn1UfDUoU2OU-AX9Ofb3EyLHK70-Qw5YpbPZUVQEi9Fgpk-2xMLyFiBw\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10114,7 +10115,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.47",
+  "version": "1.15.48",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10123,7 +10124,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.47",
+    "version": "1.15.48",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10279,7 +10280,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.316.0",
+  "version": "3.316.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10741,7 +10742,7 @@ Use this skill to learn which services turva.dev offers, and which of them carry
 - **Audit.** €4,300. Fixed scope for up to two targets named in the written scope, at one fixed price, delivered within two weeks of the agreed written kickoff. An independent scanner, a record of what selected AI assistants answer about the site and which sources they name, manual review, written report with prioritized fix list.
 - **Advisory.** €3,000 / month. Monthly retainer, three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged. After the minimum, month to month; either party can end it by email before the next month starts. Async-only. Ongoing review and score tracking: a monthly re-scan with the same scanner and profile, and a monthly repeat of the AI question set across the same assistants. Written review of shipped work within one business day. A first answer to questions within three working hours between 09:00 and 17:00 Finnish time on business days. Reviews and questions have no monthly limit.
 - **Implementation.** €1,500 / day. Scoped per task. Edge workers, well-known manifests, JSON-LD. A separately scoped day does not include DNS changes, tool declarations inside your application, agent payment flows or building the MCP server itself; these need their own scope.
-- **MCP server security test.** On request. One MCP server, tested from the outside with two test accounts: a scripted walkthrough of every tool its tool table allows to be run, and two test runs with DeepSeek V4.1 Flash. It can be bought without an audit and starts only after a signed written authorization and a check that the client controls the target. A test does not certify that a server is safe.
+- **MCP server security test.** On request. One MCP server that requires authentication, tested from the outside with two test accounts: a scripted walkthrough of every tool that its tool table allows to be run, and two test runs with DeepSeek V4.1 Flash. A server without authentication is quoted separately. The test can be bought without an audit and starts only after a signed written authorization and a check that the client controls the target. A test does not certify that a server is safe.
 - **Agent operations.** On request. The data an agent acts on, and the decision envelope of permissions and thresholds that bounds what it is allowed to do. This covers the controls around an agent, not building the agent itself or certifying that it is safe.
 - **MCP server design.** On request. Read-only discovery tools over Streamable HTTP, plus building the server. Authentication and an audit trail are added where the data and misuse risks call for them. Submission to one agreed MCP registry is included. Writes are scoped separately.
 
@@ -15286,8 +15287,10 @@ interface FetchedLlmsTxt { redirect?: undefined; reason?: undefined; location?: 
 // True when the typed address carries a port or a non-numeric port after the host, as in
 // https://turva.dev:invalid/ or turva.dev:8443. It only picks which fixed sentence the error shows,
 // so the set of accepted addresses is the one normalizeHostInput defines and nothing typed is echoed.
+// The text is read without invisible characters, because the form gives it back without them. With a right-to-left mark in front of
+// https://, the scheme would not be recognized and its colon would be read as the colon of a port (Tek-1064).
 function inputNamesPort(raw: unknown): boolean {
-  const s = String(raw || "").trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
+  const s = cleanSiteText(raw || "").trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
   const authority = s.split(/[\/?#]/)[0];
   const host = authority.slice(authority.lastIndexOf("@") + 1);
   return host.startsWith("[") ? /\]:/.test(host) : /^[^:\[\]]+:[a-z0-9_-]*$/.test(host);
@@ -19540,8 +19543,14 @@ async function parityParseInput(request: Request) {
     if (unknown !== undefined) throw fail("invalid_field", 400, (/^\w{1,40}$/.test(unknown) ? "Unknown field: " + unknown + "." : "The request has an unknown field.") + " The fields are " + PARITY_JSON_FIELDS.slice(0, -1).join(", ") + " and " + PARITY_JSON_FIELDS.slice(-1) + ".");
   }
   // A link target longer than the cap is masked before it is cut: the cut can drop the at sign, and the user name before it would then
-  // stay in the text that the answer shows to the sender (R1/n7). The selector keeps its typed text, as in the form of U7.
-  for (const k of ["url", "markdownUrl", "selector"] as const) if (typeof raw[k] === "string") values[k] = cut(k !== "selector" && raw[k].length > PARITY_MAX_URL_CHARS ? mpcMaskEnteredValue(raw[k], "address") : raw[k], PARITY_MAX_URL_CHARS);
+  // stay in the text that the answer shows to the sender (R1/n7). The ends of an address are trimmed first, as the check trims them
+  // below. The mask writes a no-break space at the end as %C2%A0, so without the trim the form would give back an address that is
+  // refused on the next press (Tek-1064). The selector keeps its typed text, as in the form of U7.
+  for (const k of ["url", "markdownUrl", "selector"] as const) {
+    if (typeof raw[k] !== "string") continue;
+    const typed = k === "selector" ? raw[k] : raw[k].trim();
+    values[k] = cut(k !== "selector" && typed.length > PARITY_MAX_URL_CHARS ? mpcMaskEnteredValue(typed, "address") : typed, PARITY_MAX_URL_CHARS);
+  }
   if (typeof raw.strict === "boolean") values.strict = raw.strict;
   if (raw.frontMatter === "strip") values.frontMatter = "strip";
   const str = (v: unknown, field: string, max: number, label: string) => {
@@ -20977,11 +20986,26 @@ const BLOG_FILTER_JS = `(function () {
       apply();
     });
   }
-  // A reader can act before this script runs. Where the page is scrolled to is read before the filter shortens the list: a reader whose
-  // window the list fills is in the middle of it, and any other place is still there after the filter.
+  // A reader can act before this script runs, so the script reads the window position and the focused element before the filter
+  // shortens the list. A reader whose window the list fills is in the middle of the list. From any other place, the window still shows
+  // an end of the list after the filter, or what is outside the list.
   var area = document.getElementById("all-posts");
   var view = typeof window !== "undefined" && window.scrollY > 0 ? area.getBoundingClientRect() : null;
   var outside = !!view && (view.top >= 0 || view.bottom <= window.innerHeight);
+  var on = document.activeElement;
+  // After a reload or a history step, it is up to the browser to restore the place of the window. Firefox does not do it if the script
+  // has moved the window.
+  var entry = typeof performance !== "undefined" && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+  var returned = !!entry && (entry.type === "reload" || entry.type === "back_forward");
+  // The post to keep in place, unless the page opens at the list heading, is the one that has the focus, if it is in view. Otherwise it is
+  // the topmost post in view, if the first post of the list begins above the window and the page was not opened by a reload or a history step.
+  var mark = null;
+  if (typeof window !== "undefined") {
+    var inView = function (p) { var r = p.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; };
+    if (on && area.contains(on) && inView(on)) mark = on;
+    else if (!returned && posts.length && posts[0].getBoundingClientRect().top < 0) mark = posts.filter(inView)[0] || null;
+  }
+  var place = mark ? mark.getBoundingClientRect().top : 0;
   if (typeof location !== "undefined") {
     var wanted = readAddress(false);
     // A search or kind that the cleaning emptied still runs apply(), so the address is written without it; the scroll below stays tied to what is left.
@@ -20990,17 +21014,21 @@ const BLOG_FILTER_JS = `(function () {
   }
   box.hidden = false;
   // A shared address with a search or a kind and no #fragment opens at the list heading, because the first match sits below the first screen.
-  // The reader stays in place for any one of three reasons: the menu is open, the element that has the focus is one the filter left, or
-  // the page is scrolled to a place outside the list. The body and main hold the whole list, so the focus on them names no place; main
-  // takes it when plain text is pressed. The menu is looked for by itself, because a press does not give it the focus in every browser.
+  // The reader stays in place for any one of four reasons: the page was opened by a reload or a history step, the menu is open, the
+  // element that has the focus is one the filter left, or the page is scrolled and the list does not fill the window. The body and main
+  // hold the whole list, so the focus on them does not show where the reader is, and main takes it when plain text is pressed. The menu
+  // is looked for by itself, because a press does not give it the focus in every browser.
   var menu = document.querySelector ? document.querySelector("details.nv-mobile[open]") : null;
-  var on = document.activeElement;
-  var stays = !!menu || outside || !!(on && !on.contains(area) && !on.closest("[hidden]"));
+  var stays = returned || !!menu || outside || !!(on && !on.contains(area) && !on.closest("[hidden]"));
   var head = !stays && (q0 || kind) && typeof location !== "undefined" && !location.hash ? document.getElementById("browse-all-articles") : null;
   if (head && head.scrollIntoView) {
     head.scrollIntoView();
     // The heading takes focus without a second scroll, so Tab continues from the list and not from the top of the page.
     if (head.setAttribute && head.focus) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
+  } else if (mark && !mark.closest("[hidden]")) {
+    // By this point the search box is above the list, and posts above the one to keep can be gone. If that post is still in the list, it
+    // stays where it was in the window, or as near to that place as the page allows.
+    window.scrollBy(0, mark.getBoundingClientRect().top - place);
   }
 })();
 `;

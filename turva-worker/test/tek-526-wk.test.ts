@@ -139,14 +139,15 @@ test("W20 F2a: an address with a port names the port, and no other rejection cha
   const realFetch = globalThis.fetch;
   globalThis.fetch = async () => { throw new Error("must not be called for a refused host"); };
   try {
-    for (const bad of ["https://turva.dev:invalid/", "turva.dev:8443", "https://example.com:8443/llms.txt", "user:pw@example.com:81"]) {
+    for (const bad of ["https://turva.dev:invalid/", "turva.dev:8443", "https://example.com:8443/llms.txt", "user:pw@example.com:81", "\u200dhttps://example.com:8443/"]) {
       const j = await validatorJson("url=" + encodeURIComponent(bad));
       assert.equal(j.status, 400, bad);
       assert.equal(j.body.error, "That address names a port. Enter the domain alone, like example.com.", bad);
       const html = await (await worker.fetch(new Request("https://turva.dev/llms-txt-validator?url=" + encodeURIComponent(bad), { headers: { accept: "text/html" } }), env, {})).text();
       assert.ok(html.includes("That address names a port. Enter the domain alone, like example.com."), "the page carries the same sentence: " + bad);
     }
-    for (const other of ["localhost", "user:pw@example.com", "foo..bar", "router.home.arpa"]) {
+    // The last three have an invisible character in front of the scheme and no port (Tek-1064).
+    for (const other of ["localhost", "user:pw@example.com", "foo..bar", "router.home.arpa", "\u200dhttps://turva.dev/tools", "\u0085https://turva.dev/tools", "\u200bhttps://turva.dev/tools"]) {
       const j = await validatorJson("url=" + encodeURIComponent(other));
       assert.equal(j.status, 400, other);
       assert.equal(j.body.error, "That does not look like a public domain name. Enter a domain like example.com.", other);

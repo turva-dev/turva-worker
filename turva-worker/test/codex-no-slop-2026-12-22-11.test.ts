@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { selectAll } from "css-select";
 import worker from "../src/worker.ts";
-import { LIMITED, OPEN, visit, type Page, type Visit } from "../test-support/browser.ts";
+import { LIMITED, OPEN, visit, type El, type Page, type Visit } from "../test-support/browser.ts";
 
 // Codex round 11 (2026-12-22) and the review of our own design made with it. The pages below are the ones the Worker serves and
 // the scripts are the ones they link (test-support/browser.ts), so a test here follows a visitor and not a script.
@@ -487,6 +487,157 @@ test("S24: an entry nobody has touched on the answer page counts as unedited, wh
   }
   // An address with an invisible character at an end is refused, so only the entries with plain white space give a result.
   assert.ok(errors > 100 && results > 40, `${errors} answers next to a field and ${results} results were read`);
+});
+
+test("S25: an address with white space at its ends gets the same answer from the next press, because the form gives it back trimmed", async () => {
+  // Every character that String.prototype.trim() takes away, which is how the check reads an address. A copied address can bring a
+  // no-break space with it, and the mask writes that as %C2%A0 when it is still at the end of the text.
+  const spaces = Array.from({ length: 0x10000 }, (_, code) => String.fromCharCode(code)).filter((c) => c.trim() === "");
+  assert.ok(spaces.includes("\u00a0") && spaces.includes("\ufeff") && spaces.length > 20, `${spaces.length} characters`);
+  const form = (body: Record<string, string>) => visit(PARITY + "#result", { init: { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body).toString() } });
+  const same = async (left: string, right: string, name: string) => {
+    let p = await form({ url: left + PLAIN.url + right, markdown_url: left + PLAIN.md + right });
+    for (let press = 1; press <= 2; press++) {
+      assert.equal(p.text("#result h2"), "Result: Pass", name + ", press " + press);
+      assert.equal(p.$("#mpc-url")!.getAttribute("value"), PLAIN.url, name);
+      assert.equal(p.$("#mpc-markdownUrl")!.getAttribute("value"), PLAIN.md, name);
+      if (press === 1) p = (await p.press("#mpc-submit"))!;
+    }
+  };
+  for (const c of spaces) {
+    const name = "U+" + c.charCodeAt(0).toString(16).padStart(4, "0");
+    await same("", c, name + " at the end");
+    await same(c, "", name + " at the start");
+  }
+  // Here the text is longer than the cap of an address, and the address in it is not.
+  await same("", "\u00a0" + " ".repeat(2100), "a no-break space and 2100 spaces at the end");
+  // The selector is not an address: the form gives it back as it was typed.
+  const typed = await form({ url: PLAIN.url, markdown_url: PLAIN.md, selector: "  main " });
+  assert.equal(typed.$("#mpc-selector")!.getAttribute("value"), "  main ");
+  assert.equal(typed.text("#result h2"), "Result: Pass");
+});
+
+test("S26: a post that has the focus stays at its place in the window when the script shows the search box and filters the list", async () => {
+  const KIND = "Build notes";
+  const address = "/blog?kind=" + encodeURIComponent(KIND);
+  const posts = (q: Page) => q.$$("#all-posts .post");
+  const link = (post: El) => post.querySelector("a")!;
+  const total = posts(await visit("/blog")).filter((post) => post.getAttribute("data-kind") === KIND).length;
+  assert.ok(total > 15, `${total} posts of one kind`);
+  // Without a filter in the address no post goes away, and the search box still pushes the list down.
+  for (const path of [address, "/blog"]) {
+    let kept = 0;
+    for (let i = 0; i < total; i++) {
+      let post: El | null = null;
+      let before = 0;
+      const p = await visit(path, { parsed: (q) => {
+        const all = posts(q);
+        post = all.filter((e) => e.getAttribute("data-kind") === KIND)[i];
+        // The window begins two posts above it.
+        q.scroll(all[Math.max(0, all.indexOf(post) - 2)]);
+        link(post).focus();
+        before = link(post).getBoundingClientRect().top;
+      } });
+      const after = link(post!).getBoundingClientRect().top;
+      assert.equal(p.active, "A", `${path}: post ${i} still has the focus`);
+      // Near the end of the page the window cannot go as far down as before, and the post is then lower in it.
+      assert.ok(after === before || (after > before && after < 800), `${path}: post ${i} was at ${before} and is at ${after}`);
+      if (after === before) kept += 1;
+    }
+    assert.ok(kept > total / 2, `${path}: ${kept} of ${total} posts stayed at the same place`);
+    // A window so tall that the list is in it while the page is at its top.
+    let first: El | null = null;
+    let top = 0;
+    const tall = await visit(path, { height: 4000, parsed: (q) => {
+      first = posts(q).filter((e) => e.getAttribute("data-kind") === KIND)[0];
+      link(first).focus();
+      top = link(first).getBoundingClientRect().top;
+      assert.equal(q.at, "", "the page is at its top");
+    } });
+    assert.ok(top > 0 && top < 4000, `${path}: the first post is in view at ${top}`);
+    assert.equal(link(first!).getBoundingClientRect().top, top, path + ": the first post stays in place at the top of the page");
+    assert.equal(tall.active, "A");
+  }
+  // The visitor scrolled away from the focused post before the script ran: the window is not taken back to it.
+  let place = "";
+  const away = await visit(address, { parsed: (q) => {
+    const all = posts(q);
+    link(all.filter((e) => e.getAttribute("data-kind") === KIND)[2]).focus();
+    const far = all[Math.floor(all.length * 0.8)];
+    q.scroll(link(far));
+    place = q.at;
+  } });
+  assert.deepEqual([away.at, away.active], [place, "A"]);
+  const seen = posts(away).filter((e) => e.shown)[2].getBoundingClientRect();
+  assert.ok(seen.bottom <= 0, "the focused post is above the window, as it was");
+  // The same when the focused post is below the window, which is at the top of the page.
+  const above = await visit(address, { parsed: (q) => { link(posts(q).filter((e) => e.getAttribute("data-kind") === KIND)[10]).focus(); } });
+  assert.deepEqual([above.at, above.active], ["", "A"]);
+  // In a full list, the first post in view stays when the focus was left on a post that is out of view.
+  let read: El | null = null;
+  let there = 0;
+  await visit("/blog", { parsed: (q) => {
+    const all = posts(q);
+    link(all[2]).focus();
+    read = all[Math.floor(all.length / 2)];
+    q.scroll(read);
+    there = read.getBoundingClientRect().top;
+  } });
+  assert.equal(read!.getBoundingClientRect().top, there);
+  // A reader without the focus on a post: the first post in view stays, except where the list starts in the window.
+  const count = posts(await visit("/blog")).length;
+  for (let i = 0; i < count - 10; i += 3) {
+    let post: El | null = null;
+    let before = 0;
+    const p = await visit("/blog", { parsed: (q) => {
+      post = posts(q)[i];
+      q.scroll(post);
+      before = post.getBoundingClientRect().top;
+    } });
+    const after = post!.getBoundingClientRect().top;
+    assert.equal(p.active, "BODY", `post ${i}`);
+    if (i > 0) assert.equal(after, before, `post ${i} in view stays in place`);
+    else assert.ok(after > before, "no post is above the window, so the search box comes into view");
+  }
+  // The focus on a link outside the list keeps the reader in the list too, on the first post in view if the search finds it.
+  let found: El | null = null;
+  let at = 0;
+  await visit("/blog?q=etag", { parsed: (q) => {
+    found = posts(q).find((e) => e.getAttribute("data-search")!.includes("etag"))!;
+    q.$("header a")!.focus();
+    q.scroll(found);
+    at = found.getBoundingClientRect().top;
+  } });
+  assert.equal(found!.getBoundingClientRect().top, at);
+});
+
+test("S27: a list that is opened again by a reload or a history step stays where the browser puts it", async () => {
+  const posts = (q: Page) => q.$$("#all-posts .post");
+  // The distance of the window from the top of the page.
+  const distance = (q: Page) => -q.$("header")!.getBoundingClientRect().top;
+  for (const path of ["/blog", "/blog?q=ai", "/blog?kind=Build+notes", "/blog?q=ai&kind=Build+notes"]) for (const arrival of ["reload", "back_forward", "navigate"] as const) {
+    const name = path + " " + arrival;
+    let before = 0;
+    const p = await visit(path, { arrival, parsed: (q) => { q.scroll(posts(q)[8]); before = distance(q); } });
+    assert.ok(before > 0, name);
+    if (arrival !== "navigate") assert.deepEqual([distance(p), p.active], [before, "BODY"], name);
+    // A first visit is different: a filtered list opens at its heading, and in a full list the reader's post stays in place.
+    else if (path !== "/blog") assert.deepEqual([p.at, p.active], ["browse-all-articles", "browse-all-articles"], name);
+    else assert.ok(distance(p) > before, name);
+    const filtered = posts(p).filter((e) => e.shown).length;
+    assert.ok(path === "/blog" ? filtered === posts(p).length : filtered < posts(p).length && filtered > 8, `${name}: ${filtered} posts`);
+  }
+  // A post that the reader has moved the focus to before the script runs is still kept in place.
+  let link: El | null = null;
+  let top = 0;
+  await visit("/blog?kind=Build+notes", { arrival: "reload", parsed: (q) => {
+    const post = posts(q).filter((e) => e.getAttribute("data-kind") === "Build notes")[4];
+    link = post.querySelector("a");
+    q.scroll(post);
+    link!.focus();
+    top = link!.getBoundingClientRect().top;
+  } });
+  assert.equal(link!.getBoundingClientRect().top, top);
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------

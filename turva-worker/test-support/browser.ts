@@ -53,6 +53,8 @@ export interface El {
   querySelectorAll(selector: string): El[];
   contains(other: unknown): boolean;
   focus(): void;
+  /** Distances from the top edge of the window. */
+  getBoundingClientRect(): { top: number; bottom: number; height: number };
 }
 
 export interface Page {
@@ -113,6 +115,10 @@ export interface Visit {
   scriptsLate?: boolean;
   /** Scripts are switched off, on this page and on the pages opened from it. */
   noScripts?: boolean;
+  /** Height of the window, 800 when it is left out. */
+  height?: number;
+  /** How the page was opened, as the browser tells a script. A first visit when it is left out. */
+  arrival?: "navigate" | "reload" | "back_forward";
 }
 
 export async function visit(path: string, options: Visit = {}): Promise<Page> {
@@ -286,9 +292,14 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   const clearTimer = (id: number) => { timers.delete(id); };
 
   Object.assign(window, {
-    innerHeight: 800, location,
+    innerHeight: options.height || 800, location,
     sessionStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } },
-    addEventListener(type: string, fn: Handler) { listen(window, type, fn); }
+    addEventListener(type: string, fn: Handler) { listen(window, type, fn); },
+    scrollBy(_x: number, y: number) {
+      const line = Math.max(0, Math.round((scrollY() + y) / LINE));
+      distance = LINE * line;
+      stands = lines()[line] || null;
+    }
   });
   Object.defineProperty(window, "scrollY", { get: scrollY });
   const navigator = { clipboard: { writeText: async (text: string) => { clipboard.push(text); } } };
@@ -379,8 +390,9 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   };
 
   const scripts = await Promise.all((options.noScripts ? [] : $$("script[src]")).map(async (s) => ({ late: s.hasAttribute("defer"), code: await (await fetchPage(new URL(s.getAttribute("src")!, location.href).href)).text() })));
-  const run = (code: string) => new Function("document", "window", "navigator", "location", "history", "setTimeout", "clearTimeout", "requestAnimationFrame", code)(
-    document, window, navigator, location, history, setTimer, clearTimer, (fn: () => void) => setTimer(fn, 16));
+  const performance = { getEntriesByType: (type: string) => (type === "navigation" ? [{ type: options.arrival || "navigate" }] : []) };
+  const run = (code: string) => new Function("document", "window", "navigator", "location", "history", "setTimeout", "clearTimeout", "requestAnimationFrame", "performance", code)(
+    document, window, navigator, location, history, setTimer, clearTimer, (fn: () => void) => setTimer(fn, 16), performance);
   // A script without defer stands in the head and runs before the body exists.
   const body = document.body.node;
   const parts = [...body.children];

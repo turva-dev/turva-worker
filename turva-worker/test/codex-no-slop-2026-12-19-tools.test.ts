@@ -93,7 +93,7 @@ test("K17 and K19 and K21: save message, focus after the example, and the stale 
 
 test("K22: the blog filter reads ?q= and ?kind= on load and writes them back with replaceState", async () => {
   const js = await (await get("/blog-filter.js")).text();
-  const mk = (kind: string, search: string) => ({ hidden: false, getAttribute: (n: string) => (n === "data-search" ? search : kind) });
+  const mk = (kind: string, search: string) => ({ hidden: false, getAttribute: (n: string) => (n === "data-search" ? search : kind), getBoundingClientRect: () => ({ top: 400, bottom: 460 }) });
   const posts = [mk("Research", "cloudflare etag"), mk("Build notes", "tla models")];
   const kinds = ["", "Research", "Build notes"].map((k) => el({ "data-kind": k }));
   const e = (): Stub => el({}, { hidden: true, querySelectorAll: () => [] });

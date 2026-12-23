@@ -117,7 +117,7 @@ test("K4: changing the strict box or a front matter choice after a submit frees 
 // list still filtered; the filter runs again on pageshow when persisted is true, and a fresh load is left alone.
 test("K5: the blog filter runs again when the page returns from the back-forward cache", async () => {
   const js = await (await get("/blog-filter.js")).text();
-  const mk = (search: string) => ({ hidden: false, getAttribute: (n: string) => (n === "data-search" ? search : "Research") });
+  const mk = (search: string) => ({ hidden: false, getAttribute: (n: string) => (n === "data-search" ? search : "Research"), getBoundingClientRect: () => ({ top: 400, bottom: 460 }) });
   const posts = [mk("cloudflare switches removed the etag"), mk("cloudflare runs the scanner"), mk("tla+ models")];
   const el = (): any => ({ hidden: true, textContent: "", value: "", addEventListener(this: any, t: string, fn: () => void) { this[t] = fn; }, querySelectorAll: () => [], focus() {} });
   const els: Record<string, any> = { bfilter: el(), bsearch: el(), bcount: el(), bempty: el(), bclear: el() };
