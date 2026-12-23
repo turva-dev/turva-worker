@@ -432,7 +432,7 @@ test("S23: text typed before the script ran takes away the answer that was next 
     };
     const p = await answer((q) => q.fill("#" + field, next));
     assert.equal(p.$("#" + field)!.getAttribute("aria-invalid"), null, path);
-    assert.equal(p.text("#" + field + "-err"), null, path);
+    assert.equal(p.text("#" + field + "-err"), "", path + ", only the room of the answer stays");
     assert.equal(p.$("#" + field)!.value, next);
     assert.deepEqual(p.dangling(), []);
     assert.equal((await answer()).$("#" + field)!.getAttribute("aria-invalid"), "true", path + ", nothing was typed");
@@ -494,7 +494,12 @@ test("S25: an address with white space at its ends gets the same answer from the
   assert.equal(typed.text("#result h2"), "Result: Pass");
 });
 
+// Since round 13 the search box has its room before the script shows it. A browser that does not know the scripting media feature has no
+// such rule, and there the script itself still keeps the reader's place.
+const older: typeof visit = (path, options = {}) => visit(path, { ...options, older: true });
+
 test("S26: a post that has the focus stays at its place in the window when the script shows the search box and filters the list", async () => {
+  const visit = older;
   const KIND = "Build notes";
   const address = "/blog?kind=" + encodeURIComponent(KIND);
   const posts = (q: Page) => q.$$("#all-posts .post");
@@ -579,7 +584,8 @@ test("S26: a post that has the focus stays at its place in the window when the s
   // The focus on a link outside the list keeps the reader in the list too, on the first post in view if the search finds it.
   let found: El | null = null;
   let at = 0;
-  await visit("/blog?q=etag", { parsed: (q) => {
+  // The window is low, so that the page does not end inside it once the search has taken the other posts away.
+  await visit("/blog?q=etag", { height: 400, parsed: (q) => {
     found = posts(q).find((e) => e.getAttribute("data-search")!.includes("etag"))!;
     q.$("header a")!.focus();
     q.scroll(found);
@@ -589,6 +595,7 @@ test("S26: a post that has the focus stays at its place in the window when the s
 });
 
 test("S27: a list that is opened again by a reload or a history step stays where the browser puts it", async () => {
+  const visit = older;
   const posts = (q: Page) => q.$$("#all-posts .post");
   // The distance of the window from the top of the page.
   const distance = (q: Page) => -q.$("header")!.getBoundingClientRect().top;

@@ -41,7 +41,7 @@ test("parity page: served as a card page with its form, twin and script, cacheab
   assert.match(res.headers.get("cache-control")!, /public/);
   const html = await res.text();
   assert.ok(html.includes('<link rel="canonical" href="https://turva.dev/markdown-parity-check" />'));
-  assert.ok(html.includes('<form class="vform pform" id="mpc-form" method="post" action="/markdown-parity-check#result" novalidate>'));
+  assert.ok(html.includes('<form class="vform pform" data-new="1" id="mpc-form" method="post" action="/markdown-parity-check?check=1#result" novalidate>'));
   assert.match(html, /<script src="\/markdown-parity-check\.js\?v=[0-9a-f]{8}" defer><\/script>/);
   assert.ok(!html.includes('id="result"'), "a GET runs no check");
   for (const h of ["How to use it", "What this version checks", "What the check compares", "What a result tells you", "Limits", "Use it from an agent or CI", "What is kept"]) {

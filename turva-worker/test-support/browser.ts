@@ -6,12 +6,14 @@
 // Modelled: ids, selectors and tree structure; bubbling events; focus, which a hidden element and one in a closed details refuse;
 // key presses, which go to the focused field or are lost; text fields, checkboxes and radio groups with their default values; the
 // line breaks and the white space that a browser takes out of the text of a one-line field and of an address field;
+// the toggle event of a details element that opens or closes; a press, which begins with the pointer; a link to a place on the same page;
 // deferred scripts; the fragment jump and autofocus; a submit that sends the form's own fields to the form's own action, or only
 // moves within the page when that is the address the page has; redirects; which element the window was last moved to, and a window
 // that keeps its distance from the top of the page until the page gets too short for it; a clock that moves only when a test moves
 // it; leaving the page and coming back to it from the back-forward cache.
-// Not modelled: layout, for which the order of the shown elements stands in, CSS, tab order, and what one browser does differently
-// from another. Those are checked in a real browser.
+// Not modelled: layout, for which the order of the shown elements that hold something stands in, CSS other than the rule that keeps the
+// room of a control until its script shows it, tab order, and what one browser does differently from another. Those are checked in a
+// real browser.
 import { DomUtils, parseDocument } from "htmlparser2";
 import { is, selectAll, selectOne } from "css-select";
 import worker from "../src/worker.ts";
@@ -19,13 +21,16 @@ import worker from "../src/worker.ts";
 type Root = ReturnType<typeof parseDocument>;
 type Tag = Extract<Root["children"][number], { attribs: { [name: string]: string } }>;
 type Handler = (event: any) => void;
-type State = { value?: string; checked?: boolean };
+type State = { value?: string; checked?: boolean; style?: Record<string, string> };
 
 const ORIGIN = "https://turva.dev";
 const FOCUSABLE = "a[href],button,input,select,textarea,summary,[tabindex]";
 const TEXT_FIELD = 'input:not([type]),input[type="text"],input[type="url"],input[type="search"],input[type="email"],textarea';
-/** Every shown element is one line, and it begins right below the shown element before it. */
+/** Every shown element that holds something is one line, and it begins right below the one before it. An empty one takes no room, so a
+ *  text that a script writes into it moves what is below, unless the script has given it a height before. */
 const LINE = 20;
+/** What takes room without any text in it. */
+const BOX = "input,select,textarea,img,svg,hr,br";
 
 const limiter = (success: boolean) => ({ limit: async () => ({ success }) });
 /** Bindings under which every check runs, and the same with both tools over their rate limit. */
@@ -42,6 +47,8 @@ export interface El {
   textContent: string;
   readonly tagName: string;
   readonly href: string;
+  /** What a script has written into the style of the element. The rules of the page are not modelled. */
+  readonly style: Record<string, string>;
   /** Nothing hidden on the way up, and no closed details around it other than its own summary. */
   readonly shown: boolean;
   readonly parentNode: El | null;
@@ -83,9 +90,12 @@ export interface Page {
   text(selector: string): string | null;
   /** Key presses: each goes to the field that has the focus at that moment. */
   type(text: string): void;
+  /** A key that writes nothing, such as Escape. It goes to the element that has the focus. */
+  key(name: string): void;
   /** The visitor goes to a field and replaces its text. */
   fill(target: string | El, text: string): void;
-  /** A click on anything but a submit button. A checkbox and a radio button change as they do in a browser. */
+  /** A click on anything but a submit button. A checkbox and a radio button change as they do in a browser, and a link to a place on
+   *  the same page moves the window and the focus there. No other link is followed. */
   click(target: string | El): void;
   /** A press of a submit button. Resolves to the page that answers, or to null when no request was sent: the page stopped the
    *  submit, or the form asked for the address the page has and the browser only moved to its fragment. */
@@ -117,6 +127,8 @@ export interface Visit {
   scriptsLate?: boolean;
   /** Scripts are switched off, on this page and on the pages opened from it. */
   noScripts?: boolean;
+  /** The browser does not know the scripting media feature, so a control that waits for its script has no room yet. */
+  older?: boolean;
   /** Height of the window, 800 when it is left out. */
   height?: number;
   /** How the page was opened, as the browser tells a script. A first visit when it is left out. */
@@ -141,6 +153,12 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   const html = await res.text();
   const tree = parseDocument(html);
   const store = options.store || {};
+  /** The controls that have their room on the page while they wait for a script. The styles have to hide such a control and also to give
+   *  it back the display that the hidden attribute takes away. */
+  const room = (!options.noScripts && !options.older && /@media screen and \(scripting:enabled\)\{((?:[^{}]*\{[^{}]*\})*)\}/.exec(html) || [])[1] || "";
+  const named = (style: RegExp) => [...room.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((rule) => style.test(rule[2])).flatMap((rule) => rule[1].split(","));
+  const displayed = named(/display:(?!none)[a-z-]+!important/);
+  const waiting = named(/visibility:hidden/).filter((control) => displayed.includes(control)).join(",");
   const wraps = new WeakMap<object, Node>();
   const states = new WeakMap<object, State>();
   const handlers = new WeakMap<object, Record<string, Handler[]>>();
@@ -148,8 +166,10 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   const window: any = {};
   let stands: Node | null = null;
   let distance = 0;
-  const lines = () => $$("*").filter((e) => e.shown);
-  const moveTo = (e: Node) => { stands = e; distance = LINE * lines().indexOf(e); };
+  const lines = () => $$("*").filter((e) => e.takesRoom);
+  // An element comes right before everything inside it in this list, and the list is in the order of the page.
+  const above = (e: Node) => { const all = $$("*"); return LINE * all.slice(0, all.indexOf(e)).filter((x) => x.takesRoom).length; };
+  const moveTo = (e: Node) => { stands = e; distance = above(e); };
   const scrollY = () => Math.min(distance, Math.max(0, LINE * lines().length - window.innerHeight));
 
   const listen = (target: object, type: string, fn: Handler) => {
@@ -192,7 +212,11 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     get hidden() { return "hidden" in this.node.attribs; }
     set hidden(v: boolean) { if (v) this.node.attribs.hidden = ""; else delete this.node.attribs.hidden; }
     get open() { return "open" in this.node.attribs; }
-    set open(v: boolean) { if (v) this.node.attribs.open = ""; else delete this.node.attribs.open; }
+    set open(v: boolean) {
+      if (v === this.open) return;
+      if (v) this.node.attribs.open = ""; else delete this.node.attribs.open;
+      fire(this, "toggle", {}, false);
+    }
     get textContent(): string { return DomUtils.textContent(this.node); }
     set textContent(v: string) {
       for (const child of [...this.node.children]) DomUtils.removeElement(child);
@@ -222,6 +246,9 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     get hash() { return new URL(this.href).hash; }
     get parentNode(): Node | null { return wrap(this.node.parent); }
     get nextSibling(): any { return this.node.next ? wrap(this.node.next) || { node: this.node.next } : null; }
+    get nextElementSibling(): Node | null { return wrap(DomUtils.nextElementSibling(this.node)); }
+    get children(): Node[] { return this.node.children.map((n) => wrap(n)).filter((e) => e !== null); }
+    get style() { return (this.state.style ||= {}); }
     get form(): Node | null { return this.closest("form"); }
     get isConnected() { for (let n: any = this.node; n; n = n.parent) if (n === tree) return true; return false; }
     contains(other: any) { for (let n = other && other.node; n; n = n.parent) if (n === this.node) return true; return false; }
@@ -233,18 +260,25 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     insertBefore(child: Node, before: any) { if (before && before.node) DomUtils.prepend(before.node, child.node); else DomUtils.appendChild(this.node, child.node); return child; }
     remove() { DomUtils.removeElement(this.node); }
     addEventListener(type: string, fn: Handler) { listen(this, type, fn); }
-    scrollIntoView() { moveTo(this); }
-    // An element ends after the last shown element inside it. One that is not shown has no box.
+    // With "nearest" an element that is wholly in the window moves nothing.
+    scrollIntoView(how?: { block?: string }) {
+      const { top, bottom } = this.getBoundingClientRect();
+      if (!how || how.block !== "nearest" || top < 0 || bottom > window.innerHeight) moveTo(this);
+    }
+    // An element ends after the last line inside it. One that is not shown has no box.
     getBoundingClientRect() {
-      const all = lines();
-      const height = LINE * all.filter((e) => this.contains(e)).length;
-      const top = height ? LINE * all.indexOf(this) - scrollY() : 0;
+      if (!this.shown) return { top: 0, bottom: 0, height: 0 };
+      const height = LINE * [this, ...this.querySelectorAll("*")].filter((e) => e.takesRoom).length;
+      const top = above(this) - scrollY();
       return { top, bottom: top + height, height };
     }
-    get shown() {
+    get takesRoom(): boolean { return this.stands(waiting) && !!(this.textContent.trim() || this.style.minHeight || this.matches(BOX) || this.querySelector(BOX)); }
+    get shown() { return this.stands(""); }
+    /** Not hidden, by itself or by what is around it. Hidden elements that the selector names do not count. */
+    stands(but: string) {
       let inner: Node | null = null;
       for (let e: Node | null = this; e; inner = e, e = e.parentNode) {
-        if (e.hidden) return false;
+        if (e.hidden && !(but && e.matches(but))) return false;
         if (e.tagName === "DETAILS" && !e.open && inner && inner.tagName !== "SUMMARY") return false;
       }
       return this.isConnected;
@@ -253,7 +287,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       if (!this.shown || !this.matches(FOCUSABLE) || document.activeElement === this) return;
       const before = document.activeElement;
       document.activeElement = this;
-      if (before !== document.body) fire(before, "focusout");
+      if (before !== document.body) fire(before, "focusout", { relatedTarget: this });
       fire(this, "focusin");
     }
     click() {
@@ -338,11 +372,21 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       }
     },
     fill(target, text) { const e = need(target); e.focus(); e.value = text; fire(e, "input"); },
+    key(name) { fire(document.activeElement, "keydown", { key: name }); },
     click(target) {
       const e = need(target);
+      fire(e, "pointerdown");
       e.focus();
+      fire(e, "pointerup");
       if (e.type === "checkbox" || e.type === "radio") { e.checked = e.type === "radio" || !e.checked; fire(e, "input"); fire(e, "change"); }
-      e.click();
+      const stopped = e.click().defaultPrevented;
+      const link = e.closest("a[href]");
+      if (stopped || !link || !link.hash || link.href.split("#")[0] !== location.href.split("#")[0]) return;
+      Object.assign(location, { href: link.href, hash: link.hash });
+      history.state = null;
+      jump();
+      // The browsers fire this event for such a move too, and not only for a step in the history.
+      fire(window, "popstate", { state: null }, false);
     },
     async press(target, next = {}) {
       const button = need(target);

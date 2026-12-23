@@ -143,7 +143,7 @@ async function navHarness() {
   const inside = new Set<unknown>();
   const summary = { focused: 0, focus() { this.focused++; } };
   const details: any = {
-    open: true,
+    open: false,
     querySelector: () => summary,
     contains: (x: unknown) => inside.has(x),
     addEventListener: (t: string, fn: (e: any) => void) => { (listeners[t] ||= []).push(fn); }
@@ -155,6 +155,8 @@ async function navHarness() {
     addEventListener: (t: string, fn: (e: any) => void) => { (docListeners[t] ||= []).push(fn); }
   };
   new Function("document", js)(doc);
+  // The visitor opens the menu after its script has run. One that was opened before that is in codex-no-slop-2026-12-23-13.test.ts.
+  details.open = true;
   const fire = (t: string, e: any = {}) => (listeners[t] || []).forEach((fn) => fn(e));
   const fireDoc = (t: string, e: any = {}) => (docListeners[t] || []).forEach((fn) => fn(e));
   return { details, doc, inside, summary, fire, fireDoc };
@@ -209,11 +211,12 @@ test("the mobile menu closes on a press outside it, not on a press inside it", a
 
 test("the mobile menu closes when the page returns from the back-forward cache", async () => {
   const js = await (await call("https://turva.dev/nav.js")).text();
-  const details: any = { open: true, querySelector: () => null, contains: () => false, addEventListener() {} };
+  const details: any = { open: false, querySelector: () => null, contains: () => false, addEventListener() {} };
   const doc: any = { querySelector: () => details, hasFocus: () => true, addEventListener() {} };
   const winListeners: Record<string, (e: any) => void> = {};
   const win = { addEventListener: (t: string, fn: (e: any) => void) => { winListeners[t] = fn; } };
   new Function("document", "window", js)(doc, win);
+  details.open = true;
   winListeners.pageshow({ persisted: false });
   assert.equal(details.open, true, "a first load leaves the menu alone");
   winListeners.pageshow({ persisted: true });

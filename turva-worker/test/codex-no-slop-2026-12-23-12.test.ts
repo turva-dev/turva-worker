@@ -51,7 +51,10 @@ test("L04: the example button hides the answer also while the answer is without 
 test("L03: a refused field has room around it, so the sentence under it comes into the window with the focus", async () => {
   // WebKit moves a window only until the line of text in the field shows, and the sentence under the field stayed outside. It takes the
   // room from the page alone. In Chromium and Firefox, room on the page would shorten every Page Down step, so there the field has it.
-  const REFUSED = ".vform input[aria-invalid=\"true\"]", room = "3rem min(16rem,50vh);";
+  // The page has the room only for a field that the answer refused, while that field has the focus: with it, WebKit moved the window for
+  // every other field that was typed in (round 13). A field that the script asks for again is brought into the window by the script.
+  // A rem in a rule on html stays at 16 px in WebKit when the text of the page is larger, so the room on the page is in em.
+  const REFUSED = ".vform input[aria-invalid=\"true\"]", room = "3rem min(16rem,50vh);", onPage = room.replaceAll("rem", "em");
   const send = (body: Record<string, string>) => visit(PARITY + "#result", { init: { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(body).toString() } });
   const asked = await refused({ url: PLAIN.url, md: PLAIN.md + "#top" });
   assert.equal(await asked.press(CHECK), null);
@@ -59,7 +62,8 @@ test("L03: a refused field has room around it, so the sentence under it comes in
     assert.equal(p.active, field);
     assert.ok(p.$(REFUSED) === p.$("#" + field), field + " is the refused field");
     assert.ok(p.html.includes(REFUSED + "{border-color:#F17F5D;scroll-margin-block:" + room + "}"));
-    assert.ok(p.html.includes("@supports (hanging-punctuation:first){html:has(" + REFUSED + "){scroll-padding-block:" + room + "}}"));
+    assert.ok(p.html.includes("@supports (hanging-punctuation:first){html:has(" + REFUSED + "[autofocus]:focus){scroll-padding-block:" + onPage + "}}"));
+    assert.ok(p === asked ? p.at === field : p.$("#" + field)!.hasAttribute("autofocus"), field + " comes with its sentence");
     assert.equal(p.html.split("scroll-padding").length, 2, "no other rule puts the room on the page");
     // The room ends with the refusal, so typing in the field does not move the window.
     p.fill("#" + field, "x");
@@ -232,7 +236,7 @@ test("M-1, AB13: the audit page and the privacy text say what the terms and the 
 
 test("M-2: the home page's JSON lists what turva.dev sells and no general uses of agents", async () => {
   const home = await (await worker.fetch(new Request("https://turva.dev/", { headers: { accept: "application/json" } }), OPEN)).json() as Record<string, unknown>;
-  assert.deepEqual(Object.keys(home).filter((k) => !["name", "url", "description", "founder", "location", "businessId", "email", "signal", "sameAs", "services", "bundledImplementation", "quotedAddOns", "engagement", "resources", "lastVerified"].includes(k)), []);
+  assert.deepEqual(Object.keys(home).filter((k) => !["name", "url", "description", "founder", "location", "businessId", "email", "signal", "sameAs", "services", "bundledImplementation", "quotedAddOns", "engagement", "resources", "pricesValidUntil"].includes(k)), []);
 });
 
 test("every share card is a JPEG of 1200 x 630 pixels", () => {

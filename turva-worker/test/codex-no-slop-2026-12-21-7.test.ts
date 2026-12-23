@@ -29,7 +29,7 @@ test("G02: a post that the limiter refuses carries data-refused on its empty for
   const refused = await post(body, { ...FORM, accept: "text/html" }, { PARITY_LIMITER: limiter(false) });
   assert.equal(refused.status, 429);
   const html = await refused.text();
-  assert.ok(html.includes('<form class="vform pform" data-refused="1" id="mpc-form" method="post" action="/markdown-parity-check#result" novalidate>'), "the 429 form is marked");
+  assert.ok(html.includes('<form class="vform pform" data-refused="1" id="mpc-form" method="post" action="/markdown-parity-check?check=1#result" novalidate>'), "the 429 form is marked");
   assert.ok(html.includes('id="mpc-url" name="url"') && !html.includes('value="https://turva.dev/samples/audit-report"'), "and it is empty");
   const noLimiter = await post(body, { ...FORM, accept: "text/html" }, {});
   assert.equal(noLimiter.status, 503);

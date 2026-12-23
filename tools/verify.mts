@@ -552,8 +552,11 @@ check(secNear.length>=1 && secNear.every(d=>d===sec), `worker.ts security "Measu
 // measured together, has no home in facts.json, so it is held to what can be tested: a real calendar
 // day that is not after the date the sentence ends on.
 check(secMatches.length>=1 && secMatches.every(m=>isRealIsoDate(m[1]) && m[1] <= (m[2]||m[1])), `worker.ts security sentence: the first measurement date is a real day not after the last one (saw ${secMatches.map(m=>m[1]+' -> '+(m[2]||m[1])).join('; ')||'none'})`);
-const lvm = src.worker.text.match(/"lastVerified":\s*"(\d{4}-\d{2}-\d{2})"/);
-check(!!lvm && lvm[1]===ar, `worker.ts HOME_JSON lastVerified == ${ar}`);
+// The home page's JSON says until when its prices hold. This script reads that object back as JSON, so the date is
+// written out in it, and it has to be the date of the constant that the other price surfaces use.
+const priceEnd = (src.worker.text.match(/^const PRICE_VALID_UNTIL = "(\d{4}-\d{2}-\d{2})";\r?$/m) || [])[1];
+const homePriceEnd = (src.worker.text.match(/^const HOME_JSON = .*"pricesValidUntil": "([^"]*)" \}, null, 2\);\r?$/m) || [])[1];
+check(!!priceEnd && homePriceEnd === priceEnd, `worker.ts HOME_JSON pricesValidUntil == PRICE_VALID_UNTIL ${priceEnd} (saw ${homePriceEnd || 'none'})`);
 check(src.readme.text.includes(ar), `README.md carries ${ar}`);
 // WL-25: on top of the includes() above, which passes on a date found anywhere in the README,
 // each date is read from its own sentence, so the scanner claim cannot borrow the security

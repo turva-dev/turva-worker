@@ -221,7 +221,7 @@ test("Tek-1022 W4.3: a failed remote check asks for a retry after 60 seconds, in
   assert.equal(done.headers.get("retry-after"), null);
   await done.arrayBuffer();
   // The busy answer keeps its own 10 seconds (Tek-1009 K14).
-  assert.match(SRC, /parityActive >= PARITY_MAX_CONCURRENT\) return parityResponse\(asJson, 503, [^\n]*, 10\);/);
+  assert.match(SRC, /parityActive >= PARITY_MAX_CONCURRENT\) return answer\(503, [^\n]*, 10\);/);
 });
 
 test("Tek-1022 W4.4: an error after the HTML page was fetched shows no limits and no JSON report, a finished check does", async () => {

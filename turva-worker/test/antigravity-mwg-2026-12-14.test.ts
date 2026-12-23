@@ -150,7 +150,7 @@ test("K5: Fill in an example and reset options clears every server error state a
 });
 
 test("K5: the form keeps novalidate, so the server still answers an invalid address", () => {
-  assert.ok(SRC.includes('id="mpc-form" method="post" action="/markdown-parity-check#result" novalidate>'));
+  assert.match(SRC, /id="mpc-form" method="post" action="\/markdown-parity-check\?check=[^"]*#result" novalidate>/);
 });
 
 // K6 (B9, C5): a note from an earlier action is not left standing when the visitor goes on.
