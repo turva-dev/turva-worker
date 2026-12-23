@@ -353,7 +353,10 @@ test("Tek-1042 Z5: the scanner line in the My own site card keeps a top margin a
 test("Tek-1043 AA1: the validator form is label, note, field, button, reason in the DOM, with no order rule above 560 px", async () => {
   const page = await (await get("/llms-txt-validator")).text();
   const css = styleOf(page);
-  assert.ok(!/\.vform[^{}]*\{[^}]*order:-[12]/.test(css), "no rule gives .vform children a negative order");
+  const wide = (text: string) => text.replace(/@media \(max-width:560px\)\{(?:[^{}]*\{[^{}]*\})*\}/g, "");
+  const ordered = (text: string) => [...wide(text).matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((m) => /\.[vp]form|#vurl|#mpc-/.test(m[1]) && /(^|;)order:/.test(m[2])).map((m) => m[1]);
+  assert.notEqual(wide(css), css, "the narrow rules are found");
+  assert.deepEqual(ordered(css), [], "no rule moves a part of the form on a wide screen");
   assert.ok(css.includes("@media (max-width:560px){.vform:not(.pform)>button{order:1;}}"), "narrow screens keep the reason under the field");
   const l = page.indexOf('<label for="vurl">');
   const n = page.indexOf('<p class="fine" id="vurl-log">', l);
@@ -366,6 +369,7 @@ test("Tek-1043 AA1: the validator form is label, note, field, button, reason in 
   assert.ok(bb > 0 && be > bb, "the reason comes after the button");
   const parity = styleOf(await (await get("/markdown-parity-check")).text());
   assert.ok(!/\.vform:not\(\.pform\)>label\{order/.test(parity));
+  assert.deepEqual(ordered(parity), []);
 });
 
 // Tek-1042 W4 (Z6): the URL error comes before the long hint.

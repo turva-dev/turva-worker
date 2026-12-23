@@ -194,7 +194,7 @@ test("H01: the example button resets the owed state", async () => {
 
 test("H01: mutation check, the tests above fail when the flag or the block is taken out", async () => {
   const flagLine = 'else if (inputValue("mpc-markdownUrl").trim()) rec.dm = 1;';
-  const blockLine = "if (owed.length && !owedAsked) {";
+  const blockLine = "if (owed.length && (noUrl || !owedAsked)) {";
   const js = await (await get("/markdown-parity-check.js")).text();
   assert.ok(js.includes(flagLine) && js.includes(blockLine), "the anchors of the mutations exist in the served script");
   const noFlag = parityTab({ refused: false, values: { url: "https://turva.dev/tools", md: "https://turva.dev/company.md#example" }, js: (s) => s.replace(flagLine, "") });

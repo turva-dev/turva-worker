@@ -47,6 +47,13 @@ test("WL-25: each README date is read from its own sentence", () => {
   assert.ok(d.securityLine.includes("Internet.nl"));
 });
 
+test("T-1: the README's scanner result is read from its own sentence, not from the table under it", () => {
+  const table = README + "\n\n| Discoverability | 100/100 | Level 5 |";
+  assert.equal(readmeMeasurementDates(table).scannerResult, "100/100, Level 5");
+  assert.equal(readmeMeasurementDates(table.replace("recorded 100/100", "recorded 90/100")).scannerResult, "90/100, Level 5");
+  assert.equal(readmeMeasurementDates("| Discoverability | 100/100 | Level 5 |").scannerResult, null);
+});
+
 test("WL-25: a date that appears only in the other claim's sentence is not borrowed", () => {
   // The scanner sentence carries 2026-10-19; 2026-10-21 appears only in the security sentence.
   const swapped = README.replace("on 2026-10-21.", "on 2026-10-19.").replace("Measured on 2026-10-20", "Measured on 2026-10-21");
@@ -123,6 +130,7 @@ test("WL-24 to WL-29: tools/verify.mts imports and calls every helper at the pla
   assert.match(v, /const n = scopeAgree\.count;/);
   assert.match(v, /readmeMeasurementDates\(src\.readme\.text\)/);
   assert.match(v, /rmDates\.scannerDate === ar/);
+  assert.match(v, /rmDates\.scannerResult === `\$\{iar\.score\}, \$\{lvl\} Agent-Native`/);
   assert.match(v, /homeRequiresMatches\(facts\.services/);
   assert.match(v, /markdownTwinProblem\(pth, r\.status\)/);
   assert.match(v, /htmlTwinProblem\(pth, htmlRes\.status/);

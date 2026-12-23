@@ -62,6 +62,8 @@ export interface Page {
   status: number;
   html: string;
   location: { href: string; pathname: string; search: string; hash: string };
+  /** How many times a script has written the history entry the page stands on. */
+  rewrites: number;
   store: Record<string, string>;
   clipboard: string[];
   $(selector: string): El | null;
@@ -280,6 +282,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   const history = {
     state: null as unknown,
     replaceState(state: unknown, _title: string, url?: string) {
+      page.rewrites += 1;
       history.state = state;
       if (url) { const to = new URL(url, location.href); Object.assign(location, { href: to.href, pathname: to.pathname, search: to.search, hash: to.hash }); }
     }
@@ -321,7 +324,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   }).filter(Boolean).join(" ");
 
   const page: Page = {
-    res, status: res.status, html, location, store, clipboard, $, $$, lost: "", stopped: "",
+    res, status: res.status, html, location, rewrites: 0, store, clipboard, $, $$, lost: "", stopped: "",
     get active() { return document.activeElement.id || document.activeElement.tagName; },
     get at() { return stands ? stands.id || stands.tagName : ""; },
     scroll(target) { moveTo(need(target)); },
@@ -413,5 +416,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   document.readyState = "complete";
   fire(window, "load", {}, false);
   fire(window, "pageshow", { persisted: false }, false);
+  // Timers that were set to run at once have run before a visitor does anything more.
+  page.tick(0);
   return page;
 }

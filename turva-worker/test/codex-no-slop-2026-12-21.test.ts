@@ -28,7 +28,7 @@ test("E03: a capped parity result with the JSON report embedded tells a printing
   const html = await res.text();
   assert.ok(/Showing the first 200 of \d+ findings\./.test(html), "the result is capped");
   assert.ok(html.includes('id="mpc-json"'), "the JSON report is embedded");
-  assert.ok(html.includes("The JSON report below lists all of them. Open it before printing to include them."), "the embedded form carries the printing sentence");
+  assert.ok(html.includes('findings. <span id="mpc-more">The JSON report below lists all of them. Open it before printing to include them.</span></p>'), "the embedded form carries the printing sentence, which the print rule leaves out by its id");
   const src = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
   assert.ok(src.includes('"The JSON report lists all of them. Request it with Accept: application/json."'), "the non-embedded form is unchanged");
 });

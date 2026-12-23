@@ -5,37 +5,14 @@ import { DomUtils, parseDocument } from "htmlparser2";
 import { selectAll } from "css-select";
 import worker from "../src/worker.ts";
 import { LIMITED, OPEN, visit, type El, type Page, type Visit } from "../test-support/browser.ts";
+import { CHECK, PARITY, PLAIN, filled, refused, values, type Entry } from "../test-support/parity-form.ts";
 
 // Codex round 11 (2026-12-22) and the review of our own design made with it. The pages below are the ones the Worker serves and
 // the scripts are the ones they link (test-support/browser.ts), so a test here follows a visitor and not a script.
 
-const PARITY = "/markdown-parity-check";
 const VALIDATOR = "/llms-txt-validator";
-const CHECK = "#mpc-submit";
 const LIMIT_TEXT = "Too many checks from your IP address. Wait a minute and try again.";
 const DOWN = { ...OPEN, PARITY_LIMITER: { limit: async () => { throw new Error("down"); } } };
-
-type Entry = { url?: string; md?: string; sel?: string; strict?: boolean; strip?: boolean };
-async function filled(entry: Entry) {
-  const p = await visit(PARITY);
-  if (entry.url) p.fill("#mpc-url", entry.url);
-  if (entry.md || entry.sel || entry.strict || entry.strip) p.click("#mpc-form details.popts > summary");
-  if (entry.md) p.fill("#mpc-markdownUrl", entry.md);
-  if (entry.sel) p.fill("#mpc-selector", entry.sel);
-  if (entry.strict) p.click("#mpc-strict");
-  if (entry.strip) p.click("#mpc-fm-strip");
-  return p;
-}
-async function refused(entry: Entry, next: Visit = {}): Promise<Page> {
-  const p = await (await filled(entry)).press(CHECK, { env: LIMITED, ...next });
-  assert.ok(p, "the first press of a filled form is sent");
-  return p;
-}
-const values = (p: Page) => ({
-  url: p.$("#mpc-url")!.value, md: p.$("#mpc-markdownUrl")!.value, sel: p.$("#mpc-selector")!.value,
-  strict: p.$("#mpc-strict")!.checked, strip: p.$("#mpc-fm-strip")!.checked
-});
-const PLAIN = { url: "https://turva.dev/tools", md: "https://turva.dev/tools.md", sel: "main", strict: true, strip: true };
 const OWED_SEL = "The CSS selector was not kept. Enter it again, or press Check parity again to use the default content area.";
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -759,7 +736,7 @@ test("B-1: a machine-readable address that does not exist answers a script of an
 });
 
 test("S2: a date, a business ID, a number with spaces in it and a number with its unit never break over two lines", async () => {
-  const number = /\b\d{4}-\d{2}-\d{2}\b|\b\d{7}-\d\b|\b\d{1,3}( \d{3})+\b|\d (%|EUR|USDC?|[kKMGT]i?B|bytes?|ms|W|GHz|°C|mm|cm)(?!\w)/;
+  const number = /\b\d{4}-\d{2}-\d{2}\b|\b\d{7}-\d\b|\b\d{1,3}( \d{3})+\b|\d (%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|GHz|MT\/s|°C|mm|cm)(?!\w)/;
   const kept: string[] = [];
   for (const page of [...(await PAGES()), MISSING]) {
     const source = await html(page);
@@ -779,8 +756,8 @@ test("S2: a date, a business ID, a number with spaces in it and a number with it
     }
   }
   assert.ok(kept.length > 700, "the pages carry many of them: " + kept.length);
-  for (const text of kept) assert.match(text, /^(\d{4}-\d{2}-\d{2}|\d{7}-\d|\d+( \d{3})*(,\d+)? (%|EUR|USDC?|[kKMGT]i?B|bytes?|ms|W|GHz|°C|mm|cm)|\d{1,3}( \d{3})+)$/, "nothing else is wrapped");
-  for (const text of ["256 KiB", "11,6 GiB", "16 TB", "457 bytes", "62 °C", "250 W"]) assert.ok(kept.includes(text), text);
+  for (const text of kept) assert.match(text, /^(\d{4}-\d{2}-\d{2}|\d{7}-\d|\d+( \d{3})*(,\d+)? (%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|GHz|MT\/s|°C|mm|cm)|\d{1,3}( \d{3})+)$/, "nothing else is wrapped");
+  for (const text of ["256 KiB", "11,6 GiB", "16 TB", "62 °C", "250 W", "66 min", "43 h", "1,12 V", "8000 MT/s"]) assert.ok(kept.includes(text), text);
 });
 
 // The rules of a page's style sheet, media blocks opened, in order.

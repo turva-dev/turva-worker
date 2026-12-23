@@ -34,11 +34,12 @@ export function scopeListsAgree(bodies: string[]): { ok: boolean; count: number;
 // WL-25. The two measurement dates the README states, each read from its own sentence so one
 // claim cannot borrow the date of the other. The scanner sentence is the one that names
 // isitagentready.com as a link and gives its date; the security sentence is the line that
-// starts "Measured on <date>: all ".
-export function readmeMeasurementDates(readme: string): { scannerDate: string | null; securityDate: string | null; securityLine: string } {
-  const sc = readme.match(/on \[isitagentready\.com\]\([^)]*\) on (\d{4}-\d{2}-\d{2})\./);
+// starts "Measured on <date>: all ". The score and the level of the scanner sentence are read from it too: the file
+// carries the same score in its table, so a search of the whole file passed with a wrong score in the sentence.
+export function readmeMeasurementDates(readme: string): { scannerResult: string | null; scannerDate: string | null; securityDate: string | null; securityLine: string } {
+  const sc = readme.match(/\brecorded ([^\n]+?) on \[isitagentready\.com\]\([^)]*\) on (\d{4}-\d{2}-\d{2})\./);
   const se = readme.match(/^(Measured on (\d{4}-\d{2}-\d{2}): all .*)$/m);
-  return { scannerDate: sc ? sc[1] : null, securityDate: se ? se[2] : null, securityLine: se ? se[1] : '' };
+  return { scannerResult: sc ? sc[1] : null, scannerDate: sc ? sc[2] : null, securityDate: se ? se[2] : null, securityLine: se ? se[1] : '' };
 }
 
 // WL-26, changed by K16 (2026-12-07, R9/n9 and R9/n10). HOME_JSON used to name the required service by its

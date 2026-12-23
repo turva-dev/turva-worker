@@ -42,9 +42,9 @@ jobs:
           node-version: ${{ matrix.node }}
       # Since v3.154.0 src/worker.ts imports markdown-parity-check for the hosted parity check,
       # and since v3.284.0 css-what for that check's selector limits; tools/verify.mts resolves
-      # both too. Two test files also import four Markdown parsing packages that package.json lists as
-      # development dependencies. Today markdown-parity-check brings them in as well, but the tests
-      # do not rely on that, so the full tree is installed from the lock. --ignore-scripts runs no
+      # both too. The tests also import four Markdown parsing packages, htmlparser2 and css-select, which
+      # package.json lists as development dependencies. Today markdown-parity-check brings all six in as well, but
+      # the tests do not rely on that, so the full tree is installed from the lock. --ignore-scripts runs no
       # package install script. Without this step both jobs fail on
       # ERR_MODULE_NOT_FOUND (run 13, commit 143d2e3).
       - run: npm ci --ignore-scripts

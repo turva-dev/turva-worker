@@ -667,6 +667,7 @@ for (const k of Object.keys(src)) {
   check(containsAny(src[k].text, slashVariants(iar.score)), `${src[k].rel} shows ${iar.score}`);
   check(src[k].text.includes(lvl), `${src[k].rel} shows "${lvl}"`);
 }
+check(rmDates.scannerResult === `${iar.score}, ${lvl} Agent-Native`, `README.md scanner sentence states ${iar.score}, ${lvl} Agent-Native (saw ${JSON.stringify(rmDates.scannerResult)})`);
 
 // B2-20 (round 12, batch E16). The two files read into `doc` above are checked here against
 // facts.json, each on what it actually claims. agent-readiness.md states the scanner numbers

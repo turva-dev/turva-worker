@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.316.3 - on the Markdown parity page in WebKit, a step back and then a step forward now shows the next answer instead of an empty form when the visitor was already typing or had the menu open as the answer loaded. A refused field scrolls into view together with the sentence under it. When the parity form asks for a Markdown URL or a selector that it did not keep, it now asks for a missing Page URL first. It no longer says that an entry is back when the visitor typed it again. When a refused field has lost characters that do not show, the error next to it says so. The validator says that it is checking, and it no longer says that an address in angle brackets names a port. When a blog search opens while the visitor has the menu open, the first post in view that matches now stays as near to its place as the page allows. Without scripts, the links in the open mobile menu now line up with the bar. Printed without scripts, the legal page and the services page now include the text of their closed sections. A number now stays on the same line as its unit h, min, V or MT/s. The word bytes after a number may move to the next line. The audit page now describes the charge for a canceled audit as the terms do. On the contact page, a new line says who the services are for. The legal page adds that three more of Anthropic's retention rules apply to the Team plan. In the x402 guide, the answer about why agent commerce needs a payment surface now gives the reason. The home page's JSON no longer lists agent use cases. The TLA+ post's share card no longer says that seven models are still drifted, and the unused photo /erik.jpg is gone; versions.mcp 1.15.49.
 // turva.dev worker v3.316.2 - the DOM library behind the hosted parity check moves to domutils 4.1.2, which fixes six advisories published on 2026-12-22, all of them about very wide or very deeply nested documents. With it, dom-serializer moves to 3.2.0 and brings in a second copy of entities, 9.0.0. No page text changes, and the check gives the same result as before for every page in the sitemap; versions.mcp unchanged.
 // turva.dev worker v3.316.1 - the services page says that the MCP server security test is for a server that requires authentication, and that a server without it is quoted separately (Tek-1064). The services skill says the same, llms.txt names the condition, and the contact page and the email drafts for the test ask for the type of authentication. The parity form gives an address back without the white space at its ends, so an address that ended in a no-break space is not refused on the next press. An invisible character in front of https:// no longer makes the validator say that the address names a port. When the blog's script first shows the search box and filters the list, it no longer moves a focused post out of view. After a reload or a history step, it no longer moves the window to the list heading, so Firefox returns a filtered list to the reader's place. On any other visit without a filter, it keeps the topmost post in view at its place, once the reader has scrolled past the start of the list; versions.mcp 1.15.48.
 // turva.dev worker v3.316.0 - on the two tool pages, a refusal that is not about one field shows in a notice under the heading, and a visitor who is typing when the page finishes loading keeps the focus and the text. In the llms.txt validator, submitting the same address a second time runs the check again instead of doing nothing. When a link to a blog search opens slowly, the page no longer jumps to the list while the menu is open or after the reader has scrolled to another part of the page. Numbers with spaces between the thousands stay on one line, as do ISO dates, business IDs and numbers followed by %, EUR, USD or a byte unit such as MB. The 404 page has the header, the menu and the footer of the other pages. At a missing address under /.well-known, a client that does not ask for HTML gets the short Markdown 404, which a script on another site can read. A 204 to OPTIONS always names the allowed methods in an Allow header, and the OpenPGP keys, the favicon, the web app manifest and the IndexNow key also answer a cross-origin preflight. Each script address carries a hash of the script. The parity check answers 400 to a JSON request with an unknown field, and its selector budget counts css-select aliases. Its result prints the text of a finding once and says when the difference is in a part it does not show. The legal page allows client material to be processed on a Claude Team plan as well as through the Anthropic API; versions.mcp 1.15.47.
@@ -603,7 +604,7 @@ It was a good thing that I did not believe the zero, because I saw Strix's own b
 | GLM-5.4 | 72,0 | about 605 USD |
 | GPT-5.6 Sol | 68,8 | about 1 983 USD |
 
-Of the models in that post, only Mythos 5.2 beat DeepSeek. This is the vendor's own test of models inside its own tool, not an independent one. From now on, DeepSeek V4.1 Flash does the testing in all security work at turva.dev. Claude checks the findings, in my own projects and in client work. A client can ask for DeepSeek to do all of it, as the [legal page](/legal) describes. For security work, get to know DeepSeek.
+Of the models in that post, only Mythos 5.2 beat DeepSeek. This is the vendor's own test of models inside its own tool, not an independent one. From now on, DeepSeek V4.1 Flash does the testing in all security work at turva.dev. Claude checks the findings, in my own projects and in client work. A client can ask for DeepSeek to do all of it, as the [legal page](/legal#ai-tools-in-security-work) describes. For security work, get to know DeepSeek.
 
 ## What Strix does, step by step
 
@@ -770,6 +771,7 @@ Corrected 2026-12-21. The opening said "it is good that the work done is proven"
 
 ## Related
 
+- [Zero findings one day, six real ones the next](/blog/zero-findings-one-day-six-the-next)
 - [Keeping my lab and my client work apart](/blog/keeping-my-lab-and-client-work-apart)
 - [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree)
 - [The checks that pass for the wrong reason](/blog/checks-that-pass-for-the-wrong-reason)
@@ -7067,7 +7069,7 @@ With or without the correction add-on, you choose the day for the included re-sc
 - Customers. The services are sold only to businesses and other organizations acting in their trade or profession, not to consumers.
 - Order. Your email reply that confirms the written scope is the order. Changes need a new written agreement and may affect the price and schedule.
 - Payment. The invoice comes with the report and is due within fourteen days of the invoice date unless agreed otherwise in writing.
-- Cancellation. Before the agreed written kickoff, a canceled engagement is not charged. After kickoff, a canceled audit is charged by the agreed share of the parts already delivered.
+- Cancellation. Before the agreed written kickoff, a canceled engagement is not charged. After kickoff, a canceled audit is charged by the share of listed parts already delivered.
 - Delay. If a date in the written scope slips because of turva.dev, you can cancel the part not yet delivered at no charge.
 - Correction. If a deliverable does not match its service page, it is corrected at no charge. Report the deviation in writing within 14 calendar days of delivery, or of the re-scan result that first shows it.
 - Continuity. turva.dev is one person. If I am ill or unable to work, delivery moves and you can cancel the part not yet delivered.
@@ -7222,11 +7224,11 @@ The NDA and the access terms are on the [audit page](/agent-readiness-audit) and
 
 You can send OpenPGP-encrypted email to [erik@turva.dev](mailto:erik@turva.dev). Encryption is optional, and an ordinary message receives the same reply time.
 
-Two keys are published for the same address. The first is an OpenPGP version 4 key, Ed25519 for signatures with a Curve25519 encryption subkey. It is at https://turva.dev/pgp-key.asc. It is also published through Web Key Directory, so a client that supports WKD can look it up from the address alone.
+Two keys are published for the same address. The first is an OpenPGP version 4 key, Ed25519 for signatures with a Curve25519 encryption subkey. It is at https://turva.dev/pgp-key.asc and in Web Key Directory, so a WKD-capable client can look it up from the email address alone.
 
 The second is an OpenPGP version 6 key, ML-DSA-65+Ed25519 for signatures with an ML-KEM-768+X25519 encryption subkey, the post-quantum pair that carries the encryption. It is for clients that read OpenPGP version 6. It is at https://turva.dev/pgp-key-v6.asc and is not in Web Key Directory.
 
-Whether a client can use either key depends on whether it reads that key version and those algorithms. Version 6 support alone does not settle it for the second key, because the post-quantum algorithms are a separate extension to the format. I have not tested any particular mail client against these keys. GnuPG 2.4.9 imported the version 4 key from /pgp-key.asc and refused the version 6 key. That tested the command-line tool, not a mail client.
+Whether a client can use either key depends on whether it reads that key version and those algorithms. Version 6 support alone does not settle it for the second key, because the post-quantum algorithms are a separate extension to the format. I have not tested any mail client against these keys. The GnuPG 2.4.9 command-line tool imported the version 4 key from /pgp-key.asc and refused the version 6 key.
 
 Fingerprint of the version 4 Ed25519 key:
 
@@ -7244,6 +7246,7 @@ Check the fingerprint before you use the key. A fingerprint on this page is only
 - **Business ID:** 3600281-7
 - **Register:** [tietopalvelu.ytj.fi/yritys/3600281-7](https://tietopalvelu.ytj.fi/yritys/3600281-7)
 - **Location:** Tampere, Finland. Services are delivered remotely worldwide.
+- **Customers:** Businesses and other organizations acting in their trade or profession, not consumers.
 - **Postal address:** c/o turva.dev, P.O. Box 999, 42011 YRITYSLOKERO, Finland
 - **Agent registration:** [turva.dev/auth.md](https://turva.dev/auth.md)
 `,
@@ -7432,9 +7435,11 @@ Apart from DeepSeek's testing, client material, including test records and what 
 
 The commercial terms do not allow Anthropic to train models on client material. Anthropic's [data processing addendum](https://www.anthropic.com/legal/data-processing-addendum) and the standard contractual clauses named under International transfers apply.
 
-Anthropic's [retention article](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data) says that for the Anthropic API it deletes inputs and outputs within 30 days of receipt or generation. The exceptions it names are a service with longer retention, a different agreement, enforcement of its Usage Policy and the law. The same article says that inputs and outputs its systems flag under its Usage Policy are kept for up to two years, and their trust and safety classification scores for up to seven years. Feedback sent to Anthropic is kept for five years. The article also names limited retention for safety review of the models it calls covered models.
+Anthropic's [retention article](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data) says that for the Anthropic API it deletes inputs and outputs within 30 days of receipt or generation. The exceptions it names are a service with longer retention, a different agreement, enforcement of its Usage Policy and the law.
 
 On the Team plan, client work is done only in local Claude Code, whose [data usage page](https://code.claude.com/docs/en/data-usage) gives a standard retention of 30 days.
+
+For both, the article says that inputs and outputs flagged by Anthropic's systems under its Usage Policy are kept for up to two years, and their trust and safety classification scores for up to seven years. It also names limited retention for safety review of what it calls covered models. Feedback sent to Anthropic is kept for five years.
 
 For client work, the AI tool is instructed to work only in the client's own folder inside the virtual machine. The folder holds only the files the task needs. Credentials are held in an encrypted vault and read by scripts at runtime, so no secret sits in a file.
 
@@ -7513,7 +7518,7 @@ If Cloudflare's bot protection or its challenge page is triggered, Cloudflare ca
 The terms apply to engagements started on or after the Terms date below, and the privacy sections from the Privacy date below.
 
 - **Terms last updated:** 2026-12-22
-- **Privacy last updated:** 2026-12-22
+- **Privacy last updated:** 2026-12-23
 `,
 
   "/guides/open-knowledge-format": `# Open Knowledge Format explained
@@ -8149,7 +8154,7 @@ x402 is a way for a site to ask an agent to pay before it returns a resource, us
 
 **Why does agent commerce need a payment surface like x402?**
 
-A declaration alone executes no payment and delivers nothing, so a site should say which of the three states it implements: declaration, acceptance or settlement.
+Agents can stall at checkouts built for people. x402 lets agents pay the price stated in the 402 response, and settlement completes the purchase.
 
 **Does x402 support micropayments for AI services?**
 
@@ -9959,7 +9964,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.316.2",
+    "version": "3.316.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10102,7 +10107,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"hRhkuS_yhJOmvBxfeBleK4NbGDkw-tHjFdN4OL_jQfzbqLnb3LL6TVsRh4AIqGCPwBaaza0XNeSFuLoLudPxAQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"38Im6fF3Q7XawybHrVRMsxSWPNjtGdsn1UfDUoU2OU-AX9Ofb3EyLHK70-Qw5YpbPZUVQEi9Fgpk-2xMLyFiBw\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"BGhQBz3zhikvIUko3oBecF5Qizt2v_6eNg0etQbihm_l5KGO3KzvsVZqHhTYSiTcBSkAHyjNakyI-kkqLcmWBw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"ATPU7mlJFylUSh0t1c0eM8JDKxB8d4sbvHnETMgyE_4sRWwIkVslWzoFv3Q05PFCGBkx_vx0mVnaEhQNI7QLDA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"38Im6fF3Q7XawybHrVRMsxSWPNjtGdsn1UfDUoU2OU-AX9Ofb3EyLHK70-Qw5YpbPZUVQEi9Fgpk-2xMLyFiBw\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10116,7 +10121,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.48",
+  "version": "1.15.49",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10125,7 +10130,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.48",
+    "version": "1.15.49",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10281,7 +10286,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.316.2",
+  "version": "3.316.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11051,7 +11056,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-22";
+const SITEMAP_LASTMOD = "2026-12-23";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -11977,7 +11982,7 @@ const META_BY_PATH = {
     title: "Terms, privacy and data handling · turva.dev",
     description: "Terms for working with turva.dev, how information is handled and where to send a privacy request. No analytics or tracking scripts; Cloudflare logs traffic.",
     image: "/og-legal.jpg",
-    imageAlt: "turva.dev legal card: terms, privacy and GDPR in plain language. Finnish law applies, with no analytics cookies, tracking pixels or third-party scripts; Cloudflare keeps standard traffic logs."
+    imageAlt: "turva.dev legal card: terms, privacy and GDPR in plain language. Finnish law applies. No tracking cookies, analytics cookies or third-party scripts."
   },
   "/guides": {
     title: "Practical agent-readiness guides · turva.dev",
@@ -12357,11 +12362,12 @@ async function withValidator(request: Request, response: Response) {
 
 // A line may break after a hyphen between digits and at any space, so a narrow screen showed "2026-12-" on one line and "22" on the
 // next, and "300" and "000 domains". Every HTML page passes here last: in its text an ISO date, a Finnish business ID, a number with
-// spaces between its thousands and a number with one of the units below are wrapped to stay on one line. A month or a unit written in
-// words is prose and wraps like prose.
+// spaces between its thousands and a number with one of the units below are wrapped to stay on one line. A month or a unit written as
+// a word is prose and wraps like prose. "bytes" is such a word: until 3.316.2 it was held to its number, and at 320 px with the text at
+// 200 % "288 788 355 bytes" was wider than its card (Codex round 12 L01).
 // The head, scripts, styles, code blocks, drawings, form text and every tag pass through as they are. A flex container would make the wrapped number an
 // item of its own and drop the space before it, so a link that is one on a touch screen holds its text in a span.
-const PAGE_PART_RE = /<(head|script|style|pre|time|svg|textarea|option)\b[\s\S]*?<\/\1>|<[^>]*>|\b(?:\d{4}-\d{2}-\d{2}\b|\d{7}-\d\b|\d+(?: \d{3})*(?:,\d+)? (?:%|EUR|USDC?|[kKMGT]i?B|bytes?|ms|W|GHz|°C|mm|cm)(?!\w)|\d{1,3}(?: \d{3})+\b)/g;
+const PAGE_PART_RE = /<(head|script|style|pre|time|svg|textarea|option)\b[\s\S]*?<\/\1>|<[^>]*>|\b(?:\d{4}-\d{2}-\d{2}\b|\d{7}-\d\b|\d+(?: \d{3})*(?:,\d+)? (?:%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|GHz|MT\/s|°C|mm|cm)(?!\w)|\d{1,3}(?: \d{3})+\b)/g;
 async function keepNumbersWhole(response: Response) {
   if (!response.body || !(response.headers.get("content-type") || "").startsWith("text/html")) return response;
   const html = await response.text();
@@ -12638,7 +12644,7 @@ function serveMtaStsPolicy() {
   return new Response(MTA_STS_POLICY, { status: 200, headers });
 }
 
-const HOME_JSON = JSON.stringify({ "name": "turva.dev", "url": "https://turva.dev/", "description": "Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.", "founder": "Erik Rekola", "location": { "city": "Tampere", "country": "FI" }, "businessId": "3600281-7", "email": "info@turva.dev", "signal": "https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK", "sameAs": ["https://www.wikidata.org/wiki/Q140276251", "https://www.linkedin.com/in/erikrekola/", "https://github.com/turva-dev", "https://tietopalvelu.ytj.fi/yritys/3600281-7"], "services": [{ "name": "Audit", "price": 4300, "currency": "EUR", "unit": "fixed", "duration": "2 weeks", "durationFrom": "agreed written kickoff", "vatIncluded": false }, { "name": "Advisory", "price": 3000, "currency": "EUR", "unit": "month", "minimumCommitment": "3 months", "firstMonthOptOut": "The retainer can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged.", "vatIncluded": false }, { "name": "Implementation", "price": 1500, "currency": "EUR", "unit": "day", "vatIncluded": false }, { "name": "MCP server security test", "pricing": "on request" }, { "name": "Agent operations", "pricing": "on request" }, { "name": "MCP server design", "pricing": "on request" }], "bundledImplementation": [{ "name": "Correction add-on", "price": 499, "currency": "EUR", "unit": "fixed", "vatIncluded": false, "requires": "audit", "scope": "Exactly the fixes the audit report lists.", "soldSeparately": false, "purchaseWindow": "Bought together with the audit or its report, or after the report and before implementation starts." }], "quotedAddOns": [{ "name": "Active security testing", "pricing": "on request", "requires": "audit", "scope": "Tests the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so, with DeepSeek V4.1 Flash and Burp Suite Professional for web traffic, and starts only after you sign a written authorization.", "soldSeparately": false, "url": "https://turva.dev/services#active-security-testing" }], "engagement": "Async only. No calls, no calendar links. First reply within one business day by email or Signal. LinkedIn has no set reply time. Fixed scope written before payment.", "useCases": ["Reading a product catalog and completing a checkout for a buyer", "Watching an API and acting when a threshold is crossed", "Guiding a field technician from the same data an expert would use", "Triaging incoming requests and resolving the routine ones", "Operating a remote system over an unreliable link", "Reconciling records across systems and flagging mismatches", "Making a time-critical decision locally when no human can respond in time"], "resources": { "guides": "https://turva.dev/guides", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "openapi": "https://turva.dev/openapi.json", "mcp": "https://mcp.turva.dev/mcp", "apiCatalog": "https://turva.dev/.well-known/api-catalog" }, "lastVerified": "2026-12-08" }, null, 2);
+const HOME_JSON = JSON.stringify({ "name": "turva.dev", "url": "https://turva.dev/", "description": "Agent-readiness audits for websites and APIs. Evidence, prioritized fixes and optional implementation. Async-only.", "founder": "Erik Rekola", "location": { "city": "Tampere", "country": "FI" }, "businessId": "3600281-7", "email": "info@turva.dev", "signal": "https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK", "sameAs": ["https://www.wikidata.org/wiki/Q140276251", "https://www.linkedin.com/in/erikrekola/", "https://github.com/turva-dev", "https://tietopalvelu.ytj.fi/yritys/3600281-7"], "services": [{ "name": "Audit", "price": 4300, "currency": "EUR", "unit": "fixed", "duration": "2 weeks", "durationFrom": "agreed written kickoff", "vatIncluded": false }, { "name": "Advisory", "price": 3000, "currency": "EUR", "unit": "month", "minimumCommitment": "3 months", "firstMonthOptOut": "The retainer can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged.", "vatIncluded": false }, { "name": "Implementation", "price": 1500, "currency": "EUR", "unit": "day", "vatIncluded": false }, { "name": "MCP server security test", "pricing": "on request" }, { "name": "Agent operations", "pricing": "on request" }, { "name": "MCP server design", "pricing": "on request" }], "bundledImplementation": [{ "name": "Correction add-on", "price": 499, "currency": "EUR", "unit": "fixed", "vatIncluded": false, "requires": "audit", "scope": "Exactly the fixes the audit report lists.", "soldSeparately": false, "purchaseWindow": "Bought together with the audit or its report, or after the report and before implementation starts." }], "quotedAddOns": [{ "name": "Active security testing", "pricing": "on request", "requires": "audit", "scope": "Tests the agent surfaces the audit reads, or your own AI agent or web application where the written scope says so, with DeepSeek V4.1 Flash and Burp Suite Professional for web traffic, and starts only after you sign a written authorization.", "soldSeparately": false, "url": "https://turva.dev/services#active-security-testing" }], "engagement": "Async only. No calls, no calendar links. First reply within one business day by email or Signal. LinkedIn has no set reply time. Fixed scope written before payment.",  "resources": { "guides": "https://turva.dev/guides", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "openapi": "https://turva.dev/openapi.json", "mcp": "https://mcp.turva.dev/mcp", "apiCatalog": "https://turva.dev/.well-known/api-catalog" }, "lastVerified": "2026-12-08" }, null, 2);
 const API_INDEX_JSON = JSON.stringify({ "service": "turva.dev", "version": "v1", "description": "Agent endpoint index for turva.dev. The machine-readable surfaces an AI agent can read and call.", "endpoints": { "a2aMessageSend": "https://turva.dev/v1/message:send", "agentCard": "https://turva.dev/.well-known/agent-card.json", "openapi": "https://turva.dev/openapi.json", "apiCatalog": "https://turva.dev/.well-known/api-catalog", "llmsTxtValidatorPage": "https://turva.dev/llms-txt-validator", "markdownParityCheckPage": "https://turva.dev/markdown-parity-check", "mcp": "https://mcp.turva.dev/mcp", "mcpServerCard": "https://turva.dev/.well-known/mcp/server-card.json", "aiPlugin": "https://turva.dev/.well-known/ai-plugin.json", "agentJson": "https://turva.dev/.well-known/agent.json", "llmsTxt": "https://turva.dev/llms.txt", "llmsFullTxt": "https://turva.dev/llms-full.txt", "signatures": "https://turva.dev/.well-known/signatures.json", "jwks": "https://turva.dev/.well-known/jwks.json", "poppy": "https://turva.dev/.well-known/poppy.json", "search": "https://turva.dev/.well-known/search?q=agent-readiness" }, "homepage": "https://turva.dev/", "contact": "info@turva.dev" }, null, 2);
 
 // RFC 9110 12.5.1: a q-value is a preference and q=0 is a refusal. Splitting on ";"
@@ -13385,6 +13391,8 @@ function mdOpenSec(path: string, heading: string, id?: string, extra?: string, l
 // on its heading, which is visible while the fold is closed, and the page adds no text the twin
 // does not carry. A closing links-only paragraph, the section's contact link, stays outside the
 // last fold. A section without a subsection throws, so a fold cannot vanish unnoticed.
+// The print rule on details.fold::details-content prints the text of a closed fold without scripts too. Until 3.316.3 only the
+// page's script opened the folds for paper, so without scripts /legal and /services printed them as headings alone.
 // Tek-1009 K1: with lblOutside a fold closes before the first labelled checklist (an h3 with the
 // class lbl, which carries no id) that follows its paragraphs, so those checklists stay visible.
 // Only the MCP server security test section passes it; the other sections fold their checklists
@@ -13819,7 +13827,7 @@ h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
 .skip{position:absolute;left:-999px;top:-999px;overflow:hidden;}
 .skip:focus{position:fixed;left:14px;top:12px;z-index:20;background:#5DF18F;color:#06100F;font-weight:700;padding:.55rem .95rem;border-radius:8px;text-decoration:none;}
-@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;outline:none!important;}*::before,*::after{color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-kept,#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}#result p.fine:has(>.copy-btn),#result h3:has(+#mpc-json-for+p.fine+#mpc-json-status+details.popts:not([open])),#result h3:has(+#mpc-json-for+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])){display:none!important;}.sec .bprint:not([hidden]){display:block;}.vform:has([aria-invalid="true"])+.bprint:not([hidden]){display:block;}#mpc-stale-json{display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}details.popts[open]{border:0!important;padding:0!important;}.btn,.cta-btn{border:1px solid #999!important;}.btn,.btn-ghost,.cta-btn{text-decoration:none!important;}.rc-more,.mail-link{border-bottom:0!important;}h1,h2,h3,.faq .q{break-after:avoid;}.offer,.ocard,.card,.post,.step,.svc,.chk,tr{break-inside:avoid;}}
+@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;outline:none!important;}*::before,*::after{color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-kept,#mpc-more,#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}#result p.fine:has(>.copy-btn),#result h3:has(+#mpc-json-for+p.fine+#mpc-json-status+details.popts:not([open])),#result h3:has(+#mpc-json-for+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])){display:none!important;}.sec .bprint:not([hidden]){display:block;}.vform:has([aria-invalid="true"])+.bprint:not([hidden]){display:block;}#mpc-stale-json{display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}details.popts[open]{border:0!important;padding:0!important;}.btn,.cta-btn{border:1px solid #999!important;}.btn,.btn-ghost,.cta-btn{text-decoration:none!important;}.rc-more,.mail-link{border-bottom:0!important;}h1,h2,h3,.faq .q{break-after:avoid;}.offer,.ocard,.card,.post,.step,.svc,.chk,tr{break-inside:avoid;}details.fold::details-content{content-visibility:visible!important;}}
 @media (prefers-contrast:more){
 .next,.rcard,.offer,table.stack tr,.card,.posts .post,.popts{border-color:#647572;}
 .rc-cmp,.offer-covers+.offer-when,.ocard .cov+.when{border-top-color:#647572;}
@@ -14501,7 +14509,7 @@ ${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 
 // Defined before CARDPAGE_CSS on purpose: that constant is built at module load and reads this one.
 const NAV_MOBILE_CSS = `.turva-nav .nv-mobile{display:none;}
-@media (max-width:900px){.turva-nav{flex-wrap:wrap;justify-content:space-between;position:relative;gap:12px;padding-block:10px;}.turva-nav > ul.nv-menu{display:none;}.turva-nav .nv-mobile{display:block;flex:0 0 auto;margin-left:auto;}.turva-nav .nv-mobile summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,0.38);border-radius:7px;color:#F2F4F3;font-weight:600;font-size:.875rem;user-select:none;}.turva-nav .nv-mobile summary::-webkit-details-marker{display:none;}.turva-nav .nv-mobile summary::after{content:"+";content:"+" / "";font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;line-height:1;}.turva-nav .nv-mobile[open] summary::after{content:"\\2212";content:"\\2212" / "";}.turva-nav .nv-mobile summary:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}.turva-nav .nv-mobile:not(.nv-js)[open]{flex:1 0 100%;}.turva-nav .nv-mobile:not(.nv-js)[open] summary{display:flex;width:fit-content;margin-left:auto;}.turva-nav .nv-mobile .nv-list{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:0;background:#0A1316;border-bottom:0.5px solid rgba(255,255,255,0.14);padding:6px 0 10px;}.turva-nav .nv-mobile.nv-js .nv-list{position:absolute;left:0;right:0;top:100%;z-index:10;box-shadow:0 14px 30px rgba(0,0,0,0.35);}.turva-nav .nv-mobile .nv-list li{margin:0;}.turva-nav .nv-mobile .nv-list a{display:block;box-sizing:border-box;min-height:44px;padding:12px clamp(24px,5vw,72px);font-size:1rem;color:#F2F4F3;}.turva-nav .nv-mobile .nv-list a[aria-current]{color:#5DF18F;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:#5DF18F;}}`;
+@media (max-width:900px){.turva-nav{flex-wrap:wrap;justify-content:space-between;position:relative;gap:12px;padding-block:10px;}.turva-nav > ul.nv-menu{display:none;}.turva-nav .nv-mobile{display:block;flex:0 0 auto;margin-left:auto;}.turva-nav .nv-mobile summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,0.38);border-radius:7px;color:#F2F4F3;font-weight:600;font-size:.875rem;user-select:none;}.turva-nav .nv-mobile summary::-webkit-details-marker{display:none;}.turva-nav .nv-mobile summary::after{content:"+";content:"+" / "";font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;line-height:1;}.turva-nav .nv-mobile[open] summary::after{content:"\\2212";content:"\\2212" / "";}.turva-nav .nv-mobile summary:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}.turva-nav .nv-mobile:not(.nv-js)[open]{flex:1 0 100%;}.turva-nav .nv-mobile:not(.nv-js)[open] summary{display:flex;width:fit-content;margin-left:auto;}.turva-nav .nv-mobile .nv-list{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:0;background:#0A1316;border-bottom:0.5px solid rgba(255,255,255,0.14);padding:6px 0 10px;}.turva-nav .nv-mobile.nv-js .nv-list{position:absolute;left:0;right:0;top:100%;z-index:10;box-shadow:0 14px 30px rgba(0,0,0,0.35);}.turva-nav .nv-mobile .nv-list li{margin:0;}.turva-nav .nv-mobile .nv-list a{display:block;box-sizing:border-box;min-height:44px;padding:12px clamp(24px,5vw,72px);font-size:1rem;color:#F2F4F3;}.turva-nav .nv-mobile:not(.nv-js) .nv-list a{padding-inline:0;}.turva-nav .nv-mobile .nv-list a[aria-current]{color:#5DF18F;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:#5DF18F;}}`;
 // Hoisted 2026-09-25 (Tek-475, K5-P1, approved round 19): the .turva-nav skeleton
 // below was written three times, byte-identical, in serveGuideHtml, serveHomeHtml and
 // CARDPAGE_CSS. Defined here, right after NAV_MOBILE_CSS and before CARDPAGE_CSS, for
@@ -14547,6 +14555,10 @@ const TBL_CSS = `.tbl{max-width:100%;overflow-x:auto;margin:1.1rem 0;}
 .tbl table{margin:0;min-width:100%;}
 .tbl:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
 @media (max-width:40em){table.stack{display:block;border:0;min-width:0;}table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;}table.stack tbody,table.stack tr{display:block;}table.stack tr{border:1px solid #2D3D3D;border-radius:10px;padding:.7rem .9rem;margin:0 0 .75rem;background:#111F21;}table.stack td{display:block;border:0;padding:.25rem 0;color:#C9D1CE;}table.stack td::before{content:attr(data-label);display:block;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#9AA3A0;margin:0 0 .1rem;}table.stack td:first-child{color:#F2F4F3;font-weight:600;}table.cols-2 tr:has(>td:is([data-label="Value"],[data-label="Content"]))>td::before{content:none;}table.stack th[scope=row]{display:block;border:0;padding:.25rem 0;color:#F2F4F3;font-weight:600;text-align:left;}}`;
+// The room around a refused field of the tool forms (.vform input[aria-invalid="true"]) brings the sentence under the field into the
+// window together with it. Chromium and Firefox take the room from the field itself. WebKit takes it only from the page, and there the
+// room does not shorten a Page Down step as it does in the other two. The feature query picks WebKit, the only one of the three that
+// knows hanging-punctuation.
 const CARDPAGE_CSS = `html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background-color:#0A1316;overflow-wrap:break-word;color:#F2F4F3;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;color-scheme:dark;}
 main{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:clamp(36px,5vw,56px) clamp(24px,5vw,72px) 3.5rem;}
 main *,main *::before,main *::after{box-sizing:border-box;}
@@ -14722,7 +14734,8 @@ search.bfilter:not([hidden]){display:block;}
 .vform button:focus-visible{outline-offset:3px;}
 .vform input:user-invalid{border-color:#F17F5D;}
 .pform input:user-invalid:not([aria-invalid]){border-color:#5A6B68;}
-.vform input[aria-invalid="true"]{border-color:#F17F5D;}
+.vform input[aria-invalid="true"]{border-color:#F17F5D;scroll-margin-block:3rem min(16rem,50vh);}
+@supports (hanging-punctuation:first){html:has(.vform input[aria-invalid="true"]){scroll-padding-block:3rem min(16rem,50vh);}}
 .vform button[aria-disabled="true"]{opacity:.75;cursor:progress;}
 #result h3{margin:1.4rem 0 .6rem;}
 #result:focus{outline:none;}
@@ -14782,9 +14795,9 @@ ${scriptTag("/nav.js", NAV_JS)}${extraHead ? "\n" + extraHead : ""}
 
 // Mobile navigation (2026-09-06, Tek-355): the same eight links twice, a plain <ul> for wide
 // screens and a <details> with a visible Menu button for narrow ones. The markup works without
-// script; NAV_JS (served as /nav.js since Tek-560 F3, the one deferred script of the nav) only adds
-// the closing behaviour on top: Escape, a press outside, focus leaving and a bfcache restore. The
-// site still carries exactly one inline script under a hashed CSP, and the menu does not earn a second.
+// script; NAV_JS (served as /nav.js since Tek-560 F3, the one deferred script of the nav) adds the
+// closing behaviour on top: Escape, a press outside, focus leaving and a bfcache restore. The site
+// still carries exactly one inline script under a hashed CSP, and the menu does not earn a second.
 // Every nav on the site is built through this helper so the two forms cannot drift.
 function navMenuHtml(lis: string) {
   return `  <ul class="nv-menu">
@@ -15286,15 +15299,17 @@ function normalizeHostInput(raw: unknown): string | null {
 }
 interface FetchedLlmsTxt { redirect?: undefined; reason?: undefined; location?: undefined; status: number; contentType: string; linkHeader: string; text: string; bytes: number; truncated: boolean; redirectedFrom: string | null; finalUrl: string; shownFinalUrl?: string }
 // True when the typed address carries a port or a non-numeric port after the host, as in
-// https://turva.dev:invalid/ or turva.dev:8443. It only picks which fixed sentence the error shows,
-// so the set of accepted addresses is the one normalizeHostInput defines and nothing typed is echoed.
+// https://turva.dev:invalid/ or turva.dev:8443. It only picks which fixed sentence the error shows, so it
+// does not change which addresses are accepted, and the sentence repeats nothing that was typed. A colon with
+// nothing after it names no port: in <https://example.com>, the angle bracket hides the scheme and the colon
+// of the scheme used to be read as one (Antigravity run of 2026-12-23, AB7).
 // The text is read without invisible characters, because the form gives it back without them. With a right-to-left mark in front of
 // https://, the scheme would not be recognized and its colon would be read as the colon of a port (Tek-1064).
 function inputNamesPort(raw: unknown): boolean {
   const s = cleanSiteText(raw || "").trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
   const authority = s.split(/[\/?#]/)[0];
   const host = authority.slice(authority.lastIndexOf("@") + 1);
-  return host.startsWith("[") ? /\]:/.test(host) : /^[^:\[\]]+:[a-z0-9_-]*$/.test(host);
+  return host.startsWith("[") ? /\]:/.test(host) : /^[^:\[\]]+:[a-z0-9_-]+$/.test(host);
 }
 interface FetchRedirect { redirect: true; reason: "no-location" | "too-many" | "bad-location" | "unsafe-target" | "off-host"; status: number; location: string; contentType?: undefined; linkHeader?: undefined; text?: undefined; bytes?: undefined; truncated?: undefined; redirectedFrom?: undefined; finalUrl?: undefined; shownFinalUrl?: undefined }
 // The path of the address as typed, when it is neither the root nor /llms.txt. The fetch stays pinned
@@ -19181,6 +19196,16 @@ function toolPageStart(path: string, why: string | null, extra = "", describedBy
   return replaceExactlyOnce(start, "</h1>", `</h1>
   <div class="tnote" id="tool-notice" role="group" tabindex="-1" autofocus aria-labelledby="tool-notice-why"${describedBy ? ` aria-describedby="${describedBy}"` : ""}><p class="verr" id="tool-notice-why">${escapeHtml(why)}</p>${extra}</div>`);
 }
+// The check reads the text of a field as it was sent, and the form gives it back without the characters that a reader does not see
+// (cleanSiteText). So an address pasted with a zero-width space in front was refused, stood in the field without it, and passed on the
+// next press with nothing changed. The error beside the field says what the form left out. What is left can be refused as well, so the
+// sentence sends the visitor to the field before the next press. The check accepts what it accepted, and a JSON answer has no field to
+// speak of (Antigravity run of 2026-12-23, AB2). clean is what the form does to the text of the field, so that the sentence and the
+// field agree: a form feed inside an address used to go without a word.
+function leftOutNote(sent: string, button: string, clean: (s: string) => string = cleanSiteText): string {
+  const text = sent.trim();
+  return clean(text) === text ? "" : " The text you sent had characters that do not show. The form has left them out, so check the field and press " + button + " again.";
+}
 
 async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, env?: Env) {
   const reqUrl = new URL(request.url);
@@ -19329,7 +19354,7 @@ ${cardPageNav("/llms-txt-validator", "", "/tools")}
     <p class="fine" id="vurl-log">${logLine}</p>
     <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${inputRejected ? ' aria-invalid="true" aria-describedby="vurl-err vurl-log" autofocus' : ' aria-describedby="vurl-log"'} required>
     <button type="submit">Check llms.txt</button>
-    ${inputRejected && error ? `<p class="verr" id="vurl-err">${escapeHtml(error)}</p>` : ""}
+    ${inputRejected && error ? `<p class="verr" id="vurl-err">${escapeHtml(error + leftOutNote(typed, "Check llms.txt", cleanAddress))}</p>` : ""}
   </form>
   ${inputRejected && error ? `<p class="bprint">${escapeHtml(error)}</p>` : ""}
   <p class="fine" id="vurl-status" role="status" aria-live="polite"></p>
@@ -20117,7 +20142,9 @@ function parityFormHtml(state: ParityState | null) {
   const report = state && state.report;
   const err = parityErrorText(report) || null;
   const field = err && state!.field ? state!.field : null;
-  const errFor = (f: string) => (field === f ? `<p class="verr" id="mpc-${f}-err">${escapeHtml(err!)}</p>` : "");
+  // White space between the words of a selector comes back as plain spaces, so none of it counts as left out.
+  const selectorText = (v.selector || "").replace(/[\t\n\r\f]/g, " ");
+  const errFor = (f: "url" | "markdownUrl" | "selector") => (field === f ? `<p class="verr" id="mpc-${f}-err">${escapeHtml(err! + leftOutNote(f === "selector" ? selectorText : v[f] || "", "Check parity"))}</p>` : "");
   // Codex no-slop K18: the field that names its error takes focus when the page loads, because that page has no result section.
   const desc = (f: string) => (field === f ? ` aria-invalid="true" aria-describedby="mpc-${f}-hint mpc-${f}-err" autofocus` : ` aria-describedby="mpc-${f}-hint"`);
   const open = v.markdownUrl || v.selector || v.strict || v.frontMatter === "strip" || field === "markdownUrl" || field === "selector";
@@ -20128,7 +20155,9 @@ function parityFormHtml(state: ParityState | null) {
   // (cleanSiteText), so a typed BEL, ESC, right-to-left mark or tag character does not come back inside the field.
   // A space that stood next to such a character can then be at an end of the text. A browser trims the text of an address field and not
   // the attribute, and the script reads a difference between the two as an edit, so the ends are trimmed here (Tek-1063).
-  const shown = (s: string | undefined) => (s ? cleanSiteText(mpcMaskEnteredValue(s, "address")).trim() : "");
+  // The characters go before the mask as well, because the mask writes the address as the URL parser reads it. A zero-width space in
+  // the path came back as %E2%80%8B, beside a sentence that said the form had left it out (independent review of 3.316.3).
+  const shown = (s: string | undefined) => (s ? cleanSiteText(mpcMaskEnteredValue(cleanSiteText(s), "address")).trim() : "");
   // Codex round 7 G02: a refusal before the body is read (429 and the two limiter 503s) gives back an empty form on purpose, so
   // the page marks itself and the script offers the entries the visitor typed in this tab, never an address or selector the
   // server would have masked. A body that was too large or could not be read leaves the form just as empty, so the mark follows
@@ -20147,7 +20176,7 @@ function parityFormHtml(state: ParityState | null) {
       ${errFor("markdownUrl")}
       <p class="fine" id="mpc-markdownUrl-hint">For a Markdown version at its own address on the same site.</p>
       <label for="mpc-selector">CSS selector for the HTML content, optional</label>
-      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(cleanSiteText((v.selector || "").replace(/[\t\n\r\f]/g, " ")))}"${desc("selector")}>
+      <input type="text" id="mpc-selector" name="selector" enterkeyhint="go" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" value="${escapeHtml(cleanSiteText(selectorText))}"${desc("selector")}>
       ${errFor("selector")}
       <p class="fine" id="mpc-selector-hint">Without one: main, article or role="main", then body.</p>
       <p class="pcheck"><input type="checkbox" id="mpc-strict" name="strict" value="on"${v.strict ? " checked" : ""}><label for="mpc-strict">Strict: count warnings as failures</label></p>
@@ -20226,7 +20255,7 @@ function parityResultHtml(input: ParityReport, redacted?: ParityReport) {
   // The JSON report is embedded only up to PARITY_JSON_EMBED_MAX characters, so the pointer to the full list follows that choice.
   const json = jsonBidiEscape(mpcRenderJson(input));
   const embedJson = json.length <= PARITY_JSON_EMBED_MAX;
-  if (r.findings.length > shown.length) out += `<p class="verr">Showing the first ${shown.length} of ${r.findings.length} findings. ${embedJson ? "The JSON report below lists all of them. Open it before printing to include them." : "The JSON report lists all of them. Request it with Accept: application/json."}</p>`;
+  if (r.findings.length > shown.length) out += `<p class="verr">Showing the first ${shown.length} of ${r.findings.length} findings. ${embedJson ? `<span id="mpc-more">The JSON report below lists all of them. Open it before printing to include them.</span>` : "The JSON report lists all of them. Request it with Accept: application/json."}</p>`;
   if (shown.length) {
     out += `<h3>Findings</h3>\n    ` + shown.map((f) => `<div class="chk ${cls[f.severity] || "info"}"><span class="s">${sev[f.severity] || escapeHtml(f.severity)}</span> <span class="l">${escapeHtml(f.code)}, ${dir[f.direction] || escapeHtml(f.direction)}: ${escapeHtml(stripBidi(f.message))}</span>${where("HTML", f.html)}${where("Markdown", f.markdown)}${change(f)}</div>`).join("\n    ");
   } else {
@@ -20303,9 +20332,11 @@ ${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 }
 
 // Served at /markdown-parity-check.js, allowed by script-src 'self' like /blog-filter.js: no inline
-// script and no CSP change. It only adds the busy state, the example button and copy and save for the
-// JSON report; the form works without it. No backticks and no template placeholders in this literal,
-// so the served bytes are the source bytes. Every text it writes goes through textContent.
+// script and no CSP change. It adds the busy state, the example button, copy and save for the JSON report
+// and a note when the entries have changed after a check. It keeps the entries of the last check in the tab
+// for ten minutes and gives them back to a form that a refusal left empty. The form works without it. No
+// backticks and no template placeholders in this literal, so the served bytes are the source bytes. Every
+// text it writes goes through textContent.
 const PARITY_JS = `(function () {
   var form = document.getElementById("mpc-form");
   if (!form) return;
@@ -20316,6 +20347,8 @@ const PARITY_JS = `(function () {
   var submit = document.getElementById("mpc-submit");
   var url = document.getElementById("mpc-url");
   var example = document.getElementById("mpc-example");
+  // Found once and kept, because the answer can be without its id while the page loads (below).
+  var result = document.getElementById("result");
   var label = submit ? submit.textContent : "Check parity";
   var lockTimer = 0;
   function reset() {
@@ -20508,14 +20541,21 @@ const PARITY_JS = `(function () {
       var strict = document.getElementById("mpc-strict");
       var keep = document.getElementById("mpc-fm-keep");
       var strip = document.getElementById("mpc-fm-strip");
-      // Text that is in a field already was typed on this page before this deferred script ran, so it stays as it is.
-      var typed = !!(url && url.value && url.value !== rec.u) || !!(md && md.value && md.value !== rec.m) || !!(sel && sel.value && sel.value !== rec.x);
-      if (typeof rec.u === "string" && url && !url.value) url.value = plainAddress(rec.u);
-      if (typeof rec.m === "string" && md && !md.value) md.value = plainAddress(rec.m);
-      if (typeof rec.x === "string" && sel && !sel.value && rec.x.indexOf("@") < 0 && rec.x.length <= 500) sel.value = rec.x;
-      if (rec.s === true && strict) strict.checked = true;
-      if (rec.f === true && strip) { strip.checked = true; if (keep) keep.checked = false; }
-      var back = !!(rec.u && url && url.value === rec.u) || !!(rec.m && md && md.value === rec.m) || !!(rec.x && sel && sel.value === rec.x) || rec.s === true || rec.f === true;
+      // Text that is in a field already was typed on this page before this deferred script ran, so it stays as it is. What the visitor
+      // typed and what this script gives back are told apart here, as it happens: afterwards the value of a field does not say who put it
+      // there (Codex round 12 K02).
+      var typed = false;
+      var back = false;
+      var give = function (field, value) {
+        if (!field) return;
+        if (field.value) typed = true;
+        else if (value) { field.value = value; back = true; }
+      };
+      give(url, typeof rec.u === "string" ? plainAddress(rec.u) : "");
+      give(md, typeof rec.m === "string" ? plainAddress(rec.m) : "");
+      give(sel, typeof rec.x === "string" && rec.x.indexOf("@") < 0 && rec.x.length <= 500 ? rec.x : "");
+      if (rec.s === true && strict && !strict.checked) { strict.checked = true; back = true; }
+      if (rec.f === true && strip && !strip.checked) { strip.checked = true; if (keep) keep.checked = false; back = true; }
       owed = [];
       owedAsked = false;
       if (rec.dm === 1 && md && !md.value) owed.push("markdownUrl");
@@ -20534,11 +20574,14 @@ const PARITY_JS = `(function () {
   }
   recall();
   // The address of a finished check ends in #result, and the browser moves the focus there right after this deferred script. A visitor
-  // who is already in the form or has opened the menu stays there: with the fragment gone the browser has no place to move to. A reload
-  // in Chromium then opens the empty form instead of sending the check again, because the history call makes the page an ordinary address.
+  // who is already in the form or has opened the menu stays there: the answer is without its id until the page has loaded, so the browser
+  // has no place to move to. The address and the history entry are left alone. Until 3.316.2 this script took the fragment out of the
+  // entry with replaceState, WebKit then forgot that the entry was the answer to a sent form, and a step back and a step forward ended on
+  // an empty form instead of the next answer (Codex round 12 L04).
   var menu = document.querySelector ? document.querySelector("details.nv-mobile[open]") : null;
-  if (document.getElementById("result") && (menu || (form.contains && form.contains(document.activeElement))) && typeof history !== "undefined" && history.replaceState) {
-    history.replaceState(history.state, "", location.pathname + location.search);
+  if (result && (menu || (form.contains && form.contains(document.activeElement)))) {
+    result.removeAttribute("id");
+    window.addEventListener("load", function () { setTimeout(function () { result.id = "result"; }, 0); });
   }
   // A visitor can type before this script runs, so the note about edits compares with the entry the server wrote into the page.
   var sent = snapshot(true);
@@ -20550,7 +20593,6 @@ const PARITY_JS = `(function () {
     try { return new URL(sentUrl).pathname; } catch (e) { return sentUrl.slice(0, 60); }
   }
   function markStale() {
-    var result = document.getElementById("result");
     var heading = document.getElementById("result-h");
     if (!result || !heading || result.hidden) return;
     var same = snapshot() === sent;
@@ -20600,7 +20642,6 @@ const PARITY_JS = `(function () {
       var sel = document.getElementById("mpc-selector");
       var strict = document.getElementById("mpc-strict");
       var keep = document.getElementById("mpc-fm-keep");
-      var result = document.getElementById("result");
       if (md) md.value = "";
       if (sel) sel.value = "";
       if (strict) strict.checked = false;
@@ -20622,16 +20663,18 @@ const PARITY_JS = `(function () {
   form.addEventListener("submit", function (event) {
     if (!submit) return;
     if (submit.getAttribute("aria-disabled") === "true") { event.preventDefault(); return; }
-    if (owed.length && !owedAsked) {
+    var noUrl = !!url && !url.value.trim();
+    if (owed.length && (noUrl || !owedAsked)) {
       // The first press, and the first one after an edit, only says what is still missing. A press with no edit in between
-      // is the visitor choosing the defaults.
+      // is the visitor choosing the defaults. An empty Page URL has no default, so it is asked for first and the others wait.
+      // It is asked for again when it is emptied after the others were named, and they are then not named a second time.
       event.preventDefault();
-      owedAsked = true;
-      var first = document.getElementById("mpc-" + owed[0]);
+      if (!noUrl) owedAsked = true;
+      var first = noUrl ? url : document.getElementById("mpc-" + owed[0]);
       // The field may sit in More options, which the visitor may have closed again, and focus cannot land in a closed details.
       var closedOpts = form.querySelector ? form.querySelector("details.popts") : null;
       if (closedOpts) closedOpts.open = true;
-      if (status) status.textContent = owedNote();
+      if (status) status.textContent = noUrl ? "Enter the Page URL first." : owedNote();
       if (first && first.focus) first.focus();
       return;
     }
@@ -20688,9 +20731,10 @@ const PARITY_JS = `(function () {
 `;
 
 // Served at /llms-txt-validator.js, allowed by script-src 'self' like /markdown-parity-check.js: no inline
-// script and no CSP change. It only clears a stale address error when the field is edited and locks the
-// button while a check runs; the form works without it. No backticks and no template placeholders in this
-// literal, so the served bytes are the source bytes. Every text it writes goes through textContent.
+// script and no CSP change. It clears a stale address error when the field is edited, says when a result is
+// about an earlier address, and locks the button while a check runs. The form works without it. No backticks
+// and no template placeholders in this literal, so the served bytes are the source bytes. Every text it
+// writes goes through textContent.
 const VALIDATOR_JS = `(function () {
   var input = document.getElementById("vurl");
   var form = input ? input.form : null;
@@ -20698,6 +20742,8 @@ const VALIDATOR_JS = `(function () {
   var submit = form.querySelector('button[type="submit"]');
   var label = submit ? submit.textContent : "Check llms.txt";
   var status = document.getElementById("vurl-status");
+  // Found once and kept, because the answer can be without its id while the page loads (below).
+  var result = document.getElementById("result");
   var lockTimer = 0;
   function reset() {
     clearTimeout(lockTimer);
@@ -20725,17 +20771,18 @@ const VALIDATOR_JS = `(function () {
     window.addEventListener("pagehide", function () { reset(); held = input.value; });
   }
   // The address of a finished check ends in #result, and the browser moves the focus there right after this deferred script. A visitor
-  // who is already in the form or has opened the menu stays there: with the fragment gone the browser has no place to move to.
+  // who is already in the form or has opened the menu stays there: the answer is without its id until the page has loaded, so the browser
+  // has no place to move to. The address and the history entry are left alone, as in /markdown-parity-check.js.
   var menu = document.querySelector ? document.querySelector("details.nv-mobile[open]") : null;
-  if (document.getElementById("result") && (menu || (form.contains && form.contains(document.activeElement))) && typeof history !== "undefined" && history.replaceState) {
-    history.replaceState(history.state, "", location.pathname + location.search);
+  if (result && typeof window !== "undefined" && (menu || (form.contains && form.contains(document.activeElement)))) {
+    result.removeAttribute("id");
+    window.addEventListener("load", function () { setTimeout(function () { result.id = "result"; }, 0); });
   }
   // Codex no-slop A16: a finished result is for the address that was checked. After an edit the result says so, and the
   // note goes again when the field holds the checked address once more. That address is read from the page as the server wrote it,
   // because a visitor can type before this script runs.
   var sent = input.defaultValue;
   function markStale() {
-    var result = document.getElementById("result");
     if (!result || result.hidden || !result.querySelector) return;
     var heading = result.querySelector("h2");
     var same = input.value === sent;
@@ -20773,6 +20820,7 @@ const VALIDATOR_JS = `(function () {
     if (submit.getAttribute("aria-disabled") === "true") { event.preventDefault(); return; }
     submit.setAttribute("aria-disabled", "true");
     submit.textContent = "Checking llms.txt";
+    if (status) status.textContent = "Checking. The file is being fetched and read.";
     // A cancelled navigation (Stop, Esc) sends no event, so the button frees itself after 30 seconds and says so.
     clearTimeout(lockTimer);
     lockTimer = setTimeout(release, 30000);
@@ -20994,23 +21042,25 @@ const BLOG_FILTER_JS = `(function () {
   var view = typeof window !== "undefined" && window.scrollY > 0 ? area.getBoundingClientRect() : null;
   var outside = !!view && (view.top >= 0 || view.bottom <= window.innerHeight);
   var on = document.activeElement;
-  // After a reload or a history step, it is up to the browser to restore the place of the window. Firefox does not do it if the script
-  // has moved the window.
+  // After a reload or a history step this script leaves the place of the window to the browser, unless an element of the list that is in
+  // view already has the focus. Firefox does not restore the place if the script has moved the window.
   var entry = typeof performance !== "undefined" && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
   var returned = !!entry && (entry.type === "reload" || entry.type === "back_forward");
-  // The post to keep in place, unless the page opens at the list heading, is the one that has the focus, if it is in view. Otherwise it is
-  // the topmost post in view, if the first post of the list begins above the window and the page was not opened by a reload or a history step.
-  var mark = null;
+  // What to keep in place, unless the page opens at the list heading: the link in the list that has the focus, if it is in view. Otherwise
+  // the topmost post in view that the filter leaves in the list, if the first post of the list begins above the window and the page was
+  // not opened by a reload or a history step. Which posts the filter leaves is known only after it, so the place of each one is noted here.
+  var marks = [];
   if (typeof window !== "undefined") {
     var inView = function (p) { var r = p.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; };
-    if (on && area.contains(on) && inView(on)) mark = on;
-    else if (!returned && posts.length && posts[0].getBoundingClientRect().top < 0) mark = posts.filter(inView)[0] || null;
+    if (on && area.contains(on) && inView(on)) marks = [on];
+    else if (!returned && posts.length && posts[0].getBoundingClientRect().top < 0) marks = posts.filter(inView);
   }
-  var place = mark ? mark.getBoundingClientRect().top : 0;
+  var places = marks.map(function (m) { return m.getBoundingClientRect().top; });
   if (typeof location !== "undefined") {
     var wanted = readAddress(false);
-    // A search or kind that the cleaning emptied still runs apply(), so the address is written without it; the scroll below stays tied to what is left.
-    // Text that the browser put back in the field on a reload or a step back filters the list too, so the two agree.
+    // A search that the cleaning emptied, or a kind that is empty or unknown, still runs apply(), so the address is written without it; the
+    // scroll below stays tied to what is left. When the address names no search, text that the browser put back in the field on a reload or
+    // a step back filters the list too, so the two agree.
     if (q0 || kind || input.value || wanted.has("q") || wanted.has("kind")) apply();
   }
   box.hidden = false;
@@ -21026,10 +21076,14 @@ const BLOG_FILTER_JS = `(function () {
     head.scrollIntoView();
     // The heading takes focus without a second scroll, so Tab continues from the list and not from the top of the page.
     if (head.setAttribute && head.focus) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); }
-  } else if (mark && !mark.closest("[hidden]")) {
-    // By this point the search box is above the list, and posts above the one to keep can be gone. If that post is still in the list, it
-    // stays where it was in the window, or as near to that place as the page allows.
-    window.scrollBy(0, mark.getBoundingClientRect().top - place);
+  } else {
+    // By this point the search box is above the list, and posts above the one to keep can be gone. The first noted post that is still in
+    // the list stays where it was in the window, or as near to that place as the page allows.
+    for (var m = 0; m < marks.length; m++) {
+      if (marks[m].closest("[hidden]")) continue;
+      window.scrollBy(0, marks[m].getBoundingClientRect().top - places[m]);
+      break;
+    }
   }
 })();
 `;
@@ -21037,7 +21091,8 @@ const BLOG_FILTER_JS = `(function () {
 // Served at /nav.js, allowed by script-src 'self'. Closes the mobile menu (details.nv-mobile) on
 // Escape, returning focus to its summary, when focus leaves the details element, on a press
 // outside it and when the page comes back from the back-forward cache, so an open
-// menu never keeps covering the focused control behind it (WCAG 2.4.11). No library, no CSP
+// menu never keeps covering the focused control behind it (WCAG 2.4.11). After a step back over a
+// link to another place on the same page it gives the focus back to that link. No library, no CSP
 // change, no inline script. Backticks and a dollar-brace pair stay out of this literal so the
 // served bytes are the source bytes. The page works without it: the menu still opens and closes.
 const NAV_JS = `(function () {

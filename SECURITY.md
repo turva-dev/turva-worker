@@ -43,8 +43,10 @@ None of them is wide or deep enough to trigger one of these.
 `devDependencies` holds `wrangler` and, since 2026-10-20, the type checker
 `typescript` with the type packages `@cloudflare/workers-types` and
 `@types/node`. Advisories against them and their own dependencies are in the
-build and test toolchain. Since 2026-12-22 `devDependencies` also lists four
-Markdown parsing packages that two test files import. They are part of the runtime tree too,
+build and test toolchain. Since 2026-12-22 `devDependencies` also lists six
+packages that the tests import: four Markdown parsing packages, and
+`htmlparser2` and `css-select`, which the tests' stand-in for a browser uses.
+All six are part of the runtime tree too,
 through `markdown-parity-check`, so an advisory against one of them is a
 production issue. The toolchain advisories are still
 cleared as they appear, because this repository is a reference implementation
