@@ -3,7 +3,7 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.316.1",
+    "site": "3.316.2",
     "mcp": "1.15.48"
   },
   "mtaSts": {
@@ -204,6 +204,6 @@
       "url": "https://internet.nl/mail/turva.dev/",
       "measuredAt": "2026-12-08"
     },
-    "advisoriesCheckedAt": "2026-12-20"
+    "advisoriesCheckedAt": "2026-12-23"
   }
 }

@@ -20,15 +20,25 @@ used through `css-select`, so that the route can count a selector's limits
 before the check runs. Wrangler bundles both into the deployed script together
 with the code they use from their own dependencies, such as `htmlparser2` and
 the `micromark` parsers. `turva-worker/package-lock.json` resolves the
-runtime tree to 70 packages, both of them included.
+runtime tree to 71 packages, both of them included.
 
 An advisory against a package in that tree can reach production, and it is
-handled as a production issue: the pin moves to a fixed version and the Worker
-is redeployed. The hosted check parses only turva.dev pages that the Worker
+handled as a production issue: the pin or the lockfile moves to a fixed version
+and the Worker is redeployed. The hosted check parses only turva.dev pages that the Worker
 renders itself. It answers 403 for a well-formed public address on another
 host, and 400 or 422 for an address it refuses as malformed or not public.
 That narrows what input reaches the parsers. It does not make such an
 advisory irrelevant.
+
+Six such advisories came out on 2026-12-22 against `domutils` 4.0.2 and
+earlier, which `css-select` and `htmlparser2` use. Two have high severity:
+GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr. The other four have moderate
+severity: GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj and
+GHSA-pvqx-4ghw-x6gp. All six need a document that is very wide or very deeply
+nested, and they make the library slow, exhaust its memory or overflow its call
+stack. The deployed Worker carried `domutils` 4.0.2 until 2026-12-23, when site
+version 3.316.2 moved it to 4.1.2. The hosted check reads only turva.dev pages.
+None of them is wide or deep enough to trigger one of these.
 
 `devDependencies` holds `wrangler` and, since 2026-10-20, the type checker
 `typescript` with the type packages `@cloudflare/workers-types` and
@@ -39,8 +49,8 @@ through `markdown-parity-check`, so an advisory against one of them is a
 production issue. The toolchain advisories are still
 cleared as they appear, because this repository is a reference implementation
 people fork. `npm audit` finds no advisories in the runtime tree and none in
-the full tree, which adds the development packages. Checked 2026-12-20: both
-reported 0 vulnerabilities. The full tree had held one advisory, GHSA-37g9-w4hg-h9qr
+the full tree, which adds the development packages. Checked 2026-12-23: both
+reported 0 vulnerabilities. The development tree had last held one advisory, GHSA-37g9-w4hg-h9qr
 in `ws` 8.21.0, which `miniflare` pulls in
 through wrangler. The advisory covers 8.0.0 to 8.22.2 and was in the development tree only. Since wrangler
 4.171.1, `miniflare` 5.20261203.0-beta declares `ws` at exactly 8.23.1, so the
@@ -53,8 +63,8 @@ wrangler 4.148.0 pulled in, pinned `sharp` at exactly 0.35.4.
 `package.json` carried an `overrides` entry forcing `sharp` to `^0.35.5`, the
 fixed release, until 2026-10-09, when wrangler 4.149.0 brought in `miniflare`
 5.20261006.1-alpha, which pins `sharp` at exactly 0.35.5. The override and
-the `allowScripts` key for 0.35.4 came out then. None of these advisories was
-in the runtime tree. None reached the deployed Worker. Earlier advisories against `undici` are recorded with their dates in [docs/history.md](docs/history.md).
+the `allowScripts` key for 0.35.4 came out then. None of the advisories in this
+paragraph was in the runtime tree or reached the deployed Worker. Earlier advisories against `undici` are recorded with their dates in [docs/history.md](docs/history.md).
 Since 2026-12-12, `miniflare` pins `undici` at exactly 8.13.1; `miniflare`
 5.20261208.1 moved the pin from 7.30.2, and wrangler 4.176.0 brings in
 `miniflare` 5.20261216.0, which keeps it.
