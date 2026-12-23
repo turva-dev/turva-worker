@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.316.4 - the opening of the audit page now states the goal of the audit: that AI agents can use the customer's website and find the company's services. The sentence there about an organization's readiness to adopt agents is gone. It stays in the FAQs, the audit guide and llms.txt. The page now says twice instead of three times that the customer's email reply is the order; versions.mcp unchanged.
 // turva.dev worker v3.316.3 - on the Markdown parity page in WebKit, a step back and then a step forward now shows the next answer instead of an empty form when the visitor was already typing or had the menu open as the answer loaded. A refused field scrolls into view together with the sentence under it. When the parity form asks for a Markdown URL or a selector that it did not keep, it now asks for a missing Page URL first. It no longer says that an entry is back when the visitor typed it again. When a refused field has lost characters that do not show, the error next to it says so. The validator says that it is checking, and it no longer says that an address in angle brackets names a port. When a blog search opens while the visitor has the menu open, the first post in view that matches now stays as near to its place as the page allows. Without scripts, the links in the open mobile menu now line up with the bar. Printed without scripts, the legal page and the services page now include the text of their closed sections. A number now stays on the same line as its unit h, min, V or MT/s. The word bytes after a number may move to the next line. The audit page now describes the charge for a canceled audit as the terms do. On the contact page, a new line says who the services are for. The legal page adds that three more of Anthropic's retention rules apply to the Team plan. In the x402 guide, the answer about why agent commerce needs a payment surface now gives the reason. The home page's JSON no longer lists agent use cases. The TLA+ post's share card no longer says that seven models are still drifted, and the unused photo /erik.jpg is gone; versions.mcp 1.15.49.
 // turva.dev worker v3.316.2 - the DOM library behind the hosted parity check moves to domutils 4.1.2, which fixes six advisories published on 2026-12-22, all of them about very wide or very deeply nested documents. With it, dom-serializer moves to 3.2.0 and brings in a second copy of entities, 9.0.0. No page text changes, and the check gives the same result as before for every page in the sitemap; versions.mcp unchanged.
 // turva.dev worker v3.316.1 - the services page says that the MCP server security test is for a server that requires authentication, and that a server without it is quoted separately (Tek-1064). The services skill says the same, llms.txt names the condition, and the contact page and the email drafts for the test ask for the type of authentication. The parity form gives an address back without the white space at its ends, so an address that ended in a no-break space is not refused on the next press. An invisible character in front of https:// no longer makes the validator say that the address names a port. When the blog's script first shows the search box and filters the list, it no longer moves a focused post out of view. After a reload or a history step, it no longer moves the window to the list heading, so Firefox returns a filtered list to the reader's place. On any other visit without a filter, it keeps the topmost post in view at its place, once the reader has scrolled past the start of the list; versions.mcp 1.15.48.
@@ -6974,7 +6975,7 @@ For Finnish customers, VAT is 25,5%. Reverse charge applies to business customer
 
 The audit is a fixed-scope review of your website and API. I check what they make available, whether the published facts agree and what selected AI assistants answer about your product. The report gives you the findings and a correction plan, and one re-scan is included. I read the finished report and approve it before it is sent. I do not reproduce each finding by hand.
 
-The audit does not assess an organization's readiness to adopt agents.
+The goal of the audit is that AI agents can use your website and find your company's services.
 
 €4,300 plus VAT. Delivered within two weeks of the agreed written kickoff. Fixed scope. Price valid until 2027-06-30.
 
@@ -7058,7 +7059,7 @@ A synthetic [sample report](/samples/audit-report) shows the format. It holds th
 
 ## How the two weeks work
 
-I confirm the scope, price and start date in writing. Your email reply confirming the written scope is the order.
+I confirm the scope, price and start date in writing.
 
 Dates in the written scope move by the business days spent waiting for your approval or access. Access counts as arranged when the account named in writing for it works.
 
@@ -9964,7 +9965,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.316.3",
+    "version": "3.316.4",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10286,7 +10287,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.316.3",
+  "version": "3.316.4",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
