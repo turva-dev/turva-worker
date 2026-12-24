@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.316.8 - this release follows a read of Google Search Console and Bing Webmaster Tools. The descriptions of 17 guides are longer in the page head, on the guides page and in llms.txt. Bing had reported 16 of them as too short, and the 17th was just as short. A test now holds the description of every HTML page in the sitemap between 100 and 160 characters. The first paragraph of the guide on Agentic Resource Discovery no longer promises to tell ARD revisions apart, because the guide describes v1.0. The mail policy at mta-sts.turva.dev asks search engines not to index it, because Google had listed it as a duplicate page. Cloudflare also accepts https for turva.dev on five other ports, and Google had found pages of the site on port 8443. A request on another port now moves to the same address without the port; versions.mcp unchanged.
 // turva.dev worker v3.316.7 - this release goes on from 3.316.6 with more cases in which a page script moved the visitor or took the focus. When a visitor follows a link to a filtered address of the blog and scrolls into the list before the script runs, the filter can hide the post whose link has the focus. If the page then stays where the visitor is, as it does with the menu open, the topmost post in view that the filter leaves now stays at its place, as far as the length of the page allows. On the parity check and the validator, a line below the form that the top edge of the window cuts now stays when a script that arrives late puts a note right below it, as long as half of its last row is in the window. The room that a corrected error leaves there now follows the width of the window. When a press on the parity check says which entry is missing, the whole note now comes into the window with the field, also with large text, if both fit. If the Page URL is empty too, the note about it used to appear only at the end of the form, and it now appears at the field as well. A visitor who presses Tab right after the skip link or a contents link keeps the focus, and the heading no longer takes it. When a menu that was opened before its script is closed with Escape and opened again at once, it now lies over the page, as it does after a pause. The validator's field now names the domain that was checked also when the typed address held hundreds of characters that do not show. The notice that no result is stored at an address of the parity check no longer looks like an error, and only a number as the form writes it counts as the number of a check. The share cards of the contact page and the tools page now say what those pages say, the cards of the two web forms have the same label, and the image description of every share card is now the text of that card; versions.mcp unchanged.
 // turva.dev worker v3.316.6 - this release fixes several cases where a page script that arrived late moved the page under the visitor. The mobile menu stays in its place when it was opened before its script ran, and a visitor who has scrolled into an answer of the parity check or the validator stays there. The search box and the filters of the blog list have their room on the page from the start, and so do the buttons of the parity check. On the Markdown parity page the line about the entries and the note at a field no longer move the field that the visitor types in, and the text below the form stays in place for a visitor who has scrolled past it. On both tool pages the script removes the error of a field that was corrected before the script arrived. The room of that error now stays, so the button below it does not move. In Firefox and WebKit the note that a result is for an earlier entry no longer moves the page under a visitor who reads below it. In a narrow window the menu's script no longer suppresses scroll anchoring in Firefox and WebKit. After a visitor follows the skip link, the focus stays on the main part of the page. In WebKit the room kept for the error under a refused field now grows with the text size, and it no longer shifts where a link within the page lands. Each answer of the parity check has a number in its address, so a step back or forward in WebKit shows the right answer, and such an address opened without a check says that no result is stored there. After a check the validator's field names the domain that was checked, also when the typed text held a character that does not show. The Allow header of a checkout session names every method that is answered there. The home page's JSON gives the date until which its prices hold, in place of a date of verification that did not say what it verified. agent.json names the manual review of the audit, and the x402 guide's answer on what can stop a purchase names two cases; versions.mcp 1.15.50.
 // turva.dev worker v3.316.5 - the audit card on the home page now states the goal of the audit in the words of the audit page. The sentence there about not reproducing each finding by hand is gone from the card and stays on the audit page; versions.mcp unchanged.
@@ -318,30 +319,30 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 
 ## Guides
 - [Practical guides to agent-readiness](https://turva.dev/guides.md): Guides to technical audits, AI visibility, website content, discovery, authentication and agent commerce. Choose a topic and see what to check.
-- [What a website and API agent-readiness audit covers](https://turva.dev/guides/agent-readiness-audit.md): A technical scan, manual review and observed AI answers reveal different problems.
-- [How to choose an agent-readiness audit](https://turva.dev/guides/choosing-an-agent-readiness-audit.md): Compare an audit by its scope, evidence, deliverables and follow-up checks.
-- [Make your website easier for AI assistants to find and cite](https://turva.dev/guides/get-cited-by-ai-assistants.md): Clear, accessible content and consistent facts help retrieval systems understand a site.
-- [SEO and agent-readiness: overlap and differences](https://turva.dev/guides/seo-vs-agent-readiness.md): SEO, AI-answer visibility and technical agent access overlap, but they answer different questions.
-- [Agent-readiness, AEO and GEO](https://turva.dev/guides/agent-readiness-aeo-geo.md): These labels describe overlapping work around discovery, answers and automated use.
+- [What a website and API agent-readiness audit covers](https://turva.dev/guides/agent-readiness-audit.md): A technical scan, manual review and observed AI answers reveal different problems. See what each one checks and how a rescan or a direct test verifies a fix.
+- [How to choose an agent-readiness audit](https://turva.dev/guides/choosing-an-agent-readiness-audit.md): Compare agent-readiness audits by scope, evidence, deliverables and follow-up checks. See what turva.dev charges for its own audit and how long it takes.
+- [Make your website easier for AI assistants to find and cite](https://turva.dev/guides/get-cited-by-ai-assistants.md): Clear, accessible content and consistent facts help retrieval systems understand a site. No site directly controls whether an assistant then cites it.
+- [SEO and agent-readiness: overlap and differences](https://turva.dev/guides/seo-vs-agent-readiness.md): SEO, AI-answer visibility and technical agent access overlap, but they answer different questions. Use the measurement that matches the outcome you want.
+- [Agent-readiness, AEO and GEO](https://turva.dev/guides/agent-readiness-aeo-geo.md): AEO, GEO and agent-readiness describe overlapping work around discovery, answers and automated use. Compare their aims without treating them as one score.
 - [Measure agent-readiness with evidence](https://turva.dev/guides/measurement-led-agent-readiness.md): A scan is one source of evidence. Combine it with direct technical checks and observed AI answers, and record the method and date behind every conclusion.
-- [Common agent-readiness gaps in a measured sample](https://turva.dev/guides/agent-readiness-gaps.md): A prospecting sample of 567 company sites revealed recurring technical gaps.
+- [Common agent-readiness gaps in a measured sample](https://turva.dev/guides/agent-readiness-gaps.md): A prospecting sample of 567 company sites revealed recurring technical gaps. This guide explains the patterns and what the sample can and cannot show.
 - [llms.txt explained](https://turva.dev/guides/llms-txt.md): An llms.txt file offers a curated map of a site for clients that choose to read it. Learn its structure, discovery links and limits.
 - [Serving Markdown to AI clients](https://turva.dev/guides/markdown-for-agents.md): A Markdown representation can make published content easier for text-based clients to consume. Keep its facts and links aligned with the HTML page.
-- [Open Knowledge Format explained](https://turva.dev/guides/open-knowledge-format.md): Open Knowledge Format describes knowledge as linked Markdown documents.
+- [Open Knowledge Format explained](https://turva.dev/guides/open-knowledge-format.md): Open Knowledge Format describes knowledge as linked Markdown documents. This guide explains the bundle structure and the domain meaning it leaves open.
 - [Sitemaps, robots.txt and AI crawler access](https://turva.dev/guides/sitemaps-and-robots-for-agents.md): Sitemaps describe published URLs, while robots.txt communicates crawler rules. Neither file guarantees retrieval or replaces access control.
 - [Response headers for AI clients](https://turva.dev/guides/response-headers-for-agents.md): Response headers describe formats, discovery links and request policy. Check both what a header declares and whether the server behaves accordingly.
-- [When AI clients cannot read rendered pages](https://turva.dev/guides/prerendering-for-agents.md): Some clients read the initial HTTP response without running a browser.
+- [When AI clients cannot read rendered pages](https://turva.dev/guides/prerendering-for-agents.md): Some clients read the initial HTTP response without a browser. Compare that response with the rendered page before choosing server rendering or Markdown.
 - [JSON-LD and structured data for AI clients](https://turva.dev/guides/json-ld-structured-data.md): Structured data makes page facts explicit, but those facts must agree with the visible page and underlying source.
-- [MCP server cards and discovery](https://turva.dev/guides/mcp-server-card.md): A server card describes an MCP endpoint for clients that support the relevant discovery convention.
-- [What agents.json describes](https://turva.dev/guides/agents-json.md): agents.json is one pattern for describing actions and endpoints for automated clients.
-- [The /.well-known directory for agent discovery](https://turva.dev/guides/well-known-for-agents.md): Well-known URLs give clients predictable places to look for specific metadata.
-- [Agentic Resource Discovery and resource catalogs](https://turva.dev/guides/agentic-resource-discovery.md): Resource catalogs describe the agent-facing interfaces a site exposes.
-- [Authentication and authorization for AI agents](https://turva.dev/guides/agent-authentication.md): Authentication identifies a client. Authorization determines what it may access or do.
+- [MCP server cards and discovery](https://turva.dev/guides/mcp-server-card.md): A server card tells a client how to reach an MCP server before it connects. See what the card states, where to publish it and where discovery can fail.
+- [What agents.json describes](https://turva.dev/guides/agents-json.md): agents.json is one pattern for describing actions and endpoints for automated clients. Treat it as a specific format and not as a universal requirement.
+- [The /.well-known directory for agent discovery](https://turva.dev/guides/well-known-for-agents.md): Well-known URLs give clients predictable places to look for specific metadata. Publish the documents your service supports and name the convention behind each.
+- [Agentic Resource Discovery and resource catalogs](https://turva.dev/guides/agentic-resource-discovery.md): Resource catalogs describe the agent-facing interfaces a site exposes. See what an ARD manifest holds, where it is served and how it differs from llms.txt.
+- [Authentication and authorization for AI agents](https://turva.dev/guides/agent-authentication.md): Authentication identifies a client, and authorization determines what it may do. Discovery metadata explains the flow, but the service must enforce permissions.
 - [x402 and HTTP payment flows](https://turva.dev/guides/x402-agent-payments.md): x402 describes an HTTP-based payment flow. A payment declaration, an accepted payment and settlement are different states and should be documented separately.
-- [Agent commerce discovery: A2A, AP2, ACP and UCP](https://turva.dev/guides/agent-commerce-discovery.md): Commerce discovery describes the interfaces and payment-related capabilities a service supports.
-- [Agentic commerce readiness](https://turva.dev/guides/agentic-commerce-readiness.md): Agent commerce involves product information, permitted actions and a supported checkout path.
-- [Define what an agent may do with your data](https://turva.dev/guides/letting-agents-act-on-data.md): Reliable agent operations depend on usable inputs, explicit permissions and observable outcomes.
-- [AI agent use cases and their operating limits](https://turva.dev/guides/ai-agent-use-cases.md): Explore examples of agents reading data and taking permitted actions.
+- [Agent commerce discovery: A2A, AP2, ACP and UCP](https://turva.dev/guides/agent-commerce-discovery.md): Commerce discovery describes the interfaces and payment-related capabilities a service supports. This guide shows where A2A, AP2 v0.1, ACP and UCP declare them.
+- [Agentic commerce readiness](https://turva.dev/guides/agentic-commerce-readiness.md): Agent commerce involves product data, permitted actions and a supported checkout path. A readiness review records which steps work and where the test stops.
+- [Define what an agent may do with your data](https://turva.dev/guides/letting-agents-act-on-data.md): Reliable agent operations depend on usable inputs, explicit permissions and observable outcomes. Define the allowed actions and when a person must decide.
+- [AI agent use cases and their operating limits](https://turva.dev/guides/ai-agent-use-cases.md): Explore examples of agents reading data and taking permitted actions. Each use case needs a clear input, an allowed action and a condition for stopping.
 
 ## Blog
 - [Blog](https://turva.dev/blog.md): Dated studies and technical notes on website agent-readiness, AI answers and implementation. Each study states its method and its limits.
@@ -7599,23 +7600,23 @@ What an audit measures, how to choose one and how technical readiness differs fr
 
 ### [What a website and API agent-readiness audit covers](https://turva.dev/guides/agent-readiness-audit)
 
-A technical scan, manual review and observed AI answers reveal different problems.
+A technical scan, manual review and observed AI answers reveal different problems. See what each one checks and how a rescan or a direct test verifies a fix.
 
 ### [How to choose an agent-readiness audit](https://turva.dev/guides/choosing-an-agent-readiness-audit)
 
-Compare an audit by its scope, evidence, deliverables and follow-up checks.
+Compare agent-readiness audits by scope, evidence, deliverables and follow-up checks. See what turva.dev charges for its own audit and how long it takes.
 
 ### [Make your website easier for AI assistants to find and cite](https://turva.dev/guides/get-cited-by-ai-assistants)
 
-Clear, accessible content and consistent facts help retrieval systems understand a site.
+Clear, accessible content and consistent facts help retrieval systems understand a site. No site directly controls whether an assistant then cites it.
 
 ### [SEO and agent-readiness: overlap and differences](https://turva.dev/guides/seo-vs-agent-readiness)
 
-SEO, AI-answer visibility and technical agent access overlap, but they answer different questions.
+SEO, AI-answer visibility and technical agent access overlap, but they answer different questions. Use the measurement that matches the outcome you want.
 
 ### [Agent-readiness, AEO and GEO](https://turva.dev/guides/agent-readiness-aeo-geo)
 
-These labels describe overlapping work around discovery, answers and automated use.
+AEO, GEO and agent-readiness describe overlapping work around discovery, answers and automated use. Compare their aims without treating them as one score.
 
 ### [Measure agent-readiness with evidence](https://turva.dev/guides/measurement-led-agent-readiness)
 
@@ -7623,7 +7624,7 @@ A scan is one source of evidence. Combine it with direct technical checks and ob
 
 ### [Common agent-readiness gaps in a measured sample](https://turva.dev/guides/agent-readiness-gaps)
 
-A prospecting sample of 567 company sites revealed recurring technical gaps.
+A prospecting sample of 567 company sites revealed recurring technical gaps. This guide explains the patterns and what the sample can and cannot show.
 
 
 ## Content and crawl access
@@ -7640,7 +7641,7 @@ A Markdown representation can make published content easier for text-based clien
 
 ### [Open Knowledge Format explained](https://turva.dev/guides/open-knowledge-format)
 
-Open Knowledge Format describes knowledge as linked Markdown documents.
+Open Knowledge Format describes knowledge as linked Markdown documents. This guide explains the bundle structure and the domain meaning it leaves open.
 
 ### [Sitemaps, robots.txt and AI crawler access](https://turva.dev/guides/sitemaps-and-robots-for-agents)
 
@@ -7652,7 +7653,7 @@ Response headers describe formats, discovery links and request policy. Check bot
 
 ### [When AI clients cannot read rendered pages](https://turva.dev/guides/prerendering-for-agents)
 
-Some clients read the initial HTTP response without running a browser.
+Some clients read the initial HTTP response without a browser. Compare that response with the rendered page before choosing server rendering or Markdown.
 
 ### [JSON-LD and structured data for AI clients](https://turva.dev/guides/json-ld-structured-data)
 
@@ -7665,23 +7666,23 @@ How a client finds an interface, and how the service decides what it may access.
 
 ### [MCP server cards and discovery](https://turva.dev/guides/mcp-server-card)
 
-A server card describes an MCP endpoint for clients that support the relevant discovery convention.
+A server card tells a client how to reach an MCP server before it connects. See what the card states, where to publish it and where discovery can fail.
 
 ### [What agents.json describes](https://turva.dev/guides/agents-json)
 
-agents.json is one pattern for describing actions and endpoints for automated clients.
+agents.json is one pattern for describing actions and endpoints for automated clients. Treat it as a specific format and not as a universal requirement.
 
 ### [The /.well-known directory for agent discovery](https://turva.dev/guides/well-known-for-agents)
 
-Well-known URLs give clients predictable places to look for specific metadata.
+Well-known URLs give clients predictable places to look for specific metadata. Publish the documents your service supports and name the convention behind each.
 
 ### [Agentic Resource Discovery and resource catalogs](https://turva.dev/guides/agentic-resource-discovery)
 
-Resource catalogs describe the agent-facing interfaces a site exposes.
+Resource catalogs describe the agent-facing interfaces a site exposes. See what an ARD manifest holds, where it is served and how it differs from llms.txt.
 
 ### [Authentication and authorization for AI agents](https://turva.dev/guides/agent-authentication)
 
-Authentication identifies a client. Authorization determines what it may access or do.
+Authentication identifies a client, and authorization determines what it may do. Discovery metadata explains the flow, but the service must enforce permissions.
 
 
 ## Commerce and agent operations
@@ -7694,19 +7695,19 @@ x402 describes an HTTP-based payment flow. A payment declaration, an accepted pa
 
 ### [Agent commerce discovery: A2A, AP2, ACP and UCP](https://turva.dev/guides/agent-commerce-discovery)
 
-Commerce discovery describes the interfaces and payment-related capabilities a service supports.
+Commerce discovery describes the interfaces and payment-related capabilities a service supports. This guide shows where A2A, AP2 v0.1, ACP and UCP declare them.
 
 ### [Agentic commerce readiness](https://turva.dev/guides/agentic-commerce-readiness)
 
-Agent commerce involves product information, permitted actions and a supported checkout path.
+Agent commerce involves product data, permitted actions and a supported checkout path. A readiness review records which steps work and where the test stops.
 
 ### [Define what an agent may do with your data](https://turva.dev/guides/letting-agents-act-on-data)
 
-Reliable agent operations depend on usable inputs, explicit permissions and observable outcomes.
+Reliable agent operations depend on usable inputs, explicit permissions and observable outcomes. Define the allowed actions and when a person must decide.
 
 ### [AI agent use cases and their operating limits](https://turva.dev/guides/ai-agent-use-cases)
 
-Explore examples of agents reading data and taking permitted actions.
+Explore examples of agents reading data and taking permitted actions. Each use case needs a clear input, an allowed action and a condition for stopping.
 
 ## Keeping the guides current
 
@@ -8474,7 +8475,7 @@ Because it turns discovery into a lookup rather than a search.
 
   "/guides/agentic-resource-discovery": `# Agentic Resource Discovery and resource catalogs
 
-Resource catalogs describe the agent-facing interfaces a site exposes. This guide distinguishes ARD revisions, earlier AI Catalog conventions and the resources those manifests point to.
+Resource catalogs describe the agent-facing interfaces a site exposes. This guide distinguishes the ARD v1.0 manifest from the AI Catalog it builds on and from the resources both point to.
 
 Agentic Resource Discovery, or ARD, is an open specification for telling AI agents what a site offers, in one machine-readable file. An agent can read it instead of inferring from pages whether a site has an MCP server, an agent interface or an API. The site publishes a single index that names each resource and links to or embeds its artifact document.
 
@@ -9968,7 +9969,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.316.7",
+    "version": "3.316.8",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10111,7 +10112,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"8tN24BSSxvxC_07sGgc-1Xa99RmVcX4pORFXY5Pt5NH48p3D_FvE1JqL8Zj4j5Odg9dqkBzWUuzGsJUr4umQDw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"aTNpl_XBjOZ33dSVU1ZO_WiE12mrR7VQ9E9wuZ8X_ebAZ3r_bB1i0NifuRVmTCb5ssxAERJjBmAn9Wah1ntrDg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json; do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"8tN24BSSxvxC_07sGgc-1Xa99RmVcX4pORFXY5Pt5NH48p3D_FvE1JqL8Zj4j5Odg9dqkBzWUuzGsJUr4umQDw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"PJ6-gyoaGjGmTXsv3LoSV5BNHnoMsj9l6i2piv9ZDuFH_nYDRpQc1GT8L5it7wk7RTnEzRCsGjGBPcYYMNnABw\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10290,7 +10291,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.316.7",
+  "version": "3.316.8",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11060,7 +11061,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-23";
+const SITEMAP_LASTMOD = "2026-12-24";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -11902,7 +11903,7 @@ const META_BY_PATH = {
   "/guides/agent-commerce-discovery": {
     title: "Agent commerce discovery: A2A, AP2, ACP and UCP · turva.dev",
     checked: "2026-12-16",
-    description: "Commerce discovery describes the interfaces and payment-related capabilities a service supports.",
+    description: "Commerce discovery describes the interfaces and payment-related capabilities a service supports. This guide shows where A2A, AP2 v0.1, ACP and UCP declare them.",
     image: "/og-guide-agent-commerce-discovery.jpg",
     imageAlt: "turva.dev guide card: Agent commerce discovery: A2A, AP2, ACP and UCP. What each agent commerce discovery surface is and where it lives."
   },
@@ -11918,14 +11919,14 @@ const META_BY_PATH = {
   "/guides/agentic-resource-discovery": {
     title: "Agentic Resource Discovery and resource catalogs · turva.dev",
     checked: "2026-12-16",
-    description: "Resource catalogs describe the agent-facing interfaces a site exposes.",
+    description: "Resource catalogs describe the agent-facing interfaces a site exposes. See what an ARD manifest holds, where it is served and how it differs from llms.txt.",
     image: "/og-guide-agentic-resource-discovery.jpg",
     imageAlt: "turva.dev guide card: Agentic Resource Discovery and ai-catalog.json. The envelope and entries of an ai-catalog.json, and how it differs from other surfaces."
   },
   "/guides/open-knowledge-format": {
     title: "Open Knowledge Format explained · turva.dev",
     checked: "2026-12-16",
-    description: "Open Knowledge Format describes knowledge as linked Markdown documents.",
+    description: "Open Knowledge Format describes knowledge as linked Markdown documents. This guide explains the bundle structure and the domain meaning it leaves open.",
     image: "/og-guide-open-knowledge-format.jpg",
     imageAlt: "turva.dev guide card: Open Knowledge Format explained. Google Cloud's open markdown spec for giving AI agents context."
   },
@@ -11997,7 +11998,7 @@ const META_BY_PATH = {
   "/guides/agent-readiness-audit": {
     title: "What a website and API agent-readiness audit covers · turva.dev",
     checked: "2026-12-16",
-    description: "A technical scan, manual review and observed AI answers reveal different problems.",
+    description: "A technical scan, manual review and observed AI answers reveal different problems. See what each one checks and how a rescan or a direct test verifies a fix.",
     image: "/og-guide-agent-readiness-audit.jpg",
     imageAlt: "turva.dev guide card: What an agent-readiness audit is. How well AI agents can find and read a website or API, and what it declares they can do."
   },
@@ -12011,14 +12012,14 @@ const META_BY_PATH = {
   "/guides/mcp-server-card": {
     title: "MCP server cards and discovery · turva.dev",
     checked: "2026-12-16",
-    description: "A server card describes an MCP endpoint for clients that support the relevant discovery convention.",
+    description: "A server card tells a client how to reach an MCP server before it connects. See what the card states, where to publish it and where discovery can fail.",
     image: "/og-guide-mcp-server-card.jpg",
     imageAlt: "turva.dev guide card: MCP server cards explained. The JSON file that lets an agent discover a site's MCP server and connect to it."
   },
   "/guides/agents-json": {
     title: "What agents.json describes · turva.dev",
     checked: "2026-12-16",
-    description: "agents.json is one pattern for describing actions and endpoints for automated clients.",
+    description: "agents.json is one pattern for describing actions and endpoints for automated clients. Treat it as a specific format and not as a universal requirement.",
     image: "/og-guide-agents-json.jpg",
     imageAlt: "turva.dev guide card: What agents.json declares. The actions and endpoints an AI agent can use on a site."
   },
@@ -12039,7 +12040,7 @@ const META_BY_PATH = {
   "/guides/seo-vs-agent-readiness": {
     title: "SEO and agent-readiness: overlap and differences · turva.dev",
     checked: "2026-12-16",
-    description: "SEO, AI-answer visibility and technical agent access overlap, but they answer different questions.",
+    description: "SEO, AI-answer visibility and technical agent access overlap, but they answer different questions. Use the measurement that matches the outcome you want.",
     image: "/og-guide-seo-vs-agent-readiness.jpg",
     imageAlt: "turva.dev guide card: SEO and agent-readiness are not the same. SEO makes a site rank for people. Agent-readiness makes it legible and usable by AI agents."
   },
@@ -12053,14 +12054,14 @@ const META_BY_PATH = {
   "/guides/well-known-for-agents": {
     title: "The /.well-known directory for agent discovery · turva.dev",
     checked: "2026-12-16",
-    description: "Well-known URLs give clients predictable places to look for specific metadata.",
+    description: "Well-known URLs give clients predictable places to look for specific metadata. Publish the documents your service supports and name the convention behind each.",
     image: "/og-guide-well-known-for-agents.jpg",
     imageAlt: "turva.dev guide card: The /.well-known directory for agents. Where agents look for a site's machine-readable manifests."
   },
   "/guides/agent-authentication": {
     title: "Authentication and authorization for AI agents · turva.dev",
     checked: "2026-12-16",
-    description: "Authentication identifies a client. Authorization determines what it may access or do.",
+    description: "Authentication identifies a client, and authorization determines what it may do. Discovery metadata explains the flow, but the service must enforce permissions.",
     image: "/og-guide-agent-authentication.jpg",
     imageAlt: "turva.dev guide card: How agents authenticate. Scoped access without a human login. OAuth discovery, protected resources and API keys."
   },
@@ -12074,7 +12075,7 @@ const META_BY_PATH = {
   "/guides/prerendering-for-agents": {
     title: "When AI clients cannot read rendered pages · turva.dev",
     checked: "2026-12-16",
-    description: "Some clients read the initial HTTP response without running a browser.",
+    description: "Some clients read the initial HTTP response without a browser. Compare that response with the rendered page before choosing server rendering or Markdown.",
     image: "/og-guide-prerendering-for-agents.jpg",
     imageAlt: "turva.dev guide card: Prerendering, and why some agents see empty pages. A client that does not run JavaScript can get only the loading shell of a rendered page."
   },
@@ -12095,28 +12096,28 @@ const META_BY_PATH = {
   "/guides/agent-readiness-aeo-geo": {
     title: "Agent-readiness, AEO and GEO · turva.dev",
     checked: "2026-12-16",
-    description: "These labels describe overlapping work around discovery, answers and automated use.",
+    description: "AEO, GEO and agent-readiness describe overlapping work around discovery, answers and automated use. Compare their aims without treating them as one score.",
     image: "/og-guide-agent-readiness-aeo-geo.jpg",
     imageAlt: "turva.dev guide card: Agent-readiness, AEO and GEO: how they relate. What each one optimizes for, and where they overlap."
   },
   "/guides/agentic-commerce-readiness": {
     title: "Agentic commerce readiness · turva.dev",
     checked: "2026-12-16",
-    description: "Agent commerce involves product information, permitted actions and a supported checkout path.",
+    description: "Agent commerce involves product data, permitted actions and a supported checkout path. A readiness review records which steps work and where the test stops.",
     image: "/og-guide-agentic-commerce-readiness.jpg",
     imageAlt: "turva.dev guide card: Agentic commerce readiness: selling to AI shopping agents. What a shopping agent needs to discover an offer, drive a checkout, and complete a purchase."
   },
   "/guides/letting-agents-act-on-data": {
     title: "Define what an agent may do with your data · turva.dev",
     checked: "2026-12-16",
-    description: "Reliable agent operations depend on usable inputs, explicit permissions and observable outcomes.",
+    description: "Reliable agent operations depend on usable inputs, explicit permissions and observable outcomes. Define the allowed actions and when a person must decide.",
     image: "/og-guide-letting-agents-act-on-data.jpg",
     imageAlt: "turva.dev guide card: Letting agents act on data: the decision envelope. Data that arrives intact and a decision envelope that bounds what the agent may do."
   },
   "/guides/ai-agent-use-cases": {
     title: "AI agent use cases and their operating limits · turva.dev",
     checked: "2026-12-16",
-    description: "Explore examples of agents reading data and taking permitted actions.",
+    description: "Explore examples of agents reading data and taking permitted actions. Each use case needs a clear input, an allowed action and a condition for stopping.",
     image: "/og-guide-ai-agent-use-cases.jpg",
     imageAlt: "turva.dev guide card: AI agent use cases: where agents read data and make decisions. Commerce, monitoring, field support, remote operations, back-office data work and autonomy at the edge."
   },
@@ -12124,21 +12125,21 @@ const META_BY_PATH = {
     title: "Make your website easier for AI assistants to find and cite · turva.dev",
     titleTag: "Help AI assistants find and cite your website · turva.dev",
     checked: "2026-12-16",
-    description: "Clear, accessible content and consistent facts help retrieval systems understand a site.",
+    description: "Clear, accessible content and consistent facts help retrieval systems understand a site. No site directly controls whether an assistant then cites it.",
     image: "/og-guide-get-cited-by-ai-assistants.jpg",
     imageAlt: "turva.dev guide card: How to get your site cited by AI assistants. Readable content, structured data, and corroboration across sources."
   },
   "/guides/choosing-an-agent-readiness-audit": {
     title: "How to choose an agent-readiness audit · turva.dev",
     checked: "2026-12-16",
-    description: "Compare an audit by its scope, evidence, deliverables and follow-up checks.",
+    description: "Compare agent-readiness audits by scope, evidence, deliverables and follow-up checks. See what turva.dev charges for its own audit and how long it takes.",
     image: "/og-guide-choosing-an-agent-readiness-audit.jpg",
     imageAlt: "turva.dev guide card: Choosing an agent-readiness audit. Who provides them, what they cost, how long they take, and what you get."
   },
   "/guides/agent-readiness-gaps": {
     title: "Common agent-readiness gaps in a measured sample · turva.dev",
     checked: "2026-12-16",
-    description: "A prospecting sample of 567 company sites revealed recurring technical gaps.",
+    description: "A prospecting sample of 567 company sites revealed recurring technical gaps. This guide explains the patterns and what the sample can and cannot show.",
     image: "/og-guide-agent-readiness-gaps.jpg",
     imageAlt: "turva.dev guide card: Common agent-readiness gaps in a measured sample. A prospecting sample of 567 company sites revealed recurring technical gaps."
   }
@@ -12639,10 +12640,12 @@ function serveStatic(body: BodyInit, contentType: string, kind?: string, lang?: 
   return new Response(body, { status: 200, headers });
 }
 
+// Mail servers read this file. Google listed it as a duplicate page, so it asks to stay out of search indexes.
 function serveMtaStsPolicy() {
   const headers = new Headers({
     "content-type": "text/plain; charset=utf-8",
-    "cache-control": "public, max-age=86400"
+    "cache-control": "public, max-age=86400",
+    "x-robots-tag": "noindex"
   });
   applySecurityHeaders(headers, "default");
   return new Response(MTA_STS_POLICY, { status: 200, headers });
@@ -21815,12 +21818,16 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
     return redirectTo("https://turva.dev/", 301, pathLower);
   }
 
-  if (hostname === "www.turva.dev") {
+  // Cloudflare accepts https for turva.dev on ports 2053, 2083, 2087, 2096 and 8443 too, and until v3.316.8 the
+  // Worker served the whole site on each of them, so Google had found pages at turva.dev:8443. A request on another
+  // port moves to the same address without the port, through the redirect that www uses.
+  const otherPort = hostname === "turva.dev" && url.port !== "";
+  if (hostname === "www.turva.dev" || otherPort) {
     // V6 (Antigravity security audit 2026-12-02, Tek-944): a brief address can carry its access
-    // token, so the Worker's own www hop for /brief/ is never cached or indexed, matching the
-    // apex brief page and its cleanup redirect. Live, the zone rule answers first. The test reads
+    // token, so this hop for /brief/ is never cached or indexed, matching the apex brief page and
+    // its cleanup redirect. Live, the zone rule answers www before this code does. The test reads
     // any run of leading slashes (audit 2026-12-05, W3: "//brief/<id>" skipped both headers), and
-    // both www answers below carry them, the case hop as well.
+    // both answers below carry them, the case hop as well.
     const wwwBrief = /^\/+brief\//.test(pathLower);
     const briefHeaders = (res: Response) => {
       if (wwwBrief) {
@@ -21838,8 +21845,8 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
       return briefHeaders(moved);
     }
     // A markdown twin keeps its agent policy on this redirect too (WL-21). Live, the first www hop
-    // comes from a Cloudflare zone rule before the Worker (Tek-526 decision 10),
-    // so this keeps the branch's own answer consistent without removing it.
+    // comes from a Cloudflare zone rule before the Worker (Tek-526 decision 10), so for www this
+    // only keeps the branch's own answer consistent. On another port it is the live answer.
     const wwwTwin = isMarkdownTwinPath(pathLower);
     const wwwMoved = redirectTo("https://turva.dev" + pathname + url.search, 301, pathLower, wwwTwin ? "agent-api" : null);
     if (wwwTwin) wwwMoved.headers.set("access-control-allow-origin", "*");
