@@ -10,7 +10,7 @@ const limiter = (success = true) => ({ async limit() { return { success }; } });
 
 type Stub = any;
 const el = (attrs: Record<string, string> = {}, extra: object = {}): Stub => ({
-  hidden: false, textContent: "", value: "", id: "", className: "", attrs: { ...attrs }, on: {} as Record<string, (e?: unknown) => void>,
+  hidden: false, textContent: "", value: "", id: "", className: "", style: {}, attrs: { ...attrs }, on: {} as Record<string, (e?: unknown) => void>,
   addEventListener(this: Stub, t: string, fn: (e?: unknown) => void) { this.on[t] = fn; },
   removeAttribute(this: Stub, n: string) { delete this.attrs[n]; },
   setAttribute(this: Stub, n: string, v: string) { this.attrs[n] = v; },
@@ -119,11 +119,11 @@ test("G02: a refused page under ten minutes old gets the entries back, opens Mor
   assert.equal(t.els["mpc-kept"].textContent, "Your entries are back in the form below.");
   assert.equal(t.els["mpc-submit"].getAttribute("aria-disabled"), null, "no automatic retry");
   assert.ok("mpc-last" in t.store, "the entry stays until the visitor submits or a normal page loads");
-  // The sentence stays over a pageshow; an edit clears it.
+  // The sentence stays over a pageshow; an edit makes it invisible, so that its room stays (3.316.7).
   t.win.on.pageshow();
-  assert.equal(t.els["mpc-kept"].textContent, "Your entries are back in the form below.");
+  assert.deepEqual([t.els["mpc-kept"].textContent, t.els["mpc-kept"].style.visibility], ["Your entries are back in the form below.", undefined]);
   t.els["mpc-url"].on.input();
-  assert.equal(t.els["mpc-kept"].textContent, "");
+  assert.equal(t.els["mpc-kept"].style.visibility, "hidden");
   // Only the address was typed: the options stay closed.
   const plain = parityTab({ refused: true, store: { "mpc-last": JSON.stringify({ t: Date.now(), u: "https://turva.dev/tools", s: false, f: false }) } });
   await plain.run();

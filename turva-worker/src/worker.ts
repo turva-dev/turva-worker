@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.316.7 - this release goes on from 3.316.6 with more cases in which a page script moved the visitor or took the focus. When a visitor follows a link to a filtered address of the blog and scrolls into the list before the script runs, the filter can hide the post whose link has the focus. If the page then stays where the visitor is, as it does with the menu open, the topmost post in view that the filter leaves now stays at its place, as far as the length of the page allows. On the parity check and the validator, a line below the form that the top edge of the window cuts now stays when a script that arrives late puts a note right below it, as long as half of its last row is in the window. The room that a corrected error leaves there now follows the width of the window. When a press on the parity check says which entry is missing, the whole note now comes into the window with the field, also with large text, if both fit. If the Page URL is empty too, the note about it used to appear only at the end of the form, and it now appears at the field as well. A visitor who presses Tab right after the skip link or a contents link keeps the focus, and the heading no longer takes it. When a menu that was opened before its script is closed with Escape and opened again at once, it now lies over the page, as it does after a pause. The validator's field now names the domain that was checked also when the typed address held hundreds of characters that do not show. The notice that no result is stored at an address of the parity check no longer looks like an error, and only a number as the form writes it counts as the number of a check. The share cards of the contact page and the tools page now say what those pages say, the cards of the two web forms have the same label, and the image description of every share card is now the text of that card; versions.mcp unchanged.
 // turva.dev worker v3.316.6 - this release fixes several cases where a page script that arrived late moved the page under the visitor. The mobile menu stays in its place when it was opened before its script ran, and a visitor who has scrolled into an answer of the parity check or the validator stays there. The search box and the filters of the blog list have their room on the page from the start, and so do the buttons of the parity check. On the Markdown parity page the line about the entries and the note at a field no longer move the field that the visitor types in, and the text below the form stays in place for a visitor who has scrolled past it. On both tool pages the script removes the error of a field that was corrected before the script arrived. The room of that error now stays, so the button below it does not move. In Firefox and WebKit the note that a result is for an earlier entry no longer moves the page under a visitor who reads below it. In a narrow window the menu's script no longer suppresses scroll anchoring in Firefox and WebKit. After a visitor follows the skip link, the focus stays on the main part of the page. In WebKit the room kept for the error under a refused field now grows with the text size, and it no longer shifts where a link within the page lands. Each answer of the parity check has a number in its address, so a step back or forward in WebKit shows the right answer, and such an address opened without a check says that no result is stored there. After a check the validator's field names the domain that was checked, also when the typed text held a character that does not show. The Allow header of a checkout session names every method that is answered there. The home page's JSON gives the date until which its prices hold, in place of a date of verification that did not say what it verified. agent.json names the manual review of the audit, and the x402 guide's answer on what can stop a purchase names two cases; versions.mcp 1.15.50.
 // turva.dev worker v3.316.5 - the audit card on the home page now states the goal of the audit in the words of the audit page. The sentence there about not reproducing each finding by hand is gone from the card and stays on the audit page; versions.mcp unchanged.
 // turva.dev worker v3.316.4 - the opening of the audit page now states the goal of the audit: that AI agents can use the customer's website and find the company's services. The sentence there about an organization's readiness to adopt agents is gone. It stays in the FAQs, the audit guide and llms.txt. The page now says twice instead of three times that the customer's email reply is the order; versions.mcp unchanged.
@@ -9967,7 +9968,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.316.6",
+    "version": "3.316.7",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes; the x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10289,7 +10290,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.316.6",
+  "version": "3.316.7",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11369,7 +11370,7 @@ const META_BY_PATH = {
     modified: "2026-12-22",
     kind: "Build notes",
     image: "/og-zero-findings-one-day-six-the-next.jpg",
-    imageAlt: "turva.dev blog card: a source scanner reported 0 findings in four repos, and Strix reported 9 the next day, of which 6 were real.",
+    imageAlt: "turva.dev blog card: Zero findings one day, six real ones the next. What Strix found with DeepSeek in repos where a source scanner found nothing.",
   },
   "/blog/what-a-source-scanner-skipped-in-my-repos": {
     title: "What a source scanner skipped in my repos · turva.dev",
@@ -11378,7 +11379,7 @@ const META_BY_PATH = {
     modified: "2026-12-21",
     kind: "Build notes",
     image: "/og-what-a-source-scanner-skipped-in-my-repos.jpg",
-    imageAlt: "turva.dev blog card: OpenHack left out a file over 256 000 bytes and every .mts file, and reported 0 findings once they were in the scan.",
+    imageAlt: "turva.dev blog card: What a source scanner skipped in my repos. OpenHack left out my main source file and every .mts file. With them in, it reported 0 findings.",
   },
   "/blog/web-bot-auth-the-cloudflare-way": {
     title: "My validator signs Web Bot Auth the Cloudflare way · turva.dev",
@@ -11387,7 +11388,7 @@ const META_BY_PATH = {
     modified: "2026-12-13",
     kind: "Build notes",
     image: "/og-web-bot-auth-the-cloudflare-way.jpg",
-    imageAlt: "turva.dev blog card: the hosted llms.txt validator signs its requests with Web Bot Auth in the form Cloudflare documents.",
+    imageAlt: "turva.dev blog card: My validator signs Web Bot Auth the Cloudflare way. Cloudflare's test endpoint answered a request signed with the production key with HTTP 200.",
   },
   "/blog/microsofts-flagged-cves": {
     title: "Microsoft's own December CVE count was ten times the old level. Its warning list was three times. · turva.dev",
@@ -11397,7 +11398,7 @@ const META_BY_PATH = {
     modified: "2026-12-15",
     kind: "Research",
     image: "/og-microsofts-flagged-cves.jpg",
-    imageAlt: "Microsoft's own December CVE count was ten times the old level and its warning list three times, a turva.dev research post on Microsoft's security updates.",
+    imageAlt: "turva.dev blog card: Microsoft's own December CVE count was ten times the old level. Its warning list was three times. December had 1329 Microsoft-assigned CVEs, and Microsoft gave 47 of them a warning mark.",
   },
   "/blog/my-audit-report-kept-eight-folders": {
     title: "My audit report kept eight folders it flagged · turva.dev",
@@ -11405,7 +11406,7 @@ const META_BY_PATH = {
     date: "2026-12-05",
     kind: "Lab notes",
     image: "/og-my-audit-report-kept-eight-folders.jpg",
-    imageAlt: "Card with the headline My audit report kept eight folders it flagged.",
+    imageAlt: "turva.dev blog card: My audit report kept eight folders it flagged. The archive script read the audit's own appendix as a reference.",
   },
   "/blog/llms-txt-files-changed-in-four-days": {
     title: "97 of 278 llms.txt files changed in four days · turva.dev",
@@ -11414,7 +11415,7 @@ const META_BY_PATH = {
     modified: "2026-12-09",
     kind: "Research",
     image: "/og-llms-txt-files-changed-in-four-days.jpg",
-    imageAlt: "turva.dev blog card: 97 of 278 llms.txt files changed in four days, files read on 30 November and again on 4 December.",
+    imageAlt: "turva.dev blog card: 97 of 278 llms.txt files changed in four days. Read on 30 November and again on 4 December.",
   },
   "/blog/four-more-outside-reads-of-my-tla-plus-models": {
     title: "Four more outside reads of my TLA+ models · turva.dev",
@@ -11423,7 +11424,7 @@ const META_BY_PATH = {
     modified: "2026-12-07",
     kind: "Lab notes",
     image: "/og-four-more-outside-reads-of-my-tla-plus-models.jpg",
-    imageAlt: "turva.dev card: Four more outside reads of my TLA+ models, a lab note on review rounds 5 to 8 and their fix chains.",
+    imageAlt: "turva.dev blog card: Four more outside reads of my TLA+ models. Rounds 5 to 8 found no final A, and several faults sat next to earlier fixes.",
   },
   "/blog/why-i-built-two-cloudflare-agent-features-myself": {
     title: "Why I built two Cloudflare agent features myself · turva.dev",
@@ -11441,7 +11442,7 @@ const META_BY_PATH = {
     modified: "2026-12-20",
     kind: "Research",
     image: "/og-finnish-health-sites-and-ai-training.jpg",
-    imageAlt: "turva.dev blog card: The top Finnish health sites say no to AI training. Two of 33 sites rise above Level 1, both through one Cloudflare setting.",
+    imageAlt: "turva.dev blog card: The top Finnish health sites say no to AI training. Two of 33 rise above Level 1, both through one Cloudflare setting.",
   },
   "/blog/everyone-has-the-same-models": {
     title: "Everyone has the same models. My harness is the difference. · turva.dev",
@@ -11451,7 +11452,7 @@ const META_BY_PATH = {
     modified: "2026-12-07",
     kind: "Lab notes",
     image: "/og-everyone-has-the-same-models.jpg",
-    imageAlt: "turva.dev blog card: Everyone has the same models. My harness is the difference. A month of gate logs and how the blocks were answered.",
+    imageAlt: "turva.dev blog card: Everyone has the same models. My harness is the difference. A month of my gate logs and how the blocks were answered.",
   },
   "/blog/my-agents-notes-were-already-a-graph": {
     title: "My agent's notes were already a graph · turva.dev",
@@ -11469,7 +11470,7 @@ const META_BY_PATH = {
     modified: "2026-12-21",
     kind: "Lab notes",
     image: "/og-why-i-back-up-every-night.jpg",
-    imageAlt: "Card with the headline I can't start over, so I back up every night, and the line A nightly clone, encrypted NAS images and what has failed so far.",
+    imageAlt: "turva.dev blog card: I can't start over, so I back up every night. A nightly clone, encrypted NAS images and what has failed so far.",
   },
   "/blog/what-a-publisher-owes-someone-elses-agent": {
     title: "What a publisher owes someone else's agent · turva.dev",
@@ -11478,7 +11479,7 @@ const META_BY_PATH = {
     modified: "2026-12-07",
     kind: "Protocol notes",
     image: "/og-what-a-publisher-owes-someone-elses-agent.jpg",
-    imageAlt: "Card with the headline What a publisher owes someone else's agent, and the line Tool definitions and error text, read from the MCP spec and my own server.",
+    imageAlt: "turva.dev blog card: What a publisher owes someone else's agent. Tool definitions and error text, read from the MCP spec and my own server.",
   },
   "/blog/finnish-crypto-providers-and-ai-agents": {
     title: "Finnish MiCA crypto providers and AI agents · turva.dev",
@@ -11487,7 +11488,7 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Research",
     image: "/og-finnish-crypto-providers-and-ai-agents.jpg",
-    imageAlt: "Card with the headline Finland's MiCA crypto providers, scanned for agent-readiness, and the line Five providers in the MiCA register, all at Level 1 of 5.",
+    imageAlt: "turva.dev blog card: Finland's MiCA crypto providers scanned for agent-readiness. Five providers in the MiCA register, all at Level 1 of 5.",
   },
   "/blog/keeping-my-lab-and-client-work-apart": {
     title: "Keeping my lab and my client work apart · turva.dev",
@@ -11496,7 +11497,7 @@ const META_BY_PATH = {
     modified: "2026-12-21",
     kind: "Build notes",
     image: "/og-keeping-my-lab-and-client-work-apart.jpg",
-    imageAlt: "Keeping my lab and my client work apart, a turva.dev build note on client work in its own virtual machine and what it does not isolate.",
+    imageAlt: "turva.dev blog card: My lab and my client work, kept apart. Client work now runs in its own Windows virtual machine, tested end to end with two test clients.",
   },
   "/blog/tla-plus-in-numbers": {
     title: "TLA+ on my own tools, in numbers · turva.dev",
@@ -11505,7 +11506,7 @@ const META_BY_PATH = {
     modified: "2026-12-22",
     kind: "Lab notes",
     image: "/og-tla-plus-in-numbers.jpg",
-    imageAlt: "TLA+ on my own tools, in numbers, a turva.dev lab note that closes the series with timeline, reviews, mutation runs and cost.",
+    imageAlt: "turva.dev blog card: TLA+ on my own tools, in numbers. Four outside reviews raised 189 claims, and a full run caught all 1 002 mutations.",
   },
   "/blog/what-shopify-changed-for-agent-shopping": {
     title: "What Shopify changed for agent shopping since August · turva.dev",
@@ -11515,7 +11516,7 @@ const META_BY_PATH = {
     modified: "2026-12-16",
     kind: "Protocol notes",
     image: "/og-what-shopify-changed-for-agent-shopping.jpg",
-    imageAlt: "What Shopify changed for agent shopping since August, a turva.dev protocol note for merchants on the new agent tools, checkout and catalog data.",
+    imageAlt: "turva.dev blog card: What Shopify changed for agent shopping. Two months of changes to Shopify's agent tools, read from the merchant's side.",
   },
   "/blog/three-outside-reviews-of-my-tla-plus-models": {
     title: "Three outside reviews of my TLA+ models · turva.dev",
@@ -11524,7 +11525,7 @@ const META_BY_PATH = {
     modified: "2026-10-28",
     kind: "Lab notes",
     image: "/og-three-outside-reviews-of-my-tla-plus-models.jpg",
-    imageAlt: "Three outside reviews of my TLA+ models, a turva.dev lab note on review rounds, fix sessions and what is still open.",
+    imageAlt: "turva.dev blog card: Three outside reviews of my TLA+ models. None of their claims was refuted, and the third left no high-rated finding.",
   },
   "/blog/microsofts-own-cve-count": {
     title: "Microsoft's own CVE count is up nearly eightfold in a year · turva.dev",
@@ -11534,7 +11535,7 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Research",
     image: "/og-microsofts-own-cve-count.jpg",
-    imageAlt: "Microsoft's own CVE count up nearly eightfold in a year, a turva.dev research post on the monthly security release.",
+    imageAlt: "turva.dev blog card: Microsoft's own CVE count up nearly eightfold in a year. The monthly release keeps growing after Patch Tuesday, so every count needs its pull date.",
   },
   "/blog/thirteen-review-rounds-and-one-rollback": {
     title: "Thirteen review rounds and one rollback · turva.dev",
@@ -11543,7 +11544,7 @@ const META_BY_PATH = {
     modified: "2026-11-17",
     kind: "Lab notes",
     image: "/og-thirteen-review-rounds-and-one-rollback.jpg",
-    imageAlt: "Thirteen review rounds and one rollback, a turva.dev lab note on a gate fix that was undone and on mutation runs.",
+    imageAlt: "turva.dev blog card: Thirteen review rounds and one rollback. Eight rounds broke one gate fix, so I undid it.",
   },
   "/blog/twelve-days-of-tla-plus": {
     title: "Twelve days of TLA+ on my own tools · turva.dev",
@@ -11551,7 +11552,7 @@ const META_BY_PATH = {
     date: "2026-10-09",
     kind: "Lab notes",
     image: "/og-twelve-days-of-tla-plus.jpg",
-    imageAlt: "turva.dev card: Twelve days of TLA+ on my own tools",
+    imageAlt: "turva.dev blog card: Twelve days of TLA+ on my own tools. What the models found, what outside reviews confirmed and the 21 fix rounds so far.",
   },
   "/blog/cloud-agents-on-my-desktop": {
     title: "What 497 cloud agents asked of my desktop · turva.dev",
@@ -11560,7 +11561,7 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Lab notes",
     image: "/og-cloud-agents-on-my-desktop.jpg",
-    imageAlt: "turva.dev card: What 497 cloud agents asked of my desktop",
+    imageAlt: "turva.dev blog card: 497 cloud agents and one desktop. The model ran in the cloud and the tests ran here.",
   },
   "/blog/browser-my-agent-and-i-run": {
     title: "The browser my agent and I both run · turva.dev",
@@ -11569,7 +11570,7 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Lab notes",
     image: "/og-browser-my-agent-and-i-run.jpg",
-    imageAlt: "turva.dev card: The browser my agent and I both run",
+    imageAlt: "turva.dev blog card: The browser my agent and I both run. V8 optimizer off, Forgetful Browsing and a security key, with the sources.",
   },
   "/blog/clean-windows-install-for-agent-work": {
     title: "A clean Windows install for agent work · turva.dev",
@@ -11578,7 +11579,7 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Lab notes",
     image: "/og-clean-windows-install-for-agent-work.jpg",
-    imageAlt: "turva.dev card: A clean Windows install for agent work",
+    imageAlt: "turva.dev blog card: A clean Windows install for agent work. Each protection layer measured, and what it leaves open.",
   },
   "/blog/why-i-publish-every-guide": {
     title: "Why I publish every guide for free · turva.dev",
@@ -11587,7 +11588,7 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-why-i-publish-every-guide.jpg",
-    imageAlt: "turva.dev blog card: why I publish every guide for free, because the rules move monthly and the reading has to be done before a client needs it.",
+    imageAlt: "turva.dev blog card: Why I publish every guide for free. The rules move monthly, so I read them before a client needs them.",
   },
   "/blog/my-own-site-is-my-proof-of-work": {
     title: "My own site is my proof of work · turva.dev",
@@ -11596,7 +11597,7 @@ const META_BY_PATH = {
     modified: "2026-12-14",
     kind: "Build notes",
     image: "/og-my-own-site-is-my-proof-of-work.jpg",
-    imageAlt: "turva.dev blog card: my own site is my proof of work, so nothing on it waits. What gets fixed the same day and what it cost when a change broke my own tools.",
+    imageAlt: "turva.dev blog card: My own site is my proof of work, so nothing on it waits. What gets fixed the same day, and what it cost when a change broke my own tools.",
   },
   "/blog/local-agent-memory": {
     title: "What agent memory in local files gets me · turva.dev",
@@ -11605,7 +11606,7 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Lab notes",
     image: "/og-local-agent-memory.jpg",
-    imageAlt: "turva.dev blog card: what agent memory in local files gets me. Plain local files let each Claude Code session look up what the earlier sessions recorded.",
+    imageAlt: "turva.dev blog card: What agent memory in local files gets me. Plain local files let each Claude Code session look up what the earlier sessions recorded.",
   },
   "/blog/html-and-markdown-can-disagree": {
     title: "HTML and Markdown can disagree · turva.dev",
@@ -11614,7 +11615,7 @@ const META_BY_PATH = {
     kind: "Build notes",
     modified: "2026-12-09",
     image: "/og-html-and-markdown-can-disagree.jpg",
-    imageAlt: "turva.dev blog card: HTML and Markdown can disagree, the parity check that compares what the two versions of a page actually contain.",
+    imageAlt: "turva.dev blog card: HTML and Markdown can disagree. A parity check compares what the two versions of a page actually contain.",
   },
   "/blog/i-rebuilt-turva-dev-around-the-report": {
     title: "I rebuilt turva.dev around the report · turva.dev",
@@ -11623,7 +11624,7 @@ const META_BY_PATH = {
     modified: "2026-12-20",
     kind: "Build notes",
     image: "/og-i-rebuilt-turva-dev-around-the-report.jpg",
-    imageAlt: "turva.dev blog card: the site rebuilt around the report, with a public sample report showing evidence, correction owners and acceptance checks.",
+    imageAlt: "turva.dev blog card: I rebuilt the site around the report. A public sample report shows the evidence, the correction owners and the acceptance checks.",
   },
   "/blog/agent-readiness-identity-vendors": {
     title: "What 19 identity vendors publish for agents · turva.dev",
@@ -11632,7 +11633,7 @@ const META_BY_PATH = {
     modified: "2026-12-21",
     kind: "Research",
     image: "/og-agent-readiness-identity-vendors.jpg",
-    imageAlt: "turva.dev blog card: 19 digital identity and trust vendors scanned, every one scored zero of nine on agent, API and MCP discovery.",
+    imageAlt: "turva.dev blog card: Nineteen identity vendors. Every one scored zero of nine. One scanner, 19 sites, and the agent discovery column was empty on all of them.",
   },
   "/blog/two-auth-md-dialects": {
     title: "Two files called auth.md, and they disagree on the field names · turva.dev",
@@ -11642,7 +11643,7 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Protocol notes",
     image: "/og-two-auth-md-dialects.jpg",
-    imageAlt: "turva.dev blog card: WorkOS publishes an open auth.md protocol and the isitagentready scanner publishes another. Both live at the same path and name three fields differently.",
+    imageAlt: "turva.dev blog card: Two files called auth.md, and they disagree. One path, one file name, three field names that do not match. Both documents read on 4 September 2026.",
   },
   "/blog/thirty-days-after-the-brief": {
     title: "Thirty-day follow-up: 201 comparable readings from 210 sites · turva.dev",
@@ -11652,7 +11653,7 @@ const META_BY_PATH = {
     kind: "Research",
     modified: "2026-12-04",
     image: "/og-thirty-days-after-the-brief.jpg",
-    imageAlt: "turva.dev blog card: thirty days after the brief, four of 201 sites moved: 197 unchanged, three up and one down. None of the three that improved had replied.",
+    imageAlt: "turva.dev blog card: Thirty days after the brief, four of 201 sites moved. 197 unchanged, three up, one down, and none of the three that improved had replied.",
   },
   "/blog/what-ai-assistants-call-an-agent-readiness-audit": {
     title: "What four AI assistants call an agent readiness audit · turva.dev",
@@ -11661,7 +11662,7 @@ const META_BY_PATH = {
     kind: "Research",
     modified: "2026-11-22",
     image: "/og-what-ai-assistants-call-an-agent-readiness-audit.jpg",
-    imageAlt: "turva.dev blog card: Fifty buyer questions to four AI assistants: 18 of 41 open answers describe an organization's readiness and 13 the website. Two services share one name.",
+    imageAlt: "turva.dev blog card: Two services share one name, and assistants often pick the other. Fifty buyer questions to four AI assistants: 18 of 41 open answers read the organization, 13 the website.",
   },
   "/blog/website-agent-readiness-567-sites": {
     title: "Website agent readiness, measured on 567 company sites · turva.dev",
@@ -11671,7 +11672,7 @@ const META_BY_PATH = {
     kind: "Research",
     modified: "2026-12-13",
     image: "/og-website-agent-readiness-567-sites.jpg",
-    imageAlt: "turva.dev blog card: 567 selected company sites read with one independent scanner in ten weeks: 85,5 percent at Level 1 of 5 and 13,1 percent at Level 0. The floor is the same in Finland and elsewhere.",
+    imageAlt: "turva.dev blog card: Website agent readiness, measured on 567 company sites. 85,5 percent of the selected sites read Level 1 of 5, and the floor is the same in Finland and elsewhere.",
   },
   "/blog/trace-runtime-attestation": {
     title: "TRACE signs how an agent ran, not what it was allowed to reach · turva.dev",
@@ -11681,7 +11682,7 @@ const META_BY_PATH = {
     modified: "2026-12-16",
     kind: "Protocol notes",
     image: "/og-trace-runtime-attestation.jpg",
-    imageAlt: "turva.dev blog card: The Linux Foundation now governs TRACE. Its own documentation is where the limits are: three trust levels, and Level 0 records a privileged operator can forge.",
+    imageAlt: "turva.dev blog card: TRACE signs how an agent ran, not what it was allowed to reach. Three trust levels, and the one below hardware proves nothing against a privileged operator.",
   },
   "/blog/agent-readiness-code-hosts": {
     title: "I scanned thirteen code hosts. Not one served an MCP server card. · turva.dev",
@@ -11691,7 +11692,7 @@ const META_BY_PATH = {
     modified: "2026-12-20",
     kind: "Research",
     image: "/og-agent-readiness-code-hosts.jpg",
-    imageAlt: "turva.dev blog card: Fourteen code host surfaces scanned with an independent scanner on one day. Not one served an MCP server card, and the highest reading was Level 1 of 5.",
+    imageAlt: "turva.dev blog card: I scanned thirteen code hosts. Not one served an MCP server card. Highest reading was Level 1 of 5. The discovery group passed twice in 124 runs.",
   },
   "/blog/i-thought-it-was-a-small-job": {
     title: "I thought it was a small job · turva.dev",
@@ -11700,7 +11701,7 @@ const META_BY_PATH = {
     modified: "2026-11-13",
     kind: "Build notes",
     image: "/og-i-thought-it-was-a-small-job.jpg",
-    imageAlt: "turva.dev blog card: I read my own workspace file by file. Seven days, 367 findings across 2 307 text files and nothing billable shipped that week.",
+    imageAlt: "turva.dev blog card: I thought it was a small job. Seven days, 367 findings across 2 307 text files, nothing billable.",
   },
   "/blog/my-gate-could-not-see-a-sixth": {
     title: "My gate could not see a sixth · turva.dev",
@@ -11709,7 +11710,7 @@ const META_BY_PATH = {
     modified: "2026-12-21",
     kind: "Build notes",
     image: "/og-my-gate-could-not-see-a-sixth.jpg",
-    imageAlt: "turva.dev blog card: My gate checked five categories on six surfaces and passed a sixth on three of them. A check that asks whether these five are there is not a check of the set.",
+    imageAlt: "turva.dev blog card: My gate could not see a sixth. A check that asks whether these five are present is not a check of the set.",
   },
   "/blog/red-reading-that-measured-my-own-client": {
     title: "A red reading that measured my own client · turva.dev",
@@ -11718,7 +11719,7 @@ const META_BY_PATH = {
     modified: "2026-12-21",
     kind: "Build notes",
     image: "/og-red-reading-that-measured-my-own-client.jpg",
-    imageAlt: "turva.dev blog card: My MCP server answered Method not found to the request its new revision requires, and the fault was in my request. What a compatibility lane hides."
+    imageAlt: "turva.dev blog card: A red reading that measured my own client. The compatibility lane answered politely, and the reading was about my own request."
   },
   "/blog/checks-that-pass-for-the-wrong-reason": {
     title: "The checks that pass for the wrong reason · turva.dev",
@@ -11727,7 +11728,7 @@ const META_BY_PATH = {
     modified: "2026-11-04",
     kind: "Build notes",
     image: "/og-checks-that-pass-for-the-wrong-reason.jpg",
-    imageAlt: "turva.dev blog card: A spec release left thirteen links pointing at the living draft, and my own gate would have kept passing while measuring the wrong lane. The same defect twice."
+    imageAlt: "turva.dev blog card: The checks that pass for the wrong reason. Links that resolve and gates that pass can both stop being true without anything going red."
   },
   "/blog/finishing-the-optional-commerce-checks": {
     title: "Finishing the optional commerce checks · turva.dev",
@@ -11736,7 +11737,7 @@ const META_BY_PATH = {
     kind: "Build notes",
     modified: "2026-12-20",
     image: "/og-finishing-the-optional-commerce-checks.jpg",
-    imageAlt: "turva.dev blog card: Taking the last two optional commerce checks, x402 and MPP, to green on isitagentready without faking settlement, and what the scanner actually probes."
+    imageAlt: "turva.dev blog card: Finishing the optional commerce checks. x402 and MPP to green on isitagentready, without faking settlement."
   },
   "/blog/the-twin-is-the-page": {
     title: "The twin is the page · turva.dev",
@@ -11745,7 +11746,7 @@ const META_BY_PATH = {
     kind: "Build notes",
     modified: "2026-10-20",
     image: "/og-the-twin-is-the-page.jpg",
-    imageAlt: "turva.dev blog card: Ten card pages now render their prose from the markdown twin. What the parity gate caught before it retired and the check that replaced it."
+    imageAlt: "turva.dev blog card: Ten pages had two homes. Now the twin is the page. Every sentence lives once. The card pages render their prose from the markdown twin."
   },
   "/blog/enforcing-the-rate-limit-i-advertised": {
     title: "Every response promised a rate limit. Nothing enforced it. · turva.dev",
@@ -11755,7 +11756,7 @@ const META_BY_PATH = {
     modified: "2026-12-20",
     kind: "Build notes",
     image: "/og-enforcing-the-rate-limit-i-advertised.jpg",
-    imageAlt: "turva.dev blog card: Every response promised a rate limit. Nothing enforced it."
+    imageAlt: "turva.dev blog card: Every response promised a rate limit. Nothing enforced it. The fix, the measurement that proved nothing, and the draft archaeology behind the header."
   },
   "/blog/measuring-the-ai-patch-surge": {
     title: "Microsoft said the patches would get bigger. I measured how much bigger. · turva.dev",
@@ -11774,7 +11775,7 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Lab notes",
     image: "/og-agent-secret-hygiene.jpg",
-    imageAlt: "turva.dev blog card: Coding agents run with your shell, so plaintext secrets on disk are exposed to them."
+    imageAlt: "turva.dev blog card: Coding agents run with your shell. Keep secrets out of plaintext. Git auth through a credential manager, everything else in an OS-encrypted vault."
   },
   "/blog/agent-readiness-finnish-b2b": {
     title: "How agent-ready are Finnish B2B sites? I scanned sixteen · turva.dev",
@@ -11784,7 +11785,7 @@ const META_BY_PATH = {
     kind: "Research",
     modified: "2026-12-04",
     image: "/og-agent-readiness-finnish-b2b.jpg",
-    imageAlt: "turva.dev blog card: I ran an independent scanner over sixteen Finnish B2B sites. Almost every one landed at isitagentready Level 1 of 5, and the same three gaps showed up almost everywhere."
+    imageAlt: "turva.dev blog card: I scanned sixteen Finnish B2B sites. Almost every one landed at Level 1 of 5, and the same three gaps showed up almost everywhere."
   },
   "/blog/honesty-and-the-checker": {
     title: "When honesty and the checker disagree · turva.dev",
@@ -11793,7 +11794,7 @@ const META_BY_PATH = {
     modified: "2026-11-11",
     kind: "Build notes",
     image: "/og-honesty-and-the-checker.jpg",
-    imageAlt: "turva.dev blog card: Making this site's auth.md cleaner made the scanner fail. The honest form was the precise one, neither gutted nor padded to please the check."
+    imageAlt: "turva.dev blog card: When honesty and the checker disagree. Making auth.md cleaner made the scanner fail. The honest form was the precise one."
   },
   "/blog/re-checking-the-guides": {
     title: "Four AI agents re-checked the guides · turva.dev",
@@ -11802,7 +11803,7 @@ const META_BY_PATH = {
     kind: "Build notes",
     modified: "2026-12-04",
     image: "/og-re-checking-the-guides.jpg",
-    imageAlt: "turva.dev blog card: Four AI agents re-read the guides against the specifications behind them."
+    imageAlt: "turva.dev blog card: Four AI agents re-checked the guides. Specifications move under prose. Claims now carry their date."
   },
   "/blog/cheaper-pages-revisited": {
     title: "The page grew, the agent token count did not · turva.dev",
@@ -11811,7 +11812,7 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-cheaper-pages-revisited.jpg",
-    imageAlt: "turva.dev blog card: The site kept growing after June's token-cost post. The 4 July scan reports an 83% token saving between the HTML and markdown forms."
+    imageAlt: "turva.dev blog card: The page grew, the agent token count did not. An 83% token saving that widened on its own."
   },
 
   "/blog/moving-source-to-codeberg": {
@@ -11821,7 +11822,7 @@ const META_BY_PATH = {
     kind: "Build notes",
     modified: "2026-12-04",
     image: "/og-moving-source-to-codeberg.jpg",
-    imageAlt: "turva.dev blog card: GitHub's spam filter silently hid this site's source from everyone but its owner for two weeks."
+    imageAlt: "turva.dev blog card: Moving the source from GitHub to Codeberg. Two weeks of silent 404s that only a logged-out visitor could see."
   },
   "/blog/free-llms-txt-validator": {
     title: "A free llms.txt validator · turva.dev",
@@ -11830,37 +11831,37 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-free-llms-txt-validator.jpg",
-    imageAlt: "turva.dev blog card: turva.dev now has a free llms.txt validator: structure checks against the format and JSON output for agents."
+    imageAlt: "turva.dev blog card: A free llms.txt validator, for people and for agents. Structure checks against the format and JSON output for agents."
   },
   "/tools": {
     title: "Free agent-readiness tools · turva.dev",
     description: "Check an llms.txt file, compare a page's HTML and Markdown, read the public MCP server or use the agent-ready badge. Free, no signup.",
     image: "/og-tools.jpg",
-    imageAlt: "turva.dev tools card: the free llms.txt validator, the Markdown parity check, the public MCP server and the agent-ready badge. Two checks run in a browser, and the MCP server answers agents."
+    imageAlt: "turva.dev tools card: Free agent-readiness tools. Validator, parity check, MCP server, badge. Use the two checks in a browser. The MCP server answers agents."
   },
   "/llms-txt-validator": {
     title: "Free llms.txt validator · turva.dev",
     description: "Check llms.txt structure and home-page discovery links. Free, no signup. Per-check results for browsers, agents and CI.",
     image: "/og-llms-txt-validator.jpg",
-    imageAlt: "turva.dev tool card: llms.txt validator, free to use, which fetches a site's /llms.txt and checks the structure against the format, with JSON output for agents."
+    imageAlt: "turva.dev tools card: llms.txt validator, free to use. Fetches a site's /llms.txt and checks the structure against the format. JSON output for agents."
   },
   "/markdown-parity-check": {
     title: "Markdown parity check for HTML pages · turva.dev",
     description: "Compare the main content of a turva.dev page's HTML and Markdown versions. For other sites, run the open-source package. Free, no signup.",
     image: "/og-markdown-parity-check.jpg",
-    imageAlt: "turva.dev tools card: HTML and Markdown compared block by block, with the line where each difference sits."
+    imageAlt: "turva.dev tools card: HTML and Markdown, compared block by block. Missing, added and changed blocks, with the line where each one sits."
   },
   "/badge": {
     title: "Agent-ready badge: criteria and embed code · turva.dev",
     description: "A self-declared badge for sites meeting public criteria: a turva.dev audit or 100/100 on the named public scanner. Not a certification. Criteria and embed code.",
     image: "/og-badge.jpg",
-    imageAlt: "turva.dev badge card: the agent-ready badge, a self-declared claim for sites that completed a turva.dev audit or score 100/100 on isitagentready.com."
+    imageAlt: "turva.dev badge card: The agent-ready badge, a self-declared claim. For sites that completed a turva.dev audit or score 100/100 on isitagentready.com."
   },
   "/blog": {
     title: "Agent-readiness research and field notes · turva.dev",
     description: "Dated studies and technical notes on website agent-readiness, AI answers and implementation. Each study states its method and its limits.",
     image: "/og-blog.jpg",
-    imageAlt: "turva.dev blog card: notes on AI agents and the work of letting them act, dated studies and field notes sorted by kind."
+    imageAlt: "turva.dev blog card: Notes on AI agents, and the work of letting them act. Dated studies and field notes, sorted by kind."
   },
   "/blog/agent-access-is-now-a-setting": {
     title: "Agent access is now a setting · turva.dev",
@@ -11869,7 +11870,7 @@ const META_BY_PATH = {
     modified: "2026-12-15",
     kind: "Protocol notes",
     image: "/og-agent-access-is-now-a-setting.jpg",
-    imageAlt: "turva.dev blog card: Cloudflare moves crawler access, citation payment and x402 rails into CDN configuration."
+    imageAlt: "turva.dev blog card: Agent access is now a setting. Cloudflare moves crawler access, citation payment and x402 rails into CDN configuration."
   },
   "/blog/publishing-an-ai-catalog": {
     title: "Publishing an ai-catalog.json for agentic discovery · turva.dev",
@@ -11878,7 +11879,7 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Build notes",
     image: "/og-publishing-an-ai-catalog.jpg",
-    imageAlt: "turva.dev blog card: Publishing an ai-catalog.json for agentic discovery."
+    imageAlt: "turva.dev blog card: Publishing an ai-catalog.json for agentic discovery. Indexing the MCP server, A2A agent, API and skills, additive and independently verified."
   },
   "/blog/open-knowledge-format": {
     title: "What the Open Knowledge Format is, and what it is not · turva.dev",
@@ -11887,7 +11888,7 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Protocol notes",
     image: "/og-open-knowledge-format.jpg",
-    imageAlt: "turva.dev blog card: Google Cloud shipped the Open Knowledge Format. What it is, what it is not yet and how it relates to an agent-readiness audit."
+    imageAlt: "turva.dev blog card: What the Open Knowledge Format is, and what it is not. Google Cloud's markdown spec for AI agents, and how it relates to an agent-readiness audit."
   },
   "/blog/cheaper-pages-for-agents": {
     title: "What an agent pays to read your site · turva.dev",
@@ -11896,14 +11897,14 @@ const META_BY_PATH = {
     modified: "2026-12-20",
     kind: "Build notes",
     image: "/og-cheaper-pages-for-agents.jpg",
-    imageAlt: "turva.dev blog card: An agent pays to read your site in tokens, and an HTML-only page is expensive."
+    imageAlt: "turva.dev blog card: What an agent pays to read your site. An HTML-only page is expensive in tokens. Markdown content negotiation cuts the cost."
   },
   "/guides/agent-commerce-discovery": {
     title: "Agent commerce discovery: A2A, AP2, ACP and UCP · turva.dev",
     checked: "2026-12-16",
     description: "Commerce discovery describes the interfaces and payment-related capabilities a service supports.",
     image: "/og-guide-agent-commerce-discovery.jpg",
-    imageAlt: "turva.dev guide card: A2A, AP2, ACP and UCP explained, with what each agent commerce discovery surface is and where it lives."
+    imageAlt: "turva.dev guide card: Agent commerce discovery: A2A, AP2, ACP and UCP. What each agent commerce discovery surface is and where it lives."
   },
   "/blog/verifiable-agent-identity": {
     title: "When an agent can prove it is Claude · turva.dev",
@@ -11912,21 +11913,21 @@ const META_BY_PATH = {
     modified: "2026-12-04",
     kind: "Protocol notes",
     image: "/og-verifiable-agent-identity.jpg",
-    imageAlt: "turva.dev blog card: Web Bot Auth gives an AI agent a verifiable, signed identity a site can check."
+    imageAlt: "turva.dev blog card: When an agent can prove it is Claude. Web Bot Auth gives an AI agent a verifiable, signed identity a site can check."
   },
   "/guides/agentic-resource-discovery": {
     title: "Agentic Resource Discovery and resource catalogs · turva.dev",
     checked: "2026-12-16",
     description: "Resource catalogs describe the agent-facing interfaces a site exposes.",
     image: "/og-guide-agentic-resource-discovery.jpg",
-    imageAlt: "turva.dev guide card: Agentic Resource Discovery explained: what an ai-catalog.json is, how it differs from llms.txt and where it sits before MCP, A2A and API invocation."
+    imageAlt: "turva.dev guide card: Agentic Resource Discovery and ai-catalog.json. The envelope and entries of an ai-catalog.json, and how it differs from other surfaces."
   },
   "/guides/open-knowledge-format": {
     title: "Open Knowledge Format explained · turva.dev",
     checked: "2026-12-16",
     description: "Open Knowledge Format describes knowledge as linked Markdown documents.",
     image: "/og-guide-open-knowledge-format.jpg",
-    imageAlt: "turva.dev guide card: What the Open Knowledge Format is: Google Cloud's open markdown spec for giving AI agents context, and where it fits agent-readiness."
+    imageAlt: "turva.dev guide card: Open Knowledge Format explained. Google Cloud's open markdown spec for giving AI agents context."
   },
   "/blog/reliable-agent-decisions": {
     title: "What makes an AI agent's decisions reliable · turva.dev",
@@ -11935,7 +11936,7 @@ const META_BY_PATH = {
     modified: "2026-12-20",
     kind: "Protocol notes",
     image: "/og-reliable-agent-decisions.jpg",
-    imageAlt: "turva.dev blog card: What makes an agent's decisions reliable: data that arrives intact, and an envelope of settings that defines what the agent may do."
+    imageAlt: "turva.dev blog card: What makes an agent's decisions reliable. Data that arrives intact, and an envelope of settings that defines what the agent may do."
   },
   "/blog/owning-your-fediverse-identity": {
     title: "Owning your fediverse identity · turva.dev",
@@ -11955,43 +11956,43 @@ const META_BY_PATH = {
     title: "Agent-readiness services and pricing · turva.dev",
     description: "Website and API audits, advisory, implementation, an MCP server security test, agent operations and MCP server design. Compare prices and deliverables.",
     image: "/og-services-v4.jpg",
-    imageAlt: "turva.dev services card: Audit 4,300 euros, security testing as a quoted add-on. Advisory 3,000 euros per month with a three-month minimum, which can be ended by email in the first month if you are not satisfied, so only the first month is charged. Implementation 1,500 euros per day. Three more services on request."
+    imageAlt: "turva.dev services card: Audit 4,300 euros, security testing as a quoted add-on. Advisory 3,000 euros a month, three-month minimum, end by email in the first month if not satisfied and only the first month is charged. Implementation 1,500 euros a day."
   },
   "/agent-readiness-audit": {
     title: "Website and API agent-readiness audit, €4,300 · turva.dev",
     description: "Fixed-scope audit of what automated clients read, where published facts disagree and what AI assistants say, with written findings, priorities and fixes.",
     image: "/og-agent-readiness-audit.jpg",
-    imageAlt: "turva.dev service card: the website and API agent-readiness audit, €4,300 fixed scope, two weeks, technical scan, manual review and observed AI answers with a correction plan."
+    imageAlt: "turva.dev service card: What automated clients read, and where your facts disagree. Technical scan, manual review and observed AI answers. Written findings and fix instructions in two weeks. €4,300."
   },
   "/samples/audit-report": {
     title: "Sample audit report, synthetic · turva.dev",
     description: "A fictional website and API audit follows incorrect product data from the evidence to assigned fixes and the checks used to accept the work.",
     image: "/og-samples-audit-report.jpg",
-    imageAlt: "turva.dev sample card: the synthetic agent-readiness audit report for an invented company, every check, finding and acceptance test in the format a client receives."
+    imageAlt: "turva.dev sample report card: What an audit report looks like, on an invented site. Every scanner check, nine findings with evidence and acceptance tests. Synthetic."
   },
   "/company": {
     title: "Erik Rekola, independent agent-readiness consultant · turva.dev",
     description: "Work directly with Erik Rekola in Tampere, Finland. Independent technical audits, documented findings and implementation, handled entirely in writing.",
     image: "/og-company.jpg",
-    imageAlt: "turva.dev company card: a one-person audit practice with no subcontractors, operated by Erik Rekola in Tampere, Finland."
+    imageAlt: "turva.dev company card: A one-person audit practice, with no subcontractors. Operated by Erik Rekola in Tampere, Finland. Business ID 3600281-7."
   },
   "/contact": {
     title: "Contact Erik Rekola · turva.dev",
     description: "Send a website or API URL and the question you need answered. First reply within one business day by email or Signal. All communication stays in writing.",
     image: "/og-contact.jpg",
-    imageAlt: "turva.dev contact card: async only, a first response within one business day by email or Signal."
+    imageAlt: "turva.dev contact card: Async only, response within one business day. By email or Signal. There are no calls or meetings."
   },
   "/legal": {
     title: "Terms, privacy and data handling · turva.dev",
     description: "Terms for working with turva.dev, how information is handled and where to send a privacy request. No analytics or tracking scripts; Cloudflare logs traffic.",
     image: "/og-legal.jpg",
-    imageAlt: "turva.dev legal card: terms, privacy and GDPR in plain language. Finnish law applies. No tracking cookies, analytics cookies or third-party scripts."
+    imageAlt: "turva.dev legal card: Terms, privacy and GDPR in plain language. Finnish law applies. No tracking cookies, analytics cookies or third-party scripts."
   },
   "/guides": {
     title: "Practical agent-readiness guides · turva.dev",
     description: "Guides to technical audits, AI visibility, website content, discovery, authentication and agent commerce. Choose a topic and see what to check.",
     image: "/og-guides.jpg",
-    imageAlt: "turva.dev guides card: short guides on the surfaces that make a site or API readable and usable by AI agents, one surface at a time."
+    imageAlt: "turva.dev guides card: Agent-readiness guides, one surface at a time. Short, focused guides on the surfaces that make a website or API readable and usable by AI agents."
   },
   "/guides/agent-readiness-audit": {
     title: "What a website and API agent-readiness audit covers · turva.dev",
@@ -12005,77 +12006,77 @@ const META_BY_PATH = {
     checked: "2026-12-16",
     description: "An llms.txt file offers a curated map of a site for clients that choose to read it. Learn its structure, discovery links and limits.",
     image: "/og-guide-llms-txt.jpg",
-    imageAlt: "turva.dev guide card: llms.txt is a plain text guide that tells AI agents what a site contains and where its key content lives, and how it differs from robots.txt and sitemaps."
+    imageAlt: "turva.dev guide card: llms.txt explained. A plain text guide that tells AI agents what a site contains and where its key content lives."
   },
   "/guides/mcp-server-card": {
     title: "MCP server cards and discovery · turva.dev",
     checked: "2026-12-16",
     description: "A server card describes an MCP endpoint for clients that support the relevant discovery convention.",
     image: "/og-guide-mcp-server-card.jpg",
-    imageAlt: "turva.dev guide card: An MCP server card is a JSON file that lets agents discover a site's Model Context Protocol server and connect to it."
+    imageAlt: "turva.dev guide card: MCP server cards explained. The JSON file that lets an agent discover a site's MCP server and connect to it."
   },
   "/guides/agents-json": {
     title: "What agents.json describes · turva.dev",
     checked: "2026-12-16",
     description: "agents.json is one pattern for describing actions and endpoints for automated clients.",
     image: "/og-guide-agents-json.jpg",
-    imageAlt: "turva.dev guide card: agents.json declares the actions and endpoints an AI agent can use on a site, turning a readable site into an operable one."
+    imageAlt: "turva.dev guide card: What agents.json declares. The actions and endpoints an AI agent can use on a site."
   },
   "/guides/x402-agent-payments": {
     title: "x402 and HTTP payment flows · turva.dev",
     checked: "2026-12-16",
     description: "x402 describes an HTTP-based payment flow. A payment declaration, an accepted payment and settlement are different states and should be documented separately.",
     image: "/og-guide-x402-agent-payments.jpg",
-    imageAlt: "turva.dev guide card: x402 uses HTTP 402 Payment Required so AI agents can discover a price, pay and continue without a human checkout."
+    imageAlt: "turva.dev guide card: x402 and agent payments. HTTP 402 lets agents discover a price, pay, and continue without a human checkout."
   },
   "/guides/response-headers-for-agents": {
     title: "Response headers for AI clients · turva.dev",
     checked: "2026-12-16",
     description: "Response headers describe formats, discovery links and request policy. Check both what a header declares and whether the server behaves accordingly.",
     image: "/og-guide-response-headers-for-agents.jpg",
-    imageAlt: "turva.dev guide card: The right HTTP response headers let AI agents work without parsing full HTML."
+    imageAlt: "turva.dev guide card: Response headers that help agents. Link, Vary, RateLimit and content negotiation let agents work without parsing full HTML."
   },
   "/guides/seo-vs-agent-readiness": {
     title: "SEO and agent-readiness: overlap and differences · turva.dev",
     checked: "2026-12-16",
     description: "SEO, AI-answer visibility and technical agent access overlap, but they answer different questions.",
     image: "/og-guide-seo-vs-agent-readiness.jpg",
-    imageAlt: "turva.dev guide card: SEO makes a site rank for people to click. Agent-readiness makes it legible and usable by AI agents."
+    imageAlt: "turva.dev guide card: SEO and agent-readiness are not the same. SEO makes a site rank for people. Agent-readiness makes it legible and usable by AI agents."
   },
   "/guides/json-ld-structured-data": {
     title: "JSON-LD and structured data for AI clients · turva.dev",
     checked: "2026-12-16",
     description: "Structured data makes page facts explicit, but those facts must agree with the visible page and underlying source.",
     image: "/og-guide-json-ld-structured-data.jpg",
-    imageAlt: "turva.dev guide card: JSON-LD states a page's facts as data an AI agent can read without parsing prose."
+    imageAlt: "turva.dev guide card: JSON-LD and structured data for agents. A page's facts as data an agent can read without parsing prose."
   },
   "/guides/well-known-for-agents": {
     title: "The /.well-known directory for agent discovery · turva.dev",
     checked: "2026-12-16",
     description: "Well-known URLs give clients predictable places to look for specific metadata.",
     image: "/og-guide-well-known-for-agents.jpg",
-    imageAlt: "turva.dev guide card: The /.well-known directory is where agents look for a site's machine-readable manifests, from the API catalog (RFC 9727) to server cards and OAuth metadata."
+    imageAlt: "turva.dev guide card: The /.well-known directory for agents. Where agents look for a site's machine-readable manifests."
   },
   "/guides/agent-authentication": {
     title: "Authentication and authorization for AI agents · turva.dev",
     checked: "2026-12-16",
     description: "Authentication identifies a client. Authorization determines what it may access or do.",
     image: "/og-guide-agent-authentication.jpg",
-    imageAlt: "turva.dev guide card: Agent authentication lets an automated client gain scoped access without a human login."
+    imageAlt: "turva.dev guide card: How agents authenticate. Scoped access without a human login. OAuth discovery, protected resources and API keys."
   },
   "/guides/measurement-led-agent-readiness": {
     title: "Measure agent-readiness with evidence · turva.dev",
     checked: "2026-12-16",
     description: "A scan is one source of evidence. Combine it with direct technical checks and observed AI answers, and record the method and date behind every conclusion.",
     image: "/og-guide-measurement-led-agent-readiness.jpg",
-    imageAlt: "turva.dev guide card: A checklist records intentions. An independent scanner records what its checks find."
+    imageAlt: "turva.dev guide card: Agent-readiness should be measured, not asserted. A checklist records intentions. An independent scanner records what its checks find."
   },
   "/guides/prerendering-for-agents": {
     title: "When AI clients cannot read rendered pages · turva.dev",
     checked: "2026-12-16",
     description: "Some clients read the initial HTTP response without running a browser.",
     image: "/og-guide-prerendering-for-agents.jpg",
-    imageAlt: "turva.dev guide card: prerendering, and why some agents see empty pages. A client that does not run JavaScript can get only the loading shell of a rendered page."
+    imageAlt: "turva.dev guide card: Prerendering, and why some agents see empty pages. A client that does not run JavaScript can get only the loading shell of a rendered page."
   },
   "/guides/sitemaps-and-robots-for-agents": {
     title: "Sitemaps, robots.txt and AI crawler access · turva.dev",
@@ -12089,35 +12090,35 @@ const META_BY_PATH = {
     checked: "2026-12-16",
     description: "A Markdown representation can make published content easier for text-based clients to consume. Keep its facts and links aligned with the HTML page.",
     image: "/og-guide-markdown-for-agents.jpg",
-    imageAlt: "turva.dev guide card: Serving a markdown version of a page gives agents the content without the markup, at a fraction of the tokens."
+    imageAlt: "turva.dev guide card: Serving markdown to agents. The content without the markup, at a fraction of the tokens."
   },
   "/guides/agent-readiness-aeo-geo": {
     title: "Agent-readiness, AEO and GEO · turva.dev",
     checked: "2026-12-16",
     description: "These labels describe overlapping work around discovery, answers and automated use.",
     image: "/og-guide-agent-readiness-aeo-geo.jpg",
-    imageAlt: "turva.dev guide card: How AEO, GEO and agent-readiness relate, what each one fixes and how to sequence the work so you do not pay for the same fix twice."
+    imageAlt: "turva.dev guide card: Agent-readiness, AEO and GEO: how they relate. What each one optimizes for, and where they overlap."
   },
   "/guides/agentic-commerce-readiness": {
     title: "Agentic commerce readiness · turva.dev",
     checked: "2026-12-16",
     description: "Agent commerce involves product information, permitted actions and a supported checkout path.",
     image: "/og-guide-agentic-commerce-readiness.jpg",
-    imageAlt: "turva.dev guide card: What an AI shopping agent needs to discover an offer, drive a checkout protocol and complete a purchase."
+    imageAlt: "turva.dev guide card: Agentic commerce readiness: selling to AI shopping agents. What a shopping agent needs to discover an offer, drive a checkout, and complete a purchase."
   },
   "/guides/letting-agents-act-on-data": {
     title: "Define what an agent may do with your data · turva.dev",
     checked: "2026-12-16",
     description: "Reliable agent operations depend on usable inputs, explicit permissions and observable outcomes.",
     image: "/og-guide-letting-agents-act-on-data.jpg",
-    imageAlt: "turva.dev guide card: Letting an agent act safely depends on data that arrives intact and a decision envelope of permissions and thresholds."
+    imageAlt: "turva.dev guide card: Letting agents act on data: the decision envelope. Data that arrives intact and a decision envelope that bounds what the agent may do."
   },
   "/guides/ai-agent-use-cases": {
     title: "AI agent use cases and their operating limits · turva.dev",
     checked: "2026-12-16",
     description: "Explore examples of agents reading data and taking permitted actions.",
     image: "/og-guide-ai-agent-use-cases.jpg",
-    imageAlt: "turva.dev guide card: AI agent use cases across commerce, monitoring, field support, remote operations and back-office data work, and what makes each one reliable."
+    imageAlt: "turva.dev guide card: AI agent use cases: where agents read data and make decisions. Commerce, monitoring, field support, remote operations, back-office data work and autonomy at the edge."
   },
   "/guides/get-cited-by-ai-assistants": {
     title: "Make your website easier for AI assistants to find and cite · turva.dev",
@@ -12125,14 +12126,14 @@ const META_BY_PATH = {
     checked: "2026-12-16",
     description: "Clear, accessible content and consistent facts help retrieval systems understand a site.",
     image: "/og-guide-get-cited-by-ai-assistants.jpg",
-    imageAlt: "turva.dev guide card: What it takes to be a source AI assistants cite: readable content, structured data, corroboration, indexing where assistants search and measurement."
+    imageAlt: "turva.dev guide card: How to get your site cited by AI assistants. Readable content, structured data, and corroboration across sources."
   },
   "/guides/choosing-an-agent-readiness-audit": {
     title: "How to choose an agent-readiness audit · turva.dev",
     checked: "2026-12-16",
     description: "Compare an audit by its scope, evidence, deliverables and follow-up checks.",
     image: "/og-guide-choosing-an-agent-readiness-audit.jpg",
-    imageAlt: "turva.dev guide card: Who provides agent-readiness audits, what they cost, how long they take and what you get."
+    imageAlt: "turva.dev guide card: Choosing an agent-readiness audit. Who provides them, what they cost, how long they take, and what you get."
   },
   "/guides/agent-readiness-gaps": {
     title: "Common agent-readiness gaps in a measured sample · turva.dev",
@@ -14723,7 +14724,8 @@ search.bfilter:not([hidden]){display:block;}
 .tnote{margin:.6rem 0 1.1rem;padding:14px 16px;border:1px solid #F17F5D;border-radius:7px;scroll-margin-top:1rem;}
 .tnote:focus{outline:none;}
 .tnote p{margin:0;overflow-wrap:anywhere;}
-.tnote .fine:not(:empty),.tnote .fine[style]{margin-top:.5rem;}
+.tnote.plain{border-color:#5A6B68;}
+.tnote .fine:not(:empty){margin-top:.5rem;}
 .pform>#mpc-status:empty+p{margin-top:-10px;}
 .popts{border:1px solid #5A6B68;border-radius:7px;padding:0 14px;margin:.3rem 0 .2rem;}
 .popts>summary{min-height:44px;display:flex;align-items:center;gap:.5rem;list-style:none;cursor:pointer;font-weight:600;color:#F2F4F3;}
@@ -15000,7 +15002,7 @@ function briefHtmlPage(rec: BriefRec, canonicalUrl: string) {
   // the top, and the page's first visible text is the accessibility link "Skip to content".
   // Measured on one brief 2026-09-01: the preview read "Skip to content turva . dev".
   // The description comes from the same description variable as the meta description, so that two
-  // strings meaning the same thing cannot drift apart.
+  // strings meaning the same thing cannot drift apart. The card is the home page's, and so is its description.
   const shareTitle = rec.otsikko || rec.yritys || "agent readiness brief";
   const alternates = language === "fi"
     ? "Sama sisältö koneluettavana: <a href=\"" + canonicalUrl + ".md\">markdown</a> ja <a href=\"" + canonicalUrl + ".json\">JSON</a>."
@@ -15031,12 +15033,12 @@ function briefHtmlPage(rec: BriefRec, canonicalUrl: string) {
 <meta property="og:image" content="https://turva.dev/og.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="turva.dev" />
+<meta property="og:image:alt" content="${escapeHtml(META_BY_PATH["/"].imageAlt)}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${escapeHtml(shareTitle)}" />
 <meta name="twitter:description" content="${escapeHtml(description)}" />
 <meta name="twitter:image" content="https://turva.dev/og.jpg" />
-<meta name="twitter:image:alt" content="turva.dev" />
+<meta name="twitter:image:alt" content="${escapeHtml(META_BY_PATH["/"].imageAlt)}" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%3E%3Ccircle%20cx='16'%20cy='16'%20r='13'%20stroke='%235DF18F'%20stroke-width='2.4'/%3E%3Cpath%20d='M10.5%2016.4l3.6%203.6%207.2-7.6'%20stroke='%235DF18F'%20stroke-width='2.6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="icon" type="image/png" sizes="512x512" href="https://turva.dev/logo.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="https://turva.dev/apple-touch-icon.png" />
@@ -15710,11 +15712,14 @@ function stripSiteAddressLead(s: string): string {
 // first version masked the text itself: an @ past character 300 was cut away before the test, and
 // "https:/user:secret@host" read as a host named https with the secret in its path (independent
 // review of the repair, same day).
-function validatorEcho(typed: string, shown: string): string {
+// It reads the same whole text as the check. The field shows at most 300 characters, and they are counted after the characters that do
+// not show are gone: a long run of those had pushed the end of a name out of the field, which then named another domain than the answer
+// (AD1 of the Antigravity run of 2026-12-23 on 3.316.6).
+function validatorEcho(typed: string): string {
   // Invisible, control and bidi characters, the noncharacters and U+FFFC do not come back in the form either: the same
   // cleanSiteText() every address from a checked site goes through (V7 of the Antigravity run, 2026-12-05).
   if (!/[@?#]/.test(typed)) {
-    const text = cleanAddress(shown), name = normalizeHostInput(shown);
+    const text = cut(cleanAddress(typed).trim(), 300), name = normalizeHostInput(typed);
     // Some of those characters are letters to the URL parser: the Braille blank, and a zero-width joiner in a script that needs it.
     // Without them the text names another domain than the one that was checked, so the field gives the name from the answer.
     return name && isValidPublicHost(name) && normalizeHostInput(text) !== name ? name : text;
@@ -19205,12 +19210,13 @@ function summarizeChecks(checks: LlmsCheck[]): ChecksSummary {
 // Until 3.315.0 these answers were a #result section below the form: the browser's jump to it and the page script's repair of
 // that jump fought over the focus, which Codex rounds 9 to 11 met one case at a time (I02, J01, K01). autofocus does nothing when
 // the visitor is already in a field, so what is being typed keeps its place. why is null on a page without such an answer.
-// extra is ready HTML and describedBy the id of the paragraph in it that belongs to the notice's description.
-function toolPageStart(path: string, why: string | null, extra = "", describedBy = "") {
+// extra is ready HTML and describedBy the id of the paragraph in it that belongs to the notice's description. A plain notice tells
+// something that is no error, so it is without the colour of one.
+function toolPageStart(path: string, why: string | null, extra = "", describedBy = "", plain = false) {
   const start = mdPageStart(path);
   if (why === null) return start;
   return replaceExactlyOnce(start, "</h1>", `</h1>
-  <div class="tnote" id="tool-notice" role="group" tabindex="-1" autofocus aria-labelledby="tool-notice-why"${describedBy ? ` aria-describedby="${describedBy}"` : ""}><p class="verr" id="tool-notice-why">${escapeHtml(why)}</p>${extra}</div>`);
+  <div class="tnote${plain ? " plain" : ""}" id="tool-notice" role="group" tabindex="-1" autofocus aria-labelledby="tool-notice-why"${describedBy ? ` aria-describedby="${describedBy}"` : ""}><p${plain ? "" : ' class="verr"'} id="tool-notice-why">${escapeHtml(why)}</p>${extra}</div>`);
 }
 // The check reads the text of a field as it was sent, and the form gives it back without the characters that a reader does not see
 // (cleanSiteText). So an address pasted with a zero-width space in front was refused, stood in the field without it, and passed on the
@@ -19368,7 +19374,7 @@ ${cardPageNav("/llms-txt-validator", "", "/tools")}
   <form class="vform" method="get" action="${formAction}">
     <label for="vurl">Domain or website address to check</label>
     <p class="fine" id="vurl-log">${logLine}</p>
-    <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed, cut(raw, 300)))}" aria-label="Domain or website address to check"${inputRejected ? ' aria-invalid="true" aria-describedby="vurl-err vurl-log" autofocus' : ' aria-describedby="vurl-log"'} required>
+    <input type="text" id="vurl" name="url" inputmode="url" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" placeholder="example.com" value="${escapeHtml(validatorEcho(typed))}" aria-label="Domain or website address to check"${inputRejected ? ' aria-invalid="true" aria-describedby="vurl-err vurl-log" autofocus' : ' aria-describedby="vurl-log"'} required>
     <button type="submit">Check llms.txt</button>
     ${inputRejected && error ? `<p class="verr" id="vurl-err">${escapeHtml(error + leftOutNote(typed, "Check llms.txt", cleanAddress))}</p>` : ""}
   </form>
@@ -20119,10 +20125,12 @@ function parityResponse(asJson: boolean, status: number, report: ParityReport, s
 // and asks for nothing. The form and all its answers had one address, so a step forward to a result showed the empty form, and a step back
 // to the first of two results showed the second one (Codex round 13 M03, round 12 L04). The address the form is sent to therefore has a
 // number, one higher on every answer, and no two neighbours in the history are alike. Nothing else reads the number, and it tells nothing
-// about the check. A result is still not stored: the browser sends the form again, as it does for any page that answers a POST.
+// about the check. A result is still not stored: the browser sends the form again, as it does for any page that answers a POST. Only a
+// number as this form writes it counts: Number() also read 2e1, 0x10 and +2 (AD9 of the Antigravity run of 2026-12-23 on 3.316.6).
 function parityNextCheck(url: string): number {
-  const n = Number(new URL(url).searchParams.get("check"));
-  return Number.isInteger(n) && n > 0 && n < 9999 ? n + 1 : 1;
+  const given = new URL(url).searchParams.get("check") || "";
+  const n = /^[1-9][0-9]{0,3}$/.test(given) ? Number(given) : 0;
+  return n > 0 && n < 9999 ? n + 1 : 1;
 }
 
 async function handleParityPost(request: Request, env: Env): Promise<Response> {
@@ -20340,7 +20348,7 @@ function serveParityHtml(canonicalUrl: string, state: ParityState | null) {
   const body = `${head}
 ${cardPageNav("/markdown-parity-check", "", "/tools")}
 <main id="main" tabindex="-1">
-  ${toolPageStart("/markdown-parity-check", why, notice ? paritySourcesHtml(redacted!, "fine") + `<p class="fine" id="mpc-kept" role="status"></p>` : "", notice ? "mpc-kept" : "")}
+  ${toolPageStart("/markdown-parity-check", why, notice ? paritySourcesHtml(redacted!, "fine") + `<p class="fine" id="mpc-kept" role="status"></p>` : "", notice ? "mpc-kept" : "", !!(state && state.noResult))}
   ${parityFormHtml(shownState)}
   ${finished ? parityResultHtml(state!.report!, redacted!) : ""}
   ${replaceExactlyOnce(mdOpenSec("/markdown-parity-check", "How to use it"), 'In a browser: open <a href="/markdown-parity-check">https://turva.dev/markdown-parity-check</a>, enter the page address and press Check parity.', "In a browser: enter the page address and press Check parity.")}
@@ -20421,8 +20429,8 @@ const PARITY_JS = `(function () {
   // The error the server wrote next to a field describes the text that was submitted. Once the visitor edits that
   // field, or the example replaces it, it describes nothing: the field stops being invalid, the error text goes and
   // the hint stays in aria-describedby. Whatever the copy note last said is stale then too.
-  // A field that was edited before this script arrived loses its error without a key of the visitor. The room of the error stays then, so
-  // the button below it does not move under the finger (our own check of 3.316.6).
+  // A field that was edited before this script arrived loses its error without a key of the visitor. The text is only made invisible then,
+  // so the button below it does not move, and its room follows the size of the window (AD5 of the Antigravity run of 2026-12-23 on 3.316.6).
   var FIELDS = ["url", "markdownUrl", "selector"];
   function clearError(name, late) {
     var field = document.getElementById("mpc-" + name);
@@ -20436,23 +20444,27 @@ const PARITY_JS = `(function () {
       else field.removeAttribute("aria-describedby");
     }
     if (!err) return;
-    if (late && err.style) err.style.minHeight = err.getBoundingClientRect().height + "px";
+    if (late && err.style) { err.style.visibility = "hidden"; return; }
     err.textContent = "";
-    err.hidden = !late;
+    err.hidden = true;
   }
   // What this script writes when it arrives late can stand above the place where the visitor already is: the line in the notice, the
   // notes at the fields, the options that open, the notes that a finished result is for an earlier entry. The field that has the focus
   // stays where it was in the window. When there is none in the window and the notice is out of it, the first part of the form or of the
-  // text after it that begins in the window stays (Codex round 13 M02). A part that the top edge cuts is no measure: the options open
-  // downwards, so their own top stayed and the text below them went 450 pixels and more down (our own check of 3.316.6). The browsers
-  // keep the place of a reader too, but Safari only since version 27.
+  // text after it that begins in the window stays (Codex round 13 M02). A part of the form that the top edge cuts is no measure: the
+  // options open downwards, so their own top stayed and the text below them went 450 pixels and more down (our own check of 3.316.6). In
+  // the text after the form nothing opens, and a note can go in right below a line that the edge cuts. That line stays too while half of
+  // its last row is in the window (Codex round 14 N03). The browsers keep the place of a reader too, but Safari only since version 27.
   function steady(work) {
     var box = function (e) { return e.getBoundingClientRect(); };
     var field = document.activeElement;
     var seat = form.contains && form.contains(field) && box(field).bottom > 0 && box(field).top < window.innerHeight ? field : null;
     if (!seat && document.querySelectorAll && (!notice || box(notice).bottom <= 0)) {
       var parts = document.querySelectorAll("#mpc-form > *, #mpc-form details[open] > *, #mpc-form ~ * *");
-      for (var i = 0; i < parts.length && !seat; i++) if (box(parts[i]).top >= 0 && box(parts[i]).height) seat = parts[i];
+      for (var i = 0; i < parts.length && !seat; i++) {
+        var at = box(parts[i]);
+        if (at.height && (at.top >= 0 || (!form.contains(parts[i]) && at.bottom >= parseFloat(window.getComputedStyle(parts[i]).lineHeight) / 2))) seat = parts[i];
+      }
     }
     var top = seat ? box(seat).top : 0;
     work();
@@ -20460,11 +20472,11 @@ const PARITY_JS = `(function () {
     if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
   }
   // The line about the entries goes at the first edit, and its room stays: the fields are below it, and the one that the visitor types
-  // in does not move.
+  // in does not move. The text is only made invisible, as an error above, and the notice is no longer described by it.
   function dropKept() {
     if (!kept || !kept.textContent) return;
-    if (kept.style) kept.style.minHeight = kept.getBoundingClientRect().height + "px";
-    kept.textContent = "";
+    kept.style.visibility = "hidden";
+    if (notice) notice.removeAttribute("aria-describedby");
   }
   // Every edit frees the button and empties the notes that described the page before it. The reason in the notice stays: a
   // rate limit or a page that could not be fetched is as true after an edit as before it.
@@ -20504,9 +20516,9 @@ const PARITY_JS = `(function () {
   // Codex round 8 H01: a field the visitor filled in that was left out of the entry on purpose is owed again before a retry,
   // because an empty Markdown URL or selector is a different comparison, not the same one without a value. Only a flag
   // (dm, dx) is stored for it, never the dropped value. The first submit says what is missing and a second one without
-  // typing is the visitor choosing the default. A dropped Page URL has a flag of its own (du) and is not owed in this way:
-  // it has no default, and the server refuses an empty one, so the note only says that it was not kept (Tek-1058).
-  var OWED = {
+  // typing is the visitor choosing the default. A dropped Page URL has a flag of its own (du) and is not owed in this way, for it has
+  // no default: the notice says that it was not kept (Tek-1058), and a press that finds the field still empty asks for it there.
+  var OWED = { url: "Enter the Page URL first.",
     markdownUrl: "The Markdown URL was not kept. Enter it again, or press Check parity again to use the page address.",
     selector: "The CSS selector was not kept. Enter it again, or press Check parity again to use the default content area."
   };
@@ -20548,13 +20560,13 @@ const PARITY_JS = `(function () {
       err = document.createElement("p");
       err.id = "mpc-" + name + "-err";
       err.className = "verr";
-      field.parentNode.insertBefore(err, field.nextSibling);
+      field.parentNode.insertBefore(err, (name === "url" ? submit : field).nextSibling); // The button stands beside the Page URL.
     }
     err.hidden = false;
     err.textContent = OWED[name];
     field.setAttribute("aria-invalid", "true");
     var described = field.getAttribute("aria-describedby") || "";
-    field.setAttribute("aria-describedby", described ? described + " mpc-" + name + "-err" : "mpc-" + name + "-err");
+    if (described.indexOf(err.id) < 0) field.setAttribute("aria-describedby", described ? described + " " + err.id : err.id);
   }
   // Codex round 9 I01: an edit in an owed field cancels the acknowledgement, so the press that follows asks again about
   // whatever is still missing instead of taking the earlier warning as the answer. Only the flag is kept, never a value.
@@ -20738,15 +20750,16 @@ const PARITY_JS = `(function () {
       // is the visitor choosing the defaults. An empty Page URL has no default, so it is asked for first and the others wait.
       // It is asked for again when it is emptied after the others were named, and they are then not named a second time.
       event.preventDefault();
-      if (!noUrl) owedAsked = true;
-      var first = noUrl ? url : document.getElementById("mpc-" + owed[0]);
+      if (noUrl) flagOwed("url"); else owedAsked = true;
+      var asks = "mpc-" + (noUrl ? "url" : owed[0]), first = document.getElementById(asks), says = document.getElementById(asks + "-err");
       // The field may sit in More options, which the visitor may have closed again, and focus cannot land in a closed details.
       var closedOpts = form.querySelector ? form.querySelector("details.popts") : null;
-      if (closedOpts) closedOpts.open = true;
-      if (status) status.textContent = noUrl ? "Enter the Page URL first." : owedNote();
+      if (closedOpts && !noUrl) closedOpts.open = true;
+      if (status) status.textContent = noUrl ? OWED.url : owedNote();
       if (first && first.focus) first.focus();
-      // The focus brings the note under the field into the window too, except in WebKit, which leaves out the room around the field.
-      if (first && first.scrollIntoView) first.scrollIntoView({ block: "nearest" });
+      // The focus keeps free space around a refused field, and that can cut the note. The note comes in last, as far as the field and its 4px ring stay (AD8).
+      if (says && says.scrollIntoView) says.scrollIntoView({ block: "nearest" });
+      if (first && first.getBoundingClientRect && first.getBoundingClientRect().top < 4) window.scrollBy(0, first.getBoundingClientRect().top - 4);
       return;
     }
     remember();
@@ -20881,8 +20894,8 @@ const VALIDATOR_JS = `(function () {
   // The error the server wrote next to the field describes the address that was submitted. Once the visitor edits the field
   // it describes nothing: the field stops being invalid and the error text goes. A finished result names its target and stays,
   // and so does the notice under the h1, because a rate limit is not about the address and a failed fetch names its own.
-  // An edit from before this script arrived takes the error away without a key of the visitor. The room of the error stays then, so the
-  // button below it does not move under the finger, as in /markdown-parity-check.js.
+  // An edit from before this script arrived takes the error away without a key of the visitor. The text is only made invisible then, so
+  // its room stays and the button below it does not move under the finger, as in /markdown-parity-check.js.
   function edited(late) {
     reset();
     input.removeAttribute("aria-invalid");
@@ -20893,22 +20906,25 @@ const VALIDATOR_JS = `(function () {
       if (kept) input.setAttribute("aria-describedby", kept); else input.removeAttribute("aria-describedby");
     }
     var err = document.getElementById("vurl-err");
-    if (err) {
-      if (late && err.style) err.style.minHeight = err.getBoundingClientRect().height + "px";
+    if (err && late && err.style) err.style.visibility = "hidden";
+    else if (err) {
       err.textContent = "";
-      err.hidden = !late;
+      err.hidden = true;
     }
     markStale();
   }
   input.addEventListener("input", function () { edited(false); });
   // Text that is in the field before this script runs was typed on this page, so it counts as an edit too. The note about it goes under
-  // the heading of a finished result, so the first text after the form that begins in the window stays where it was, as in
-  // /markdown-parity-check.js.
+  // the heading of a finished result, so the first text after the form that begins in the window stays where it was, and so does a line
+  // that the top edge cuts while half of its last row is in the window, as in /markdown-parity-check.js.
   if (input.value !== sent) {
     var line = null;
     var rest = document.querySelectorAll ? document.querySelectorAll(".vform ~ * *") : [];
     var place = function (e) { return e.getBoundingClientRect(); };
-    for (var i = 0; i < rest.length && !line; i++) if (place(rest[i]).top >= 0 && place(rest[i]).height) line = rest[i];
+    for (var i = 0; i < rest.length && !line; i++) {
+      var at = place(rest[i]);
+      if (at.height && (at.top >= 0 || at.bottom >= parseFloat(window.getComputedStyle(rest[i]).lineHeight) / 2)) line = rest[i];
+    }
     var top = line ? place(line).top : 0;
     edited(true);
     var moved = line ? place(line).top - top : 0;
@@ -21145,14 +21161,15 @@ const BLOG_FILTER_JS = `(function () {
   // view already has the focus. Firefox does not restore the place if the script has moved the window.
   var entry = typeof performance !== "undefined" && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
   var returned = !!entry && (entry.type === "reload" || entry.type === "back_forward");
-  // What to keep in place, unless the page opens at the list heading: the link in the list that has the focus, if it is in view. Otherwise
-  // the topmost post in view that the filter leaves in the list, if the first post of the list begins above the window and the page was
-  // not opened by a reload or a history step. Which posts the filter leaves is known only after it, so the place of each one is noted here.
+  // What to keep in place, unless the page opens at the list heading: the link in the list that has the focus, if it is in view. Without
+  // one, or when the filter hides its post (Codex round 14 N02), the topmost post in view that the filter leaves in the list, if the first
+  // post of the list begins above the window and the page was not opened by a reload or a history step. Which posts the filter leaves is
+  // known only after it, so the place of each one is noted here.
   var marks = [];
   if (typeof window !== "undefined") {
     var inView = function (p) { var r = p.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; };
     if (on && area.contains(on) && inView(on)) marks = [on];
-    else if (!returned && posts.length && posts[0].getBoundingClientRect().top < 0) marks = posts.filter(inView);
+    if (!returned && posts.length && posts[0].getBoundingClientRect().top < 0) marks = marks.concat(posts.filter(inView));
   }
   var places = marks.map(function (m) { return m.getBoundingClientRect().top; });
   if (typeof location !== "undefined") {
@@ -21230,6 +21247,7 @@ const NAV_JS = `(function () {
       } catch (x) {}
     });
     window.addEventListener("popstate", function (e) {
+      var was = document.activeElement;
       var m = e.state && e.state.tblLink;
       var t = m && typeof m.href === "string" ? pageLinks(m.href)[m.at] : null;
       var go;
@@ -21255,8 +21273,10 @@ const NAV_JS = `(function () {
         if (!target || tag.length !== 2 || tag.charAt(0) !== "H" || "123456".indexOf(tag.charAt(1)) < 0 || !target.closest || !target.closest("main")) return;
         go = function () {
           // A press on a link to a place on the page fires popstate too. If the browser has given the focus to the element the address
-          // names, as it does to main after the skip link, it stays there and the heading does not get a focus ring.
-          if (named === document.activeElement) return;
+          // names, as it does to main after the skip link, it stays there and the heading does not get a focus ring. If something else
+          // has got the focus since the event, the visitor has already pressed Tab, and that place stays too (Codex round 14 N04).
+          var now = document.activeElement;
+          if (now === named || (now && now !== was && now !== document.body)) return;
           target.setAttribute("tabindex", "-1");
           target.focus({ preventScroll: true });
         };
@@ -21285,6 +21305,9 @@ const NAV_JS = `(function () {
   document.addEventListener("keydown", function (e) {
     if ((e.key === "Escape" || e.key === "Esc") && d.open) {
       d.open = false;
+      // The toggle event comes later. If the menu is opened again before it, the browser sends one event for both changes, and the menu
+      // is open by then (AD6 of the Antigravity run of 2026-12-23 on 3.316.6).
+      mark();
       if (s) s.focus();
     }
   });

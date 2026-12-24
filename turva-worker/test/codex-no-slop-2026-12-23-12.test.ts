@@ -63,7 +63,8 @@ test("L03: a refused field has room around it, so the sentence under it comes in
     assert.ok(p.$(REFUSED) === p.$("#" + field), field + " is the refused field");
     assert.ok(p.html.includes(REFUSED + "{border-color:#F17F5D;scroll-margin-block:" + room + "}"));
     assert.ok(p.html.includes("@supports (hanging-punctuation:first){html:has(" + REFUSED + "[autofocus]:focus){scroll-padding-block:" + onPage + "}}"));
-    assert.ok(p === asked ? p.at === field : p.$("#" + field)!.hasAttribute("autofocus"), field + " comes with its sentence");
+    const whole = (target: string) => { const box = p.$(target)!.getBoundingClientRect(); return box.height > 0 && box.top >= 0 && box.bottom <= 800; };
+    assert.ok(p === asked ? whole("#" + field) && whole("#" + field + "-err") : p.$("#" + field)!.hasAttribute("autofocus"), field + " comes with its sentence");
     assert.equal(p.html.split("scroll-padding").length, 2, "no other rule puts the room on the page");
     // The room ends with the refusal, so typing in the field does not move the window.
     p.fill("#" + field, "x");

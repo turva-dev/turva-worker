@@ -18,7 +18,7 @@ interface Internals {
   validateV2Discovery(found: Record<string, unknown> | null): Check[];
   findLinkRelations(html: string, linkHeader: string, readCut?: boolean, homeUrls?: string[]): { describedby: string | null; markdown: string | null };
   fetchLlmsTxt(host: string, path?: string, accept?: string, sign?: unknown): Promise<{ redirect?: boolean; location?: string }>;
-  validatorEcho(typed: string, shown: string): string;
+  validatorEcho(typed: string): string;
   a2aEchoId(s: string): string;
 }
 
@@ -143,11 +143,11 @@ test("V6: noncharacters and U+FFFC are no part of an address that is shown", () 
 
 test("V7: the address the form echoes and an A2A identifier come back without invisible characters", () => {
   const typed = "exa" + ZWSP + LRM + TAG_START + "mple.com";
-  assert.equal(w.validatorEcho(typed, typed), "example.com");
-  assert.equal(w.validatorEcho("example.com", "example.com"), "example.com", "control");
+  assert.equal(w.validatorEcho(typed), "example.com");
+  assert.equal(w.validatorEcho("example.com"), "example.com", "control");
   // The noncharacters and U+FFFC go too, as in every address from a checked site (independent check, 2026-12-06).
   const nonchars = "exa" + String.fromCharCode(0xFDD0) + "mp" + String.fromCharCode(0xFFFC) + "le.com";
-  assert.equal(w.validatorEcho(nonchars, nonchars), "example.com");
+  assert.equal(w.validatorEcho(nonchars), "example.com");
   assert.equal(w.a2aEchoId("t" + ZWSP + "a" + LRM + "s" + TAG_START + "k"), "task");
   assert.equal(w.a2aEchoId("plain-id"), "plain-id", "control");
 });

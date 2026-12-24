@@ -128,10 +128,10 @@ test("M02: the line about the entries leaves its room behind", async () => {
     const height = p.$("#mpc-kept")!.getBoundingClientRect().height;
     act(p);
     assert.equal(p.text("#mpc-kept"), "", what + " ends it");
-    assert.deepEqual([height > 0, p.$("#mpc-kept")!.style.minHeight], [true, height + "px"], what + " leaves all of its room");
+    assert.deepEqual([height > 0, p.$("#mpc-kept")!.getBoundingClientRect().height], [true, height], what + " leaves all of its room");
     assert.equal(p.$("#mpc-url")!.getBoundingClientRect().top, before, what + " leaves the field at its place");
-    // The space above the line belongs to its room.
-    assert.ok(p.html.includes(".tnote .fine:not(:empty),.tnote .fine[style]{margin-top:"));
+    // The space above the line belongs to its room. It is for a line that holds a text, and the text stays in it.
+    assert.ok(p.html.includes(".tnote .fine:not(:empty){margin-top:"));
   }
   // A tab that stored nothing has nothing to give back, so there is no line, and the first edit makes no room for one.
   const bare = await visit(PARITY + "#result", { env: LIMITED, init: { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ url: PLAIN.url }).toString() } });
@@ -175,7 +175,7 @@ test("our own finding: an error that goes when the script arrives leaves its roo
       below = top(q);
     } }))!;
     assert.ok(room > 0, path + ": the page opens with the error");
-    assert.deepEqual([p.text(field + "-err"), p.$(field + "-err")!.style.minHeight, top(p)], ["", room + "px", below], path);
+    assert.deepEqual([p.text(field + "-err"), p.$(field + "-err")!.getBoundingClientRect().height, top(p)], ["", room, below], path);
     assert.deepEqual([p.$(field)!.getAttribute("aria-invalid"), p.dangling()], [null, []], path);
     // The next key is the visitor's own. The room goes then, as it does at the first key in any refused field.
     p.type("/");
@@ -248,14 +248,15 @@ test("AC7: a visitor who reads the answer before the script runs is not taken ba
 const action = (p: Page) => p.$("#mpc-form")!.getAttribute("action");
 const step = (n: number) => PARITY + "?check=" + n + "#result";
 
-test("M03: no two answers have the same address, so a step in the history is never a move within the page", async () => {
+test("M03: the answers of one form have an address each, and a form that is opened anew takes its first number from the clock", async () => {
   const address = (q: Page) => q.location.pathname + q.location.search + q.location.hash;
   // A result, a refusal over the rate limit, another result, an error at a field, and the check after it.
   const checks = [[PLAIN.url, OPEN, "#result"], [PLAIN.url, LIMITED, "#tool-notice"], ["https://turva.dev/", OPEN, "#result"], ["https://localhost/", OPEN, "#mpc-url-err"], [PLAIN.url, OPEN, "#result"]] as const;
   const seen: string[] = [];
   // The form is opened anew for each round, at the address of the page or at the one of a result. With its script the first number comes
-  // from the clock, and it is never the number of the page that the form is sent from. Without the script the number goes on from that
-  // address, and only the answers that follow each other differ.
+  // from the clock, and it is never the number of the page that the form is sent from. The clock gives the same number again after nine
+  // seconds, so two forms can still meet at one by chance; the moments here are ones at which they do not. Without the script the number
+  // goes on from that address, and only the answers that follow each other differ.
   const rounds = [
     [PARITY, 1, 1_800_000_000_000, false, 2], [PARITY, 1, 1_800_000_000_700, false, 702], [PARITY, 1, 1_800_000_008_999, false, 9001], [PARITY, 1, 1_800_000_009_300, false, 302],
     [step(77), 78, 1_800_000_001_400, false, 1402], [step(77), 78, 1_800_000_002_400, false, 2402], [step(3002), 3003, 1_800_000_003_000, false, 3003],
@@ -280,7 +281,7 @@ test("M03: no two answers have the same address, so a step in the history is nev
   } finally {
     Date.now = real;
   }
-  assert.deepEqual([seen.length, new Set(seen).size], [35, 35], "no two answers share an address, whichever form they came from");
+  assert.deepEqual([seen.length, new Set(seen).size], [35, 35], "no two answers of these seven forms share an address");
   // Whatever the address says, the next number is a whole number from 1 to 9999.
   for (const [given, next] of [["1", 2], ["9998", 9999], ["9999", 1], ["0", 1], ["-4", 1], ["1.5", 1], ["", 1], ['2"><b>', 1], ["99999999999999999999", 1]] as const) {
     assert.equal(action(await visit(PARITY + "?check=" + encodeURIComponent(given))), step(next), given);

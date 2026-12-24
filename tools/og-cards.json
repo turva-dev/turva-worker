@@ -92,7 +92,7 @@
   "og-contact.jpg": {
     "green": "response within one business day",
     "kicker": "Contact",
-    "subhead": "By email or Signal. No calls and no meetings required.",
+    "subhead": "By email or Signal. There are no calls or meetings.",
     "white": "Async only,"
   },
   "og-enforcing-the-rate-limit-i-advertised.jpg": {
@@ -331,7 +331,7 @@
   },
   "og-llms-txt-validator.jpg": {
     "green": "free to use",
-    "kicker": "Free tool",
+    "kicker": "Tools",
     "subhead": "Fetches a site's /llms.txt and checks the structure against the format. JSON output for agents.",
     "white": "llms.txt validator,"
   },
@@ -476,7 +476,7 @@
   "og-tools.jpg": {
     "green": "Validator, parity check, MCP server, badge.",
     "kicker": "Tools",
-    "subhead": "Two checks run in a browser, and the MCP server answers agents.",
+    "subhead": "Use the two checks in a browser. The MCP server answers agents.",
     "white": "Free agent-readiness tools."
   },
   "og-trace-runtime-attestation.jpg": {

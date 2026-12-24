@@ -269,7 +269,7 @@ interface Internals {
   maskLocation(href: string, base?: string, written?: string): string;
   shownTarget(raw: string, base?: string, written?: string): string;
   enteredPath(raw: unknown): string;
-  validatorEcho(typed: string, shown: string): string;
+  validatorEcho(typed: string): string;
 }
 const w = loadInternals<Internals>(["maskLocation", "shownTarget", "enteredPath", "validatorEcho"]);
 const CANARY = "SECRET_CANARY";
@@ -293,8 +293,8 @@ test("K21: maskLocation applies the slash gap to its own input, and an address w
 });
 
 test("K21: the typed address is cleaned like an address, slash gaps included", () => {
-  assert.equal(w.validatorEcho("example.com", "x/" + cp(0x200a) + "/y"), "x//y");
-  assert.equal(w.validatorEcho("example.com", "plain.example"), "plain.example");
+  assert.equal(w.validatorEcho("x/" + cp(0x200a) + "/y"), "x//y");
+  assert.equal(w.validatorEcho("plain.example"), "plain.example");
 });
 
 test("K21: enteredPath also tests the address as typed, without the https:// it adds", () => {

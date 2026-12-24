@@ -32,7 +32,7 @@ function parityTab(opts: { refused: boolean; store?: Record<string, string>; val
   const parent: Stub = { insertBefore(n: Stub) { els[n.id] = n; } };
   const el = (id: string, attrs: Record<string, string> = {}, extra: object = {}): Stub => {
     const e: Stub = {
-      id, hidden: false, textContent: "", value: "", className: "", attrs: { ...attrs }, on: {} as Record<string, (ev?: unknown) => void>,
+      id, hidden: false, textContent: "", value: "", className: "", style: {}, attrs: { ...attrs }, on: {} as Record<string, (ev?: unknown) => void>,
       parentNode: parent, nextSibling: null,
       addEventListener(t: string, fn: (ev?: unknown) => void) { this.on[t] = fn; },
       removeAttribute(n: string) { delete this.attrs[n]; },

@@ -6,14 +6,17 @@
 // Modelled: ids, selectors and tree structure; bubbling events; focus, which a hidden element and one in a closed details refuse;
 // key presses, which go to the focused field or are lost; text fields, checkboxes and radio groups with their default values; the
 // line breaks and the white space that a browser takes out of the text of a one-line field and of an address field;
-// the toggle event of a details element that opens or closes; a press, which begins with the pointer; a link to a place on the same page;
+// the toggle event of a details element that opens or closes, which waits until the event that runs has ended; text that a script has
+// made invisible, which keeps its room; a press, which begins with the pointer; a link to a place on the same page;
 // deferred scripts; the fragment jump and autofocus; a submit that sends the form's own fields to the form's own action, or only
 // moves within the page when that is the address the page has; redirects; which element the window was last moved to, and a window
-// that keeps its distance from the top of the page until the page gets too short for it; a clock that moves only when a test moves
-// it; leaving the page and coming back to it from the back-forward cache.
-// Not modelled: layout, for which the order of the shown elements that hold something stands in, CSS other than the rule that keeps the
-// room of a control until its script shows it, tab order, and what one browser does differently from another. Those are checked in a
-// real browser.
+// that keeps its distance from the top of the page until the page gets too short for it; the free space around a refused field when a
+// script brings it into the window; a clock that moves only when a test moves it; leaving the page and coming back to it from the
+// back-forward cache.
+// Not modelled: layout, for which the order of the shown elements that hold something stands in, CSS other than the rules for the room of
+// a control that waits for its script and for that free space, the scroll that a browser does when an element gets the focus, tab
+// order, the entries of the history before this page, and what one browser does differently from another. Those are checked in a real
+// browser.
 import { DomUtils, parseDocument } from "htmlparser2";
 import { is, selectAll, selectOne } from "css-select";
 import worker from "../src/worker.ts";
@@ -26,9 +29,9 @@ type State = { value?: string; checked?: boolean; style?: Record<string, string>
 const ORIGIN = "https://turva.dev";
 const FOCUSABLE = "a[href],button,input,select,textarea,summary,[tabindex]";
 const TEXT_FIELD = 'input:not([type]),input[type="text"],input[type="url"],input[type="search"],input[type="email"],textarea';
-/** Every shown element that holds something is one line, and it begins right below the one before it. An empty one takes no room, so a
- *  text that a script writes into it moves what is below, unless the script has given it a height before. */
-const LINE = 20;
+/** Every shown element that holds something is one line, or as many as the test says, and it begins right below the one before it. An
+ *  empty one takes no room, so a text that a script writes into it moves what is below, unless the script has given it a height before. */
+export const LINE = 20;
 /** What takes room without any text in it. */
 const BOX = "input,select,textarea,img,svg,hr,br";
 
@@ -80,23 +83,28 @@ export interface Page {
   /** The id, or the tag name, of the element at the top edge of the window, which a script, the fragment or the visitor moved it to.
    *  "" when the window is at the top of the page. */
   readonly at: string;
-  /** The visitor scrolls until this element is at the top edge of the window. */
-  scroll(target: string | El): void;
+  /** The visitor scrolls until this element is at the top edge of the window, or until the edge is this many pixels below its top. */
+  scroll(target: string | El, past?: number): void;
   /** Key presses that had no field to go to. */
   lost: string;
   /** The id of the field the browser's own validation stopped a press at. */
   stopped: string;
-  /** The text of an element, white space folded, or null when the page has no such element or does not show it. */
+  /** The text of an element, white space folded, or null when the page has no such element or does not show it. A text that a script has
+   *  made invisible is "", like one that it has emptied: a visitor sees the room of it and no text. */
   text(selector: string): string | null;
   /** Key presses: each goes to the field that has the focus at that moment. */
   type(text: string): void;
   /** A key that writes nothing, such as Escape. It goes to the element that has the focus. */
   key(name: string): void;
+  /** Everything the visitor does here comes before the toggle events of it, as when one key follows another at once. */
+  atOnce(act: () => void): void;
   /** The visitor goes to a field and replaces its text. */
   fill(target: string | El, text: string): void;
   /** A click on anything but a submit button. A checkbox and a radio button change as they do in a browser, and a link to a place on
    *  the same page moves the window and the focus there. No other link is followed. */
   click(target: string | El): void;
+  /** A step in the history to another place on this page. The window goes there, and the focus stays on the element that has it. */
+  step(hash: string): void;
   /** A press of a submit button. Resolves to the page that answers, or to null when no request was sent: the page stopped the
    *  submit, or the form asked for the address the page has and the browser only moved to its fragment. */
   press(target: string | El, next?: Visit): Promise<Page | null>;
@@ -131,6 +139,8 @@ export interface Visit {
   older?: boolean;
   /** Height of the window, 800 when it is left out. */
   height?: number;
+  /** Texts that take more than one line, as large text in a narrow window does: a selector, and the number of lines. */
+  rows?: Record<string, number>;
   /** How the page was opened, as the browser tells a script. A first visit when it is left out. */
   arrival?: "navigate" | "reload" | "back_forward";
 }
@@ -159,6 +169,9 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   const named = (style: RegExp) => [...room.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((rule) => style.test(rule[2])).flatMap((rule) => rule[1].split(","));
   const displayed = named(/display:(?!none)[a-z-]+!important/);
   const waiting = named(/visibility:hidden/).filter((control) => displayed.includes(control)).join(",");
+  /** The space that the styles keep free above and below a refused field when it is brought into the window (scroll-margin-block). */
+  const refusal = /(\.vform input\[aria-invalid="true"\])\{[^}]*scroll-margin-block:([\d.]+)rem min\(([\d.]+)rem,([\d.]+)vh\)/.exec(html);
+  const around = (e: Node) => (refusal && e.matches(refusal[1]) ? [16 * +refusal[2], Math.min(16 * +refusal[3], window.innerHeight * +refusal[4] / 100)] : [0, 0]);
   const wraps = new WeakMap<object, Node>();
   const states = new WeakMap<object, State>();
   const handlers = new WeakMap<object, Record<string, Handler[]>>();
@@ -166,25 +179,35 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   const window: any = {};
   let stands: Node | null = null;
   let distance = 0;
-  const lines = () => $$("*").filter((e) => e.takesRoom);
+  const tall = (all: Node[]) => LINE * all.reduce((sum, e) => sum + (e.takesRoom ? e.rows : 0), 0);
   // An element comes right before everything inside it in this list, and the list is in the order of the page.
-  const above = (e: Node) => { const all = $$("*"); return LINE * all.slice(0, all.indexOf(e)).filter((x) => x.takesRoom).length; };
-  const moveTo = (e: Node) => { stands = e; distance = above(e); };
-  const scrollY = () => Math.min(distance, Math.max(0, LINE * lines().length - window.innerHeight));
+  const above = (e: Node) => { const all = $$("*"); return tall(all.slice(0, all.indexOf(e))); };
+  const moveTo = (e: Node, past = 0) => { stands = e; distance = Math.max(0, above(e) + past); };
+  const scrollY = () => Math.min(distance, Math.max(0, tall($$("*")) - window.innerHeight));
 
   const listen = (target: object, type: string, fn: Handler) => {
     const own = handlers.get(target) || {};
     (own[type] ||= []).push(fn);
     handlers.set(target, own);
   };
+  /** A details element that has opened or closed gets its toggle event when what runs now has ended, and only one for all of it. */
+  const toggled = new Set<Node>();
+  let running = 0;
+  const atOnce = (act: () => void) => {
+    running += 1;
+    try { act(); } finally { running -= 1; }
+    if (!running) for (const e of toggled) { toggled.delete(e); fire(e, "toggle", {}, false); }
+  };
   const fire = (target: any, type: string, extra: object = {}, bubbles = true) => {
     let stopped = false;
     const event: any = { type, target, button: 0, defaultPrevented: false, preventDefault() { event.defaultPrevented = true; }, stopPropagation() { stopped = true; }, ...extra };
-    for (let on = target; on && !stopped; on = on === window ? null : on === document ? window : on.parentNode || document) {
-      event.currentTarget = on;
-      for (const fn of [...((handlers.get(on) || {})[type] || [])]) fn(event);
-      if (!bubbles) break;
-    }
+    atOnce(() => {
+      for (let on = target; on && !stopped; on = on === window ? null : on === document ? window : on.parentNode || document) {
+        event.currentTarget = on;
+        for (const fn of [...((handlers.get(on) || {})[type] || [])]) fn(event);
+        if (!bubbles) break;
+      }
+    });
     return event;
   };
 
@@ -215,7 +238,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     set open(v: boolean) {
       if (v === this.open) return;
       if (v) this.node.attribs.open = ""; else delete this.node.attribs.open;
-      fire(this, "toggle", {}, false);
+      atOnce(() => toggled.add(this));
     }
     get textContent(): string { return DomUtils.textContent(this.node); }
     set textContent(v: string) {
@@ -260,20 +283,29 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     insertBefore(child: Node, before: any) { if (before && before.node) DomUtils.prepend(before.node, child.node); else DomUtils.appendChild(this.node, child.node); return child; }
     remove() { DomUtils.removeElement(this.node); }
     addEventListener(type: string, fn: Handler) { listen(this, type, fn); }
-    // With "nearest" an element that is wholly in the window moves nothing.
+    // With "nearest" the window moves no more than it has to (CSSOM View): not at all for an element that is wholly in it or reaches over
+    // both of its edges, and otherwise until the nearer edges of the two meet. The free space around the element counts as a part of it.
     scrollIntoView(how?: { block?: string }) {
-      const { top, bottom } = this.getBoundingClientRect();
-      if (!how || how.block !== "nearest" || top < 0 || bottom > window.innerHeight) moveTo(this);
+      if (!how || how.block !== "nearest") return moveTo(this);
+      const box = this.getBoundingClientRect(), [over, under] = around(this), room = window.innerHeight;
+      const top = box.top - over, bottom = box.bottom + under;
+      if (top >= 0 ? bottom > room : bottom <= room) moveTo(this, (top < 0) === (bottom - top > room) ? box.height + under - room : -over);
     }
     // An element ends after the last line inside it. One that is not shown has no box.
     getBoundingClientRect() {
       if (!this.shown) return { top: 0, bottom: 0, height: 0 };
-      const height = LINE * [this, ...this.querySelectorAll("*")].filter((e) => e.takesRoom).length;
+      const height = tall([this, ...this.querySelectorAll("*")]);
       const top = above(this) - scrollY();
       return { top, bottom: top + height, height };
     }
+    get rows(): number { for (const [s, n] of Object.entries(options.rows || {})) if (this.matches(s)) return n; return 1; }
     get takesRoom(): boolean { return this.stands(waiting) && !!(this.textContent.trim() || this.style.minHeight || this.matches(BOX) || this.querySelector(BOX)); }
     get shown() { return this.stands(""); }
+    /** Shown, and neither it nor what is around it has been made invisible by a script. */
+    get visible() {
+      for (let e: Node | null = this; e; e = e.parentNode) if (e.style.visibility === "hidden") return false;
+      return this.shown;
+    }
     /** Not hidden, by itself or by what is around it. Hidden elements that the selector names do not count. */
     stands(but: string) {
       let inner: Node | null = null;
@@ -284,7 +316,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       return this.isConnected;
     }
     focus() {
-      if (!this.shown || !this.matches(FOCUSABLE) || document.activeElement === this) return;
+      if (!this.visible || !this.matches(FOCUSABLE) || document.activeElement === this) return;
       const before = document.activeElement;
       document.activeElement = this;
       if (before !== document.body) fire(before, "focusout", { relatedTarget: this });
@@ -333,10 +365,12 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     sessionStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } },
     addEventListener(type: string, fn: Handler) { listen(window, type, fn); },
     scrollBy(_x: number, y: number) {
-      const line = Math.max(0, Math.round((scrollY() + y) / LINE));
-      distance = LINE * line;
-      stands = lines()[line] || null;
-    }
+      distance = Math.max(0, scrollY() + y);
+      // The element whose top is nearest to the edge, by whole lines.
+      let end = 0;
+      stands = $$("*").find((e) => e.takesRoom && (end += LINE * e.rows) > distance + LINE / 2) || null;
+    },
+    getComputedStyle: () => ({ lineHeight: LINE + "px" })
   });
   Object.defineProperty(window, "scrollY", { get: scrollY });
   const navigator = { clipboard: { writeText: async (text: string) => { clipboard.push(text); } } };
@@ -361,8 +395,8 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     res, status: res.status, html, location, rewrites: 0, store, clipboard, $, $$, lost: "", stopped: "",
     get active() { return document.activeElement.id || document.activeElement.tagName; },
     get at() { return stands ? stands.id || stands.tagName : ""; },
-    scroll(target) { moveTo(need(target)); },
-    text(s) { const e = $(s); return e && e.shown ? e.textContent.replace(/\s+/g, " ").trim() : null; },
+    scroll(target, past) { moveTo(need(target), past); },
+    text(s) { const e = $(s); return e && e.shown ? (e.visible ? e.textContent.replace(/\s+/g, " ").trim() : "") : null; },
     type(text) {
       for (const key of text) {
         const e = document.activeElement;
@@ -373,6 +407,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     },
     fill(target, text) { const e = need(target); e.focus(); e.value = text; fire(e, "input"); },
     key(name) { fire(document.activeElement, "keydown", { key: name }); },
+    atOnce,
     click(target) {
       const e = need(target);
       fire(e, "pointerdown");
@@ -384,8 +419,21 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       if (stopped || !link || !link.hash || link.href.split("#")[0] !== location.href.split("#")[0]) return;
       Object.assign(location, { href: link.href, hash: link.hash });
       history.state = null;
-      jump();
+      const found = jump();
       // The browsers fire this event for such a move too, and not only for a step in the history.
+      fire(window, "popstate", { state: null }, false);
+      // A place that cannot have the focus takes it from the link all the same, and the body has it. Chromium does that after this event and
+      // before the next frame, Firefox and WebKit before the event.
+      if (found) setTimer(() => {
+        if (document.activeElement !== link) return;
+        document.activeElement = document.body;
+        fire(link, "focusout", { relatedTarget: null });
+      }, 0);
+    },
+    step(hash) {
+      Object.assign(location, { href: location.href.split("#")[0] + hash, hash });
+      history.state = null;
+      need(hash).scrollIntoView();
       fire(window, "popstate", { state: null }, false);
     },
     async press(target, next = {}) {
