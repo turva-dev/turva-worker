@@ -107,7 +107,8 @@ test("K3: a repeated word and a run that is no search word do not use up the lim
   assert.doesNotMatch(await search(["x", "--"].concat(f, "audit")), /\n0 results\./, "a one-letter run and a run of punctuation are no search words");
 });
 
-const LIMIT_SENTENCE = "Only the first " + MAX_TERMS + " distinct search words of a query count.";
+// Tek-1081 (2026-12-25): AI Search reads the whole query, so the sentence names the search that has the limit.
+const LIMIT_SENTENCE = "In the keyword search, only the first " + MAX_TERMS + " distinct search words of a query count.";
 
 test("K3: the usage text of a 400 states the limit, with the number of the constant", async () => {
   const sentence = LIMIT_SENTENCE;

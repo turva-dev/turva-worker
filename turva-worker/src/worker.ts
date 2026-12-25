@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.317.0 - the site search at /.well-known/search now asks Cloudflare AI Search first, from an index of the pages it already covered. The site's own keyword search answers when AI Search fails, finds no page or takes more than 2,5 seconds, and when the limit of about 5 AI Search queries a minute at a Cloudflare location is used up. The line under the heading names the search that answered. The Worker calls the index through a binding and writes the answer itself, so nothing rewrites an HTML page on the way and every page keeps its ETag. The post on the two Cloudflare agent features has the comparison behind the choice. The legal page says that the words of a search go to Cloudflare AI Search, llms.txt no longer calls the search a keyword search, and the usage text, the OpenAPI document and docs/endpoints.md describe the new order; versions.mcp 1.15.53.
 // turva.dev worker v3.316.10 - this release makes a few places follow what the rest of the site does. A comparison of the design system with every page found them. At 360 pixels and below, the navigation, the open menu, the footer and the home page start 20 pixels from the edge, as the text of the other pages did already. Twelve list items on the pages and eight in auth.md now end with a full stop, and two links that stand alone lose their full stop. No page, description or machine-readable text joins two sentences with a semicolon any more. When a finding of the parity check is about the response itself, such as a 404, the page no longer prints a second line that puts the value on the HTML side. The check now runs markdown-parity-check 0.2.73, whose messages follow the same rule. The validator's two notes about the links of version 2 are worded as in turva-llms-txt-validator 0.10.17; versions.mcp 1.15.52.
 // turva.dev worker v3.316.9 - this release fixes what two outside reads of 3.316.8 found. A visitor can move on before the page script arrives, with Tab, by scrolling more than 40 pixels past the start of the place in the address, by opening the menu or by typing in a field. Chromium and WebKit could then take the window to that place, and the element that had the focus could lose it. In both browsers the window and the focus now stay where the visitor left them. When the focus moves on in the first frames after a step back over a link of the page, it stays where it went. On the parity check and the validator, a line that the top edge of the window cuts in half stays when the page script arrives late and adds a note below it. At twice the text size the link buttons, and the box with the next step at the end of a guide or a post, keep more room for their text in a narrow window. When a slash comes right after the host of a typed address and an @ comes later, as in the address of a Mastodon profile, the validator's field gives back the host that was checked. The validator no longer takes the colon in about:blank for the start of a port, and its field stays empty when a refused address, cut to the length of the field, would read as another public domain name. One blog post no longer speaks in the plural, as a company does. Fifteen share cards say only what their pages say, and the guide on choosing an audit says at its start that the audit it describes is turva.dev's own; versions.mcp 1.15.51.
 // turva.dev worker v3.316.8 - this release follows a read of Google Search Console and Bing Webmaster Tools. The descriptions of 17 guides are longer in the page head, on the guides page and in llms.txt. Bing had reported 16 of them as too short, and the 17th was just as short. A test now holds the description of every HTML page in the sitemap between 100 and 160 characters. The first paragraph of the guide on Agentic Resource Discovery no longer promises to tell ARD revisions apart, because the guide describes v1.0. The mail policy at mta-sts.turva.dev asks search engines not to index it, because Google had listed it as a duplicate page. Cloudflare also accepts https for turva.dev on five other ports, and Google had found pages of the site on port 8443. A request on another port now moves to the same address without the port; versions.mcp unchanged.
@@ -408,7 +409,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 - [Owning your fediverse identity](https://turva.dev/blog/owning-your-fediverse-identity.md): A build note on separating a public identity domain from the server that hosts the account, and the dependencies that still remain.
 
 ## Discovery files
-- [Site search](https://turva.dev/.well-known/search?q=agent-readiness): Keyword search over the pages of this site, answered in Markdown. Put your own words in the q parameter.
+- [Site search](https://turva.dev/.well-known/search?q=agent-readiness): Search over the pages of this site, answered in Markdown. Put your own words or question in the q parameter.
 - [Blog feed](https://turva.dev/blog/feed.xml): RSS feed of the blog posts, newest first.
 - [Signatures](https://turva.dev/.well-known/signatures.json): Ed25519 signatures of this file, the MCP server card and the agent manifests.
 - [Signing keys](https://turva.dev/.well-known/jwks.json): The public key set that checks those signatures.
@@ -1329,7 +1330,7 @@ If your origin serves only HTML and you have no Worker of your own, the switches
 
 Every page here is Markdown in the Worker's source file. The Worker renders the prose of every HTML page from it and answers a request for text/markdown with the authored text, the page's Markdown twin, as [The twin is the page](/blog/the-twin-is-the-page) describes. On twelve card pages, the home page among them, the layout around that prose stays code. The Markdown is the source of the text, so a converter that reads my HTML has to rebuild what the Worker already holds.
 
-The Markdown also does more than answer an Accept header. I build llms-full.txt from it, the get_page tool of my MCP server reads it and the search route below searches it. I generate each page's FAQ structured data from it, and the parity test compares the HTML against it on every sitemap page except /auth.md and the two tool pages. Every page also answers at a .md address, and a request for a missing page that asks for Markdown gets a Markdown 404. A converter answers requests for pages. It gives me no source to build the rest from.
+The Markdown also does more than answer an Accept header. I build llms-full.txt from it, the get_page tool of my MCP server reads it and the keyword search below searches it. I generate each page's FAQ structured data from it, and the parity test compares the HTML against it on every sitemap page except /auth.md and the two tool pages. Every page also answers at a .md address, and a request for a missing page that asks for Markdown gets a Markdown 404. A converter answers requests for pages. It gives me no source to build the rest from.
 
 The Worker also puts a weak ETag on every cacheable 200 text response. The tag is a hash of the exact body, so a client that holds a page can send If-None-Match and get a 304 without the body. [Cloudflare's documentation](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) says a converted response loses its ETag and Last-Modified headers, because conditional requests cannot be honored for it.
 
@@ -1361,15 +1362,31 @@ The search endpoint was the other problem. /.well-known/search answered 503 with
 
 ## What I built, and what it costs
 
-The Worker has its own route at /.well-known/search. It is a keyword search over every page in the sitemap except /auth.md. For each search word, a title match scores 10, a description match 3 and each body occurrence 1, at most 20 per word. The four meta tags are rendered by the Worker before the ETag is computed, so the tag is the hash of the final body and stays.
+The Worker has its own route at /.well-known/search. As I first built it, it was only a keyword search over every page in the sitemap except /auth.md. Since the comparison described below, it asks Cloudflare AI Search first, and the keyword search is the fallback. In the keyword search, a title match scores 10 for each search word, a description match 3 and each body occurrence 1, at most 20 per word. The four meta tags are rendered by the Worker before the ETag is computed, so the tag is the hash of the final body and stays.
 
 I left out the Accept-Query header. It would advertise the QUERY method, and this route answers GET and HEAD and turns QUERY away with a 405. The scanner accepts either that header or the results heading. Mine has the heading. The four agent: tags exist only in the HTML head. The Markdown twins carry no agent: front matter, and the scanner's pass note says so.
 
-Three limits apply. My search is a plain substring match that does not stem words or know synonyms, while [Cloudflare's documentation](https://developers.cloudflare.com/ai-search/) describes hybrid vector and keyword search, which is likely a better fit for a question in natural language. I did not compare the two. Authoring the Markdown is work, and Cloudflare's switch saves it for a site that has none. I also did not measure how many clients send If-None-Match to turva.dev, so I cannot say what the lost tag would have cost.
+Three limits apply. My keyword search is a plain substring match that does not stem words or know synonyms, while [Cloudflare's documentation](https://developers.cloudflare.com/ai-search/) describes hybrid vector and keyword search, which is likely a better fit for a question in natural language. I had not compared the two when I published this post. The next section has the comparison. Authoring the Markdown is work, and Cloudflare's switch saves it for a site that has none. I also did not measure how many clients send If-None-Match to turva.dev, so I cannot say what the lost tag would have cost.
 
 The scanner's check for search is informational and does not affect the level or the score. Level 5 held with the switch on and with it off.
 
 To check your own site, request an HTML page, copy its ETag and request it again with that value in If-None-Match. A 304 means conditional requests still work. If the first response has no ETag, there was nothing for a switch to remove.
+
+## AI Search behind my own route, 25 December
+
+On 25 December I compared my keyword search with Cloudflare AI Search. I created an AI Search instance that indexes the 95 pages my own search covers, and I left the Search for Agents switch off. An AI agent wrote 24 queries for the test and fixed the expected pages before the first run.
+
+| Expected page | Keyword search | AI Search |
+|---|---|---|
+| In first place | 12 of 24 | 18 of 24 |
+| In the first three | 14 of 24 | 21 of 24 |
+| In the first ten | 19 of 24 | 21 of 24 |
+
+AI Search put the expected page first more often, so my route now asks it first. The Worker calls the index through a binding and writes the answer itself, with the titles, addresses and descriptions of the current site. I keep the switch off, so Cloudflare adds nothing to the HTML and the pages keep their ETag.
+
+The keyword search still answers when AI Search fails, finds no page or takes more than 2,5 seconds. It also answers when the site has used its limit of about five AI Search queries a minute at one Cloudflare location. Under [Cloudflare's pricing](https://developers.cloudflare.com/ai-search/platform/limits-pricing/), 1 000 such queries a month are included and each further 1 000 costs $0,75, so the limit caps how fast a busy client can add to the bill. The line under the heading of each answer names the search that answered.
+
+The comparison is small, and I chose one setting with the same 24 queries. With reranking on, five queries came back empty, one of them possibly because of a cached empty answer, and the expected page was first for 16 of the 24. I turned reranking off after seeing that, so the AI Search column is not an independent measurement. The index reads the sitemap once a day, so AI Search can match a changed page by its old text for a day or longer. I did not measure the switch again, so I do not know whether it still removes the ETag.
 
 ## Frequently asked
 
@@ -1394,6 +1411,8 @@ Corrected 2026-11-28. The sentence on the missing tag now also says that the Wor
 Corrected 2026-11-29. Four sentences said more than the measurements. Where the verify script lists twelve card pages, the post said ten. The sentence "Search for Agents converts nothing" left out that its AI Search index does crawl and convert pages, so it now says the feature converts no response the Worker sends. The sentence that there was "no way to get a 304" left out that a request with If-None-Match: * still gets one without revalidating anything stored, so it now says no stored copy could be revalidated. Hybrid search was called "the better design" for a question in natural language without a comparison, and it is now called likely a better fit.
 
 Updated 2026-12-15. The sentences that cite Cloudflare's documentation now link the pages they cite: [Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/), [the Workers AI conversion](https://developers.cloudflare.com/workers-ai/features/markdown-conversion/), [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) and [AI Search](https://developers.cloudflare.com/ai-search/).
+
+Updated 2026-12-25. The section on AI Search is new. The route now asks AI Search first, and I changed two paragraphs under "What I built, and what it costs" to match.
 
 ## Related
 
@@ -7360,17 +7379,19 @@ When an engagement gives turva.dev access to personal data a client controls, tu
 
 Cloudflare records standard request logs, including IP address, user agent, requested path and query string. The site's own Worker logs are kept for at most seven days, the longest retention Cloudflare offers for them.
 
+The site search sends only your search text to Cloudflare AI Search. Cloudflare can reuse an answer to near-identical text for up to one hour.
+
 When turva.dev analyzes a traffic spike, it reads the addresses behind it from Cloudflare's analytics. On the Pro plan this site uses, Cloudflare's [security analytics documentation](https://developers.cloudflare.com/waf/analytics/security-analytics/) gives up to 31 days of both security analytics and security events. The site's rate limits count requests per IP address (the /64 prefix for IPv6) inside Cloudflare, and turva.dev does not store those counts. The analysis it saves keeps the network operator and the request counts without the addresses.
 
-Analyses saved before 25 September 2026 also held addresses, which were removed from the saved files on 25 September 2026. Earlier versions of those files, and of notes that quoted addresses from them, are still in the version history of turva.dev's private GitHub repository. By 15 January 2027 turva.dev will move to a repository without them and delete the old one. A deleted repository can be restored for 90 days. turva.dev's backups drop the earlier versions within 16 weeks of the deletion.
+Analyses saved before 25 September 2026 also held addresses, which were removed from them that day. Earlier versions of those files, and of notes that quoted addresses from them, are still in the version history of turva.dev's private GitHub repository. By 15 January 2027 turva.dev will move to a repository without them and delete the old one. A deleted repository can be restored for 90 days. turva.dev's backups drop the earlier versions within 16 weeks of the deletion.
 
 Cloudflare's own processing follows its [privacy policy](https://www.cloudflare.com/privacypolicy/).
 
-The llms.txt validator fetches up to two documents from the site you name, with new requests that do not pass on the headers of your request. Cloudflare's [HTTP headers documentation](https://developers.cloudflare.com/fundamentals/reference/http-headers/) says that when that site is not on Cloudflare, the Worker controls the CF-Connecting-IP and X-Real-IP headers. The validator sets both to the fixed address 2a06:98c0:3600::103, which that documentation names for a Worker's requests to another Cloudflare zone.
+The llms.txt validator fetches up to two documents from the site you name, with new requests that leave out your request's headers. Cloudflare's [HTTP headers documentation](https://developers.cloudflare.com/fundamentals/reference/http-headers/) says that when that site is not on Cloudflare, the Worker controls the CF-Connecting-IP and X-Real-IP headers. The validator sets both to the fixed address 2a06:98c0:3600::103, which that documentation names for a Worker's requests to another Cloudflare zone.
 
-On 22 October 2026 turva.dev measured the two requests the validator made to one test site outside Cloudflare, as that site recorded them. Both carried the fixed address in CF-Connecting-IP. Neither carried X-Real-IP or X-Forwarded-For, and no header held the IP address of the person who ran the test. The connection came from a Cloudflare address.
+On 22 October 2026 turva.dev measured the validator's two requests to one test site outside Cloudflare, as that site recorded them. Both carried the fixed address in CF-Connecting-IP. Neither carried X-Real-IP or X-Forwarded-For, and no header held the tester's IP address. The connection came from a Cloudflare address.
 
-When the site you name is turva.dev itself, the validator reads its pages inside the process and does not fetch them over the network.
+When you name turva.dev itself, the validator reads its pages inside the process, not over the network.
 
 ### International transfers
 
@@ -7390,7 +7411,7 @@ GitHub, Inc. is in the United States. Its [privacy statement](https://docs.githu
 
 Signal Messenger LLC in the United States carries a message only when the sender chooses Signal. Signal's own terms say the data goes to the United States and other countries without naming a transfer mechanism.
 
-LinkedIn Ireland Unlimited Company is LinkedIn's controller for users in the EU, the EEA and Switzerland. It carries a message only when the sender or turva.dev chooses LinkedIn. LinkedIn's [European regional privacy notice](https://www.linkedin.com/legal/privacy/eu) says that LinkedIn is certified under the EU-U.S. Data Privacy Framework and also relies on the EU standard contractual clauses for transfers of certain personal data from those regions. Email to info@turva.dev stays available for anyone who prefers to avoid the Signal or LinkedIn transfer.
+LinkedIn Ireland Unlimited Company is LinkedIn's controller for users in the EU, the EEA and Switzerland. It carries a message only when the sender or turva.dev chooses LinkedIn. LinkedIn's [European regional privacy notice](https://www.linkedin.com/legal/privacy/eu) says that LinkedIn is certified under the EU-U.S. Data Privacy Framework and also relies on the EU standard contractual clauses for transfers of certain personal data from those regions. Email to info@turva.dev stays available and avoids the Signal or LinkedIn transfer.
 
 For a site that is not on Cloudflare, the validator sends the fixed address instead of the visitor's IP address. turva.dev observed this on the receiving side only at the one test site above.
 
@@ -7527,7 +7548,7 @@ If Cloudflare's bot protection or its challenge page is triggered, Cloudflare ca
 The terms apply to engagements started on or after the Terms date below, and the privacy sections from the Privacy date below.
 
 - **Terms last updated:** 2026-12-22
-- **Privacy last updated:** 2026-12-23
+- **Privacy last updated:** 2026-12-25
 `,
 
   "/guides/open-knowledge-format": `# Open Knowledge Format explained
@@ -9943,7 +9964,7 @@ const API_CATALOG = JSON.stringify({
       { "href": "https://turva.dev/llms.txt", "type": "text/plain" },
       { "href": "https://turva.dev/llms-full.txt", "type": "text/plain" },
       { "href": "https://turva.dev/auth.md", "type": "text/markdown", "title": "Agent registration" },
-      { "href": "https://turva.dev/.well-known/search?q=agent-readiness", "type": "text/markdown", "title": "Site search (keyword search over the pages, answered in Markdown)" },
+      { "href": "https://turva.dev/.well-known/search?q=agent-readiness", "type": "text/markdown", "title": "Site search (search over the pages, answered in Markdown)" },
       { "href": "https://turva.dev/", "type": "text/html" }
     ],
     "service-meta": [
@@ -9973,7 +9994,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.316.10",
+    "version": "3.317.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10065,7 +10086,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/llms-full.txt": { "get": { "summary": "Full concatenated content", "operationId": "getLlmsFullTxt", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/auth.md": { "get": { "summary": "Agent registration metadata", "operationId": "getAuthMd", "responses": { "200": { "description": "ok", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
     "/sitemap.xml": { "get": { "summary": "Sitemap", "operationId": "getSitemap", "responses": { "200": { "description": "ok", "content": { "application/xml": { "schema": { "type": "string" } } } } } } },
-    "/.well-known/search": { "get": { "summary": "Keyword search over turva.dev's own pages (Search for Agents), results as Markdown", "operationId": "searchSite", "parameters": [{ "name": "q", "in": "query", "required": true, "description": "The search words, at most 200 UTF-16 code units, which is 200 characters for text in the Basic Multilingual Plane and fewer for characters outside it. The limit applies to the cleaned value, with control characters replaced by a space, invisible characters removed, runs of whitespace collapsed to one space and the ends trimmed. The schema maxLength of 200 approximates that limit on the raw value, so a padded query over 200 raw characters can still be accepted. A search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units. Only the first 10 distinct search words of a query count.", "schema": { "type": "string", "maxLength": 200 } }, { "name": "limit", "in": "query", "required": false, "description": "How many results to return, 1 to 50, default 10", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } }], "responses": { "200": { "description": "A Markdown list of matching pages, best first, under the heading Search results for the query", "content": { "text/markdown": { "schema": { "type": "string" } } } }, "400": { "description": "q is missing, too long or has no searchable word", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
+    "/.well-known/search": { "get": { "summary": "Search over turva.dev's own pages (Search for Agents), results as Markdown. Cloudflare AI Search answers first, and the site's own keyword search answers when AI Search does not", "operationId": "searchSite", "parameters": [{ "name": "q", "in": "query", "required": true, "description": "The search words, at most 200 UTF-16 code units, which is 200 characters for text in the Basic Multilingual Plane and fewer for characters outside it. The limit applies to the cleaned value, with control characters replaced by a space, invisible characters removed, runs of whitespace collapsed to one space and the ends trimmed. The schema maxLength of 200 approximates that limit on the raw value, so a padded query over 200 raw characters can still be accepted. A search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units. In the keyword search, only the first 10 distinct search words of a query count.", "schema": { "type": "string", "maxLength": 200 } }, { "name": "limit", "in": "query", "required": false, "description": "How many results to return, 1 to 50, default 10", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } }], "responses": { "200": { "description": "A Markdown list of matching pages, best first, under the heading Search results for the query", "content": { "text/markdown": { "schema": { "type": "string" } } } }, "400": { "description": "q is missing, too long or has no searchable word", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
     "/.well-known/ai.txt": { "get": { "summary": "AI policy", "operationId": "getAiPolicy", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/.well-known/mcp/server-card.json": { "get": { "summary": "MCP Server Card", "operationId": "getMcpCard", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/agent-skills/index.json": { "get": { "summary": "Agent Skills index", "operationId": "getSkillsIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -10116,7 +10137,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"w7KBmVHuowPQx1KR8AjYQE13JG3fiN-ferYjzWR19c8uJ5-FoEii7FN4PBe4OH7c04Es8gXa-tqvfEZtAqhtBQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"IMH9BxoWlW4JLAWDYdgbNR7g4LhyEVefQqMvRYHEKml5BqBpZ5-SarIYK_2GcAGUA1Cp4gKUuGkcUss0glpbBQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"5VVHCJ6CWSIbP6WbZl2sLfMOKaExYXhdbep-jpH3SOc1ARTcnj0TUvX_U6Wj-qIqlytG55sdB-8KgCLR0uTcCw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"AqgmLIotrWrdIumRSU5I3mbH2c11XDJpuIx9hFrihLrQRuEH4RXEtLpiH5wx64vr7SW5cp7c-Ijt2ZIOZ5_BAQ\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10130,7 +10151,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.15.52",
+  "version": "1.15.53",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10139,7 +10160,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.15.52",
+    "version": "1.15.53",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10295,7 +10316,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.316.10",
+  "version": "3.317.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11200,13 +11221,16 @@ function getSitemapXml() {
 // zone feature define it. The zone feature was tried on 2026-11-25 and switched off, because the
 // edge rewrote every HTML page to add its meta tags and so removed the weak ETag that
 // withValidator sets; serving the endpoint here keeps the ETag, as withValidator hashes the
-// final body. The search is a plain keyword match over the sitemap's pages that have a Markdown
+// final body. The fallback search is a plain keyword match over the sitemap's pages that have a Markdown
 // twin in PAGE_MARKDOWN, which is every sitemap page except /auth.md (never an unlisted or
 // noindex page). The score weighs a title hit above a description hit above body text, and the
-// output names itself a keyword search and prints each page's score.
+// output names the search that answered and prints each page's score.
 // No Accept-Query header is sent. The scanner needs either that header or the "# Search results
 // for:" heading, and this endpoint sends the heading. Accept-Query would advertise a QUERY method
 // that this endpoint does not accept (the method gate turns QUERY away with a 405).
+// Since Tek-1081 a Cloudflare AI Search instance of the same pages is asked first and the keyword match
+// is the fallback (aiSearchHits below). Every title, address and description still comes from this Worker,
+// so an answer never lists a page that the site does not serve.
 const SEARCH_MAX_QUERY = 200;
 const SEARCH_MAX_TERMS = 10;
 const SEARCH_DEFAULT_LIMIT = 10;
@@ -11276,8 +11300,91 @@ function searchResponse(body: string, status: number) {
   applySecurityHeaders(headers, "agent-api");
   return new Response(body, { status: status, headers: headers });
 }
-function serveSiteSearch(url: URL) {
-  const usage = "Usage: GET https://turva.dev/.well-known/search?q={query}, with the search words in q (at most " + SEARCH_MAX_QUERY + " UTF-16 code units, counted after control characters are replaced by a space, invisible characters are removed, whitespace runs are collapsed to one space and the ends are trimmed) and an optional limit from 1 to " + SEARCH_MAX_LIMIT + ". Only the first " + SEARCH_MAX_TERMS + " distinct search words of a query count. The answer is Markdown. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
+// AI Search (Tek-1081). In a comparison of 24 queries on 2026-12-25 the instance put an expected page first for 18 and
+// the keyword match for 12. The query options are written out here, so a change in the dashboard does not move them:
+// reranking is off because with it five of those queries came back empty, and return_on_failure is off so that a failed
+// step throws and the keyword search answers. The index itself (pages, chunks, daily sync) and
+// the cache's lifetime of one hour, which /legal names, are settings of the instance.
+const AI_SEARCH_TIMEOUT_MS = 2500;
+type SearchHit = { doc: SearchDoc; score: number };
+// The path of the page a chunk was read from, or null when its key is not an address on turva.dev.
+function searchChunkPath(key: unknown): string | null {
+  if (typeof key !== "string") return null;
+  try {
+    const u = new URL(key.indexOf("://") === -1 ? "https://" + key : key);
+    if (u.hostname !== "turva.dev") return null;
+    return u.pathname.length > 1 ? u.pathname.replace(/\/+$/, "") : "/";
+  } catch {
+    return null;
+  }
+}
+// Null means that the keyword search answers: the binding or its limiter is missing, the limit is used up, the call
+// failed or took too long, or no chunk came from a page of the search corpus. Every query beyond the included
+// monthly amount is billed, so without the limiter the instance is not asked at all. The limiter has one key for all
+// clients, because it caps the bill and not a client.
+async function aiSearchHits(env: Env | undefined, q: string, limit: number): Promise<SearchHit[] | null> {
+  if (!env || !env.SITE_SEARCH || !env.SITE_SEARCH_LIMITER) return null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let expired = false;
+  try {
+    const instance = env.SITE_SEARCH;
+    const limiter = env.SITE_SEARCH_LIMITER;
+    const ask = async function() {
+      const { success } = await limiter.limit({ key: "site-search" });
+      // After the time limit the keyword search has answered, so a billed query would have no reader.
+      if (!success || expired) return null;
+      return instance.search({
+        messages: [{ role: "user", content: q }],
+        ai_search_options: {
+          retrieval: { retrieval_type: "hybrid", fusion_method: "rrf", keyword_match_mode: "or", match_threshold: 0.4, max_num_results: Math.min(50, limit * 2), return_on_failure: false },
+          query_rewrite: { enabled: false },
+          reranking: { enabled: false },
+          cache: { enabled: true, cache_threshold: "super_strict_match" }
+        }
+      });
+    };
+    // The time limit covers the limiter as well. A rejection that comes after it is handled by the race.
+    const answer = await Promise.race([
+      ask(),
+      new Promise<null>(function(resolve) {
+        timer = setTimeout(function() {
+          expired = true;
+          console.error("AI Search took over " + AI_SEARCH_TIMEOUT_MS + " ms, the keyword search answers");
+          resolve(null);
+        }, AI_SEARCH_TIMEOUT_MS);
+      })
+    ]);
+    if (!answer || !Array.isArray(answer.chunks)) return null;
+    const byPath = new Map(getSearchCorpus().map(function(doc) { return [doc.path, doc] as const; }));
+    // The chunks come best first and a page can have several, so a page stands where its first chunk stands.
+    const hits = new Map<string, SearchHit>();
+    for (const chunk of answer.chunks) {
+      const path = searchChunkPath(chunk && chunk.item && chunk.item.key);
+      const doc = path === null ? undefined : byPath.get(path);
+      if (!doc || hits.has(doc.path)) continue;
+      const score = Number(chunk.score);
+      hits.set(doc.path, { doc: doc, score: Number.isFinite(score) ? Math.round(score * 1000) / 1000 : 0 });
+    }
+    if (hits.size > 0) return Array.from(hits.values());
+    if (answer.chunks.length > 0) console.error("AI Search returned no page of this site, the keyword search answers");
+    return null;
+  } catch (err: any) {
+    console.error("AI Search failed, the keyword search answers:", err && err.stack ? err.stack : String(err));
+    return null;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+function keywordHits(terms: string[]): SearchHit[] {
+  const hits: { doc: SearchDoc; score: number; idx: number }[] = [];
+  getSearchCorpus().forEach(function(doc, idx) {
+    const score = scoreSearchDoc(doc, terms);
+    if (score > 0) hits.push({ doc: doc, score: score, idx: idx });
+  });
+  return hits.sort(function(a, b) { return b.score - a.score || a.idx - b.idx; });
+}
+async function serveSiteSearch(url: URL, env?: Env) {
+  const usage = "Usage: GET https://turva.dev/.well-known/search?q={query}, with the search words in q (at most " + SEARCH_MAX_QUERY + " UTF-16 code units, counted after control characters are replaced by a space, invisible characters are removed, whitespace runs are collapsed to one space and the ends are trimmed) and an optional limit from 1 to " + SEARCH_MAX_LIMIT + ". In the keyword search, only the first " + SEARCH_MAX_TERMS + " distinct search words of a query count. The answer is Markdown. Cloudflare AI Search answers first, and the site's own keyword search answers when AI Search does not. The line under the heading names the search that answered. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
   // Control characters, C1 controls and invisible format characters (bidi controls, zero-width characters) leave
   // the query before it reaches the heading (K44).
   const q = stripInvisible((url.searchParams.get("q") || "").replace(/[\x00-\x1f\x7f-\x9f]+/g, " ")).replace(/\s+/g, " ").trim();
@@ -11287,22 +11394,19 @@ function serveSiteSearch(url: URL) {
   if (terms.length === 0) return searchResponse("# Search query has no searchable word\n\nA search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units, where a character outside the Basic Multilingual Plane counts as two.\n\n" + usage, 400);
   const rawLimit = parseInt(url.searchParams.get("limit") || "", 10);
   const limit = isNaN(rawLimit) ? SEARCH_DEFAULT_LIMIT : Math.min(SEARCH_MAX_LIMIT, Math.max(1, rawLimit));
-  const hits: { doc: SearchDoc; score: number; idx: number }[] = [];
-  getSearchCorpus().forEach(function(doc, idx) {
-    const score = scoreSearchDoc(doc, terms);
-    if (score > 0) hits.push({ doc: doc, score: score, idx: idx });
-  });
-  hits.sort(function(a, b) { return b.score - a.score || a.idx - b.idx; });
+  const aiHits = await aiSearchHits(env, q, limit);
+  const hits = aiHits || keywordHits(terms);
+  const searchName = aiHits ? "Search by meaning and keyword over turva.dev's own pages, by Cloudflare AI Search." : "Keyword search over turva.dev's own pages.";
   const shown = hits.slice(0, limit);
   // The echoed query is a code span, because no CommonMark or GFM renderer links, decodes or emphasises what a code span holds. A backslash escape is not enough: a renderer that
   // links bare addresses after parsing (mdast with GFM) drops the escape first, and an entity such as &#58; decodes first, so the query stays literal text only inside a span.
   // A backtick would end the span, so it is replaced by an apostrophe; the query has no line break, no control character and no outer space at this point.
   let out = "# Search results for: `" + q.replace(/`/g, "'") + "`\n\n";
   if (hits.length === 0) {
-    out += "0 results. Keyword search over turva.dev's own pages. Every page except the home page is listed in https://turva.dev/llms.txt.\n";
+    out += "0 results. " + searchName + " Every page except the home page is listed in https://turva.dev/llms.txt.\n";
     return searchResponse(out, 200);
   }
-  out += hits.length + (hits.length === 1 ? " result" : " results") + (hits.length > shown.length ? ", showing the first " + shown.length : "") + ". Keyword search over turva.dev's own pages.\n";
+  out += hits.length + (hits.length === 1 ? " result" : " results") + (hits.length > shown.length ? ", showing the first " + shown.length : "") + ". " + searchName + "\n";
   for (const h of shown) {
     const loc = h.doc.path === "/" ? "https://turva.dev/" : "https://turva.dev" + h.doc.path;
     const twin = h.doc.path === "/" ? "https://turva.dev/index.md" : "https://turva.dev" + h.doc.path + ".md";
@@ -11435,7 +11539,7 @@ const META_BY_PATH = {
     title: "Why I built two Cloudflare agent features myself · turva.dev",
     description: "Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.",
     date: "2026-11-27",
-    modified: "2026-12-15",
+    modified: "2026-12-25",
     kind: "Build notes",
     image: "/og-why-i-built-two-cloudflare-agent-features-myself.jpg",
     imageAlt: "turva.dev blog card: Why I built two Cloudflare agent features myself. One Cloudflare switch removed the ETag from all 87 HTML pages.",
@@ -12188,7 +12292,7 @@ function buildMetaBlock(pathname: string, canonicalUrl: string) {
 <meta name="twitter:description" content="${sd}" />
 <meta name="twitter:image" content="${ogImage}" />
 <meta name="twitter:image:alt" content="${sa}" />${articleMeta}
-<meta name="agent:instructions" content="Use this search endpoint to find relevant pages on turva.dev with keywords, instead of crawling individual pages. Results are returned in Markdown." />
+<meta name="agent:instructions" content="Use this search endpoint to find relevant pages on turva.dev with keywords or a question, instead of crawling individual pages. Results are returned in Markdown." />
 <meta name="agent:endpoint" content="https://turva.dev/.well-known/search?q={query}" />
 <meta name="agent:method" content="GET" />
 <meta name="agent:documentation" content="https://github.com/turva-dev/turva-worker/blob/main/docs/endpoints.md" />`;
@@ -21708,7 +21812,7 @@ function serveX402Root() {
   applySecurityHeaders(headers, "agent-api");
   return new Response(X402_INDEX_402, { status: 402, headers });
 }
-interface Env { BRIEFIT?: { get(key: string, options: { type: "json" }): Promise<BriefRec | null> }; RATE_LIMITER?: RateLimit; PARITY_LIMITER?: RateLimit; VALIDATOR_LIMITER?: RateLimit; VALIDATOR_HOST_LIMITER?: RateLimit; WBA_SIGNING_KEY?: string; PARITY?: Pick<Fetcher, "fetch">; PARITY_REMOTE_FETCH?: string } type SatisfiesExportedHandler<T extends ExportedHandler<Env>> = T;
+interface Env { BRIEFIT?: { get(key: string, options: { type: "json" }): Promise<BriefRec | null> }; RATE_LIMITER?: RateLimit; PARITY_LIMITER?: RateLimit; VALIDATOR_LIMITER?: RateLimit; VALIDATOR_HOST_LIMITER?: RateLimit; SITE_SEARCH?: Pick<AiSearchInstance, "search">; SITE_SEARCH_LIMITER?: RateLimit; WBA_SIGNING_KEY?: string; PARITY?: Pick<Fetcher, "fetch">; PARITY_REMOTE_FETCH?: string } type SatisfiesExportedHandler<T extends ExportedHandler<Env>> = T;
 const worker_default: SatisfiesExportedHandler<{ fetch(request: Request, env: Env, ctx?: unknown): Promise<Response>; scheduled(event: Pick<ScheduledController, "scheduledTime">, env: Env, ctx: Pick<ExecutionContext, "waitUntil">): Promise<void> }> = {
   async fetch(request, env) {
     const originalMethod = request.method;
@@ -22347,7 +22451,7 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
   if (pathLower === "/.well-known/mcp-registry-auth") {
     return serveStatic(MCP_REGISTRY_AUTH, "text/plain; charset=utf-8", "agent-api");
   }
-  if (pathLower === "/.well-known/search") return serveSiteSearch(url);
+  if (pathLower === "/.well-known/search") return await serveSiteSearch(url, env);
   if (pathLower === "/sitemap.xml") return serveStatic(getSitemapXml(), "application/xml; charset=utf-8", "agent-api");
   if (pathLower === "/blog/feed.xml") return serveStatic(getBlogFeedXml(), "application/rss+xml; charset=utf-8", "agent-api");
   if (pathLower === "/llms.txt") return serveStatic(LLMS_TXT, "text/plain; charset=utf-8", "agent-api", "en");
