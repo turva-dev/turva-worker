@@ -4386,8 +4386,9 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
     // the SDK compatibility lane. That lane is not gone: the legacy lane at the same endpoint still serves
     // 2025-era clients, so the gate has to read the discriminator to know which lane it measured (R4/n32 of the
     // 2026-12-07 outside read).
-    // get_page is the one tool with an argument, so it is called with the path of the site's own index.
-    const TOOL_ARGUMENTS: Record<string, object> = { get_page: { path: '/llms.txt' } };
+    // get_page and search_pages are the two tools with an argument: get_page is called with the path of the site's own
+    // index and search_pages with a fixed query.
+    const TOOL_ARGUMENTS: Record<string, object> = { get_page: { path: '/llms.txt' }, search_pages: { query: 'llms.txt validator' } };
     const callTool = async (name: string) => {
       const r = await rpc('tools/call', { name, arguments: TOOL_ARGUMENTS[name] ?? {} }, { 'mcp-name': name });
       const result = r.body.result || {};
@@ -4702,6 +4703,24 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       check(listed.includes('/services.md'), 'get_page_index lists the markdown address of the services page');
       const unlinked = pg ? listed.filter((p) => !p.startsWith('/') || !pg.markdown.includes('https://turva.dev' + p)) : [];
       check(unlinked.length === 0, `every path get_page_index lists is a turva.dev address of the index (not found: ${unlinked.slice(0, 3).join(', ') || 'none'})`);
+    }
+
+    // Since turva-mcp 1.16.0 (Tek-1083) search_pages asks the site's own search through the same binding. The search
+    // covers the sitemap pages that have a markdown body. The index lists each of them except the home page, whose
+    // twin /index.md is therefore allowed by name (/auth.md has no body here and is not searched).
+    const sp = await callTool('search_pages');
+    if (sp) {
+      const results: { path?: unknown }[] = Array.isArray(sp.results) ? sp.results : [];
+      const found = results.map((r) => String(r.path));
+      check((sp.answered_by === 'ai_search' || sp.answered_by === 'keyword') && sp.count === results.length && results.length >= 1 && results.length <= 10,
+        `search_pages answers 1 to 10 results with their count and the search that answered (saw ${JSON.stringify([sp.answered_by, sp.count, results.length])})`);
+      check(found.length > 0 && found.every((p) => p.startsWith('/') && p.endsWith('.md')) && new Set(found).size === found.length,
+        `every search_pages path starts with /, ends in .md and is listed once (saw ${found.join(', ') || 'none'})`);
+      const indexed = new Set(pgi && Array.isArray(pgi.sections)
+        ? pgi.sections.flatMap((s: { pages?: { path?: unknown }[] }) => (s.pages || []).map((p) => String(p.path)))
+        : []);
+      const unindexed = found.filter((p) => p !== '/index.md' && !indexed.has(p));
+      check(found.length > 0 && unindexed.length === 0, `every search_pages path is listed by get_page_index or is /index.md (not listed: ${unindexed.join(', ') || 'none'})`);
     }
 
     // The name-agreement rule, proven rather than assumed. Without this a server that
