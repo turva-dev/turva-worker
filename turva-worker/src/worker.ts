@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.318.3 - this release moves the hosted Markdown parity check to markdown-parity-check 0.2.75. The package has two masked forms of an address that someone typed, one of the text as typed and one of the address that the URL parser reads. It shows the one that shows less, and *** when each shows something that the other hides. The HTML form of the tool and its error messages mask a typed address with this package. The status of an answer, the findings and the result are the same as with 0.2.73.
 // turva.dev worker v3.318.2 - this release fixes what two outside reads of 3.317.1 found. A link to a section that folds now leads to the button of the section, not to the heading inside the button. The browser itself gives the button the focus, also before the page script has arrived and on a second press of the same link, for which Firefox sends no popstate event. When a visitor follows a link in the text or the contents list before that script arrives, a step back to the address without a fragment now returns the focus to that link, if it is the only such link to its target and the page has not been loaded again. The site search asks Cloudflare AI Search for 50 parts of pages instead of twice the number of results that the client wants. Several parts can come from one page, so a request for 10 results sometimes got fewer. The validator now also says that a refused address names a port when a backslash, a single slash or no slash follows the scheme, or when the address has characters that do not show. It never says so of port 80 or 443, because it accepts both. When the parity check's error already says that the text had characters that do not show, its form does not say so again. The form asks for the whole address again when it has left such characters out and the field shows the address with a part of it hidden. In the Markdown version of the validator page, each of the three steps on how to use the validator now ends with a full stop. The parity page now reports the finding of 11 September 2026 in the past tense. The README explains what a fork needs for the site search; versions.mcp unchanged.
 // turva.dev worker v3.318.1 - the agent_auth block of the OAuth documents uses the field names of auth.md version 0.6.0, which the isitagentready.com scanner now asks for: identity_endpoint and claim_endpoint replace register_uri and claim_uri, and service_auth replaces verified_email. The revocation address and the credential type lists leave the block, and it names no events endpoint, because nothing here receives identity events. /auth.md, the posts on the two auth.md conventions and on honesty and the checker, the guide on agent authentication and llms.txt follow. Wrangler is 4.177.0 (Tek-1085); versions.mcp unchanged.
 // turva.dev worker v3.318.0 - the MCP server card names turva-mcp 1.16.0, whose new tool search_pages asks the site search; no page text changes, card re-signed; versions.mcp 1.16.0.
@@ -10007,7 +10008,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.318.2",
+    "version": "3.318.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10330,7 +10331,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.318.2",
+  "version": "3.318.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"

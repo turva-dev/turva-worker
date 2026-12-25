@@ -128,18 +128,21 @@ function hostedRoute(): Promise<Route> {
 }
 const src0 = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
 const SECRET = "QzXv7Kp9Wm";
-async function viaRoute(htmlBody: string, markdownBody: string, input: Record<string, string>, accept: "json" | "html") {
+// 2026-12-26 (Tek-1084): the JSON request names the Markdown address markdownUrl. Before, a test that gave markdown_url read only the
+// error about an unknown field there. With ownPages the Worker reads its own pages, so an error of its own fetch can be read as well.
+async function viaRoute(htmlBody: string, markdownBody: string, input: Record<string, string>, accept: "json" | "html", ownPages = false) {
   const route = await hostedRoute();
   const stubPage = (a: string, body: string, url: string) => ({
     meta: { kind: "url", url, requestedUrl: url, status: 200, contentType: a === "text/html" ? "text/html; charset=utf-8" : "text/markdown; charset=utf-8", accept: a, redirects: 0, bytes: body.length, baseUrl: url },
     body,
     base: url
   });
-  (globalThis as any).__parityStubPages = (start: URL, a: string) => stubPage(a, a === "text/html" ? htmlBody : markdownBody, start.href);
+  if (!ownPages) (globalThis as any).__parityStubPages = (start: URL, a: string) => stubPage(a, a === "text/html" ? htmlBody : markdownBody, start.href);
+  const { markdown_url: markdownUrl, ...rest } = input;
   try {
     const env = { PARITY_LIMITER: { async limit() { return { success: true }; } } };
     const init: RequestInit = accept === "json"
-      ? { method: "POST", headers: { accept: "application/json", "content-type": "application/json", "cf-connecting-ip": "203.0.113.9" }, body: JSON.stringify(input) }
+      ? { method: "POST", headers: { accept: "application/json", "content-type": "application/json", "cf-connecting-ip": "203.0.113.9" }, body: JSON.stringify({ ...rest, markdownUrl }) }
       : { method: "POST", headers: { accept: "text/html", "content-type": "application/x-www-form-urlencoded", "cf-connecting-ip": "203.0.113.9" }, body: new URLSearchParams(input).toString() };
     const res = await route.fetch(new Request("https://turva.dev/markdown-parity-check", init), env);
     return { status: res.status, text: await res.text() };
@@ -215,9 +218,39 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // a scheme-less link target whose password holds an angle bracket; the file and network changes of 0.2.71 are not reachable here.
 // 2026-12-25 (Tek-1079): the pin moved from 0.2.71 to 0.2.73. 0.2.72 changed only its version number and its own lockfile. 0.2.73 ends the
 // first sentence of a message with a full stop, and the value of a finding about the Markdown response is in after and no longer in before.
-test("pin 0.2.73: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.73");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.73");
+// 2026-12-26 (Tek-1084): the pin moved from 0.2.73 to 0.2.75. In the published code, 0.2.74 changed only the version number. 0.2.75 has
+// two masked forms of a typed address, one of the text as typed and one of the address that the URL parser reads. It shows the one that
+// shows less, and *** when each shows something that the other hides. Through this route the change shows in the HTML form, which repeats
+// the typed value, and in the errors of its own fetch, which name the address. No status, finding or result changed.
+test("pin 0.2.75: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.75");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.75");
+});
+
+test("pin 0.2.75: a typed address shows no password behind a letter outside ASCII, and no host from a query value or a fragment, in both answers of the route", async () => {
+  const CANARY = "pwcanaryE5x3k", letter = String.fromCharCode(0xe4);
+  const ends = [`?k${letter}:${CANARY}@other.example/q`, `?a=1 user:x@${CANARY}.example/q`, `#x user:x@${CANARY}.example/q`];
+  const shown: string[] = [];
+  for (const end of ends) {
+    // A stubbed page gives a report. An address that is no page of the site gives the error of the route's own fetch.
+    for (const [page, status] of [[PAGE, 200], ["https://turva.dev/no-such-page", 403]] as const) {
+      for (const input of [{ url: page + end }, { url: PAGE, markdown_url: page + end }] as Record<string, string>[]) {
+        for (const accept of ["html", "json"] as const) {
+          const r = await viaRoute(shapeHtml, shapeMd, input, accept, status === 403);
+          assert.equal(r.status, status, accept + " " + JSON.stringify(input));
+          if (r.text.includes(CANARY)) shown.push(accept + " " + JSON.stringify(input));
+        }
+      }
+    }
+  }
+  assert.deepEqual(shown, []);
+});
+
+test("pin 0.2.75: a space at the end of a typed address hides nothing and changes nothing in the form (control for the address itself)", async () => {
+  const typed = `${PAGE}/user@name`;
+  const [bare, spaced] = [await viaRoute(shapeHtml, shapeMd, { url: typed }, "html"), await viaRoute(shapeHtml, shapeMd, { url: typed + " " }, "html")];
+  assert.equal(spaced.status, bare.status);
+  for (const r of [bare, spaced]) assert.ok(r.text.includes("/user@name"));
 });
 
 test("pin 0.2.73: a finding about the Markdown response has its value on the Markdown side, and no text of the answer goes on after a semicolon", () => {
