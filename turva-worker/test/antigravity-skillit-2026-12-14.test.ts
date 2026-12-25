@@ -136,7 +136,7 @@ test("K14: the busy answer of the parity check keeps the typed values", async ()
 });
 
 // K17 (R4/n9, R7/n22): the result section of both tool pages can take focus after the form lands on #result,
-// with no role and no script; K17b's #result:focus rule removes the outline the way main:focus does.
+// with no role and no script; K17b's rule for .answer:focus removes the outline the way main:focus does.
 test("K17: the result section of both tool pages takes focus", async () => {
   const v = await html("/llms-txt-validator?url=not_a_domain");
   // Codex no-slop A20 (2026-12-20): a refused address is answered next to the field, which takes focus, and has no result section.
@@ -144,9 +144,9 @@ test("K17: the result section of both tool pages takes focus", async () => {
   assert.match(v, /id="vurl"[^>]*aria-invalid="true"[^>]*autofocus/, "the field takes focus on load");
   assert.ok(v.includes('<p class="verr" id="vurl-err">'), "the reason is on the page next to the field");
   const own = await html("/llms-txt-validator?url=turva.dev");
-  assert.ok(own.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: '), "the validator's result");
+  assert.ok(own.includes('<section class="sec answer" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: '), "the validator's result");
   const p = await (await formPost({ url: "https://turva.dev/tools" })).text();
-  assert.ok(p.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h">'), "the parity result");
+  assert.ok(p.includes('<section class="sec answer" id="result" tabindex="-1" aria-labelledby="result-h">'), "the parity result");
   assert.ok(!/id="result"[^>]*role=/.test(v + own + p), "no role on the result");
 });
 
@@ -210,9 +210,10 @@ test("K4b: the stacked table lays out a row header as a block line", async () =>
   assert.ok(/@media \(max-width:40em\)\{[^]*table\.stack th\[scope=row\]\{/.test(h), "the rule sits in the stacked layout");
 });
 
-// K17b: the result section that K17 made focusable shows no ring of its own, as main does.
-test("K17b: #result:focus has no outline on both tool pages", async () => {
-  for (const p of ["/llms-txt-validator", "/markdown-parity-check"]) assert.ok(rules(await html(p), "#result:focus").some((r) => /outline:none/.test(r)), p);
+// K17b: the result section that K17 made focusable shows no ring of its own, as main does. Since 3.316.9 the rule hangs on the class,
+// because /nav.js can take the id off for a moment.
+test("K17b: the focused result section has no outline on both tool pages", async () => {
+  for (const p of ["/llms-txt-validator", "/markdown-parity-check"]) assert.ok(rules(await html(p), ".answer:focus").some((r) => /outline:none/.test(r)), p);
 });
 
 // K19 (R4/n1, C2 N2): the two tool inputs' placeholders keep full opacity, as the blog search's does, also under prefers-contrast:more.

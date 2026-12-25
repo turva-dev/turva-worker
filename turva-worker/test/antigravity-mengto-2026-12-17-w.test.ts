@@ -80,7 +80,7 @@ test("Tek-1022 W1: an opened JSON report prints in full, a closed one and the bl
   const result = await (await post({ url: "https://turva.dev/tools" }, "text/html", { PARITY_LIMITER: limiter() })).text();
   const css = cssOf(result);
   // The screen rule that bounds the report is on the page, so the print rule has something to override.
-  assert.ok(rulesOf(css).some((r) => r.sel === "#result pre" && /max-height:28rem/.test(r.body)), "the report's screen height limit");
+  assert.ok(rulesOf(css).some((r) => r.sel === ".answer pre" && /max-height:28rem/.test(r.body)), "the report's screen height limit");
   const print = printBlock(css);
   const pre = rulesOf(print).find((r) => r.sel === "pre");
   assert.ok(pre, "print rule for pre");
@@ -299,13 +299,13 @@ test("Tek-1023 N1: a closed JSON report leaves no heading on paper, and the butt
   for (const s of ["#mpc-json-status", ".popts>summary", "details.popts:not([open])"]) assert.ok(sels.includes(s), "print hides " + s);
   // The :has selectors sit in a rule of their own, so a browser without :has drops only that rule and not the main hide list.
   assert.ok(!hidden.sel.includes(":has("), "the main hide list carries no :has selector");
-  const hasRule = print.find((r) => r.sel.includes("#result h3:has("));
+  const hasRule = print.find((r) => r.sel.includes(".answer h3:has("));
   assert.ok(hasRule && /display:none!important/.test(hasRule.body), "the orphan heading rule");
   const hasSels = hasRule!.sel.split(",");
   // Tek-1039: after an edit the stale note #mpc-stale-json stands before the button row, so a second selector covers that chain.
   // The caption "This JSON report is for the result above" goes with its heading in both chains. It stood before the heading from
   // site 3.309.2 (Tek-1040) to 3.315.0, under the list of another heading; since 3.316.0 it follows its own.
-  assert.deepEqual(hasSels, ["#result p.fine:has(>.copy-btn)", "#result h3:has(+#mpc-json-for+p.fine+#mpc-json-status+details.popts:not([open]))", "#result h3:has(+#mpc-json-for+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open]))", "#mpc-json-for:has(+p.fine+#mpc-json-status+details.popts:not([open]))", "#mpc-json-for:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open]))"]);
+  assert.deepEqual(hasSels, [".answer p.fine:has(>.copy-btn)", ".answer h3:has(+#mpc-json-for+p.fine+#mpc-json-status+details.popts:not([open]))", ".answer h3:has(+#mpc-json-for+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open]))", "#mpc-json-for:has(+p.fine+#mpc-json-status+details.popts:not([open]))", "#mpc-json-for:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open]))"]);
   // The adjacent chain the heading rule reads is the order the markup has, with no element in between.
   assert.match(result, /<h3>JSON report<\/h3>\s*<p class="fine" id="mpc-json-for">[^<]+<\/p>\s*<p class="fine"><button type="button" class="copy-btn" id="mpc-copy" hidden>Copy JSON<\/button><button type="button" class="copy-btn" id="mpc-save" hidden>Save JSON<\/button><\/p>\s*<p class="fine" id="mpc-json-status" role="status" aria-live="polite"><\/p>\s*<details class="popts"><summary>/);
   // The other headings of the result are not followed by that chain, so Findings and Limits still print.
@@ -456,7 +456,7 @@ test("Tek-1025 R4: a field error, a finished comparison and any other error each
   assert.ok(!field.includes('id="result"'), "a field error page has no result section to repeat the field's error");
   assert.ok(/id="mpc-url"[^>]*aria-invalid="true"[^>]*autofocus/.test(field), "the field that names the error takes focus on load");
   const done = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("pass") }))))).text();
-  assert.ok(done.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: Pass</h2>'), "a finished comparison is the result section");
+  assert.ok(done.includes('<section class="sec answer" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: Pass</h2>'), "a finished comparison is the result section");
   const other = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("error-after-html") }))))).text();
   assert.ok(other.includes('id="tool-notice"') && !other.includes('id="result"'), "an error that is not a field's is the notice under the heading");
   const p = await visit("/markdown-parity-check", { init: { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "url=http%3A%2F%2Fturva.dev%2Ftools" } });

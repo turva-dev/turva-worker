@@ -2,7 +2,7 @@
   "og-agent-access-is-now-a-setting.jpg": {
     "green": "is now a setting",
     "kicker": "Blog",
-    "subhead": "Cloudflare moves crawler access, citation payment and x402 rails into CDN configuration.",
+    "subhead": "Cloudflare's crawler controls and payment experiments move decisions from site code to the CDN dashboard.",
     "white": "Agent access"
   },
   "og-agent-readiness-audit.jpg": {
@@ -26,7 +26,7 @@
   "og-agent-readiness-identity-vendors.jpg": {
     "green": "Every one scored zero of nine.",
     "kicker": "Blog",
-    "subhead": "One scanner, 19 sites, and the agent discovery column was empty on all of them.",
+    "subhead": "One full scan per company. Nine of its checks read the places an agent looks first.",
     "white": "Nineteen identity vendors."
   },
   "og-agent-secret-hygiene.jpg": {
@@ -42,10 +42,10 @@
     "white": "The agent-ready badge,"
   },
   "og-blog.jpg": {
-    "green": "and the work of letting them act",
+    "green": "and field notes",
     "kicker": "Blog",
-    "subhead": "Dated studies and field notes, sorted by kind.",
-    "white": "Notes on AI agents,"
+    "subhead": "Dated studies, protocol notes, build notes and lab notes.",
+    "white": "Agent-readiness research"
   },
   "og-browser-my-agent-and-i-run.jpg": {
     "green": "and I both run",
@@ -74,7 +74,7 @@
   "og-clean-windows-install-for-agent-work.jpg": {
     "green": "for agent work",
     "kicker": "Blog",
-    "subhead": "Each protection layer measured, and what it leaves open.",
+    "subhead": "What each protection layer covers that the others leave open.",
     "white": "A clean Windows install"
   },
   "og-cloud-agents-on-my-desktop.jpg": {
@@ -122,7 +122,7 @@
   "og-finnish-health-sites-and-ai-training.jpg": {
     "green": "say no to AI training",
     "kicker": "Blog",
-    "subhead": "Two of 33 rise above Level 1, both through one Cloudflare setting.",
+    "subhead": "Two of the 31 sites with a reading are above Level 1, both through one Cloudflare setting.",
     "white": "The top Finnish health sites"
   },
   "og-four-more-outside-reads-of-my-tla-plus-models.jpg": {
@@ -140,7 +140,7 @@
   "og-guide-agent-authentication.jpg": {
     "green": "authenticate",
     "kicker": "Guide",
-    "subhead": "Scoped access without a human login. OAuth discovery, protected resources and API keys.",
+    "subhead": "Scoped access without handing over a password. OAuth discovery, protected resources and auth.md.",
     "white": "How agents"
   },
   "og-guide-agent-commerce-discovery.jpg": {
@@ -194,14 +194,14 @@
   "og-guide-choosing-an-agent-readiness-audit.jpg": {
     "green": "agent-readiness audit",
     "kicker": "Guide",
-    "subhead": "Who provides them, what they cost, how long they take, and what you get.",
+    "subhead": "What to compare, and what turva.dev's own audit costs, how long it takes and what you get.",
     "white": "Choosing an"
   },
   "og-guide-get-cited-by-ai-assistants.jpg": {
-    "green": "by AI assistants",
+    "green": "for AI assistants to find and cite",
     "kicker": "Guide",
-    "subhead": "Readable content, structured data, and corroboration across sources.",
-    "white": "How to get your site cited"
+    "subhead": "Readable content, structured data and corroboration across sources.",
+    "white": "Make your website easier"
   },
   "og-guide-json-ld-structured-data.jpg": {
     "green": "for agents",
@@ -224,7 +224,7 @@
   "og-guide-markdown-for-agents.jpg": {
     "green": "to agents",
     "kicker": "Guide",
-    "subhead": "The content without the markup, at a fraction of the tokens.",
+    "subhead": "The same content without the markup, and how to measure the tokens it saves.",
     "white": "Serving markdown"
   },
   "og-guide-mcp-server-card.jpg": {
@@ -254,7 +254,7 @@
   "og-guide-response-headers-for-agents.jpg": {
     "green": "that help agents",
     "kicker": "Guide",
-    "subhead": "Link, Vary, RateLimit and content negotiation let agents work without parsing full HTML.",
+    "subhead": "What Link, Vary and RateLimit say before a client parses the page.",
     "white": "Response headers"
   },
   "og-guide-seo-vs-agent-readiness.jpg": {
@@ -266,7 +266,7 @@
   "og-guide-sitemaps-and-robots-for-agents.jpg": {
     "green": "and agent access",
     "kicker": "Guide",
-    "subhead": "Whether an agent is allowed in and what it can find.",
+    "subhead": "Whether an agent is welcomed in and what it can find. Neither file replaces access control.",
     "white": "Sitemaps, robots.txt"
   },
   "og-guide-well-known-for-agents.jpg": {
@@ -282,10 +282,10 @@
     "white": "x402"
   },
   "og-guides.jpg": {
-    "green": "one surface at a time",
+    "green": "to agent-readiness",
     "kicker": "Guides",
-    "subhead": "Short, focused guides on the surfaces that make a website or API readable and usable by AI agents.",
-    "white": "Agent-readiness guides,"
+    "subhead": "Technical audits, AI visibility, website content, discovery, authentication and agent commerce.",
+    "white": "Practical guides"
   },
   "og-honesty-and-the-checker.jpg": {
     "green": "disagree",
@@ -390,10 +390,10 @@
     "white": "My gate could not see"
   },
   "og-my-own-site-is-my-proof-of-work.jpg": {
-    "green": "so nothing on it waits.",
+    "green": "my proof of work",
     "kicker": "Blog",
     "subhead": "What gets fixed the same day, and what it cost when a change broke my own tools.",
-    "white": "My own site is my proof of work,"
+    "white": "My own site is"
   },
   "og-open-knowledge-format.jpg": {
     "green": "and what it is not",
@@ -410,7 +410,7 @@
   "og-publishing-an-ai-catalog.jpg": {
     "green": "for agentic discovery",
     "kicker": "Blog",
-    "subhead": "Indexing the MCP server, A2A agent, API and skills, additive and independently verified.",
+    "subhead": "Indexing the MCP server, A2A agent, API and skills, and why the scanner score could not move in June 2026.",
     "white": "Publishing an ai-catalog.json"
   },
   "og-re-checking-the-guides.jpg": {
@@ -428,7 +428,7 @@
   "og-reliable-agent-decisions.jpg": {
     "green": "reliable",
     "kicker": "Blog",
-    "subhead": "Data that arrives intact, and an envelope of settings that defines what the agent may do.",
+    "subhead": "Data that arrives in order and on time, and settings that define what the agent may do.",
     "white": "What makes an agent's decisions"
   },
   "og-samples-audit-report.jpg": {

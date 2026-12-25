@@ -8,11 +8,12 @@
 // line breaks and the white space that a browser takes out of the text of a one-line field and of an address field;
 // the toggle event of a details element that opens or closes, which waits until the event that runs has ended; text that a script has
 // made invisible, which keeps its room; a press, which begins with the pointer; a link to a place on the same page;
-// deferred scripts; the fragment jump and autofocus; a submit that sends the form's own fields to the form's own action, or only
-// moves within the page when that is the address the page has; redirects; which element the window was last moved to, and a window
-// that keeps its distance from the top of the page until the page gets too short for it; the free space around a refused field when a
-// script brings it into the window; a clock that moves only when a test moves it; leaving the page and coming back to it from the
-// back-forward cache.
+// deferred scripts; the fragment jump and autofocus, and the jump that Chromium and WebKit make once more when the page has been read to
+// its end; a step back over such a link, with the state that a script has kept in the entry; a submit that sends the form's own fields to
+// the form's own action, or only moves within the page when that is the address the page has; redirects; which element the window was
+// last moved to, and a window that keeps its distance from the top of the page until the page gets too short for it; the free space
+// around a refused field when a script brings it into the window; a clock that moves only when a test moves it; leaving the page and
+// coming back to it from the back-forward cache.
 // Not modelled: layout, for which the order of the shown elements that hold something stands in, CSS other than the rules for the room of
 // a control that waits for its script and for that free space, the scroll that a browser does when an element gets the focus, tab
 // order, the entries of the history before this page, and what one browser does differently from another. Those are checked in a real
@@ -80,6 +81,8 @@ export interface Page {
   $$(selector: string): El[];
   /** The id of the element that has the focus, or its tag name when it has no id. */
   readonly active: string;
+  /** The element that has the focus. */
+  readonly focused: El;
   /** The id, or the tag name, of the element at the top edge of the window, which a script, the fragment or the visitor moved it to.
    *  "" when the window is at the top of the page. */
   readonly at: string;
@@ -105,6 +108,10 @@ export interface Page {
   click(target: string | El): void;
   /** A step in the history to another place on this page. The window goes there, and the focus stays on the element that has it. */
   step(hash: string): void;
+  /** A step back over the link to a place on this page that was pressed last. The event brings what a script has kept in the entry. When
+   *  the entry names a place that can have the focus, Chromium gives it the focus right after the event, WebKit right before it and
+   *  Firefox not at all. The window is left where it is. */
+  back(focus?: "after" | "before" | "never"): void;
   /** A press of a submit button. Resolves to the page that answers, or to null when no request was sent: the page stopped the
    *  submit, or the form asked for the address the page has and the browser only moved to its fragment. */
   press(target: string | El, next?: Visit): Promise<Page | null>;
@@ -211,9 +218,17 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     return event;
   };
 
+  let made = 0;
   class Node implements El {
-    node: Tag;
-    constructor(node: Tag) { this.node = node; }
+    node!: Tag;
+    /** What an assertion sees of the element: it tells two elements apart, and a failure prints it. */
+    readonly mark: string;
+    // The tree is not enumerable, so a failed comparison of two elements does not print the page. One that did took 111 seconds and all of
+    // the memory of the computer.
+    constructor(node: Tag) {
+      Object.defineProperty(this, "node", { value: node, enumerable: false });
+      this.mark = `<${node.name}${node.attribs.id ? "#" + node.attribs.id : ""}>, element ${++made}`;
+    }
     get state(): State { let s = states.get(this.node); if (!s) states.set(this.node, (s = {})); return s; }
     get tagName() { return this.node.name.toUpperCase(); }
     get id() { return this.node.attribs.id || ""; }
@@ -335,7 +350,9 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     return e;
   }
 
-  const $ = (s: string): Node | null => wrap(selectOne(s, tree));
+  /** The place that the browser has gone to, which the selector :target finds, also when the element has no id any more. */
+  let led: Node | null = null;
+  const $ = (s: string): Node | null => (s === ":target" ? led : wrap(selectOne(s, tree)));
   const $$ = (s: string): Node[] => selectAll(s, tree).map((n) => wrap(n)!);
   const document = {
     readyState: "loading", hasFocus: () => true, body: $("body")!, documentElement: $("html")!, activeElement: $("body")!,
@@ -354,6 +371,8 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     }
   };
 
+  /** The entries of the page that links to its places have left, the address and the state of each. */
+  const left: { hash: string; state: unknown }[] = [];
   let now = 0;
   let lastTimer = 0;
   const timers = new Map<number, { at: number; fn: () => void }>();
@@ -364,8 +383,9 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     innerHeight: options.height || 800, location,
     sessionStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } },
     addEventListener(type: string, fn: Handler) { listen(window, type, fn); },
+    // By whole pixels, as Chromium does it.
     scrollBy(_x: number, y: number) {
-      distance = Math.max(0, scrollY() + y);
+      distance = Math.max(0, Math.round(scrollY() + y));
       // The element whose top is nearest to the edge, by whole lines.
       let end = 0;
       stands = $$("*").find((e) => e.takesRoom && (end += LINE * e.rows) > distance + LINE / 2) || null;
@@ -376,8 +396,8 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   const navigator = { clipboard: { writeText: async (text: string) => { clipboard.push(text); } } };
   const jump = () => {
     const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-    if (target) { target.scrollIntoView(); target.focus(); }
-    return !!target;
+    if (target) { led = target; target.scrollIntoView(); target.focus(); }
+    return target;
   };
 
   const need = (target: string | El) => {
@@ -394,6 +414,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   const page: Page = {
     res, status: res.status, html, location, rewrites: 0, store, clipboard, $, $$, lost: "", stopped: "",
     get active() { return document.activeElement.id || document.activeElement.tagName; },
+    get focused() { return document.activeElement; },
     get at() { return stands ? stands.id || stands.tagName : ""; },
     scroll(target, past) { moveTo(need(target), past); },
     text(s) { const e = $(s); return e && e.shown ? (e.visible ? e.textContent.replace(/\s+/g, " ").trim() : "") : null; },
@@ -417,6 +438,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       const stopped = e.click().defaultPrevented;
       const link = e.closest("a[href]");
       if (stopped || !link || !link.hash || link.href.split("#")[0] !== location.href.split("#")[0]) return;
+      left.push({ hash: location.hash, state: history.state });
       Object.assign(location, { href: link.href, hash: link.hash });
       history.state = null;
       const found = jump();
@@ -435,6 +457,16 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       history.state = null;
       need(hash).scrollIntoView();
       fire(window, "popstate", { state: null }, false);
+    },
+    back(focus = "after") {
+      const entry = left.pop();
+      if (!entry) throw new Error("no link has led to a place on this page");
+      Object.assign(location, { href: location.href.split("#")[0] + entry.hash, hash: entry.hash });
+      history.state = entry.state;
+      led = entry.hash ? document.getElementById(decodeURIComponent(entry.hash.slice(1))) : null;
+      if (led && focus === "before") led.focus();
+      fire(window, "popstate", { state: entry.state }, false);
+      if (led && focus === "after") led.focus();
     },
     async press(target, next = {}) {
       const button = need(target);
@@ -496,8 +528,13 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   for (const part of parts) DomUtils.appendChild(body, part);
 
   if (options.parsed) options.parsed(page);
+  // A place that cannot have the focus takes it all the same from the element that has it, and then the body has it.
   const place = () => {
-    if (!jump() && document.activeElement === document.body && $("[autofocus]")) $("[autofocus]")!.focus();
+    const had = document.activeElement, found = jump();
+    if (!found && had === document.body && $("[autofocus]")) $("[autofocus]")!.focus();
+    if (!found || had === document.body || had === found || document.activeElement !== had) return;
+    document.activeElement = document.body;
+    fire(had, "focusout", { relatedTarget: null });
   };
   if (options.scriptsLate) place();
   document.readyState = "interactive";

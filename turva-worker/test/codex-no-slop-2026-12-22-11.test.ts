@@ -185,7 +185,8 @@ test("J02: a finished comparison copies its JSON report and says when an edit ha
   assert.equal(p!.text("#mpc-stale"), null, "the submitted address makes the result current again");
 });
 
-// The address of a finished check ends in #result and the browser takes the visitor there. One who is already in the form stays.
+// The address of a finished check ends in #result and the browser takes the visitor there. One who is already in the form stays, and
+// since 3.316.9 so does one who has gone on to anything else that can have the focus (Codex round 15 O02).
 for (const [path, field, first, next, stale, note] of [
   [PARITY, "#mpc-url", PLAIN.url, "https://turva.dev/guides", "#mpc-stale", "Result for /tools, Strict off, before your edits."],
   [VALIDATOR, "#vurl", "turva.dev", "turva.dev/llms.txt", "#vurl-stale", "Result for the address you checked, before your edits."]
@@ -215,20 +216,26 @@ for (const [path, field, first, next, stale, note] of [
     assert.equal(p.text(stale), note);
   });
 
-  test("S19: a visitor who is not in the form is taken to the result, unless the menu is open, " + path, async () => {
+  test("S19: a visitor who has not gone on is taken to the result, and one who has the focus elsewhere or the menu open stays, " + path, async () => {
     const MENU = "details.nv-mobile";
-    for (const parsed of [undefined, (q: Page) => q.$("nav a")!.focus(), (q: Page) => { q.click(MENU + " > summary"); q.click(MENU + " > summary"); }]) {
+    // A press does not give the menu the focus in every browser, so it can be open, or closed again, while the focus is on the page.
+    for (const parsed of [undefined, (q: Page) => { q.$(MENU)!.open = true; q.$(MENU)!.open = false; }]) {
       const p = await finished({ parsed });
       assert.equal(p.active, "result");
       assert.equal(p.location.hash, "#result");
       assert.equal(p.text(stale), null, "nothing was edited");
     }
-    // A press does not give the menu the focus in every browser, so it can be open while the focus is on the page.
-    for (const [parsed, active] of [[(q: Page) => q.click(MENU + " > summary"), "SUMMARY"], [(q: Page) => { q.$(MENU)!.open = true; }, "BODY"]] as const) {
+    for (const [parsed, active, open] of [
+      [(q: Page) => q.$("nav a")!.focus(), "A", false],
+      [(q: Page) => { q.click(MENU + " > summary"); q.click(MENU + " > summary"); }, "SUMMARY", false],
+      [(q: Page) => q.click(MENU + " > summary"), "SUMMARY", true],
+      [(q: Page) => { q.$(MENU)!.open = true; }, "BODY", true]
+    ] as const) {
       const p = await finished({ parsed });
       assert.equal(p.active, active);
       assert.equal(p.at, "");
-      assert.ok(p.$(MENU)!.open, "the menu is still open");
+      assert.equal(p.$(MENU)!.open, open, "the menu is as the visitor left it");
+      assert.ok(p.$("#result"), "the result has its id back");
       assert.equal(p.text(stale), null, "nothing was edited");
     }
   });

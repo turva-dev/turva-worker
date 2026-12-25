@@ -157,7 +157,7 @@ test("M02: a control that waits for its script has its room from the start, so n
     assert.deepEqual(places(p), seen[0], what);
   }
   // The line around the two buttons of a finished check is not shown while both are hidden, unless a script is on its way.
-  assert.ok((await visit(PARITY)).html.includes("#result p.fine:has(>#mpc-copy[hidden]):has(>#mpc-save[hidden]){display:block;}}"));
+  assert.ok((await visit(PARITY)).html.includes(".answer p.fine:has(>#mpc-copy[hidden]):has(>#mpc-save[hidden]){display:block;}}"));
 });
 
 test("our own finding: an error that goes when the script arrives leaves its room, so nothing below it moves", async () => {

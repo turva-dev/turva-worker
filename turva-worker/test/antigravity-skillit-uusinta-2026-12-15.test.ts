@@ -17,7 +17,7 @@ const rules = (h: string, sel: string) => [...h.matchAll(/([^{}]+)\{([^{}]*)\}/g
 // renders only inside a result, so the test reads a result page and not the empty form.
 test("K1: the validator result no longer promises what to do next", async () => {
   const h = await html("/llms-txt-validator?url=turva.dev");
-  assert.ok(h.includes('<section class="sec" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: '), "a result was rendered");
+  assert.ok(h.includes('<section class="sec answer" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: '), "a result was rendered");
   assert.ok(!h.includes("The result shows what each check found."), "the sentence is gone, the check list says it itself");
   assert.ok(!h.includes("what to do next"), "no promise of a next step");
   assert.ok(!SRC.includes("found and what to do next"), "the source carries no second copy");

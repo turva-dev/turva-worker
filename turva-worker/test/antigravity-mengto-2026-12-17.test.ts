@@ -100,7 +100,7 @@ test("Tek-1020 CSS: counter alt text, focus offset, hover parity, empty status, 
   assert.ok(SRC.includes(".pform>#mpc-status:empty+p{margin-top:-10px;}"), "the empty live region stays rendered and leaves no gap");
   assert.ok(!SRC.includes(".pform>#mpc-status:empty{margin-top:-10px;}"), "the rule that had no effect is gone");
   assert.ok(!SRC.includes("#mpc-status:empty{display:none"), "a live region is never display:none");
-  assert.ok(SRC.includes("#result p.fine:has(>#mpc-copy[hidden]):has(>#mpc-save[hidden]){display:none;}"));
+  assert.ok(SRC.includes(".answer p.fine:has(>#mpc-copy[hidden]):has(>#mpc-save[hidden]){display:none;}"));
   assert.ok(SRC.includes(".pform #mpc-submit{order:1;}.pform>details,.pform>#mpc-status,.pform>p:last-child{order:2;}"), "on a phone the hint and error sit above the button");
   assert.match(SRC, /\.cta-btn\{[^}]*min-height:50px;[^}]*transition:background-color \.15s ease;\}/, "the card-page cta-btn eases like the home page's");
 });
