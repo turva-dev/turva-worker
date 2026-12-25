@@ -1859,6 +1859,40 @@ test("K24 W2-2: /blog/feed.xml carries the blog posts in the served /blog order,
   assert.equal(built, new Date(newest + "T00:00:00Z").toUTCString(), "lastBuildDate must be the newest published or updated day of any post");
 });
 
+// Tek-1085: the agent_auth block uses the field names of auth.md v0.6.0, auth.md names the same fields and types,
+// and neither document declares an events or a revocation endpoint.
+test("Tek-1085: agent_auth uses the auth.md v0.6.0 names in both OAuth documents, and /auth.md agrees with it", async () => {
+  const auth = (await (await get("/auth.md")).text()).replace(/\r\n/g, "\n");
+  const part = (name: string): string => (auth.match(new RegExp("^## " + name + "\\n([\\s\\S]*?)(?=^## )", "m")) || [])[1] || "";
+  const as = await json(await get("/.well-known/oauth-authorization-server"));
+  const prm = await json(await get("/.well-known/oauth-protected-resource"));
+  assert.deepEqual(prm.agent_auth, as.agent_auth, "both documents carry the same block");
+  const block = as.agent_auth;
+  assert.equal(block.identity_endpoint, "https://turva.dev/agent/auth/register");
+  assert.equal(block.claim_endpoint, "https://turva.dev/agent/auth/claim");
+  assert.deepEqual(block.identity_assertion, { assertion_types_supported: ["urn:ietf:params:oauth:token-type:id-jag"] });
+  // The whole documents and the text of /auth.md are read, not the block alone.
+  for (const doc of [JSON.stringify(as), JSON.stringify(prm), auth]) assert.doesNotMatch(doc, /register_uri|claim_uri|revocation_uri|verified_email|credential_types_supported/, "a v0.1.0 name is back");
+  assert.doesNotMatch(part("Supported identity types"), /verified email/, "the v0.1.0 type is back in the text");
+  // Nothing here receives identity events and no token is issued, so neither endpoint is declared.
+  for (const doc of [as, prm, block]) for (const k of ["events_endpoint", "events_supported", "revocation_endpoint"]) assert.ok(!(k in doc), k + " is declared");
+  assert.match(block.credentials_note, /optional api_key, issued by email on request/);
+  // The Discovery section tells an agent which fields to read, and each of them exists in the block.
+  const named = (part("Discovery").replace(/\s+/g, " ").match(/read the agent_auth block: (.+?)\.(?: |$)(?=There)/) || [])[1] || "";
+  const fields = named.split(/, | and /);
+  assert.deepEqual(fields, ["skill", "identity_endpoint", "claim_endpoint", "identity_types_supported", "identity_assertion.assertion_types_supported"]);
+  for (const f of fields) assert.ok(f.split(".").reduce((o: any, k) => o?.[k], block), f + " is not in the block");
+  // The identity types of the block are the ones /auth.md describes, in the same order.
+  const described = [...part("Supported identity types").matchAll(/^- (\w+): /gm)].map((m) => m[1]);
+  assert.deepEqual(described, block.identity_types_supported);
+  assert.deepEqual(block.supported_identity_types, block.identity_types_supported);
+  // "without an identity_assertion, a claim_token or a user_code"
+  for (const u of [block.identity_endpoint, block.claim_endpoint]) {
+    const answer = await json(await worker.fetch(new Request(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "anonymous" }) }), env));
+    for (const k of ["identity_assertion", "claim_token", "user_code"]) assert.ok(!JSON.stringify(answer).includes(k), u + " answers with " + k);
+  }
+});
+
 // W2-3: the "Endpoint responses" section of /auth.md is a set of statements about status codes; measure each one.
 test("K24 W2-3: each status statement in the auth.md Endpoint responses section holds against the Worker", async () => {
   const auth = await (await get("/auth.md", { headers: { Accept: "text/markdown" } })).text();
@@ -1871,7 +1905,9 @@ test("K24 W2-3: each status statement in the auth.md Endpoint responses section 
     return m!;
   };
   const meta = await json(await get("/.well-known/oauth-authorization-server"));
-  const agentPaths = [meta.agent_auth.register_uri, meta.agent_auth.claim_uri, meta.agent_auth.revocation_uri]
+  // The block names no revocation address (Tek-1085), so the third one is read from the Revocation section.
+  const revocation = (auth.match(/^## Revocation\r?\n[\s\S]*?(https:\/\/turva\.dev\/\S+)/m) || [])[1]!;
+  const agentPaths = [meta.agent_auth.identity_endpoint, meta.agent_auth.claim_endpoint, revocation]
     .map((u: string) => new URL(u).pathname);
   assert.equal(agentPaths.length, 3);
 
@@ -1899,10 +1935,10 @@ test("K24 W2-3: each status statement in the auth.md Endpoint responses section 
     assert.equal(r.status, Number(otherStated[1]), method + " " + p);
     assert.equal(r.headers.get("allow"), otherStated[2], method + " " + p + " Allow header");
   }
-  // "https://turva.dev/oauth/authorize and https://turva.dev/oauth/token answer 400, never 401."
-  const oauthStated = read(/(https:\/\/turva\.dev\/oauth\/\w+) and (https:\/\/turva\.dev\/oauth\/\w+) answer (\d{3}), never (\d{3})/, "the oauth endpoints answer 400, never 401");
-  for (const u of [oauthStated[1]!, oauthStated[2]!]) {
-    const r = await get(new URL(u).pathname);
+  // "GET, HEAD and POST to https://turva.dev/oauth/authorize and https://turva.dev/oauth/token answer 400, never 401."
+  const oauthStated = read(/GET, HEAD and POST to (https:\/\/turva\.dev\/oauth\/\w+) and (https:\/\/turva\.dev\/oauth\/\w+) answer (\d{3}), never (\d{3})/, "the oauth endpoints answer 400, never 401");
+  for (const u of [oauthStated[1]!, oauthStated[2]!]) for (const method of ["GET", "HEAD", "POST"]) {
+    const r = await get(new URL(u).pathname, { method });
     assert.equal(r.status, Number(oauthStated[3]), u);
     assert.notEqual(r.status, Number(oauthStated[4]), u + " must never answer " + oauthStated[4]);
   }

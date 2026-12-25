@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.318.1 - the agent_auth block of the OAuth documents uses the field names of auth.md version 0.6.0, which the isitagentready.com scanner now asks for: identity_endpoint and claim_endpoint replace register_uri and claim_uri, and service_auth replaces verified_email. The revocation address and the credential type lists leave the block, and it names no events endpoint, because nothing here receives identity events. /auth.md, the posts on the two auth.md conventions and on honesty and the checker, the guide on agent authentication and llms.txt follow. Wrangler is 4.177.0 (Tek-1085); versions.mcp unchanged.
 // turva.dev worker v3.318.0 - the MCP server card names turva-mcp 1.16.0, whose new tool search_pages asks the site search; no page text changes, card re-signed; versions.mcp 1.16.0.
 // turva.dev worker v3.317.1 - most of these fixes come from two outside reads of 3.316.9. In WebKit, the browser held the window at a place on the page until the page script arrived, even when Tab had moved the focus somewhere else. Now what has the focus comes into the window when the script arrives, and a reader who has scrolled away from that place is not moved. A link on the legal page or the services page to the heading of a closed section of the same page gives the focus to the button of the section, so Enter and Space open and close it. Filtering the blog list keeps the link that a step back returns to. When a typed address has an @ in it, an answer of the parity check names it as the form does, or by the page it leads to. Its form mentions characters that it left out only when there is something in the field to look at, or when nothing else was sent. The validator no longer says that an address in brackets names a port when nothing follows the colon, and where it looks for a port, it reads a backslash as a slash. The text of a button stays in the middle when it wraps, including on the home page, on the audit page and at the end of a guide or a post. Three guides give the token counts behind their claim, with the date and the source. The guide on Agentic Resource Discovery says that turva.dev ran the June check. The descriptions of three posts say no more than the posts do. The post on the two Cloudflare features points its reader to the right section; versions.mcp unchanged.
 // turva.dev worker v3.317.0 - the site search at /.well-known/search now asks Cloudflare AI Search first, from an index of the pages it already covered. The site's own keyword search answers when AI Search fails, finds no page or takes more than 2,5 seconds, and when the limit of about 5 AI Search queries a minute at a Cloudflare location is used up. The line under the heading names the search that answered. The Worker calls the index through a binding and writes the answer itself, so nothing rewrites an HTML page on the way and every page keeps its ETag. The post on the two Cloudflare agent features has the comparison behind the choice. The legal page says that the words of a search go to Cloudflare AI Search, llms.txt no longer calls the search a keyword search, and the usage text, the OpenAPI document and docs/endpoints.md describe the new order; versions.mcp 1.15.53.
@@ -381,7 +382,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 - [HTML and Markdown can disagree](https://turva.dev/blog/html-and-markdown-can-disagree.md): A Markdown version can leave out part of a page or send a reader to a different link. I built markdown-parity-check to compare what the two versions contain.
 - [I rebuilt turva.dev around the report](https://turva.dev/blog/i-rebuilt-turva-dev-around-the-report.md): The updated site puts a sample report beside the service it describes, with evidence, correction owners and acceptance checks visible before purchase.
 - [What 19 identity vendors publish for agents](https://turva.dev/blog/agent-readiness-identity-vendors.md): All 19 identity vendors scored zero of nine on the API, auth, MCP and A2A discovery checks. None read above Level 2. The scan read public sites only.
-- [Two files called auth.md, and they disagree on the field names](https://turva.dev/blog/two-auth-md-dialects.md): Two auth.md conventions use similar language and different field names. This comparison records the mismatch and the limited role of turva.dev's own file.
+- [Two files called auth.md, and they disagree on the field names](https://turva.dev/blog/two-auth-md-dialects.md): In September 2026 two auth.md conventions named the same fields differently. This comparison records the mismatch and the limited role of turva.dev's own file.
 - [Thirty-day follow-up: 201 comparable readings from 210 sites](https://turva.dev/blog/thirty-days-after-the-brief.md): A 210-site follow-up cohort produced 201 comparable readings. Four changed level. The observations do not establish an effect from the unsolicited briefs.
 - [What four AI assistants call an agent readiness audit](https://turva.dev/blog/what-ai-assistants-call-an-agent-readiness-audit.md): Of 41 answers to the bare term agent readiness, 18 described an organization's readiness and 13 a website's. Four assistants answered on one day.
 - [Website agent readiness, measured on 567 company sites](https://turva.dev/blog/website-agent-readiness-567-sites.md): Of 567 selected company websites, 485 read Level 1 of 5, 85,5 percent. The sample is a prospecting list, and the scanner's check set changed during the study.
@@ -470,8 +471,8 @@ bearer tokens in the Authorization header.
   read resource, resource_name, authorization_servers,
   scopes_supported and bearer_methods_supported.
 - Fetch https://turva.dev/.well-known/oauth-authorization-server and
-  read the agent_auth block: skill, register_uri, claim_uri,
-  revocation_uri, identity_types_supported and
+  read the agent_auth block: skill, identity_endpoint,
+  claim_endpoint, identity_types_supported and
   identity_assertion.assertion_types_supported.
 
 There is no WWW-Authenticate hop here. Nothing on this domain
@@ -503,8 +504,11 @@ on this site sits behind a credential.
 
 - anonymous: no registration, every resource this site lists is
   public read-only. An api_key can be issued out-of-band on request.
+- service_auth: the operator registers by email, and the written
+  acknowledgment goes to that address. The same api_key applies.
 - identity_assertion: a registered operator identity, backed by a
-  verified email or a signed assertion. The same api_key applies.
+  signed assertion sent by email. No endpoint here reads one. The
+  same api_key applies.
 
 A credential only attributes correspondence. Every resource this site
 lists is public, none requires a credential and no credential grants
@@ -544,7 +548,7 @@ ended, for invoice records under Finnish accounting law.
 
 ## Endpoint responses
 
-Measured on this domain 2026-11-04.
+Measured on this domain 2026-12-25.
 
 - GET and POST to the registration, claim and revocation endpoints
   answer 200 with application/json describing the email pathway.
@@ -552,8 +556,8 @@ Measured on this domain 2026-11-04.
 - OPTIONS answers 204.
 - Any other method answers 405 with the header
   Allow: GET, HEAD, POST, OPTIONS.
-- https://turva.dev/oauth/authorize and https://turva.dev/oauth/token
-  answer 400, never 401.
+- GET, HEAD and POST to https://turva.dev/oauth/authorize and
+  https://turva.dev/oauth/token answer 400, never 401.
 
 ## Relation to the auth.md protocol
 
@@ -569,11 +573,16 @@ corresponded under. There it means a device-code ceremony in which
 the agent shows the user a code to confirm. The two are not the
 same mechanism.
 
-The agent_auth field names on this domain follow the convention the
-isitagentready.com scanner documents, which names register_uri,
-claim_uri and revocation_uri. The WorkOS file format names the same
-positions identity_endpoint, claim_endpoint and events_endpoint.
-Both documents were read on 2026-09-04.
+Where the agent_auth block on this domain uses a field of that
+protocol, it uses the name from version 0.6.0. The
+isitagentready.com scanner documents the same names. The block also
+has a few fields of its own. A POST to identity_endpoint or
+claim_endpoint here returns the email pathway as JSON, without an
+identity_assertion, a claim_token or a user_code. The block has no
+events_endpoint, because nothing here receives identity events. The
+metadata has no revocation_endpoint, because no token is issued. The
+revocation address above is the email pathway. The protocol and the
+scanner's recipe were read on 2026-12-25.
 
 ## Engagement principles
 
@@ -3730,7 +3739,9 @@ Corrected 2026-12-21. The last section said my own site reads Level 5 "today, wi
 
 2026-09-04
 
-Two auth.md conventions use similar language and different field names. This comparison records the mismatch and the limited role of turva.dev's own file.
+In September 2026 two auth.md conventions named the same fields differently. This comparison records the mismatch and the limited role of turva.dev's own file.
+
+Updated 2026-12-25. The mismatch is gone. The scanner's recipe now uses the field names of version 0.6.0 of the WorkOS protocol, and so does turva.dev. The sections that compare the two documents describe them as they were on 4 September, and the warning there about building to one and testing with the other no longer applies.
 
 WorkOS released [Agent Auth for AuthKit](https://workos.com/changelog/agent-auth) in early access on 2 September, a way to give the agents you build into your own product short-lived scoped tokens instead of a long-lived API key. Next to it in the same product menu sits something else with a wider blast radius, and it is a month older: an open protocol called auth.md, [built into AuthKit on 4 August](https://workos.com/changelog/agent-registration), in which a service publishes a markdown file at its own root telling outside agents how to register on behalf of a user. This site has served a file at that same address since June. The two are not the same document. I read both on 4 September to find out how far apart they are.
 
@@ -3758,25 +3769,25 @@ The gap is easy to walk into in one direction in particular. If you build agains
 
 ## What this site does
 
-This site follows the scanner's naming, because that is what was measurable when the file was written and because a rename would drop a check this site's own score rests on. The file is at https://turva.dev/auth.md, served as text/markdown, and the protected resource metadata carries all five fields the WorkOS discovery step names.
+Until December 2026 this site followed the scanner's older naming, because that was what I could measure when I wrote the file and because a rename would have dropped a check that counts toward this site's own score. It now uses the names the two documents share. The file is at https://turva.dev/auth.md, served as text/markdown, and the protected resource metadata carries all five fields the WorkOS discovery step names.
 
-What this site does not implement is both of the WorkOS ceremonies. Agent verified needs an identity provider to vouch for a user, and user claimed needs a device-code confirmation. Neither exists here for the same reason: there are no user accounts, every resource the site lists is public and read only, and nothing on the domain answers 401, so there is no challenge for an agent to bootstrap from. The file now says that in its own words rather than describing a flow that is not there, and it names the protocol so a reader can see the difference for themselves.
+This site implements neither of the two WorkOS ceremonies. Agent verified needs an identity provider to vouch for a user, and user claimed needs a device-code confirmation. Neither exists here for the same reason: there are no user accounts, every resource the site lists is public and read only, and nothing on the domain answers 401, so there is no challenge for an agent to bootstrap from. The file now says that in its own words rather than describing a flow that is not there, and it names the protocol so a reader can see the difference for themselves.
 
 The word claim is its own trap. On this site it means proving control of an identifier you already corresponded under. In the protocol it means a ceremony where the agent shows the user a code to confirm in a browser. Same word, two mechanisms, and the file now separates them.
 
 ## What I am not claiming
 
-I have no view on which naming should win, and this is not a prediction that either one becomes a standard. I did not measure how many sites serve an auth.md of either kind, so nothing here says which is more common. What I read is two published documents on one day, and what I can show is that they name the same three positions differently. Anyone implementing from one and verifying against the other will find that out the hard way, and it seemed worth writing down before more sites are built either way.
+I have no view on which naming should win, and this is not a prediction that either one becomes a standard. I did not measure how many sites serve an auth.md of either kind, so nothing here says which is more common. What I read is two published documents on one day, and what I can show is that they named the same three positions differently on that day. Anyone implementing from one and verifying against the other would have found that out the hard way, and it seemed worth writing down before more sites are built either way.
 
 ## Frequently asked
 
 **Is auth.md a standard?**
 
-No. It is a convention published by two parties who do not agree on the field names inside it. The underlying pieces it composes are standards, OAuth protected resource metadata in RFC 9728 and authorization server metadata in RFC 8414, and those two are the parts an agent can rely on today.
+No. It is a convention. WorkOS publishes it as an open protocol, and since December 2026 the scanner's recipe uses the same field names. The underlying pieces it composes are standards, OAuth protected resource metadata in RFC 9728 and authorization server metadata in RFC 8414, and those two are the parts an agent can rely on today.
 
 **Which field names should I use?**
 
-That depends on what will read your site. If a scanner grades you, use the names its recipe publishes and verify with the scanner. If a specific agent platform will consume the file, use the names its specification publishes. I have not found a third answer that satisfies both, and the honest thing is to say in the file which one you followed.
+Use the names of version 0.6.0 of the WorkOS protocol, such as identity_endpoint and claim_endpoint. The scanner's recipe asks for the same names. It still accepts register_uri and claim_uri, but reports them as legacy. Publish an endpoint only when something answers at it. This site has no events_endpoint, because it receives no identity events.
 
 **Does a site need an auth.md at all?**
 
@@ -3791,6 +3802,8 @@ Corrected 2026-11-04. A sentence said "every resource is public and read only", 
 Corrected 2026-11-06. The first sentence said "WorkOS shipped Agent Auth for AuthKit on 2 September". WorkOS's changelog calls that release early access, so the sentence now says so and links both changelog entries.
 
 Corrected 2026-12-04. Three passages described the [scanner's recipe](https://isitagentready.com/.well-known/agent-skills/auth-md/SKILL.md) as asking for an agent_auth block in the authorization server metadata in every case. The recipe asks for that block when authorization server metadata is available and for a self-contained /auth.md when it is not, and it is still 2 112 bytes, the size this post recorded on 4 September. The paragraph on the recipe, the paragraph comparing the two documents and the sentence on a site built from either now say that. The recipe also prefers protected resource metadata and does not require it, and the 31 October correction above stands. The third row of the table and the sentence under it now say revocation or identity-event surface. WorkOS's events_endpoint is where the provider pushes identity events, and its revocation_endpoint is a separate, standard OAuth field.
+
+Updated 2026-12-25. I read both documents again. On 4 December the scanner's recipe still used its older names, and it now follows version 0.6.0 of the WorkOS protocol and has 2 809 bytes. The note at the top is new. The first sentence now gives the month. The section on this site and the first two answers now describe the shared names, so the sentence added on 2 November is gone from the answer on field names. The table and the comparison are unchanged, and the section on what I am not claiming now puts its conclusion in September.
 
 ## Related
 
@@ -4963,7 +4976,7 @@ During the line-by-line pass that read every line of this site, one of the small
 
 The obvious repair was to drop the credential machinery and let the file say the simple true thing, that nothing here needs a credential. So the agent_auth block lost its credential types, the fields that name what kind of key or token a service hands out. To a reader they looked like box-ticking, the sort of hollow detail an audit is meant to strip.
 
-Then the scanner failed. isitagentready.com runs a check on auth.md, and that check reports agent_auth metadata was not found the moment the block has no complete registration method. Its own published recipe requires at least one method, and every method has to declare the credential types it supports. Fields removed to look more honest read to the checker as no auth surface at all. The pass count for the whole site leans on that check, and gutting the block would have dropped the 100/100 the front page shows.
+Then the scanner failed. isitagentready.com runs a check on auth.md, and that check reports agent_auth metadata was not found the moment the block has no complete registration method. Its published recipe then required at least one method, and every method had to declare the credential types it supported. Fields removed to look more honest read to the checker as no auth surface at all. The pass count for the whole site leans on that check, and gutting the block would have dropped the 100/100 the front page shows.
 
 ## Two honest stories, and the fork between them
 
@@ -4984,6 +4997,8 @@ That is the line between a hollow signal and a modest true one, and a scanner ca
 For an agent-readiness audit that checks whether the facts and files your site publishes agree with each other, contact info@turva.dev.
 
 Corrected 2026-11-11. The closing line offered an audit that reads agent-facing claims the way a skeptic would. It now names what the audit checks, which is whether the published facts and files agree.
+
+Updated 2026-12-25. The scanner's recipe no longer asks for credential types, so the agent_auth block no longer lists them. The API key is still issued on request, and both auth.md and a note in the block say so.
 
 ## Related
 
@@ -5493,7 +5508,7 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 - [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree). 2026-09-12. Build notes. A Markdown version can leave out part of a page or send a reader to a different link. I built markdown-parity-check to compare what the two versions contain.
 - [I rebuilt turva.dev around the report](/blog/i-rebuilt-turva-dev-around-the-report). 2026-09-07. Build notes. The updated site puts a sample report beside the service it describes, with evidence, correction owners and acceptance checks visible before purchase.
 - [What 19 identity vendors publish for agents](/blog/agent-readiness-identity-vendors). 2026-09-05. Research. All 19 identity vendors scored zero of nine on the API, auth, MCP and A2A discovery checks. None read above Level 2. The scan read public sites only.
-- [Two files called auth.md, and they disagree on the field names](/blog/two-auth-md-dialects). 2026-09-04. Protocol notes. Two auth.md conventions use similar language and different field names. This comparison records the mismatch and the limited role of turva.dev's own file.
+- [Two files called auth.md, and they disagree on the field names](/blog/two-auth-md-dialects). 2026-09-04. Protocol notes. In September 2026 two auth.md conventions named the same fields differently. This comparison records the mismatch and the limited role of turva.dev's own file.
 - [Thirty-day follow-up: 201 comparable readings from 210 sites](/blog/thirty-days-after-the-brief). 2026-09-03. Research. A 210-site follow-up cohort produced 201 comparable readings. Four changed level. The observations do not establish an effect from the unsolicited briefs.
 - [What four AI assistants call an agent readiness audit](/blog/what-ai-assistants-call-an-agent-readiness-audit). 2026-09-03. Research. Of 41 answers to the bare term agent readiness, 18 described an organization's readiness and 13 a website's. Four assistants answered on one day.
 - [Website agent readiness, measured on 567 company sites](/blog/website-agent-readiness-567-sites). 2026-09-03. Research. Of 567 selected company websites, 485 read Level 1 of 5, 85,5 percent. The sample is a prospecting list, and the scanner's check set changed during the study.
@@ -8592,9 +8607,9 @@ During the initial authorization handshake, when the challenge names no scope, t
 
 The service still decides at request time whether to grant the scope. Discovery only describes the route and does not grant anything by itself.
 
-## The written entry point, and its two dialects
+## The written entry point
 
-A short auth description, sometimes published as an auth.md, gives an agent a human-readable entry point to the same flow. It is a convention rather than a standard. As of September 2026 it is two conventions: the recipe the isitagentready.com scanner publishes and the open protocol WorkOS publishes name three of the same fields differently. [The post on the two auth.md conventions](/blog/two-auth-md-dialects) reads both in full.
+A short auth description, sometimes published as an auth.md, gives an agent a human-readable entry point to the same flow. It is a convention rather than a standard. WorkOS publishes it as an open protocol, and since December 2026 the recipe of the isitagentready.com scanner uses the same field names. An older site can still publish names such as register_uri, which version 0.6.0 calls identity_endpoint. [The post on the two auth.md conventions](/blog/two-auth-md-dialects) shows how the names differed.
 
 The OAuth metadata documents define the machine-readable discovery. They can point to a human-readable documentation page and, in RFC 8414, to an OAuth client registration endpoint. They do not define the auth.md format or an account sign-up flow for the agent's user, so an agent follows only the endpoints a site advertises for itself.
 
@@ -9932,27 +9947,22 @@ const MCP_REGISTRY_AUTH = "v=MCPv1; k=ed25519; p=ObG30Um8l6QhTDd7Xztiekz8e575d6H
 const AGENT_AUTH_BLOCK = {
   skill: "https://turva.dev/auth.md",
   documentation_uri: "https://turva.dev/auth.md",
-  register_uri: "https://turva.dev/agent/auth/register",
-  claim_uri: "https://turva.dev/agent/auth/claim",
-  revocation_uri: "https://turva.dev/agent/auth/revoke",
+  // The field names of auth.md v0.6.0 (Tek-1085). Its events_endpoint and the top-level revocation_endpoint
+  // of RFC 7009 are left out on purpose: no code here receives a security event or revokes a token, and
+  // /agent/auth/revoke is an email pathway that auth.md describes. The credential types of v0.1.0 are gone
+  // from the protocol, so credentials_note is where the block names the api_key.
+  identity_endpoint: "https://turva.dev/agent/auth/register",
+  claim_endpoint: "https://turva.dev/agent/auth/claim",
   contact: "info@turva.dev",
-  identity_types_supported: ["anonymous", "identity_assertion"],
-  anonymous: {
-    credential_types_supported: ["api_key"]
-  },
+  identity_types_supported: ["anonymous", "service_auth", "identity_assertion"],
   identity_assertion: {
-    assertion_types_supported: [
-      "urn:ietf:params:oauth:token-type:id-jag",
-      "verified_email"
-    ],
-    credential_types_supported: ["api_key"]
+    assertion_types_supported: ["urn:ietf:params:oauth:token-type:id-jag"]
   },
   // Same list as identity_types_supported above, and as the Supported identity types section
   // of auth.md. It used to name email, github and linkedin as well, which no code path knew
-  // and no document listed; verified_email is an ASSERTION type under identity_assertion, not
-  // an identity type of its own (2026-08-01).
-  supported_identity_types: ["anonymous", "identity_assertion"],
-  credentials_note: "Credentials only attribute correspondence. Every resource this site lists is public and none requires a credential."
+  // and no document listed (2026-08-01).
+  supported_identity_types: ["anonymous", "service_auth", "identity_assertion"],
+  credentials_note: "The only credential is an optional api_key, issued by email on request. It only attributes correspondence. Every resource this site lists is public and none requires a credential."
 };
 
 const API_CATALOG = JSON.stringify({
@@ -9996,7 +10006,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.318.0",
+    "version": "3.318.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10139,7 +10149,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Qdxsl00Fo2Zh_9i5_Xl6FvF2pokSurrs6LfDVMyjVIjRuX4NNM_LQQU26zwTyoOz4UvR47M_1KsCX7spQ2a7Cw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"0v2QDpy9aL2YclhW4FlYJvmNhXEVwjFV2nr5lv3myrutdOZuZSRaWQRYEeq4F_0mZPHk7lnYiDEXWjnY8HMhCg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Qdxsl00Fo2Zh_9i5_Xl6FvF2pokSurrs6LfDVMyjVIjRuX4NNM_LQQU26zwTyoOz4UvR47M_1KsCX7spQ2a7Cw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"smhdOedW4Sqdp1Ir0xgA-mXp6_wdCMEkSzhh8dyH1JeGbMvwVuVNOuPTAuJWiqiT4yoyCq-kaM05_FlkKduwCw\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10319,7 +10329,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.318.0",
+  "version": "3.318.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11750,9 +11760,9 @@ const META_BY_PATH = {
   "/blog/two-auth-md-dialects": {
     title: "Two files called auth.md, and they disagree on the field names · turva.dev",
     titleTag: "Two auth.md formats compared · turva.dev",
-    description: "Two auth.md conventions use similar language and different field names. This comparison records the mismatch and the limited role of turva.dev's own file.",
+    description: "In September 2026 two auth.md conventions named the same fields differently. This comparison records the mismatch and the limited role of turva.dev's own file.",
     date: "2026-09-04",
-    modified: "2026-12-04",
+    modified: "2026-12-25",
     kind: "Protocol notes",
     image: "/og-two-auth-md-dialects.jpg",
     imageAlt: "turva.dev blog card: Two files called auth.md, and they disagree. One path, one file name, three field names that do not match. Both documents read on 4 September 2026.",
@@ -11903,7 +11913,7 @@ const META_BY_PATH = {
     title: "When honesty and the checker disagree · turva.dev",
     description: "An optional credential was both declared and denied in the same metadata. The repair made the description consistent without claiming access it did not grant.",
     date: "2026-07-06",
-    modified: "2026-11-11",
+    modified: "2026-12-25",
     kind: "Build notes",
     image: "/og-honesty-and-the-checker.jpg",
     imageAlt: "turva.dev blog card: When honesty and the checker disagree. Making auth.md cleaner made the scanner fail. The honest form was the precise one."

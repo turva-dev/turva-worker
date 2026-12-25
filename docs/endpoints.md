@@ -25,7 +25,7 @@ The public routes this Worker serves. The [README](../README.md) links here for 
 | `/.well-known/mpp` | MPP discovery manifest |
 | `/.well-known/oauth-authorization-server` | OAuth / auth discovery |
 | `/.well-known/oauth-protected-resource` | OAuth protected resource metadata |
-| `/auth.md` | Agent authentication guide: the anonymous and verified-email pathways and where the agent auth endpoints live |
+| `/auth.md` | Agent authentication guide: the supported identity types and where the agent auth endpoints live |
 | `/agent/auth/register`, `/agent/auth/claim`, `/agent/auth/revoke` | Agent identity registration, out-of-band flow |
 | `/oauth/authorize`, `/oauth/token` | OAuth endpoints (spec-valid closed errors, see `/auth.md`) |
 | `/api` | x402 402 challenge. The free endpoint index moved to `/api/v1` in v3.51.0 |
