@@ -112,6 +112,8 @@ export interface Page {
    *  the entry names a place that can have the focus, Chromium gives it the focus right after the event, WebKit right before it and
    *  Firefox not at all. The window is left where it is. */
   back(focus?: "after" | "before" | "never"): void;
+  /** The step forward again after back(). The entry that is left keeps the state that a script has given it in the meantime. */
+  forward(): void;
   /** A press of a submit button. Resolves to the page that answers, or to null when no request was sent: the page stopped the
    *  submit, or the form asked for the address the page has and the browser only moved to its fragment. */
   press(target: string | El, next?: Visit): Promise<Page | null>;
@@ -148,6 +150,8 @@ export interface Visit {
   height?: number;
   /** Texts that take more than one line, as large text in a narrow window does: a selector, and the number of lines. */
   rows?: Record<string, number>;
+  /** The free space above a place when the window goes to it (scroll-margin-top): a selector, and the pixels. */
+  margins?: Record<string, number>;
   /** How the page was opened, as the browser tells a script. A first visit when it is left out. */
   arrival?: "navigate" | "reload" | "back_forward";
 }
@@ -179,6 +183,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   /** The space that the styles keep free above and below a refused field when it is brought into the window (scroll-margin-block). */
   const refusal = /(\.vform input\[aria-invalid="true"\])\{[^}]*scroll-margin-block:([\d.]+)rem min\(([\d.]+)rem,([\d.]+)vh\)/.exec(html);
   const around = (e: Node) => (refusal && e.matches(refusal[1]) ? [16 * +refusal[2], Math.min(16 * +refusal[3], window.innerHeight * +refusal[4] / 100)] : [0, 0]);
+  const margin = (e: Node) => { for (const [s, n] of Object.entries(options.margins || {})) if (e.matches(s)) return n; return 0; };
   const wraps = new WeakMap<object, Node>();
   const states = new WeakMap<object, State>();
   const handlers = new WeakMap<object, Record<string, Handler[]>>();
@@ -301,7 +306,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     // With "nearest" the window moves no more than it has to (CSSOM View): not at all for an element that is wholly in it or reaches over
     // both of its edges, and otherwise until the nearer edges of the two meet. The free space around the element counts as a part of it.
     scrollIntoView(how?: { block?: string }) {
-      if (!how || how.block !== "nearest") return moveTo(this);
+      if (!how || how.block !== "nearest") return moveTo(this, -margin(this));
       const box = this.getBoundingClientRect(), [over, under] = around(this), room = window.innerHeight;
       const top = box.top - over, bottom = box.bottom + under;
       if (top >= 0 ? bottom > room : bottom <= room) moveTo(this, (top < 0) === (bottom - top > room) ? box.height + under - room : -over);
@@ -373,6 +378,8 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
 
   /** The entries of the page that links to its places have left, the address and the state of each. */
   const left: { hash: string; state: unknown }[] = [];
+  /** The entries that a step back has left. The next link takes them away. */
+  const ahead: { hash: string; state: unknown }[] = [];
   let now = 0;
   let lastTimer = 0;
   const timers = new Map<number, { at: number; fn: () => void }>();
@@ -390,9 +397,10 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       let end = 0;
       stands = $$("*").find((e) => e.takesRoom && (end += LINE * e.rows) > distance + LINE / 2) || null;
     },
-    getComputedStyle: () => ({ lineHeight: LINE + "px" })
+    getComputedStyle: (e: Node) => ({ lineHeight: LINE + "px", scrollMarginTop: margin(e) + "px" })
   });
-  Object.defineProperty(window, "scrollY", { get: scrollY });
+  for (const name of ["scrollY", "pageYOffset"]) Object.defineProperty(window, name, { get: scrollY });
+  Object.defineProperty(document.documentElement, "scrollHeight", { get: () => tall($$("*")) });
   const navigator = { clipboard: { writeText: async (text: string) => { clipboard.push(text); } } };
   const jump = () => {
     const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
@@ -439,6 +447,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       const link = e.closest("a[href]");
       if (stopped || !link || !link.hash || link.href.split("#")[0] !== location.href.split("#")[0]) return;
       left.push({ hash: location.hash, state: history.state });
+      ahead.length = 0;
       Object.assign(location, { href: link.href, hash: link.hash });
       history.state = null;
       const found = jump();
@@ -461,12 +470,22 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     back(focus = "after") {
       const entry = left.pop();
       if (!entry) throw new Error("no link has led to a place on this page");
+      ahead.push({ hash: location.hash, state: history.state });
       Object.assign(location, { href: location.href.split("#")[0] + entry.hash, hash: entry.hash });
       history.state = entry.state;
       led = entry.hash ? document.getElementById(decodeURIComponent(entry.hash.slice(1))) : null;
       if (led && focus === "before") led.focus();
       fire(window, "popstate", { state: entry.state }, false);
       if (led && focus === "after") led.focus();
+    },
+    forward() {
+      const entry = ahead.pop();
+      if (!entry) throw new Error("no step back has left an entry of this page");
+      left.push({ hash: location.hash, state: history.state });
+      Object.assign(location, { href: location.href.split("#")[0] + entry.hash, hash: entry.hash });
+      history.state = entry.state;
+      need(entry.hash).scrollIntoView();
+      fire(window, "popstate", { state: entry.state }, false);
     },
     async press(target, next = {}) {
       const button = need(target);

@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.317.1 - most of these fixes come from two outside reads of 3.316.9. In WebKit, the browser held the window at a place on the page until the page script arrived, even when Tab had moved the focus somewhere else. Now what has the focus comes into the window when the script arrives, and a reader who has scrolled away from that place is not moved. A link on the legal page or the services page to the heading of a closed section of the same page gives the focus to the button of the section, so Enter and Space open and close it. Filtering the blog list keeps the link that a step back returns to. When a typed address has an @ in it, an answer of the parity check names it as the form does, or by the page it leads to. Its form mentions characters that it left out only when there is something in the field to look at, or when nothing else was sent. The validator no longer says that an address in brackets names a port when nothing follows the colon, and where it looks for a port, it reads a backslash as a slash. The text of a button stays in the middle when it wraps, including on the home page, on the audit page and at the end of a guide or a post. Three guides give the token counts behind their claim, with the date and the source. The guide on Agentic Resource Discovery says that turva.dev ran the June check. The descriptions of three posts say no more than the posts do. The post on the two Cloudflare features points its reader to the right section; versions.mcp unchanged.
 // turva.dev worker v3.317.0 - the site search at /.well-known/search now asks Cloudflare AI Search first, from an index of the pages it already covered. The site's own keyword search answers when AI Search fails, finds no page or takes more than 2,5 seconds, and when the limit of about 5 AI Search queries a minute at a Cloudflare location is used up. The line under the heading names the search that answered. The Worker calls the index through a binding and writes the answer itself, so nothing rewrites an HTML page on the way and every page keeps its ETag. The post on the two Cloudflare agent features has the comparison behind the choice. The legal page says that the words of a search go to Cloudflare AI Search, llms.txt no longer calls the search a keyword search, and the usage text, the OpenAPI document and docs/endpoints.md describe the new order; versions.mcp 1.15.53.
 // turva.dev worker v3.316.10 - this release makes a few places follow what the rest of the site does. A comparison of the design system with every page found them. At 360 pixels and below, the navigation, the open menu, the footer and the home page start 20 pixels from the edge, as the text of the other pages did already. Twelve list items on the pages and eight in auth.md now end with a full stop, and two links that stand alone lose their full stop. No page, description or machine-readable text joins two sentences with a semicolon any more. When a finding of the parity check is about the response itself, such as a 404, the page no longer prints a second line that puts the value on the HTML side. The check now runs markdown-parity-check 0.2.73, whose messages follow the same rule. The validator's two notes about the links of version 2 are worded as in turva-llms-txt-validator 0.10.17; versions.mcp 1.15.52.
 // turva.dev worker v3.316.9 - this release fixes what two outside reads of 3.316.8 found. A visitor can move on before the page script arrives, with Tab, by scrolling more than 40 pixels past the start of the place in the address, by opening the menu or by typing in a field. Chromium and WebKit could then take the window to that place, and the element that had the focus could lose it. In both browsers the window and the focus now stay where the visitor left them. When the focus moves on in the first frames after a step back over a link of the page, it stays where it went. On the parity check and the validator, a line that the top edge of the window cuts in half stays when the page script arrives late and adds a note below it. At twice the text size the link buttons, and the box with the next step at the end of a guide or a post, keep more room for their text in a narrow window. When a slash comes right after the host of a typed address and an @ comes later, as in the address of a Mastodon profile, the validator's field gives back the host that was checked. The validator no longer takes the colon in about:blank for the start of a port, and its field stays empty when a refused address, cut to the length of the field, would read as another public domain name. One blog post no longer speaks in the plural, as a company does. Fifteen share cards say only what their pages say, and the guide on choosing an audit says at its start that the audit it describes is turva.dev's own; versions.mcp 1.15.51.
@@ -357,7 +358,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 - [97 of 278 llms.txt files changed in four days](https://turva.dev/blog/llms-txt-files-changed-in-four-days.md): Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.
 - [Four more outside reads of my TLA+ models](https://turva.dev/blog/four-more-outside-reads-of-my-tla-plus-models.md): Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.
 - [Why I built two Cloudflare agent features myself](https://turva.dev/blog/why-i-built-two-cloudflare-agent-features-myself.md): Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.
-- [The top Finnish health sites say no to AI training](https://turva.dev/blog/finnish-health-sites-and-ai-training.md): Of 33 Finnish health service sites, the two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.
+- [The top Finnish health sites say no to AI training](https://turva.dev/blog/finnish-health-sites-and-ai-training.md): Of 33 Finnish health service sites, 31 gave a reading. The two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.
 - [Everyone has the same models. My harness is the difference.](https://turva.dev/blog/everyone-has-the-same-models.md): The models are the same for anyone with an account. I think the edge is the harness. Here is a month of my Claude Code gate logs and how blocks were answered.
 - [My agent's notes were already a graph](https://turva.dev/blog/my-agents-notes-were-already-a-graph.md): I built a reference graph over my agent's knowledge base and tuned it. The searches got better, and two agent tests showed no measurable score difference.
 - [I can't start over, so I back up every night](https://turva.dev/blog/why-i-back-up-every-night.md): A nightly disk clone, encrypted images on a mirrored NAS and off-site copies, what has failed so far and what I have not yet restored.
@@ -365,13 +366,13 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 - [Finnish MiCA crypto providers and AI agents](https://turva.dev/blog/finnish-crypto-providers-and-ai-agents.md): All five Finnish crypto providers in the MiCA register sit at isitagentready Level 1 of 5, and none passes the scanner's nine agent protocol checks.
 - [Keeping my lab and my client work apart](https://turva.dev/blog/keeping-my-lab-and-client-work-apart.md): Client work now runs in a Windows virtual machine apart from my own lab. How I tested it with two test clients, and what it does not isolate.
 - [TLA+ on my own tools, in numbers](https://turva.dev/blog/tla-plus-in-numbers.md): Four outside reviews raised 189 claims and none was refuted, which says little, and a full mutation run caught 1 002 of 1 002 in 64 minutes.
-- [What Shopify changed for agent shopping since August](https://turva.dev/blog/what-shopify-changed-for-agent-shopping.md): Shopify moved store agent tools to /api/ucp/mcp and opened checkout to agents. What a merchant can check publicly and what stays hidden.
+- [What Shopify changed for agent shopping since August](https://turva.dev/blog/what-shopify-changed-for-agent-shopping.md): Shopify moved its catalog and cart tools for agents to /api/ucp/mcp and opened new routes to checkout. What a merchant can check publicly and what stays hidden.
 - [Three outside reviews of my TLA+ models](https://turva.dev/blog/three-outside-reviews-of-my-tla-plus-models.md): Three outside reviews read my TLA+ models, none of their claims was refuted, and the third left no high-rated finding.
 - [Microsoft's own CVE count is up nearly eightfold in a year](https://turva.dev/blog/microsofts-own-cve-count.md): Microsoft-assigned CVEs rose from 180 to 1417 a month in a year, and the monthly release keeps growing after Patch Tuesday.
 - [Thirteen review rounds and one rollback](https://turva.dev/blog/thirteen-review-rounds-and-one-rollback.md): Eight review rounds kept breaking one gate fix until I undid it, and the mutation runs put me on a forced break.
 - [Twelve days of TLA+ on my own tools](https://turva.dev/blog/twelve-days-of-tla-plus.md): What TLA+ found in my own tools in twelve days, what outside reviews confirmed and the 21 fix rounds so far.
 - [What 497 cloud agents asked of my desktop](https://turva.dev/blog/cloud-agents-on-my-desktop.md): 497 Sonnet subagents checked 70 fixes from my desktop. The model ran in the cloud and the tests ran here. By my estimate a local model would have taken days.
-- [The browser my agent and I both run](https://turva.dev/blog/browser-my-agent-and-i-run.md): Why my agent and I both ran Brave with the V8 optimizer off, Forgetful Browsing and passkeys, with the sources and the limits.
+- [The browser my agent and I both run](https://turva.dev/blog/browser-my-agent-and-i-run.md): Why my agent and I both ran Brave with the V8 optimizer off by default, and why I add Forgetful Browsing and passkeys, with the sources and the limits.
 - [A clean Windows install for agent work](https://turva.dev/blog/clean-windows-install-for-agent-work.md): How I set up a reinstalled Windows 11 machine for parallel Claude Code sessions, and what each protection layer covers that the others leave open.
 - [Why I publish every guide for free](https://turva.dev/blog/why-i-publish-every-guide.md): I answer for client work under my own name. The rules I measure sites against move monthly. What moved from July to September, and one finding that was wrong.
 - [My own site is my proof of work](https://turva.dev/blog/my-own-site-is-my-proof-of-work.md): Why my site shipped 54 minor versions in three weeks, what gets fixed the same day and what it cost when a change broke my own parity check.
@@ -1324,7 +1325,7 @@ Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried
 
 Markdown for Agents converts a page's HTML to Markdown when a client sends Accept: text/markdown. Search for Agents adds a search endpoint at /.well-known/search and four agent: meta tags to every HTML page. Each is a switch in the dashboard, and both run at Cloudflare's edge. Markdown for Agents is free on Pro plans and above. Search for Agents is in beta on all plans, with usage subject to AI Search pricing.
 
-If your origin serves only HTML and you have no Worker of your own, the switches are worth trying, because they give you something you would otherwise have to build. Check your ETag before and after, as the last section shows. turva.dev is a special case, because its Worker holds every page as authored Markdown before anything is rendered. After trying both switches I serve both features from the Worker.
+If your origin serves only HTML and you have no Worker of your own, the switches are worth trying, because they give you something you would otherwise have to build. Check your ETag before and after. The end of the section on what I built says how. turva.dev is a special case, because its Worker holds every page as authored Markdown before anything is rendered. After trying both switches I serve both features from the Worker.
 
 ## Why the Worker serves Markdown itself
 
@@ -5469,7 +5470,7 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 - [97 of 278 llms.txt files changed in four days](/blog/llms-txt-files-changed-in-four-days). 2026-12-04. Research. Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.
 - [Four more outside reads of my TLA+ models](/blog/four-more-outside-reads-of-my-tla-plus-models). 2026-11-29. Lab notes. Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.
 - [Why I built two Cloudflare agent features myself](/blog/why-i-built-two-cloudflare-agent-features-myself). 2026-11-27. Build notes. Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.
-- [The top Finnish health sites say no to AI training](/blog/finnish-health-sites-and-ai-training). 2026-11-23. Research. Of 33 Finnish health service sites, the two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.
+- [The top Finnish health sites say no to AI training](/blog/finnish-health-sites-and-ai-training). 2026-11-23. Research. Of 33 Finnish health service sites, 31 gave a reading. The two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.
 - [Everyone has the same models. My harness is the difference.](/blog/everyone-has-the-same-models) 2026-11-17. Lab notes. The models are the same for anyone with an account. I think the edge is the harness. Here is a month of my Claude Code gate logs and how blocks were answered.
 - [My agent's notes were already a graph](/blog/my-agents-notes-were-already-a-graph). 2026-11-06. Lab notes. I built a reference graph over my agent's knowledge base and tuned it. The searches got better, and two agent tests showed no measurable score difference.
 - [I can't start over, so I back up every night](/blog/why-i-back-up-every-night). 2026-11-04. Lab notes. A nightly disk clone, encrypted images on a mirrored NAS and off-site copies, what has failed so far and what I have not yet restored.
@@ -5477,13 +5478,13 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 - [Finnish MiCA crypto providers and AI agents](/blog/finnish-crypto-providers-and-ai-agents). 2026-10-31. Research. All five Finnish crypto providers in the MiCA register sit at isitagentready Level 1 of 5, and none passes the scanner's nine agent protocol checks.
 - [Keeping my lab and my client work apart](/blog/keeping-my-lab-and-client-work-apart). 2026-10-26. Build notes. Client work now runs in a Windows virtual machine apart from my own lab. How I tested it with two test clients, and what it does not isolate.
 - [TLA+ on my own tools, in numbers](/blog/tla-plus-in-numbers). 2026-10-22. Lab notes. Four outside reviews raised 189 claims and none was refuted, which says little, and a full mutation run caught 1 002 of 1 002 in 64 minutes.
-- [What Shopify changed for agent shopping since August](/blog/what-shopify-changed-for-agent-shopping). 2026-10-18. Protocol notes. Shopify moved store agent tools to /api/ucp/mcp and opened checkout to agents. What a merchant can check publicly and what stays hidden.
+- [What Shopify changed for agent shopping since August](/blog/what-shopify-changed-for-agent-shopping). 2026-10-18. Protocol notes. Shopify moved its catalog and cart tools for agents to /api/ucp/mcp and opened new routes to checkout. What a merchant can check publicly and what stays hidden.
 - [Three outside reviews of my TLA+ models](/blog/three-outside-reviews-of-my-tla-plus-models). 2026-10-17. Lab notes. Three outside reviews read my TLA+ models, none of their claims was refuted, and the third left no high-rated finding.
 - [Microsoft's own CVE count is up nearly eightfold in a year](/blog/microsofts-own-cve-count). 2026-10-14. Research. Microsoft-assigned CVEs rose from 180 to 1417 a month in a year, and the monthly release keeps growing after Patch Tuesday.
 - [Thirteen review rounds and one rollback](/blog/thirteen-review-rounds-and-one-rollback). 2026-10-12. Lab notes. Eight review rounds kept breaking one gate fix until I undid it, and the mutation runs put me on a forced break.
 - [Twelve days of TLA+ on my own tools](/blog/twelve-days-of-tla-plus). 2026-10-09. Lab notes. What TLA+ found in my own tools in twelve days, what outside reviews confirmed and the 21 fix rounds so far.
 - [What 497 cloud agents asked of my desktop](/blog/cloud-agents-on-my-desktop). 2026-10-08. Lab notes. 497 Sonnet subagents checked 70 fixes from my desktop. The model ran in the cloud and the tests ran here. By my estimate a local model would have taken days.
-- [The browser my agent and I both run](/blog/browser-my-agent-and-i-run). 2026-10-06. Lab notes. Why my agent and I both ran Brave with the V8 optimizer off, Forgetful Browsing and passkeys, with the sources and the limits.
+- [The browser my agent and I both run](/blog/browser-my-agent-and-i-run). 2026-10-06. Lab notes. Why my agent and I both ran Brave with the V8 optimizer off by default, and why I add Forgetful Browsing and passkeys, with the sources and the limits.
 - [A clean Windows install for agent work](/blog/clean-windows-install-for-agent-work). 2026-10-05. Lab notes. How I set up a reinstalled Windows 11 machine for parallel Claude Code sessions, and what each protection layer covers that the others leave open.
 - [Why I publish every guide for free](/blog/why-i-publish-every-guide). 2026-09-29. Build notes. I answer for client work under my own name. The rules I measure sites against move monthly. What moved from July to September, and one finding that was wrong.
 - [My own site is my proof of work](/blog/my-own-site-is-my-proof-of-work). 2026-09-26. Build notes. Why my site shipped 54 minor versions in three weeks, what gets fixed the same day and what it cost when a change broke my own parity check.
@@ -7900,7 +7901,7 @@ The llms.txt proposal recommends the markdown address and the two link relations
 
 Paired with markdown content negotiation, the index lets an agent fetch a clean text version of a page.
 
-On turva.dev the markdown version of a page costs a fraction of the HTML. That lowers the chance that a long page arrives cut short at a reading tool's content limit. turva.dev publishes llms.txt and llms-full.txt, serves markdown on request and publishes the markdown version of every page at its own .md address with both v2 link relations. Whether a client fetches any of it depends on the client.
+[The homepage of turva.dev](/blog/cheaper-pages-revisited) measured 1 723 tokens as markdown and 10 320 as HTML on 4 July 2026. Shorter markdown lowers the chance that a long page arrives cut short at a reading tool's content limit. turva.dev publishes llms.txt and llms-full.txt, serves markdown on request and gives every page its own .md address with both v2 link relations. Whether a client fetches any of it depends on the client.
 
 ## What it does not replace
 
@@ -8534,7 +8535,7 @@ The specification has its first release. As of 21 December 2026 the repository c
 
 A technical scan can check whether a manifest resolves at the declared path, parses as valid JSON and holds valid entries, each with exactly one of url or inline data. A manual review reads whether those entries point at resources that work and whether the descriptions match what the resource does. Neither checks whether an agent has found the catalog through observed use. That is a separate question from whether the file exists and parses.
 
-Adoption has started. A June 2026 check against public well-known paths found no discoverable ai-catalog.json at any of the launch partners the [announcement](https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/) shows. On 31 October 2026 two large hosts, github.com and huggingface.co, both served one at /.well-known/ai-catalog.json with the application/ai-catalog+json media type.
+Adoption has started. A June 2026 check by turva.dev, described in [Publishing an ai-catalog.json](/blog/publishing-an-ai-catalog), found no discoverable ai-catalog.json at the public well-known paths of the launch partners the [announcement](https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/) thanks. On 31 October 2026 two large hosts, github.com and huggingface.co, both served one at /.well-known/ai-catalog.json with the application/ai-catalog+json media type.
 
 turva.dev indexes the same four resources at both paths. The first is /.well-known/ard.json, with the MCP Server Card media type on its MCP entry and rel="ard" in every page head. The second is /.well-known/ai-catalog.json, for clients and scanners that read the AI Catalog path. Only ard.json carries representativeQueries for each entry. Each resource, its MCP server, A2A agent, API and agent skills, already resolves on its own.
 
@@ -8726,7 +8727,7 @@ For a JavaScript-rendered page, the first HTTP response usually contains an HTML
 
 Prerendering produces finished HTML before delivery, at build time or on a server or edge worker. It returns the content in the first response, so a client can read it without running scripts.
 
-A separate option is to serve a Markdown representation of the page on request. It skips the rendering question for clients that ask for it. On turva.dev a Markdown page measured at a fraction of the tokens its HTML page costs, as [Cheaper pages for agents](/blog/cheaper-pages-for-agents) shows. That is one measured example. It does not promise the same for every client and every page. These options are not mutually exclusive.
+A separate option is to serve a Markdown representation of the page on request. It skips the rendering question for clients that ask for it. [The homepage of turva.dev](/blog/cheaper-pages-revisited) measured 1 723 tokens as Markdown and 10 320 as HTML on 4 July 2026. That is one measured example. It does not promise the same for every client and every page. These options are not mutually exclusive.
 
 A site can keep its interactive build for people and serve prerendered or Markdown content by request, deciding on the incoming request rather than rebuilding the whole site. On turva.dev that decision lives in a Cloudflare Worker that reads the request's Accept header and returns the matching form.
 
@@ -8752,7 +8753,7 @@ Serve the real content in the first response for clients that need it. Either pr
 
 **Is prerendering the only fix for empty pages?**
 
-No. Serving a Markdown version of the page on request also works, and it skips rendering. On turva.dev a Markdown page measured at a fraction of the tokens its HTML page costs, which is a measured example and not a guarantee. Either approach only helps once the finished content is actually present in the response the client receives.
+No. Serving a Markdown version of the page on request also works, and it skips rendering. The homepage of turva.dev measured 1 723 tokens as Markdown and 10 320 as HTML on 4 July 2026, which is a measured example and not a guarantee. Either approach only helps once the finished content is actually present in the response the client receives.
 
 ## Sources
 
@@ -8863,7 +8864,7 @@ Markdown delivery is not a separate site. It is the same content offered in a se
 
 ## Verification
 
-The token saving can be large. On turva.dev the markdown form of a page has measured at a fraction of the tokens the HTML form costs for the same content. The saving depends on the page measured and on how the receiving client counts tokens, so it is a measured example, not a guarantee for every client and every page.
+The token saving can be large. [The homepage of turva.dev](/blog/cheaper-pages-revisited) measured 1 723 tokens as markdown and 10 320 as HTML on 4 July 2026. The saving depends on the page measured and on how the receiving client counts tokens, so it is a measured example, not a guarantee for every client and every page.
 
 To check a page, count the tokens of its own HTML and markdown forms with the tokenizer of the client that reads it. A figure measured elsewhere may not carry over. A byte count is a quick first check, not a token count.
 
@@ -9994,7 +9995,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.317.0",
+    "version": "3.317.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10137,7 +10138,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"5VVHCJ6CWSIbP6WbZl2sLfMOKaExYXhdbep-jpH3SOc1ARTcnj0TUvX_U6Wj-qIqlytG55sdB-8KgCLR0uTcCw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"AqgmLIotrWrdIumRSU5I3mbH2c11XDJpuIx9hFrihLrQRuEH4RXEtLpiH5wx64vr7SW5cp7c-Ijt2ZIOZ5_BAQ\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"5VVHCJ6CWSIbP6WbZl2sLfMOKaExYXhdbep-jpH3SOc1ARTcnj0TUvX_U6Wj-qIqlytG55sdB-8KgCLR0uTcCw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"0v2QDpy9aL2YclhW4FlYJvmNhXEVwjFV2nr5lv3myrutdOZuZSRaWQRYEeq4F_0mZPHk7lnYiDEXWjnY8HMhCg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10316,7 +10317,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.317.0",
+  "version": "3.317.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11546,7 +11547,7 @@ const META_BY_PATH = {
   },
   "/blog/finnish-health-sites-and-ai-training": {
     title: "The top Finnish health sites say no to AI training · turva.dev",
-    description: "Of 33 Finnish health service sites, the two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.",
+    description: "Of 33 Finnish health service sites, 31 gave a reading. The two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.",
     date: "2026-11-23",
     modified: "2026-12-20",
     kind: "Research",
@@ -11620,7 +11621,7 @@ const META_BY_PATH = {
   "/blog/what-shopify-changed-for-agent-shopping": {
     title: "What Shopify changed for agent shopping since August · turva.dev",
     titleTag: "What Shopify changed for agent shopping · turva.dev",
-    description: "Shopify moved store agent tools to /api/ucp/mcp and opened checkout to agents. What a merchant can check publicly and what stays hidden.",
+    description: "Shopify moved its catalog and cart tools for agents to /api/ucp/mcp and opened new routes to checkout. What a merchant can check publicly and what stays hidden.",
     date: "2026-10-18",
     modified: "2026-12-16",
     kind: "Protocol notes",
@@ -11674,7 +11675,7 @@ const META_BY_PATH = {
   },
   "/blog/browser-my-agent-and-i-run": {
     title: "The browser my agent and I both run · turva.dev",
-    description: "Why my agent and I both ran Brave with the V8 optimizer off, Forgetful Browsing and passkeys, with the sources and the limits.",
+    description: "Why my agent and I both ran Brave with the V8 optimizer off by default, and why I add Forgetful Browsing and passkeys, with the sources and the limits.",
     date: "2026-10-06",
     modified: "2026-12-04",
     kind: "Lab notes",
@@ -14243,7 +14244,7 @@ ${TOC_SUB_CSS}
 .next{margin:clamp(36px,5vw,56px) 0 0;padding:1.4rem min(1.5rem,7.5vw);border:1px solid #2D3D3D;border-radius:10px;background:#111F21;}
 .next p{margin:0 0 .8rem;display:flex;flex-wrap:wrap;align-items:center;gap:14px;}
 .next p:last-child{margin:0;}
-.next .btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem min(1.2rem,6vw);border-radius:7px;font-size:.9375rem;font-weight:600;color:#F2F4F3;border:1px solid rgba(255,255,255,0.38);}
+.next .btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7rem min(1.2rem,6vw);border-radius:7px;font-size:.9375rem;font-weight:600;text-align:center;color:#F2F4F3;border:1px solid rgba(255,255,255,0.38);}
 .next .btn-ghost:hover,.next .btn-ghost:active{border-color:#5DF18F;color:#5DF18F;text-decoration:none;}
 .btn,.btn-ghost,.next .btn-ghost,.pagefoot .btn-ghost{text-decoration:none;}
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin:.4rem 0 1.6rem;}
@@ -14471,7 +14472,7 @@ ${FAQ_CSS}
 .svc p.rc-src{margin:.6rem 0 0;font-size:.8rem;line-height:1.6;}
 .contact{border-top:1px solid rgba(93,241,143,0.2);}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 14px;margin:1.25rem 0 1.3rem;}
-.cta-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem min(1.35rem,6.75vw);font-size:.9375rem;transition:background-color .15s ease;}
+.cta-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem min(1.35rem,6.75vw);font-size:.9375rem;text-align:center;transition:background-color .15s ease;}
 .cta-btn:hover,.cta-btn:active{background:#7df7a6;text-decoration:none;}
 @media (max-width:43.75em){.hero-grid{grid-template-columns:minmax(0,1fr);gap:32px;}.hero{padding-top:44px;}.hero h1{font-size:clamp(2.125rem,calc(1.875rem + 1.4vw),2.375rem);line-height:1.1;}.lede{font-size:clamp(1rem,calc(1rem + 0.15vw),1.125rem);}}
 @media (max-width:430px){.cta{flex-direction:column;}.btn,.btn-ghost,.cta-btn{width:100%;}.rcard,.offer{padding:20px;}}
@@ -14812,7 +14813,7 @@ search.bfilter:not([hidden]){display:block;}
 .start h2{color:#F2F4F3;font-size:clamp(1.5rem,calc(1.375rem + 0.39vw),1.75rem);font-weight:700;letter-spacing:-0.015em;margin:0 0 .9rem;}
 .start p{color:#C9D1CE;font-size:1.0625rem;line-height:1.6;margin:0 0 1rem;}
 .cta-row{margin:1.1rem 0 1.3rem;}
-.cta-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem min(1.35rem,6.75vw);font-size:.9375rem;transition:background-color .15s ease;}
+.cta-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;background:#5DF18F;color:#06100F;font-weight:700;border-radius:7px;padding:.75rem min(1.35rem,6.75vw);font-size:.9375rem;text-align:center;transition:background-color .15s ease;}
 .cta-btn:hover,.cta-btn:active{background:#7df7a6;text-decoration:none;}
 .copy-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,0.38);border-radius:7px;background:transparent;color:#F2F4F3;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
 .copy-btn:hover,.copy-btn:active{border-color:#5DF18F;color:#5DF18F;}
@@ -15433,13 +15434,15 @@ interface FetchedLlmsTxt { redirect?: undefined; reason?: undefined; location?: 
 // https://, the scheme would not be recognized and its colon would be read as the colon of a port (Tek-1064).
 // A scheme without its slashes has a colon too, as in about:blank and https:localhost. So the name before the colon counts as a host only
 // when a scheme with its slashes stands before it, when it has a dot, or when a port number follows. A text with a space in it, and one
-// too long for a host name, is no host either (AE7 of the Antigravity run of 2026-12-24).
+// too long for a host name, is no host either (AE7 of the Antigravity run of 2026-12-24). Nothing but a host stands in brackets, so there
+// a word after the colon is enough, but one has to be there: [::1]: names no port, and [a b]:80 names no host (AF7 of the Antigravity run
+// of 2026-12-25). A backslash stands for a slash before the host and after it, because the URL parser reads it as one.
 function inputNamesPort(raw: unknown): boolean {
   const typed = cleanSiteText(raw || "").trim().toLowerCase();
-  const s = typed.replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
-  const authority = s.split(/[\/?#]/)[0];
+  const s = typed.replace(/^(?:[a-z][a-z0-9+.-]*:)?[\/\\]{2,}|^\\/, "");
+  const authority = s.split(/[\/\\?#]/)[0];
   const host = authority.slice(authority.lastIndexOf("@") + 1);
-  if (host.startsWith("[")) return /\]:/.test(host);
+  if (host.startsWith("[")) return /^\[[^\s\[\]]{1,253}\]:[a-z0-9_-]+$/.test(host);
   const named = /^([^\s:\[\]]{1,253}):([a-z0-9_-]+)$/.exec(host);
   return !!named && (s !== typed || named[1].includes(".") || /^[0-9]{1,5}$/.test(named[2]));
 }
@@ -20080,32 +20083,53 @@ function parityToolPage(pathname: string) {
   return base === PARITY_PATH || base === "/llms-txt-validator";
 }
 
-async function paritySource(requested: string, final: string, res: Response, accept: string, redirects: number): Promise<ParityPage> {
+// A typed address as the form gives it back: without the characters that do not show, and masked with the package's rule for a value that
+// was typed in (see parityFormHtml).
+function parityEntryShown(raw: string): string {
+  return cleanSiteText(mpcMaskEnteredValue(cleanSiteText(raw), "address")).trim();
+}
+// What an answer shows of a typed address with an at sign in it. The URL parser can read a part of such a text as a path or as a query, and
+// the address it returns then said more than the form, which masks the text as it was typed (AF2 of the Antigravity run of 2026-12-25). An
+// answer therefore names such an address as the form does. A page that it led to, published or a tool page, is named by its own path, and
+// nothing is told of the query but that there is one.
+function parityPathOnly(href: string): string {
+  const u = new URL(href);
+  return u.origin + u.pathname + (u.search ? "?***" : "");
+}
+
+async function paritySource(requested: string, final: string, res: Response, accept: string, redirects: number, hidden = false): Promise<ParityPage> {
   const cap = accept === "text/html" ? PARITY_MAX_HTML_BYTES : PARITY_MAX_MARKDOWN_BYTES;
   const read = await parityReadCapped(res.body, cap);
   const label = accept === "text/html" ? "HTML" : "Markdown";
   if (read.over) throw new ParityError("too_large", 422, "The " + label + " response is larger than " + cap + " bytes, the limit of this hosted version. The command-line tool accepts larger pages.");
   const contentType = res.headers.get("content-type");
+  const named = hidden ? parityPathOnly : mpcMaskUrl;
+  // baseMasked: a link that differs is shown as it is written in the document, not as resolved against an address that may hide something.
   return {
-    meta: { kind: "url", url: mpcMaskUrl(final), requestedUrl: mpcMaskUrl(requested), status: res.status, contentType, accept, redirects, bytes: read.bytes, baseUrl: mpcMaskUrl(final) },
+    meta: { kind: "url", url: named(final), requestedUrl: named(requested), status: res.status, contentType, accept, redirects, bytes: read.bytes, baseUrl: named(final) },
     body: parityDecode(read.buf, contentType),
-    base: final
+    base: final,
+    baseMasked: hidden
   };
 }
 
 // One of turva.dev's own pages, rendered in process with the Accept header the CLI sends. Redirects
 // are followed within turva.dev only, and every hop is checked against the published-page list again.
-// Tek-1009 K12: field names the form field the address came from, so a refusal marks that field.
-async function parityFetchSelf(start: URL, accept: string, env: Env, field = "url"): Promise<ParityPage> {
+// Tek-1009 K12: field names the form field the address came from, so a refusal marks that field. raw is the address as it was typed.
+async function parityFetchSelf(start: URL, accept: string, env: Env, field = "url", raw = start.href): Promise<ParityPage> {
+  const hidden = raw.includes("@") ? parityEntryShown(raw) : null;
+  // The entry is shown without the characters that do not show, but the address had them. A page with the name that is left can be published.
+  const unseen = hidden !== null && cleanSiteText(raw) !== raw ? ", typed with characters that do not show," : "";
+  const named = (u: URL) => (hidden === null ? mpcMaskEnteredValue(u.href, "address") : parityPathOnly(u.href));
   let url = new URL(start.href);
   let redirects = 0;
   const visited = new Set();
   for (;;) {
-    if (visited.has(url.href)) throw new ParityError("redirect_loop", 422, "Redirect loop at " + mpcMaskEnteredValue(url.href, "address") + ".");
+    if (visited.has(url.href)) throw new ParityError("redirect_loop", 422, "Redirect loop at " + named(url) + ".");
     visited.add(url.href);
-    if (!parityIsSelf(url)) throw new ParityError("off_host", 422, "The address redirects to another host, " + mpcMaskEnteredValue(url.href, "address") + ". Redirects are followed within the same site only.");
-    if (!paritySelfPathAllowed(url.pathname) && parityToolPage(url.pathname)) throw new ParityError("tool_page", 403, mpcMaskEnteredValue(url.href, "address") + " is one of turva.dev's two tool pages. This version does not check them, because a check must never start another check or a fetch.", field);
-    if (!paritySelfPathAllowed(url.pathname)) throw new ParityError("not_published", 403, mpcMaskEnteredValue(url.href, "address") + " is not one of turva.dev's published pages, so this version does not check it.", field);
+    if (!parityIsSelf(url)) throw new ParityError("off_host", 422, "The address redirects to another host, " + named(url) + ". Redirects are followed within the same site only.");
+    if (!paritySelfPathAllowed(url.pathname) && parityToolPage(url.pathname)) throw new ParityError("tool_page", 403, named(url) + " is one of turva.dev's two tool pages. This version does not check them, because a check must never start another check or a fetch.", field);
+    if (!paritySelfPathAllowed(url.pathname)) throw new ParityError("not_published", 403, (hidden === null ? named(url) : hidden + unseen) + " is not one of turva.dev's published pages, so this version does not check it.", field);
     const res: Response = await handleRequest(new Request(url.href, { method: "GET", headers: { accept } }), env);
     if (res.status >= 300 && res.status < 400) {
       try { await res.body?.cancel(); } catch { /* nothing to release */ }
@@ -20117,7 +20141,7 @@ async function parityFetchSelf(start: URL, accept: string, env: Env, field = "ur
       redirects++;
       continue;
     }
-    return paritySource(start.href, url.href, res, accept, redirects);
+    return paritySource(start.href, url.href, res, accept, redirects, hidden !== null);
   }
 }
 
@@ -20196,10 +20220,18 @@ async function parityRunCheck(input: ParityInput, env: Env): Promise<{ status: n
     }
     const tooComplex = parityRefuseSelector(input.selector);
     if (tooComplex) throw tooComplex;
-    html = await parityFetchSelf(page, "text/html", env);
+    html = await parityFetchSelf(page, "text/html", env, "url", input.url);
     if (html.meta.status >= 400) throw new ParityError("no_page", 422, "The HTML request returned HTTP " + html.meta.status + ". There is no page to compare.", "url");
-    markdown = await parityFetchSelf(mdTarget, "text/markdown", env, input.markdownUrl ? "markdownUrl" : "url");
-    return { status: 200, report: mpcRun(html, markdown, options), field: null };
+    markdown = await parityFetchSelf(mdTarget, "text/markdown", env, input.markdownUrl ? "markdownUrl" : "url", input.markdownUrl || input.url);
+    const report = mpcRun(html, markdown, options);
+    // As it is written, a link to a place on its own page names no page, and the answer would say "none" of a link that has a target. It gets
+    // the address of the page it leads to, as the sources of the report name it.
+    for (const f of report.findings) {
+      if (f.code !== "LINK_TARGET_CHANGED") continue;
+      if (html.baseMasked && f.before === "") f.before = mpcMaskUrl(html.meta.url!);
+      if (markdown.baseMasked && f.after === "") f.after = mpcMaskUrl(markdown.meta.url!);
+    }
+    return { status: 200, report, field: null };
   } catch (err) {
     let status = 500;
     let field = null;
@@ -20313,7 +20345,13 @@ function parityFormHtml(state: ParityState | null) {
   const field = err && state!.field ? state!.field : null;
   // White space between the words of a selector comes back as plain spaces, so none of it counts as left out.
   const selectorText = (v.selector || "").replace(/[\t\n\r\f]/g, " ");
-  const errFor = (f: "url" | "markdownUrl" | "selector") => (field === f ? `<p class="verr" id="mpc-${f}-err">${escapeHtml(err! + leftOutNote(f === "selector" ? selectorText : v[f] || "", "Check parity"))}</p>` : "");
+  // The sentence about what the form left out sends the visitor to the text in the field. A masked address can leave the field empty, as
+  // #part does, and then the error stands alone, as in the validator (AF4 of the Antigravity run of 2026-12-25).
+  const leftOut = (f: "url" | "markdownUrl" | "selector") => {
+    const sent = f === "selector" ? selectorText : v[f] || "";
+    return f === "selector" || shown(sent) || !cleanSiteText(sent).trim() ? leftOutNote(sent, "Check parity") : "";
+  };
+  const errFor = (f: "url" | "markdownUrl" | "selector") => (field === f ? `<p class="verr" id="mpc-${f}-err">${escapeHtml(err! + leftOut(f))}</p>` : "");
   // Codex no-slop K18: the field that names its error takes focus when the page loads, because that page has no result section.
   const desc = (f: string) => (field === f ? ` aria-invalid="true" aria-describedby="mpc-${f}-hint mpc-${f}-err" autofocus` : ` aria-describedby="mpc-${f}-hint"`);
   const open = v.markdownUrl || v.selector || v.strict || v.frontMatter === "strip" || field === "markdownUrl" || field === "selector";
@@ -20326,7 +20364,7 @@ function parityFormHtml(state: ParityState | null) {
   // the attribute, and the script reads a difference between the two as an edit, so the ends are trimmed here (Tek-1063).
   // The characters go before the mask as well, because the mask writes the address as the URL parser reads it. A zero-width space in
   // the path came back as %E2%80%8B, beside a sentence that said the form had left it out (independent review of 3.316.3).
-  const shown = (s: string | undefined) => (s ? cleanSiteText(mpcMaskEnteredValue(cleanSiteText(s), "address")).trim() : "");
+  const shown = (s: string | undefined) => (s ? parityEntryShown(s) : "");
   // Codex round 7 G02: a refusal before the body is read (429 and the two limiter 503s) gives back an empty form on purpose, so
   // the page marks itself and the script offers the entries the visitor typed in this tab, never an address or selector the
   // server would have masked. A body that was too large or could not be read leaves the form just as empty, so the mark follows
@@ -21216,7 +21254,8 @@ const BLOG_FILTER_JS = `(function () {
     if (kind) params.set("kind", kind); else params.delete("kind");
     var qs = params.toString();
     var next = location.pathname + (qs ? "?" + qs : "") + location.hash;
-    if (next !== location.pathname + location.search + location.hash) history.replaceState(null, "", next);
+    // The entry keeps its state: the menu script stores there which link was used, for the step back (AF9 of the Antigravity run of 2026-12-25).
+    if (next !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", next);
   }
   function press(active) {
     kinds.forEach(function (b) { b.setAttribute("aria-pressed", b === active ? "true" : "false"); });
@@ -21388,12 +21427,15 @@ const NAV_JS = `(function () {
           tag = target && target.tagName ? String(target.tagName) : "";
         }
         if (!target || tag.length !== 2 || tag.charAt(0) !== "H" || "123456".indexOf(tag.charAt(1)) < 0 || !target.closest || !target.closest("main")) return;
+        // The heading of a fold stands inside its button. The button takes the focus, so Enter and Space open and close the fold there as
+        // everywhere else; with the focus on the heading they did nothing or moved the page (AF1 of the Antigravity run of 2026-12-25).
+        var button = target.closest("summary");
         go = function () {
           // If the browser has given the focus to the element the address names, as it does to main after the skip link, it stays there
           // and the heading does not get a focus ring.
           if (document.activeElement === named) return;
-          target.setAttribute("tabindex", "-1");
-          target.focus({ preventScroll: true });
+          if (!button) target.setAttribute("tabindex", "-1");
+          (button || target).focus({ preventScroll: true });
         };
       }
       // A press on a link to a place on the page fires popstate too. If something has got the focus since the event, and it was not the
@@ -21427,7 +21469,17 @@ const NAV_JS = `(function () {
     var led = document.querySelector(":target") === place;
     if (!led && (!on || on === document.body) && !document.querySelector("details.nv-mobile[open]") && place.getBoundingClientRect().top >= -40) return;
     place.removeAttribute("id");
-    setTimeout(function () { place.id = id; }, 0);
+    setTimeout(function () {
+      place.id = id;
+      // Until then WebKit holds the window at the place, also when Tab has given the focus to something outside it, and nothing brought that
+      // into the window later (Codex round 16 P01). A window that stands anywhere else is where the visitor has scrolled it, and stays.
+      if (!on || on === document.body || on !== document.activeElement || !on.scrollIntoView || !window.getComputedStyle) return;
+      var h = window.innerHeight, r = on.getBoundingClientRect(), page = document.documentElement;
+      if (r.bottom > 0 && r.top < h) return;
+      var off = place.getBoundingClientRect().top - (parseFloat(window.getComputedStyle(place).scrollMarginTop) || 0);
+      var end = page.scrollHeight - h - window.pageYOffset;
+      if (Math.abs(off) < 2 || (off > 0 && off < h && end < 2)) on.scrollIntoView({ block: "center" });
+    }, 0);
   });
   var d = document.querySelector("details.nv-mobile");
   if (!d) return;

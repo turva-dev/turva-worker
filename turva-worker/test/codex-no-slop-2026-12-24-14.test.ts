@@ -117,8 +117,9 @@ test("N04: a visitor who goes on with Tab right after a link to a place on the p
     assert.deepEqual([p.active, headings.length, p.location.hash], ["A", 0, place], path + " " + link);
   }
   // Without the Tab the heading at the place still gets it. By then the browser has taken the focus from the link and given it to the body,
-  // which is not a place that the visitor has chosen.
-  for (const [path, link] of [["/guides/llms-txt", "nav.toc a"], ["/services", 'main a[href^="/services#"]']]) {
+  // which is not a place that the visitor has chosen. The link of /services used to stand here too. It leads to the heading of a fold, and
+  // since 3.317.1 the button of the fold takes the focus there (AF1, codex-no-slop-2026-12-25-16.test.ts).
+  for (const [path, link] of [["/guides/llms-txt", "nav.toc a"], ["/guides/agent-authentication", "nav.toc a"]]) {
     const calm = await visit(path);
     calm.click(link);
     calm.tick(0);
