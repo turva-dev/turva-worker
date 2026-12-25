@@ -152,8 +152,8 @@ test("the /legal contents list links every heading of the page once and every li
   const nav = main.match(/<nav class="toc"[^]*?<\/nav>/);
   assert.ok(nav, "the page carries its contents list");
   const rest = main.replace(nav![0], "");
-  // A section carries its id on the section element and a subsection on its h3.
-  const headings = [...rest.matchAll(/<section class="sec" id="([^"]+)"><h(2)>([^]*?)<\/h2>|<h(3) id="([^"]+)">([^]*?)<\/h3>/g)]
+  // A section carries its id on the section element, a subsection on its h3 and one that folds on the summary around its h3.
+  const headings = [...rest.matchAll(/<section class="sec" id="([^"]+)"><h(2)>([^]*?)<\/h2>|<(h3|summary) id="([^"]+)">(?:<h3>)?([^]*?)<\/h3>/g)]
     .map((m) => (m[1] ? { level: "2", id: m[1], text: m[3] } : { level: "3", id: m[5], text: m[6] }));
   const links = [...nav![0].matchAll(/<a href="#([^"]+)">([^]*?)<\/a>/g)].map((m) => ({ id: m[1], text: m[2] }));
   assert.equal(headings.filter((h) => h.level === "2").length, 7, "seven sections");
@@ -2088,16 +2088,16 @@ test("/services: each of the six contact links carries the href of the matching 
 
 // Tek-808 (2026-11-12): /services folds the 18 delivery-terms subsections of its five service sections; Tek-885 (2026-11-21) added the MCP server security test section, six service sections and 19 folds: of its five subsections only "How the test runs" is a paragraph and folds, the other four open with a list and render as labelled checklists inside the section (as the add-on's do), with no id and no fold.
 // Tek-1009 K1 (2026-12-14): the split read only the h3 with an id, so the four checklists landed inside the how-the-test-runs fold; mdFoldSec now closes that section's fold before its first labelled checklist, and the test below pins the four after the fold.
-// Each fold is a details element whose summary is the subsection's own h3, so every anchor stays on a heading that is
-// visible while the fold is closed. The contact links stay outside the folds, nothing opens by default, and the +/-
+// Each fold is a details element whose summary holds the subsection's own h3 and its id, so every anchor stays on a row that is
+// visible while the fold is closed and can take the focus (Tek-1086). The contact links stay outside the folds, nothing opens by default, and the +/-
 // sign is decoration with an empty alternative text, as for the Menu summary (K5 in nav-a11y.test.ts).
 test("/services: 19 subsections fold into details with their own headings, the contact links stay visible (Tek-808, Tek-885)", async () => {
   const html = await (await get("/services", { headers: { Accept: "text/html" } })).text();
-  const starts = html.match(/<details class="fold"><summary><h3 id="/g) || [];
+  const starts = html.match(/<details class="fold"><summary id="/g) || [];
   assert.equal(starts.length, 19, "19 folds");
   assert.equal((html.match(/<\/details>/g) || []).length, (html.match(/<details/g) || []).length, "every details element is closed, the Menu one included");
   assert.equal((html.match(/<details/g) || []).length, starts.length + 1, "the 19 folds and the Menu are the only details elements");
-  const ids = [...html.matchAll(/<details class="fold"><summary><h3 id="([^"]+)">/g)].map((m) => m[1]);
+  const ids = [...html.matchAll(/<details class="fold"><summary id="([^"]+)"><h3>/g)].map((m) => m[1]);
   assert.deepEqual(ids, [
     "active-security-testing", "separately-scoped-implementation-days", "change-plan-deadline-and-billable-day",
     "what-implementation-needs-from-you", "checking-and-follow-up", "evidence-and-scope", "advisory-kickoff", "checking-and-ending",
@@ -2105,14 +2105,14 @@ test("/services: 19 subsections fold into details with their own headings, the c
     "review-deliverables", "review-scope", "review-kickoff-requirements", "review-acceptance-checks", "review-follow-up-and-price",
     "server-deliverables", "server-scope", "server-kickoff-requirements", "server-acceptance-checks", "server-follow-up-and-price",
   ], "the heading ids and their order");
-  const hfold = html.match(/<details class="fold"><summary><h3 id="how-the-test-runs">[^]*?<\/details>/);
+  const hfold = html.match(/<details class="fold"><summary id="how-the-test-runs"><h3>[^]*?<\/details>/);
   assert.ok(hfold, "the how-the-test-runs fold");
   const hend = html.indexOf(hfold[0]) + hfold[0].length;
   for (const lbl of ["What the test checks", "Standard test scope", "What the test delivers", "What the test leaves out"]) {
     assert.ok(!hfold[0].includes(">" + lbl + "</h3>"), lbl + " sits outside the how-the-test-runs fold (Tek-1009 K1)");
     assert.ok(html.indexOf('<h3 class="lbl">' + lbl + "</h3>") >= hend, lbl + " follows the fold (Tek-1009 K1)");
   }
-  assert.equal([...html.matchAll(/<details class="fold"><summary><h3 id="[^"]+">[^]*?<\/h3><\/summary>/g)].length, 19, "each summary holds its h3 and nothing else");
+  assert.equal([...html.matchAll(/<details class="fold"><summary id="[^"]+"><h3>[^]*?<\/h3><\/summary>/g)].length, 19, "each summary holds its h3 and nothing else");
   const folded = html.replace(/<details class="fold">[^]*?<\/details>/g, "");
   assert.equal((folded.match(/>Ask about [^<]*<\/a>/g) || []).length, 6, "all six contact links sit outside the folds");
   assert.equal((html.match(/<details class="fold" open/g) || []).length, 0, "no fold opens by default");
@@ -2124,14 +2124,14 @@ test("/services: 19 subsections fold into details with their own headings, the c
 
 test("/legal: the eleven privacy topics fold into details with their own headings, the engagement terms stay open (Tek-808)", async () => {
   const html = await (await get("/legal", { headers: { Accept: "text/html" } })).text();
-  const ids = [...html.matchAll(/<details class="fold"><summary><h3 id="([^"]+)">/g)].map((m) => m[1]);
+  const ids = [...html.matchAll(/<details class="fold"><summary id="([^"]+)"><h3>/g)].map((m) => m[1]);
   assert.deepEqual(ids, [
     "roles", "server-logs", "international-transfers", "email", "client-material", "public-site-briefs", "outreach-records",
     "ai-tools", "ai-tools-in-security-work", "where-the-work-runs", "providers",
   ], "the folded heading ids and their order");
   assert.equal((html.match(/<details/g) || []).length, ids.length + 1, "the eleven folds and the Menu are the only details elements");
   assert.equal((html.match(/<\/details>/g) || []).length, (html.match(/<details/g) || []).length, "every details element is closed");
-  assert.equal([...html.matchAll(/<details class="fold"><summary><h3 id="[^"]+">[^]*?<\/h3><\/summary>/g)].length, ids.length, "each summary holds its h3 and nothing else");
+  assert.equal([...html.matchAll(/<details class="fold"><summary id="[^"]+"><h3>[^]*?<\/h3><\/summary>/g)].length, ids.length, "each summary holds its h3 and nothing else");
   assert.ok(!/<details[^>]*\sopen[\s>=]/.test(html), "no details element carries open");
   const privacy = html.slice(html.indexOf('<section class="sec" id="privacy">'), html.indexOf('<section class="sec" id="data-rights">'));
   assert.equal((privacy.match(/<details class="fold">/g) || []).length, ids.length, "every fold sits in the Privacy section");

@@ -108,6 +108,8 @@ export interface Page {
   click(target: string | El): void;
   /** A step in the history to another place on this page. The window goes there, and the focus stays on the element that has it. */
   step(hash: string): void;
+  /** The visitor writes a place on this page into the address bar. The page stays, and the entry it leaves tells of no link. */
+  address(hash: string): void;
   /** A step back over the link to a place on this page that was pressed last. The event brings what a script has kept in the entry. When
    *  the entry names a place that can have the focus, Chromium gives it the focus right after the event, WebKit right before it and
    *  Firefox not at all. The window is left where it is. */
@@ -465,6 +467,14 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       Object.assign(location, { href: location.href.split("#")[0] + hash, hash });
       history.state = null;
       need(hash).scrollIntoView();
+      fire(window, "popstate", { state: null }, false);
+    },
+    address(hash) {
+      left.push({ hash: location.hash, state: history.state });
+      ahead.length = 0;
+      Object.assign(location, { href: location.href.split("#")[0] + hash, hash });
+      history.state = null;
+      jump();
       fire(window, "popstate", { state: null }, false);
     },
     back(focus = "after") {

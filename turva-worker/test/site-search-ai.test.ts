@@ -62,7 +62,7 @@ test("AI Search answers first: pages in the order of their first chunk, each onc
   assert.deepEqual(calls[0].messages, [{ role: "user", content: "how much does an audit cost" }]);
   // Every option is pinned: each of them moves the ranking or what /legal says about the cache.
   assert.deepEqual(calls[0].ai_search_options, {
-    retrieval: { retrieval_type: "hybrid", fusion_method: "rrf", keyword_match_mode: "or", match_threshold: 0.4, max_num_results: 20, return_on_failure: false },
+    retrieval: { retrieval_type: "hybrid", fusion_method: "rrf", keyword_match_mode: "or", match_threshold: 0.4, max_num_results: 50, return_on_failure: false },
     query_rewrite: { enabled: false },
     reranking: { enabled: false },
     cache: { enabled: true, cache_threshold: "super_strict_match" }
@@ -81,13 +81,19 @@ test("a chunk from another host, an unlisted page or a broken key never becomes 
   assert.ok(body.includes("Score: 0\n"), "a score that is no number is 0, not NaN");
 });
 
-test("the limit parameter bounds the shown pages and the number of chunks asked for", async () => {
-  const { calls, get } = setup(() => ({ chunks: ["/services", "/contact", "/company"].map((p) => chunk("https://turva.dev" + p)) }));
-  const body = await (await get("/.well-known/search?q=audit&limit=2")).text();
-  assert.deepEqual(links(body), ["/services", "/contact"]);
-  assert.ok(body.includes("3 results, showing the first 2. " + AI_LINE));
-  await get("/.well-known/search?q=audit&limit=50");
-  assert.deepEqual(calls.map((c) => c.ai_search_options.retrieval.max_num_results), [4, 50]);
+test("the limit parameter bounds the shown pages, and pages with several chunks do not take the places of the others", async () => {
+  // The instance as it is: it gives the best chunks up to the number it was asked for, and the first pages have three each (AG1 of the
+  // Antigravity run of 2026-12-25). Fails on 3.318.1, where a small limit gave fewer pages than it asked for.
+  const pages = ["/services", "/contact", "/company", "/legal", "/tools", "/badge", "/guides", "/blog", "/agent-readiness-audit", "/llms-txt-validator", "/markdown-parity-check", "/"];
+  const chunks = pages.flatMap((p) => [1, 2, 3].map(() => chunk("https://turva.dev" + p)));
+  const { calls, get } = setup((p) => ({ chunks: chunks.slice(0, p.ai_search_options.retrieval.max_num_results as number) }));
+  for (const limit of [1, 2, 3, 5, 10]) {
+    const body = await (await get("/.well-known/search?q=audit&limit=" + limit)).text();
+    assert.deepEqual(links(body), pages.slice(0, limit), `limit=${limit}`);
+    assert.ok(body.includes(`\n${pages.length} results, showing the first ${limit}. ${AI_LINE}\n`), `limit=${limit}: the count is the same for every limit`);
+  }
+  assert.deepEqual(links(await (await get("/.well-known/search?q=audit&limit=50")).text()), pages);
+  assert.deepEqual([...new Set(calls.map((c) => c.ai_search_options.retrieval.max_num_results))], [50]);
 });
 
 test("the keyword search answers when AI Search is empty, malformed or throws, and a throw is logged", async () => {

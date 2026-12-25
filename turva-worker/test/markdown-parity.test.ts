@@ -595,11 +595,11 @@ test("Tek-761: the service cards keep their delivery sentence, the price units o
   const homeNotes = [...homeHtml.matchAll(/<span class="offer-price((?: price-note)?)">([^<]+)<\/span>/g)].map((m) => m[1] === " price-note");
   assert.deepEqual(homeNotes, homeSpans.map((s) => !/^(€|&#8364;)/.test(s)), "price-note marks exactly the price slots that hold a sentence");
   assert.deepEqual(homeSpans, homeWant.map((r) => esc(r.price) + "."), "the home price spans carry the expected prices and units");
-  // Tek-782 (P28): the add-on card links its own heading on /services, which renders as an h3 with that id and stays
-  // a heading in the Markdown twin, inside the audit section and right above the add-on paragraph.
+  // Tek-782 (P28): the add-on card links its own heading on /services, which renders as an h3 in the row of a fold with that id
+  // (Tek-1086) and stays a heading in the Markdown twin, inside the audit section and right above the add-on paragraph.
   assert.ok(homeMd.includes("\n- [Active security testing](/services#active-security-testing). Price agreed for the engagement. "), "home twin: the add-on row links the /services anchor");
   assert.ok(homeHtml.includes('<a href="/services#active-security-testing">Active security testing</a>'), "home: the add-on card links the /services anchor");
-  assert.ok(svcHtml.includes('<h3 id="active-security-testing">Active security testing</h3>'), "/services: the add-on heading carries the anchor");
+  assert.ok(svcHtml.includes('<summary id="active-security-testing"><h3>Active security testing</h3></summary>'), "/services: the row of the add-on heading carries the anchor");
   assert.equal((svcHtml.match(/id="active-security-testing"/g) || []).length, 1, "/services: the anchor is unique");
   assert.ok(section(svcMd, "Website and API agent-readiness audit").includes("\n### Active security testing\n\nActive security testing is an add-on to an audit, priced by quote"), "/services twin: the heading sits in the audit section over the add-on paragraph");
   // Tek-782 follow-up (3.232.0, 2026-11-08): under that heading /services lists what can be tested, what the client receives

@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.318.2 - this release fixes what two outside reads of 3.317.1 found. A link to a section that folds now leads to the button of the section, not to the heading inside the button. The browser itself gives the button the focus, also before the page script has arrived and on a second press of the same link, for which Firefox sends no popstate event. When a visitor follows a link in the text or the contents list before that script arrives, a step back to the address without a fragment now returns the focus to that link, if it is the only such link to its target and the page has not been loaded again. The site search asks Cloudflare AI Search for 50 parts of pages instead of twice the number of results that the client wants. Several parts can come from one page, so a request for 10 results sometimes got fewer. The validator now also says that a refused address names a port when a backslash, a single slash or no slash follows the scheme, or when the address has characters that do not show. It never says so of port 80 or 443, because it accepts both. When the parity check's error already says that the text had characters that do not show, its form does not say so again. The form asks for the whole address again when it has left such characters out and the field shows the address with a part of it hidden. In the Markdown version of the validator page, each of the three steps on how to use the validator now ends with a full stop. The parity page now reports the finding of 11 September 2026 in the past tense. The README explains what a fork needs for the site search; versions.mcp unchanged.
 // turva.dev worker v3.318.1 - the agent_auth block of the OAuth documents uses the field names of auth.md version 0.6.0, which the isitagentready.com scanner now asks for: identity_endpoint and claim_endpoint replace register_uri and claim_uri, and service_auth replaces verified_email. The revocation address and the credential type lists leave the block, and it names no events endpoint, because nothing here receives identity events. /auth.md, the posts on the two auth.md conventions and on honesty and the checker, the guide on agent authentication and llms.txt follow. Wrangler is 4.177.0 (Tek-1085); versions.mcp unchanged.
 // turva.dev worker v3.318.0 - the MCP server card names turva-mcp 1.16.0, whose new tool search_pages asks the site search; no page text changes, card re-signed; versions.mcp 1.16.0.
 // turva.dev worker v3.317.1 - most of these fixes come from two outside reads of 3.316.9. In WebKit, the browser held the window at a place on the page until the page script arrived, even when Tab had moved the focus somewhere else. Now what has the focus comes into the window when the script arrives, and a reader who has scrolled away from that place is not moved. A link on the legal page or the services page to the heading of a closed section of the same page gives the focus to the button of the section, so Enter and Space open and close it. Filtering the blog list keeps the link that a step back returns to. When a typed address has an @ in it, an answer of the parity check names it as the form does, or by the page it leads to. Its form mentions characters that it left out only when there is something in the field to look at, or when nothing else was sent. The validator no longer says that an address in brackets names a port when nothing follows the colon, and where it looks for a port, it reads a backslash as a slash. The text of a button stays in the middle when it wraps, including on the home page, on the audit page and at the end of a guide or a post. Three guides give the token counts behind their claim, with the date and the source. The guide on Agentic Resource Discovery says that turva.dev ran the June check. The descriptions of three posts say no more than the posts do. The post on the two Cloudflare features points its reader to the right section; versions.mcp unchanged.
@@ -5209,9 +5210,9 @@ This checks the file's structure. It does not give your site an agent-readiness 
 
 ## How to use it
 
-- In a browser: open https://turva.dev/llms-txt-validator and enter a domain
-- Without typing anything: https://turva.dev/llms-txt-validator?url=turva.dev#result runs the checks against this site's own file
-- As an agent: GET https://turva.dev/llms-txt-validator?url=example.com with Accept: application/json
+- In a browser: open https://turva.dev/llms-txt-validator and enter a domain.
+- Without typing anything: https://turva.dev/llms-txt-validator?url=turva.dev#result runs the checks against this site's own file.
+- As an agent: GET https://turva.dev/llms-txt-validator?url=example.com with Accept: application/json.
 
 The browser page and the JSON response run the same checks, listed below.
 
@@ -5328,7 +5329,7 @@ JavaScript is not run. Content built in the browser is compared as the server se
 
 Every page in the turva.dev sitemap that this check accepts passes with no error and no warning, and a failing page stops the site's release. [My own site is my proof of work](/blog/my-own-site-is-my-proof-of-work) tells how the pages got there.
 
-A check of the example address, turva.dev's tools page, on 11 September 2026 found a Related heading and four links in its Markdown that the HTML leaves out. It returned five errors. [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree) reads that finding in full. That page passed again on 2 October 2026.
+A check of the example address, turva.dev's tools page, on 11 September 2026 found a Related heading and four links in its Markdown that the HTML left out. It returned five errors. [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree) reads that finding in full. That page passed again on 2 October 2026.
 
 The [website and API audit](/agent-readiness-audit) measures agent readiness with an independent public scanner, published security scans, a manual review and recorded AI answers.
 
@@ -10006,7 +10007,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.318.1",
+    "version": "3.318.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10329,7 +10330,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.318.1",
+  "version": "3.318.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11319,6 +11320,10 @@ function searchResponse(body: string, status: number) {
 // step throws and the keyword search answers. The index itself (pages, chunks, daily sync) and
 // the cache's lifetime of one hour, which /legal names, are settings of the instance.
 const AI_SEARCH_TIMEOUT_MS = 2500;
+// How many chunks are asked for, the most that AI Search gives. A page can hold several of them, so a number that followed the limit
+// of the request gave fewer pages than the limit: 6 of 10 for one query of 2026-12-25 whose 50 chunks hold 18 pages (AG1 of the
+// Antigravity run of that day). A query costs the same whatever the number is.
+const AI_SEARCH_CHUNKS = 50;
 type SearchHit = { doc: SearchDoc; score: number };
 // The path of the page a chunk was read from, or null when its key is not an address on turva.dev.
 function searchChunkPath(key: unknown): string | null {
@@ -11335,7 +11340,7 @@ function searchChunkPath(key: unknown): string | null {
 // failed or took too long, or no chunk came from a page of the search corpus. Every query beyond the included
 // monthly amount is billed, so without the limiter the instance is not asked at all. The limiter has one key for all
 // clients, because it caps the bill and not a client.
-async function aiSearchHits(env: Env | undefined, q: string, limit: number): Promise<SearchHit[] | null> {
+async function aiSearchHits(env: Env | undefined, q: string): Promise<SearchHit[] | null> {
   if (!env || !env.SITE_SEARCH || !env.SITE_SEARCH_LIMITER) return null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let expired = false;
@@ -11349,7 +11354,7 @@ async function aiSearchHits(env: Env | undefined, q: string, limit: number): Pro
       return instance.search({
         messages: [{ role: "user", content: q }],
         ai_search_options: {
-          retrieval: { retrieval_type: "hybrid", fusion_method: "rrf", keyword_match_mode: "or", match_threshold: 0.4, max_num_results: Math.min(50, limit * 2), return_on_failure: false },
+          retrieval: { retrieval_type: "hybrid", fusion_method: "rrf", keyword_match_mode: "or", match_threshold: 0.4, max_num_results: AI_SEARCH_CHUNKS, return_on_failure: false },
           query_rewrite: { enabled: false },
           reranking: { enabled: false },
           cache: { enabled: true, cache_threshold: "super_strict_match" }
@@ -11407,7 +11412,7 @@ async function serveSiteSearch(url: URL, env?: Env) {
   if (terms.length === 0) return searchResponse("# Search query has no searchable word\n\nA search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units, where a character outside the Basic Multilingual Plane counts as two.\n\n" + usage, 400);
   const rawLimit = parseInt(url.searchParams.get("limit") || "", 10);
   const limit = isNaN(rawLimit) ? SEARCH_DEFAULT_LIMIT : Math.min(SEARCH_MAX_LIMIT, Math.max(1, rawLimit));
-  const aiHits = await aiSearchHits(env, q, limit);
+  const aiHits = await aiSearchHits(env, q);
   const hits = aiHits || keywordHits(terms);
   const searchName = aiHits ? "Search by meaning and keyword over turva.dev's own pages, by Cloudflare AI Search." : "Keyword search over turva.dev's own pages.";
   const shown = hits.slice(0, limit);
@@ -13515,9 +13520,11 @@ function mdOpenSec(path: string, heading: string, id?: string, extra?: string, l
 // shows the price and the description first and the delivery terms on request. A section whose deliverables come
 // before its first subsection shows them too. The MCP server security test section keeps its labelled lists, its
 // deliverables among them, outside the folds (lblOutside below), and every other section that keeps its deliverables in a subsection folds them with the delivery terms (Tek-1011 K8).
-// The words, the heading ids and the Markdown twin stay as they are: a link to a subsection lands
-// on its heading, which is visible while the fold is closed, and the page adds no text the twin
-// does not carry. A closing links-only paragraph, the section's contact link, stays outside the
+// The words, the ids and the Markdown twin stay as they are: a link to a subsection lands on the row of its
+// heading, which is visible while the fold is closed, and the page adds no text the twin does not carry.
+// The id stands on the summary and not on the h3 in it (Tek-1086). A summary can take the focus, so the browser itself
+// gives it the focus when a link leads there: with the page script late or missing, and in Firefox also on a second press of
+// the same link, which fires no popstate there. A closing links-only paragraph, the section's contact link, stays outside the
 // last fold. A section without a subsection throws, so a fold cannot vanish unnoticed.
 // The print rule on details.fold::details-content prints the text of a closed fold without scripts too. Until 3.316.3 only the
 // page's script opened the folds for paper, so without scripts /legal and /services printed them as headings alone.
@@ -13531,9 +13538,9 @@ function mdFoldSec(path: string, heading: string, id?: string, lblOutside?: bool
   if (!parts.length) throw new Error("mdFoldSec: no subsection to fold in " + path + " " + heading);
   let tail = "";
   const folds = parts.map((part, i) => {
-    const m = part.match(/^(<h3 id="[^"]+">[^]*?<\/h3>)([^]*)$/);
+    const m = part.match(/^<h3 id="([^"]+)">([^]*?<\/h3>)([^]*)$/);
     if (!m) throw new Error("mdFoldSec: unreadable subsection in " + path + " " + heading);
-    let rest = m[2];
+    let rest = m[3];
     if (i === parts.length - 1) {
       const t = rest.match(/\s*(<p><a href="[^"]+">[^<]+<\/a><\/p>)\s*$/);
       if (t) {
@@ -13547,7 +13554,7 @@ function mdFoldSec(path: string, heading: string, id?: string, lblOutside?: bool
       after = "\n    " + rest.slice(k).replace(/\s+$/, "");
       rest = rest.slice(0, k);
     }
-    return `<details class="fold"><summary>${m[1]}</summary>${rest.replace(/\s+$/, "")}\n    </details>${after}`;
+    return `<details class="fold"><summary id="${m[1]}"><h3>${m[2]}</summary>${rest.replace(/\s+$/, "")}\n    </details>${after}`;
   });
   // A section with its own id keeps that id for old links, and its heading carries the slug the Markdown twin's heading has, so a fragment link written for the twin lands on the HTML too.
   const headingId = id && id !== mdSlug(heading) ? ` id="${mdSlug(heading)}"` : "";
@@ -14728,11 +14735,11 @@ ${NAV_CORE_CSS}
 .sec ul.nope li::before{content:"\\00B7";content:"\\00B7" / "";left:.4rem;top:-.05rem;color:#6F7A77;}
 .sec .fine,.fine{font-size:.9rem;color:#9AA3A0;margin:0 0 .6rem;}
 .sec details.fold{border-top:0.5px solid rgba(255,255,255,0.08);}
-.sec details.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:.5rem;padding:.85rem 0;}
+.sec details.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:.5rem;padding:.85rem 0;scroll-margin-top:1rem;}
 .sec details.fold>summary::-webkit-details-marker{display:none;}
 .sec details.fold>summary::before{content:"+";content:"+" / "";order:1;flex:none;color:#5DF18F;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1.25rem;line-height:1.4;}
 .sec details.fold[open]>summary::before{content:"\\2212";content:"\\2212" / "";}
-.sec details.fold>summary h3{display:inline;margin:0;scroll-margin-top:1rem;min-width:0;overflow-wrap:anywhere;}
+.sec details.fold>summary h3{display:inline;margin:0;min-width:0;overflow-wrap:anywhere;}
 .sec details.fold>summary:hover h3{color:#5DF18F;}
 .sec details.fold>summary:focus-visible{outline:2px solid #5DF18F;outline-offset:3px;}
 .sec details.fold[open]{padding-bottom:.4rem;}
@@ -15290,8 +15297,8 @@ ${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 function serveLegalHtml(canonicalUrl: string) {
   const head = cardPageHead(buildMetaBlock("/legal", canonicalUrl), buildGuideJsonLd("/legal", canonicalUrl), canonicalUrl);
   // The sections are rendered first and the contents list is read from them: every h2 link and
-  // every h3 link below it takes its target and its text from the rendered heading, so the list
-  // cannot drift from the headings it points at (Tek-808 follow-up).
+  // every h3 link below it takes its target and its text from the rendered heading, or from the row of a
+  // fold that holds it, so the list cannot drift from the headings it points at (Tek-808 follow-up).
   const sections = [
     mdOpenSec("/legal", "Operator"),
     mdOpenSec("/legal", "Engagement terms"),
@@ -15304,7 +15311,7 @@ function serveLegalHtml(canonicalUrl: string) {
   const tocItems = sections.map((html) => {
     const top = html.match(/^<section class="sec" id="([^"]+)"><h2[^>]*>([^]*?)<\/h2>/);
     if (!top) throw new Error("serveLegalHtml: unreadable section");
-    const subs = [...html.matchAll(/<h3 id="([^"]+)">([^]*?)<\/h3>/g)].map((m) => `<li><a href="#${m[1]}">${stripTags(m[2])}</a></li>`).join("");
+    const subs = [...html.matchAll(/<(?:h3|summary) id="([^"]+)">([^]*?)<\/h3>/g)].map((m) => `<li><a href="#${m[1]}">${stripTags(m[2])}</a></li>`).join("");
     return `<li${subs ? ' class="toc-s"' : ""}><a href="#${top[1]}">${stripTags(top[2])}</a>${subs ? `<ul>${subs}</ul>` : ""}</li>`;
   }).join("");
   const toc = `<nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ul class="toc-g">${tocItems}</ul></nav>`;
@@ -15437,9 +15444,10 @@ function normalizeHostInput(raw: unknown): string | null {
   return typedHost.length > 1 && typedHost.endsWith(".") ? typedHost.slice(0, -1) : typedHost;
 }
 interface FetchedLlmsTxt { redirect?: undefined; reason?: undefined; location?: undefined; status: number; contentType: string; linkHeader: string; text: string; bytes: number; truncated: boolean; redirectedFrom: string | null; finalUrl: string; shownFinalUrl?: string }
-// True when the typed address carries a port or a non-numeric port after the host, as in
-// https://turva.dev:invalid/ or turva.dev:8443. It only picks which fixed sentence the error shows, so it
-// does not change which addresses are accepted, and the sentence repeats nothing that was typed. A colon with
+// True when the typed address carries a port that is not read, or a non-numeric port, after the host, as in
+// https://turva.dev:invalid/ or turva.dev:8443. It is asked of a refused address only and picks which fixed sentence the error shows,
+// so it does not change which addresses are accepted, and the sentence repeats nothing that was typed. Ports 80 and 443 are
+// read, so in a refused address with one of them the fault is somewhere else. A colon with
 // nothing after it names no port: in <https://example.com>, the angle bracket hides the scheme and the colon
 // of the scheme used to be read as one (Antigravity run of 2026-12-23, AB7).
 // The text is read without invisible characters, because the form gives it back without them. With a right-to-left mark in front of
@@ -15448,12 +15456,16 @@ interface FetchedLlmsTxt { redirect?: undefined; reason?: undefined; location?: 
 // when a scheme with its slashes stands before it, when it has a dot, or when a port number follows. A text with a space in it, and one
 // too long for a host name, is no host either (AE7 of the Antigravity run of 2026-12-24). Nothing but a host stands in brackets, so there
 // a word after the colon is enough, but one has to be there: [::1]: names no port, and [a b]:80 names no host (AF7 of the Antigravity run
-// of 2026-12-25). A backslash stands for a slash before the host and after it, because the URL parser reads it as one.
+// of 2026-12-25). A backslash stands for a slash before the host and after it, because the URL parser reads it as one. After http:,
+// https:, ws:, wss: and ftp: that parser takes any number of them, none included, so https:\\turva.dev:8443 and ftp:/turva.dev:8443 name
+// a port too. The check itself reads such a text as a host named after the scheme and refuses it, so what the check reads is not asked
+// here (AG4 of the second Antigravity run of that day).
 function inputNamesPort(raw: unknown): boolean {
   const typed = cleanSiteText(raw || "").trim().toLowerCase();
-  const s = typed.replace(/^(?:[a-z][a-z0-9+.-]*:)?[\/\\]{2,}|^\\/, "");
+  const s = typed.replace(/^(?:https?|wss?|ftp):(?:[\/\\]+|(?=[^\/\\?#]*:))|^(?:[a-z][a-z0-9+.-]*:)?[\/\\]{2,}|^\\/, "");
   const authority = s.split(/[\/\\?#]/)[0];
   const host = authority.slice(authority.lastIndexOf("@") + 1);
+  if (/:0*(?:80|443)$/.test(host)) return false;
   if (host.startsWith("[")) return /^\[[^\s\[\]]{1,253}\]:[a-z0-9_-]+$/.test(host);
   const named = /^([^\s:\[\]]{1,253}):([a-z0-9_-]+)$/.exec(host);
   return !!named && (s !== typed || named[1].includes(".") || /^[0-9]{1,5}$/.test(named[2]));
@@ -19366,10 +19378,14 @@ function toolPageStart(path: string, why: string | null, extra = "", describedBy
 // next press with nothing changed. The error beside the field says what the form left out. What is left can be refused as well, so the
 // sentence sends the visitor to the field before the next press. The check accepts what it accepted, and a JSON answer has no field to
 // speak of (Antigravity run of 2026-12-23, AB2). clean is what the form does to the text of the field, so that the sentence and the
-// field agree: a form feed inside an address used to go without a word.
-function leftOutNote(sent: string, button: string, clean: (s: string) => string = cleanSiteText): string {
+// field agree: a form feed inside an address used to go without a word. told: the error itself has named the characters already. hides:
+// the field shows the address with a part of it hidden, so another press would send the mask and not the address (AG5 of the second
+// Antigravity run of 2026-12-25).
+function leftOutNote(sent: string, button: string, clean: (s: string) => string = cleanSiteText, told = false, hides = false): string {
   const text = sent.trim();
-  return clean(text) === text ? "" : " The text you sent had characters that do not show. The form has left them out, so check the field and press " + button + " again.";
+  if (clean(text) === text) return "";
+  return (told ? " The form has left those characters out" : " The text you sent had characters that do not show. The form has left them out")
+    + (hides ? " and hidden part of the address, so enter the whole address again." : ", so check the field and press " + button + " again.");
 }
 
 async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, env?: Env) {
@@ -19397,7 +19413,7 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
   if (raw) {
     const host = normalizeHostInput(raw);
     if (!host || !isValidPublicHost(host)) {
-      error = !host && inputNamesPort(raw)
+      error = inputNamesPort(raw)
         ? "That address names a port. Enter the domain alone, like example.com."
         : "That does not look like a public domain name. Enter a domain like example.com.";
     } else if (host === "turva.dev" || host === "www.turva.dev") {
@@ -20098,8 +20114,14 @@ function parityToolPage(pathname: string) {
 // A typed address as the form gives it back: without the characters that do not show, and masked with the package's rule for a value that
 // was typed in (see parityFormHtml).
 function parityEntryShown(raw: string): string {
-  return cleanSiteText(mpcMaskEnteredValue(cleanSiteText(raw), "address")).trim();
+  const shown = cleanSiteText(mpcMaskEnteredValue(cleanSiteText(raw), "address")).trim();
+  // The package masks the finished error once more and reads a bare https://*** as an address without its last slash. The field has the
+  // slash too, so that the field and the error name the address alike.
+  return shown.endsWith("://***") ? shown + "/" : shown;
 }
+// What the error of an address that is no page says when characters that do not show were in it. The form reads it from the error, so
+// that its own sentence about them does not say the same again.
+const PARITY_UNSEEN = ", typed with characters that do not show,";
 // What an answer shows of a typed address with an at sign in it. The URL parser can read a part of such a text as a path or as a query, and
 // the address it returns then said more than the form, which masks the text as it was typed (AF2 of the Antigravity run of 2026-12-25). An
 // answer therefore names such an address as the form does. A page that it led to, published or a tool page, is named by its own path, and
@@ -20131,7 +20153,7 @@ async function paritySource(requested: string, final: string, res: Response, acc
 async function parityFetchSelf(start: URL, accept: string, env: Env, field = "url", raw = start.href): Promise<ParityPage> {
   const hidden = raw.includes("@") ? parityEntryShown(raw) : null;
   // The entry is shown without the characters that do not show, but the address had them. A page with the name that is left can be published.
-  const unseen = hidden !== null && cleanSiteText(raw) !== raw ? ", typed with characters that do not show," : "";
+  const unseen = hidden !== null && cleanSiteText(raw) !== raw ? PARITY_UNSEEN : "";
   const named = (u: URL) => (hidden === null ? mpcMaskEnteredValue(u.href, "address") : parityPathOnly(u.href));
   let url = new URL(start.href);
   let redirects = 0;
@@ -20361,7 +20383,9 @@ function parityFormHtml(state: ParityState | null) {
   // #part does, and then the error stands alone, as in the validator (AF4 of the Antigravity run of 2026-12-25).
   const leftOut = (f: "url" | "markdownUrl" | "selector") => {
     const sent = f === "selector" ? selectorText : v[f] || "";
-    return f === "selector" || shown(sent) || !cleanSiteText(sent).trim() ? leftOutNote(sent, "Check parity") : "";
+    if (f === "selector") return leftOutNote(sent, "Check parity");
+    if (!shown(sent) && cleanSiteText(sent).trim()) return "";
+    return leftOutNote(sent, "Check parity", cleanSiteText, err!.includes(PARITY_UNSEEN), shown(sent).includes("***") && !cleanSiteText(sent).includes("***"));
   };
   const errFor = (f: "url" | "markdownUrl" | "selector") => (field === f ? `<p class="verr" id="mpc-${f}-err">${escapeHtml(err! + leftOut(f))}</p>` : "");
   // Codex no-slop K18: the field that names its error takes focus when the page loads, because that page has no result section.
@@ -21413,14 +21437,29 @@ const NAV_JS = `(function () {
       } catch (x) {}
     });
     var steps = 0;
+    // The place the visitor stood at when this script came, and the one he stands at now. A link that was pressed before the script
+    // left no mark in its entry. So on a step back from that first place to the address without a place, the link to it gets the
+    // focus when the page has only one (Codex round 17). With several nobody can tell which one it was. A step from the first place to
+    // another place makes that one the first, for a visitor who had pressed two links. A typed address or a bookmark leaves no mark
+    // either. A visitor who comes to a place that way after the script keeps the focus and the window where the browser puts them,
+    // unless it is the first place again. Before the script, a typed place looks like a pressed link. On a page that was loaded again,
+    // by a reload or a return from another page, nobody can tell how its place was reached, so there is no first place.
+    var opened = typeof performance !== "undefined" && performance.getEntriesByType ? performance.getEntriesByType("navigation")[0] : null;
+    var stood = String(location.hash);
+    var early = opened && opened.type !== "navigate" ? "" : stood;
     window.addEventListener("popstate", function (e) {
+      var left = stood;
+      stood = String(location.hash);
       var was = document.activeElement;
       var step = ++steps;
       var id = "";
       try { id = decodeURIComponent(String(location.hash).slice(1)); } catch (x) {}
       var named = id ? document.getElementById(id) : null;
       var m = e.state && e.state.tblLink;
-      var t = m && typeof m.href === "string" ? pageLinks(m.href)[m.at] : null;
+      var first = left && left === early;
+      if (first && stood) early = stood;
+      var only = !m && !stood && first ? pageLinks(left) : [];
+      var t = m && typeof m.href === "string" ? pageLinks(m.href)[m.at] : only.length === 1 ? only[0] : null;
       var go;
       if (t && t.focus) {
         go = function () {

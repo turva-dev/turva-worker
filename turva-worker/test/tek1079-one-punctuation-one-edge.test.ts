@@ -72,7 +72,9 @@ test("a sentence of a page, of its description or of a machine-readable text doe
 
 test("an item of a list ends with a full stop or another end mark, unless it holds only links, is a label with its value or ends in an address", async () => {
   const off: string[] = [];
-  let items = 0;
+  let items = 0, marked = 0;
+  // A label with its value has no address in the middle of the value: "As an agent: GET https://... with Accept: ..." is a sentence.
+  const goesOn = /https?:\/\/\S+ \S/;
   // The sample report on the home page is a picture of a report with a reading on each row.
   for (const [path, html] of await pages()) for (const li of selectAll("main li:not(.rcard li)", parseDocument(html)) as unknown as Node[]) {
     // An item that holds a list of its own is read without it.
@@ -81,14 +83,24 @@ test("an item of a list ends with a full stop or another end mark, unless it hol
     const parts = own.filter((n) => text(n));
     if (parts.every((n) => n.name === "a" || text(n) === ",")) continue;
     items++;
-    if (/[.!?:]["')\]]*$/.test(line) || /(?:https?:\/\/\S+|[a-z0-9.-]+\.[a-z]{2,}(?:\/\S*)?)$/.test(line) || /^[A-Z][^.:]{1,40}: [^.]+(?:\. ?[^.]+)*$/.test(line)) continue;
+    if (/[.!?:]["')\]]*$/.test(line) || /(?:https?:\/\/\S+|[a-z0-9.-]+\.[a-z]{2,}(?:\/\S*)?)$/.test(line) || (/^[A-Z][^.:]{1,40}: [^.]+(?:\.[^.]+)*$/.test(line) && !goesOn.test(line))) continue;
     off.push(path + ": " + line.slice(0, 80));
+  }
+  // The Markdown of a page: an item with the words of an item of the page has its end mark too, and an item with words of its own
+  // follows the same rule (AG6 of the Antigravity run of 2026-12-25).
+  for (const [path, html] of await pages()) {
+    const same = new Set((selectAll("main li", parseDocument(html)) as unknown as Node[]).map(text));
+    for (const [, raw] of (await (await get(path, "text/markdown")).text()).matchAll(/^- (.+)$/gm)) {
+      const line = raw.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*]/g, "").replace(/\s+/g, " ").trim();
+      marked++;
+      if (!/[.!?:]["')\]]*$/.test(line) && (same.has(line + ".") || goesOn.test(line))) off.push(`${path} as Markdown: ${line.slice(0, 80)}`);
+    }
   }
   // auth.md has no HTML page. An item that goes on on the next line is indented there.
   const auth = [...(await (await get("/auth.md")).text()).matchAll(/^- (.+(?:\n {2,}\S.*)*)/gm)].map((m) => m[1].replace(/\s+/g, " ").trim());
   assert.ok(auth.length > 20, `${auth.length} items in auth.md`);
   for (const line of auth) if (!/[.?!:]$/.test(line) && !/^[A-Z][^.:]{1,40}: \S/.test(line) && !/https?:\/\/\S+$/.test(line)) off.push("/auth.md: " + line.slice(0, 80));
-  assert.ok(items > 400, `${items} items`);
+  assert.ok(items > 400 && marked > 900, `${items} items, ${marked} in Markdown`);
   assert.deepEqual(off, []);
 });
 
