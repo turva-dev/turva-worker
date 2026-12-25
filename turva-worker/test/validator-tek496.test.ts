@@ -164,17 +164,17 @@ test("Tek-745 K10b: a home page cut by the 256 KiB read limit reports the part t
     assert.equal(status(body, "v2-describedby"), "info");
     assert.equal(status(body, "v2-markdown-alternate"), "info");
     assert.equal(detailOf(body, "v2-describedby"),
-      "no rel=\"describedby\" in the first 256 KiB of the home page, the part that was read, or in the Link header; v2 recommends it so an agent finds the file without guessing");
+      "no rel=\"describedby\" in the first 256 KiB of the home page, the part that was read, or in the Link header. Version 2 of the format recommends it so an agent finds the file without guessing");
     assert.equal(detailOf(body, "v2-markdown-alternate"),
-      "no rel=\"alternate\" type=\"text/markdown\" in the first 256 KiB of the home page, the part that was read, or in the Link header; v2 recommends it so an agent finds the markdown form without guessing");
+      "no rel=\"alternate\" type=\"text/markdown\" in the first 256 KiB of the home page, the part that was read, or in the Link header. Version 2 of the format recommends it so an agent finds the markdown form without guessing");
     assert.equal(body.summary, "valid");
   }
   // a head that is itself over the 65,536 character cap keeps its own text, cut by the read limit or not
   const longHead = await check(base, { home: "<html><head>" + "<meta name=\"a\" content=\"b\">".repeat(12000) + links + "</head></html>" });
-  assert.match(detailOf(longHead, "v2-describedby"), /^no rel="describedby" in the first 65,536 UTF-16 code units of the head, the part that was read, or in the Link header;/);
-  // a page under the limit, and a relation before the cut, keep their old wording and result
+  assert.match(detailOf(longHead, "v2-describedby"), /^no rel="describedby" in the first 65,536 UTF-16 code units of the head, the part that was read, or in the Link header\. Version 2/);
+  // a page under the limit names no part, and a relation before the cut is found
   const small = await check(base, { home: "<head><title>t</title></head>" });
-  assert.match(detailOf(small, "v2-describedby"), /^no rel="describedby" in the head or the Link header;/);
+  assert.match(detailOf(small, "v2-describedby"), /^no rel="describedby" in the head or the Link header\. Version 2/);
   const before = await check(base, { home: "<head>" + links + "<!-- " + pad + " --></head>" });
   assert.equal(status(before, "v2-describedby"), "pass");
   assert.equal(detailOf(before, "v2-describedby"), "rel=\"describedby\" to /llms.txt");

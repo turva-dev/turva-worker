@@ -67,9 +67,9 @@ fixed release, until 2026-10-09, when wrangler 4.149.0 brought in `miniflare`
 5.20261006.1-alpha, which pins `sharp` at exactly 0.35.5. The override and
 the `allowScripts` key for 0.35.4 came out then. None of the advisories in this
 paragraph was in the runtime tree or reached the deployed Worker. Earlier advisories against `undici` are recorded with their dates in [docs/history.md](docs/history.md).
-Since 2026-12-12, `miniflare` pins `undici` at exactly 8.13.1; `miniflare`
-5.20261208.1 moved the pin from 7.30.2, and wrangler 4.176.0 brings in
-`miniflare` 5.20261216.0, which keeps it.
+Since 2026-12-12 the lockfile has held a `miniflare` that pins `undici` at
+exactly 8.13.1. `miniflare` 5.20261208.0 moved the pin from 7.30.2, and
+wrangler 4.176.0 brings in `miniflare` 5.20261216.0, which keeps it.
 
 `esbuild` is in the toolchain only as a dependency of wrangler. Wrangler
 4.176.0 declares it at exactly `0.28.2`. The fix for GHSA-g7r4-m6w7-qqqr, an

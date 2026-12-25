@@ -109,7 +109,7 @@ test("Tek-1022 W2: the home offers section is styled as .sec.offers, so .sec no 
   assert.deepEqual(hits.map((r) => r.sel), [".sec.offers"], "one rule for the section, at the specificity that beats .sec");
   assert.match(hits[0]!.body, /padding:2\.2rem clamp\(24px,5vw,72px\) 2rem;border-top:0;/);
   assert.ok(!/(^|\n)\.offers\{/.test(css), "no bare .offers rule is left behind .sec");
-  assert.ok(!css.includes(".sec.offers{padding-left"), "the side-padding rule it made redundant is gone");
+  assert.ok(!/(^|[}\n])\.sec\.offers\{padding-left/.test(css), "the side-padding rule it made redundant is gone");
 });
 
 // ---- W3: dead and redundant CSS ----

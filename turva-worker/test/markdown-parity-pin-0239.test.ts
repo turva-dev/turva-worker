@@ -48,7 +48,7 @@ const PAGE = "https://turva.dev/tools";
 const html = (href: string) => `<main><h1>Tools</h1><p>Read <a href="${href}">the guide</a>.</p></main>`;
 const md = (dest: string) => `# Tools\n\nRead [the guide](${dest}).\n`;
 const longTarget = (n: number) => "https://turva.dev/" + "a".repeat(n - "https://turva.dev/".length);
-const LONG = /^A link target is (\d+) characters long, more than the limit of 8192; the comparison was not run\.$/;
+const LONG = /^A link target is (\d+) characters long, more than the limit of 8192\. The comparison was not run\.$/;
 
 
 test("pin 0.2.39: a link target over 8192 characters in the HTML answers 422 on no field, names its length and does not repeat the target", async () => {
@@ -212,9 +212,21 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // branch reports a redacted message without stack frames, and no finding code, comparison key, result or exit code moved.
 // 2026-12-22 (Tek-1054): the pin moved from 0.2.70 to 0.2.71. Through this route the change that can show is the masking of
 // a scheme-less link target whose password holds an angle bracket; the file and network changes of 0.2.71 are not reachable here.
-test("pin 0.2.71: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.71");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.71");
+// 2026-12-25 (Tek-1079): the pin moved from 0.2.71 to 0.2.73. 0.2.72 changed only its version number and its own lockfile. 0.2.73 ends the
+// first sentence of a message with a full stop, and the value of a finding about the Markdown response is in after and no longer in before.
+test("pin 0.2.73: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.73");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.73");
+});
+
+test("pin 0.2.73: a finding about the Markdown response has its value on the Markdown side, and no text of the answer goes on after a semicolon", () => {
+  const at = (accept: string, body: string, contentType: string) => ({ meta: { kind: "url" as const, url: PAGE, requestedUrl: PAGE, status: 200, contentType, accept, redirects: 0, bytes: body.length, baseUrl: PAGE }, body, base: PAGE });
+  const report = mpcRun(at("text/html", shapeHtml, "text/html; charset=utf-8"), at("text/markdown", "# Tools\n\nRead the guide.\n", "text/plain"), { strict: false, mode: "url" });
+  const finding = report.findings.find((f) => f.code === "DELIVERY_CONTENT_TYPE_PLAIN");
+  assert.ok(finding, JSON.stringify(report.findings));
+  assert.equal(finding.before, undefined);
+  assert.equal(finding.after, "text/plain");
+  for (const text of [...report.limitations, ...report.findings.map((f) => f.message)]) assert.doesNotMatch(text, /[a-z)]; [a-z]/);
 });
 
 test("pin 0.2.71: a scheme-less link target whose password holds an angle bracket is masked in both answers of the route", async () => {

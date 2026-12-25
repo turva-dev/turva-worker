@@ -209,7 +209,7 @@ test("parity check: front matter option and strict mode reach the report", async
   assert.equal(keep.summary.strict, false);
   const strip = JSON.parse(await (await post({ url: "https://turva.dev/tools", frontMatter: "strip", strict: true })).text());
   assert.equal(strip.summary.strict, true);
-  assert.ok(strip.extraction.markdown.notes.some((n: string) => /nothing was stripped/.test(n)), "strip on a page without front matter says so");
+  assert.ok(strip.extraction.markdown.notes.some((n: string) => /Nothing was stripped/.test(n)), "strip on a page without front matter says so");
 });
 
 test("parity check: phase 1 refuses every address outside turva.dev's published pages", async () => {

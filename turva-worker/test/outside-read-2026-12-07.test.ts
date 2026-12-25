@@ -71,8 +71,8 @@ test("SK8: the commerce FAQ says the embedded session is loaded from the continu
 
 test("SK9: auth.md and the JSON pathways name the same registration and revocation fields", async () => {
   const md = await text("/auth.md");
-  assert.match(md, /^- Operator name$/m);
-  assert.match(md, /^- Operator legal entity$/m);
+  assert.match(md, /^- Operator name\.$/m);
+  assert.match(md, /^- Operator legal entity\.$/m);
   assert.match(md, /agent identifier and the reason for the request/);
   const reg = JSON.parse(await text("/agent/auth/register"));
   assert.ok(reg.required_fields.includes("operator_name") && reg.required_fields.includes("operator_legal_entity"));

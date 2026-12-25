@@ -158,7 +158,7 @@ test("U56: the head-limit message names UTF-16 code units, and 33,000 emoji (66,
   const r = await route(GOOD, () => new Response(home, { status: 200, headers: { "content-type": "text/html" } }));
   const c = byId(r.checks, "v2-describedby");
   assert.equal(c.status, "info");
-  assert.match(c.detail, /^no rel="describedby" in the first 65,536 UTF-16 code units of the head, the part that was read, or in the Link header;/);
+  assert.match(c.detail, /^no rel="describedby" in the first 65,536 UTF-16 code units of the head, the part that was read, or in the Link header\. Version 2/);
   assert.ok(!/characters of the head/.test(c.detail));
 });
 
