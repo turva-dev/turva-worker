@@ -222,14 +222,19 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // two masked forms of a typed address, one of the text as typed and one of the address that the URL parser reads. It shows the one that
 // shows less, and *** when each shows something that the other hides. Through this route the change shows in the HTML form, which repeats
 // the typed value, and in the errors of its own fetch, which name the address. No status, finding or result changed.
-test("pin 0.2.75: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.75");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.75");
+// 2026-12-26 (Tek-1087): the pin moved from 0.2.75 to 0.2.77. In the published code, 0.2.76 changed only the version number. 0.2.77
+// finds the user name in a query name whatever character outside ASCII it ends in. Until then a password behind an upper-case umlaut was
+// shown and one behind a lower-case umlaut was not (AH2 of the Antigravity run of that day). No status, finding or result changed.
+test("pin 0.2.77: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.2.77");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.77");
 });
 
-test("pin 0.2.75: a typed address shows no password behind a letter outside ASCII, and no host from a query value or a fragment, in both answers of the route", async () => {
-  const CANARY = "pwcanaryE5x3k", letter = String.fromCharCode(0xe4);
-  const ends = [`?k${letter}:${CANARY}@other.example/q`, `?a=1 user:x@${CANARY}.example/q`, `#x user:x@${CANARY}.example/q`];
+test("pin 0.2.77: a typed address shows no password behind a character outside ASCII, and no host from a query value or a fragment, in both answers of the route", async () => {
+  const CANARY = "pwcanaryE5x3k";
+  // The last byte of the first one begins with a hex letter in percent-encoding, and the last bytes of the others do not.
+  const names = [0xe4, 0xc4, 0xd6, 0xc5, 0x3c9, 0x6587, 0x1f600].map((code) => `?k${String.fromCodePoint(code)}:${CANARY}@other.example/q`);
+  const ends = [...names, `?a=1 user:x@${CANARY}.example/q`, `#x user:x@${CANARY}.example/q`];
   const shown: string[] = [];
   for (const end of ends) {
     // A stubbed page gives a report. An address that is no page of the site gives the error of the route's own fetch.

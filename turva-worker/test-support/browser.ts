@@ -1,5 +1,5 @@
 // A small browser for the tests of the page scripts. It is built from the HTML the Worker serves and runs the scripts that HTML
-// links, so a renamed id, a moved block or a hidden attribute fails a test the way it fails a visitor. Earlier tests gave each
+// links or holds, so a renamed id, a moved block or a hidden attribute fails a test the way it fails a visitor. Earlier tests gave each
 // script a table of hand-made elements, and a page that was broken for a visitor could pass every one of them (Codex round 11 J02).
 // It lives in test-support/ and not in test/, because every file under test/ is run and counted as a test file.
 //
@@ -64,6 +64,7 @@ export interface El {
   querySelectorAll(selector: string): El[];
   contains(other: unknown): boolean;
   focus(): void;
+  blur(): void;
   /** Distances from the top edge of the window. */
   getBoundingClientRect(): { top: number; bottom: number; height: number };
 }
@@ -138,6 +139,8 @@ export interface Visit {
   init?: RequestInit;
   /** sessionStorage of the tab. A page opened by press() shares it with the page before. */
   store?: Record<string, string>;
+  /** What the visitor does while the page itself is still on its way. All of it is here for him already. */
+  reading?: (page: Page) => void;
   /** What the visitor does on the parsed page while the deferred scripts are still on their way. */
   parsed?: (page: Page) => void;
   /** What the visitor does after the scripts have run and the browser has placed the focus, before the load event. */
@@ -344,6 +347,11 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       if (before !== document.body) fire(before, "focusout", { relatedTarget: this });
       fire(this, "focusin");
     }
+    blur() {
+      if (document.activeElement !== this) return;
+      document.activeElement = document.body;
+      fire(this, "focusout", { relatedTarget: null });
+    }
     click() {
       const event = fire(this, "click");
       if (!event.defaultPrevented && this.tagName === "SUMMARY" && this.parentNode!.tagName === "DETAILS") this.parentNode!.open = !this.parentNode!.open;
@@ -366,7 +374,10 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     getElementById: (id: string) => wrap(DomUtils.getElementById(id, tree.children, true)),
     querySelector: $, querySelectorAll: $$,
     createElement(name: string) { const e = wrap(parseDocument(`<${name}>`).children[0])!; e.remove(); return e; },
-    addEventListener(type: string, fn: Handler) { listen(document, type, fn); }
+    addEventListener(type: string, fn: Handler, how?: { once?: boolean }) {
+      let heard = false;
+      listen(document, type, (event) => { if (heard && how && how.once) return; heard = true; fn(event); });
+    }
   };
   const location = { href: at.href, pathname: at.pathname, search: at.search, hash: at.hash };
   const history = {
@@ -552,10 +563,16 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   // A script without defer stands in the head and runs before the body exists.
   const body = document.body.node;
   const parts = [...body.children];
+  const inline = options.noScripts ? [] : $$("head script:not([src]):not([type])").map((s) => s.textContent);
   for (const part of parts) DomUtils.removeElement(part);
   for (const s of scripts) if (!s.late) run(s.code);
+  for (const code of inline) run(code);
   for (const part of parts) DomUtils.appendChild(body, part);
 
+  if (options.reading) options.reading(page);
+  // The page has been read to its end. The deferred scripts can still be on their way then.
+  document.readyState = "interactive";
+  fire(document, "readystatechange");
   if (options.parsed) options.parsed(page);
   // A place that cannot have the focus takes it all the same from the element that has it, and then the body has it.
   const place = () => {
@@ -566,12 +583,12 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     fire(had, "focusout", { relatedTarget: null });
   };
   if (options.scriptsLate) place();
-  document.readyState = "interactive";
   for (const s of scripts) if (s.late) run(s.code);
   fire(document, "DOMContentLoaded");
   if (!options.scriptsLate) place();
   if (options.placed) options.placed(page);
   document.readyState = "complete";
+  fire(document, "readystatechange");
   fire(window, "load", {}, false);
   fire(window, "pageshow", { persisted: false }, false);
   // Timers that were set to run at once have run before a visitor does anything more.

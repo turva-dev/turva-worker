@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.318.5 - this release fixes findings of two outside reads of 3.318.3. When a visitor goes back from a section that folds and its button ends up out of the window, the button no longer keeps the focus. Until now Enter could then open or close a section that was out of sight. This happened after a section address was typed into the address bar. It also happened after a link was pressed before the page script had arrived, if the page has several links to the section. On the legal page and the services page, a section that the visitor closes before that script arrives now stays closed, and a page opened at a section shows it open before the script arrives. When a typed address holds *** and characters that do not show, and the parity check form has masked a part of it, the form now asks for the whole address and not for another press of Check parity. The validator no longer says that file:///foo:bar or gopher:\\foo:bar names a port. In the post on the two auth.md conventions, the text now says in the past tense that the auth.md check counted toward this site's score. The hosted parity check runs markdown-parity-check 0.2.77, which masks a password in the query of a typed address behind a user name that ends in any character outside ASCII, as behind a user name of ASCII letters; versions.mcp unchanged.
 // turva.dev worker v3.318.4 - this release changes how the Markdown parity check shows a typed address that holds an at sign and a character that does not show. Until now the check removed such characters and then masked the address. When that order leaves the start of the address visible, the address is now masked as it was typed, the characters are removed from the masked text and the text is masked once more. The form field shows that text, and so does the error that says the address is not one of the published pages. The address that is checked, the status, the findings and the result stay the same.
 // turva.dev worker v3.318.3 - this release moves the hosted Markdown parity check to markdown-parity-check 0.2.75. The package has two masked forms of an address that someone typed, one of the text as typed and one of the address that the URL parser reads. It shows the one that shows less, and *** when each shows something that the other hides. The HTML form of the tool and its error messages mask a typed address with this package. The status of an answer, the findings and the result are the same as with 0.2.73.
 // turva.dev worker v3.318.2 - this release fixes what two outside reads of 3.317.1 found. A link to a section that folds now leads to the button of the section, not to the heading inside the button. The browser itself gives the button the focus, also before the page script has arrived and on a second press of the same link, for which Firefox sends no popstate event. When a visitor follows a link in the text or the contents list before that script arrives, a step back to the address without a fragment now returns the focus to that link, if it is the only such link to its target and the page has not been loaded again. The site search asks Cloudflare AI Search for 50 parts of pages instead of twice the number of results that the client wants. Several parts can come from one page, so a request for 10 results sometimes got fewer. The validator now also says that a refused address names a port when a backslash, a single slash or no slash follows the scheme, or when the address has characters that do not show. It never says so of port 80 or 443, because it accepts both. When the parity check's error already says that the text had characters that do not show, its form does not say so again. The form asks for the whole address again when it has left such characters out and the field shows the address with a part of it hidden. In the Markdown version of the validator page, each of the three steps on how to use the validator now ends with a full stop. The parity page now reports the finding of 11 September 2026 in the past tense. The README explains what a fork needs for the site search; versions.mcp unchanged.
@@ -202,7 +203,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-nQokF3RzCS+pZLUpO95GtTeiO1TW/SzrQ7FL8XoIrlA='",
+  "script-src 'self' 'sha256-Y1rXnYSZeAucJgN1CusHeroX47wFydBSxPq91/TKx4c='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -3772,7 +3773,7 @@ The gap is easy to walk into in one direction in particular. If you build agains
 
 ## What this site does
 
-Until December 2026 this site followed the scanner's older naming, because that was what I could measure when I wrote the file and because a rename would have dropped a check that counts toward this site's own score. It now uses the names the two documents share. The file is at https://turva.dev/auth.md, served as text/markdown, and the protected resource metadata carries all five fields the WorkOS discovery step names.
+Until December 2026 this site followed the scanner's older naming, because that was what I could measure when I wrote the file and because a rename would have dropped a check that counted toward this site's own score. It now uses the names the two documents share. The file is at https://turva.dev/auth.md, served as text/markdown, and the protected resource metadata carries all five fields the WorkOS discovery step names.
 
 This site implements neither of the two WorkOS ceremonies. Agent verified needs an identity provider to vouch for a user, and user claimed needs a device-code confirmation. Neither exists here for the same reason: there are no user accounts, every resource the site lists is public and read only, and nothing on the domain answers 401, so there is no challenge for an agent to bootstrap from. The file now says that in its own words rather than describing a flow that is not there, and it names the protocol so a reader can see the difference for themselves.
 
@@ -10009,7 +10010,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.318.4",
+    "version": "3.318.5",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10332,7 +10333,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.318.4",
+  "version": "3.318.5",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11066,11 +11067,14 @@ const WEBMCP_SCRIPT = `<script>
 (function(){
  // A fold opens when a link points at its heading, and every shut fold opens before printing and shuts again after it.
  try {
- var openTarget = function () {
+ // The first run comes when the page has been read, before the page's other scripts have come. A fold whose row has been pressed by then
+ // stays as the visitor left it.
+ var pressed = [];
+ var openTarget = function (ev) {
   var id = window.location.hash ? window.location.hash.slice(1) : '';
   var el = id ? document.getElementById(id) : null;
   var fold = el && el.closest ? el.closest('details.fold') : null;
-  if (fold) fold.open = true;
+  if (fold && ((ev && ev.type === 'hashchange') || pressed.indexOf(fold) < 0)) fold.open = true;
  };
  // Only the folds printing opened are remembered, so a fold the reader had opened stays open after printing.
  var printed = [];
@@ -11081,12 +11085,14 @@ const WEBMCP_SCRIPT = `<script>
  var closePrinted = function () {
   while (printed.length) { printed.pop().open = false; }
  };
- if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', openTarget); } else { openTarget(); }
+ if (document.readyState === 'loading') { document.addEventListener('readystatechange', openTarget, { once: true }); } else { openTarget(); }
  window.addEventListener('hashchange', openTarget);
  // A contents link whose hash is already the current one fires no hashchange, so a fold the reader closed stayed shut on the second click.
  // A link to this page written with its path, such as /services#active-security-testing on /services, is the same link.
  document.addEventListener('click', function (ev) {
   var t = ev.target;
+  var row = t && t.closest ? t.closest('details.fold > summary') : null;
+  if (row) pressed.push(row.parentNode);
   var link = t && t.closest ? t.closest('a[href*="#"]') : null;
   var href = link ? (link.getAttribute('href') || '') : '';
   var at = href.indexOf('#');
@@ -15461,10 +15467,11 @@ interface FetchedLlmsTxt { redirect?: undefined; reason?: undefined; location?: 
 // of 2026-12-25). A backslash stands for a slash before the host and after it, because the URL parser reads it as one. After http:,
 // https:, ws:, wss: and ftp: that parser takes any number of them, none included, so https:\\turva.dev:8443 and ftp:/turva.dev:8443 name
 // a port too. The check itself reads such a text as a host named after the scheme and refuses it, so what the check reads is not asked
-// here (AG4 of the second Antigravity run of that day).
+// here (AG4 of the second Antigravity run of that day). After any other scheme a host follows exactly two slashes, and file:///a:b and
+// gopher:\\a:b have none (AH4 of the Antigravity run of 2026-12-26).
 function inputNamesPort(raw: unknown): boolean {
   const typed = cleanSiteText(raw || "").trim().toLowerCase();
-  const s = typed.replace(/^(?:https?|wss?|ftp):(?:[\/\\]+|(?=[^\/\\?#]*:))|^(?:[a-z][a-z0-9+.-]*:)?[\/\\]{2,}|^\\/, "");
+  const s = typed.replace(/^(?:https?|wss?|ftp):(?:[\/\\]+|(?=[^\/\\?#]*:))|^[a-z][a-z0-9+.-]*:\/\/|^[\/\\]{2,}|^\\/, "");
   const authority = s.split(/[\/\\?#]/)[0];
   const host = authority.slice(authority.lastIndexOf("@") + 1);
   if (/:0*(?:80|443)$/.test(host)) return false;
@@ -20396,8 +20403,11 @@ function parityFormHtml(state: ParityState | null) {
     const sent = f === "selector" ? selectorText : v[f] || "";
     if (f === "selector") return leftOutNote(sent, "Check parity");
     if (!shown(sent) && cleanSiteText(sent).trim()) return "";
-    return leftOutNote(sent, "Check parity", cleanSiteText, err!.includes(PARITY_UNSEEN), shown(sent).includes("***") && !cleanSiteText(sent).includes("***"));
+    return leftOutNote(sent, "Check parity", cleanSiteText, err!.includes(PARITY_UNSEEN), masks(sent));
   };
+  // Whether the field shows the address with a part of it hidden. The visitor can have typed *** too, so the mask is looked for in the same
+  // address with another letter in place of every star (AH3 of the Antigravity run of 2026-12-26).
+  const masks = (sent: string) => shown(sent) !== cleanSiteText(sent).trim() && shown(sent.replaceAll("*", "x")).includes("***");
   const errFor = (f: "url" | "markdownUrl" | "selector") => (field === f ? `<p class="verr" id="mpc-${f}-err">${escapeHtml(err! + leftOut(f))}</p>` : "");
   // Codex no-slop K18: the field that names its error takes focus when the page loads, because that page has no result section.
   const desc = (f: string) => (field === f ? ` aria-invalid="true" aria-describedby="mpc-${f}-hint mpc-${f}-err" autofocus` : ` aria-describedby="mpc-${f}-hint"`);
@@ -20409,8 +20419,8 @@ function parityFormHtml(state: ParityState | null) {
   // (cleanSiteText), so a typed BEL, ESC, right-to-left mark or tag character does not come back inside the field.
   // A space that stood next to such a character can then be at an end of the text. A browser trims the text of an address field and not
   // the attribute, and the script reads a difference between the two as an edit, so the ends are trimmed here (Tek-1063).
-  // The characters go before the mask as well, because the mask writes the address as the URL parser reads it. A zero-width space in
-  // the path came back as %E2%80%8B, beside a sentence that said the form had left it out (independent review of 3.316.3).
+  // The mask writes the address as the URL parser reads it, so a zero-width space in the path came back as %E2%80%8B, beside a sentence
+  // that said the form had left it out (independent review of 3.316.3). parityEntryShown takes both forms of such a character away.
   const shown = (s: string | undefined) => (s ? parityEntryShown(s) : "");
   // Codex round 7 G02: a refusal before the body is read (429 and the two limiter 503s) gives back an empty form on purpose, so
   // the page marks itself and the script offers the entries the visitor typed in this tab, never an address or selector the
@@ -21408,7 +21418,8 @@ const BLOG_FILTER_JS = `(function () {
 // Escape, returning focus to its summary, when focus leaves the details element, on a press
 // outside it and when the page comes back from the back-forward cache, so an open
 // menu never keeps covering the focused control behind it (WCAG 2.4.11). After a step back over a
-// link to another place on the same page it gives the focus back to that link. A visitor who has gone
+// link to another place on the same page it gives the focus back to that link, or takes it from the
+// button of a fold that the step has left out of the window. A visitor who has gone
 // on by the time the page has been read to its end is not taken back to the place in the address. No library, no CSP
 // change, no inline script. Backticks and a dollar-brace pair stay out of this literal so the
 // served bytes are the source bytes. The page works without it: the menu still opens and closes.
@@ -21447,6 +21458,11 @@ const NAV_JS = `(function () {
         history.replaceState(state, "");
       } catch (x) {}
     });
+    var placeOf = function (hash) {
+      var id = "";
+      try { id = decodeURIComponent(String(hash).slice(1)); } catch (x) {}
+      return id ? document.getElementById(id) : null;
+    };
     var steps = 0;
     // The place the visitor stood at when this script came, and the one he stands at now. A link that was pressed before the script
     // left no mark in its entry. So on a step back from that first place to the address without a place, the link to it gets the
@@ -21463,9 +21479,8 @@ const NAV_JS = `(function () {
       stood = String(location.hash);
       var was = document.activeElement;
       var step = ++steps;
-      var id = "";
-      try { id = decodeURIComponent(String(location.hash).slice(1)); } catch (x) {}
-      var named = id ? document.getElementById(id) : null;
+      var named = placeOf(stood);
+      var from = placeOf(left);
       var m = e.state && e.state.tblLink;
       var first = left && left === early;
       if (first && stood) early = stood;
@@ -21488,11 +21503,18 @@ const NAV_JS = `(function () {
           target = target.querySelector("h1,h2,h3,h4,h5,h6");
           tag = target && target.tagName ? String(target.tagName) : "";
         }
-        if (!target || tag.length !== 2 || tag.charAt(0) !== "H" || "123456".indexOf(tag.charAt(1)) < 0 || !target.closest || !target.closest("main")) return;
+        var none = !target || tag.length !== 2 || tag.charAt(0) !== "H" || "123456".indexOf(tag.charAt(1)) < 0 || !target.closest || !target.closest("main");
+        // Then nothing here takes the focus. The browser had given it to the button of the fold that the visitor came to, and a step back
+        // does not take it away. When the step leaves that button out of the window, Enter would open or close a fold that nobody sees, so
+        // the button lets the focus go (Codex round 18 Q01). A button in the window keeps it.
+        if (none && (!from || from !== was || String(from.tagName) !== "SUMMARY")) return;
         // The heading of a fold stands inside its button. The button takes the focus, so Enter and Space open and close the fold there as
         // everywhere else; with the focus on the heading they did nothing or moved the page (AF1 of the Antigravity run of 2026-12-25).
-        var button = target.closest("summary");
-        go = function () {
+        var button = none ? null : target.closest("summary");
+        go = none ? function () {
+          var r = from.getBoundingClientRect();
+          if (document.activeElement === from && (r.bottom <= 0 || r.top >= window.innerHeight)) from.blur();
+        } : function () {
           // If the browser has given the focus to the element the address names, as it does to main after the skip link, it stays there
           // and the heading does not get a focus ring.
           if (document.activeElement === named) return;
