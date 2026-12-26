@@ -307,7 +307,7 @@ test("Tek-1023 N1: a closed JSON report leaves no heading on paper, and the butt
   // site 3.309.2 (Tek-1040) to 3.315.0, under the list of another heading; since 3.316.0 it follows its own.
   assert.deepEqual(hasSels, [".answer p.fine:has(>.copy-btn)", ".answer h3:has(+#mpc-json-for+p.fine+#mpc-json-status+details.popts:not([open]))", ".answer h3:has(+#mpc-json-for+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open]))", "#mpc-json-for:has(+p.fine+#mpc-json-status+details.popts:not([open]))", "#mpc-json-for:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open]))"]);
   // The adjacent chain the heading rule reads is the order the markup has, with no element in between.
-  assert.match(result, /<h3>JSON report<\/h3>\s*<p class="fine" id="mpc-json-for">[^<]+<\/p>\s*<p class="fine"><button type="button" class="copy-btn" id="mpc-copy" hidden>Copy JSON<\/button><button type="button" class="copy-btn" id="mpc-save" hidden>Save JSON<\/button><\/p>\s*<p class="fine" id="mpc-json-status" role="status" aria-live="polite"><\/p>\s*<details class="popts"><summary>/);
+  assert.match(result, /<h3>JSON report<\/h3>\s*<p class="fine" id="mpc-json-for">[^<]+<\/p>\s*<p class="fine"><button type="button" class="copy-btn" id="mpc-copy" hidden>Copy JSON<\/button><button type="button" class="copy-btn" id="mpc-save" hidden>Save JSON<\/button><\/p>\s*<p class="fine" id="mpc-json-status" aria-live="polite" aria-atomic="true"><\/p>\s*<details class="popts"><summary>/);
   // The other headings of the result are not followed by that chain, so Findings and Limits still print.
   assert.equal((result.match(/<h3>[^<]*<\/h3>\s*<p class="fine"/g) || []).length, 1, "only the JSON report heading is followed by a caption and the button row");
 });

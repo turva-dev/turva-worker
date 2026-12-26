@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.318.7 - this release fixes findings of two outside tests of 3.318.6. When a visitor steps forward to a section that folds and its button ends up out of the window, the first element behind the button now gets the focus and not the button. Until now Enter then closed the section that the visitor was reading. In the Markdown parity check, a visitor can press Enter in an empty Page URL field after a refused check. In Chromium, the screen reader Orca then read the hint of the field and read "Enter the Page URL first." twice. The note is now joined to the field when the focus leaves it, so only the status line says the sentence. Three empty status lines, one in each tool and one for the JSON report, no longer have the status role, and they stay live regions. A screen reader that reads the page line by line stopped at the empty line of the validator until now. The results of both tools stay the same, with versions.mcp unchanged.
 // turva.dev worker v3.318.6 - this release follows a listening test of 3.318.4 with the screen reader Orca. The notice of a refused parity check can have a line about the kept entries. That line is now given to a screen reader in one way at a time, as part of the description of the notice or in a live region. The page can stop a press of Check parity because an entry is still missing. If the focus then moves to the field of that entry, the status line does not say the same sentence as the note of the field. In both tools, the status line now waits 1 second after the press before it says that a check is running, and no longer says it at once. When a check starts, the button label changes at once, as before. On every page a level such as "Level 5" now stays on one line. The results of both tools stay the same, with versions.mcp unchanged.
 // turva.dev worker v3.318.5 - this release fixes findings of two outside reads of 3.318.3. When a visitor goes back from a section that folds and its button ends up out of the window, the button no longer keeps the focus. Until now Enter could then open or close a section that was out of sight. This happened after a section address was typed into the address bar. It also happened after a link was pressed before the page script had arrived, if the page has several links to the section. On the legal page and the services page, a section that the visitor closes before that script arrives now stays closed, and a page opened at a section shows it open before the script arrives. When a typed address holds *** and characters that do not show, and the parity check form has masked a part of it, the form now asks for the whole address and not for another press of Check parity. The validator no longer says that file:///foo:bar or gopher:\\foo:bar names a port. In the post on the two auth.md conventions, the text now says in the past tense that the auth.md check counted toward this site's score. The hosted parity check runs markdown-parity-check 0.2.77, which masks a password in the query of a typed address behind a user name that ends in any character outside ASCII, as behind a user name of ASCII letters; versions.mcp unchanged.
 // turva.dev worker v3.318.4 - this release changes how the Markdown parity check shows a typed address that holds an at sign and a character that does not show. Until now the check removed such characters and then masked the address. When that order leaves the start of the address visible, the address is now masked as it was typed, the characters are removed from the masked text and the text is masked once more. The form field shows that text, and so does the error that says the address is not one of the published pages. The address that is checked, the status, the findings and the result stay the same.
@@ -10011,7 +10012,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.318.6",
+    "version": "3.318.7",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10334,7 +10335,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.318.6",
+  "version": "3.318.7",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -19553,7 +19554,7 @@ ${cardPageNav("/llms-txt-validator", "", "/tools")}
     ${inputRejected && error ? `<p class="verr" id="vurl-err">${escapeHtml(error + leftOut)}</p>` : ""}
   </form>
   ${inputRejected && error ? `<p class="bprint">${escapeHtml(error)}</p>` : ""}
-  <p class="fine" id="vurl-status" role="status" aria-live="polite"></p>
+  <p class="fine" id="vurl-status" aria-live="polite" aria-atomic="true"></p>
   ${resultHtml}
   <section class="sec" id="how-to-use-it"><h2>How to use it</h2><ul>
     <li>In a browser: enter a domain in the field above.</li>
@@ -20451,7 +20452,7 @@ function parityFormHtml(state: ParityState | null) {
         <p class="pcheck"><input type="radio" id="mpc-fm-strip" name="front_matter" value="strip"${v.frontMatter === "strip" ? " checked" : ""}><label for="mpc-fm-strip">Strip it before the comparison</label></p>
       </fieldset>
     </details>
-    <p class="fine" id="mpc-status" role="status" aria-live="polite"></p>
+    <p class="fine" id="mpc-status" aria-live="polite" aria-atomic="true"></p>
     <p class="fine"><button type="button" class="copy-btn" id="mpc-example" data-url="${PARITY_EXAMPLE_URL}" hidden>Fill in an example and reset options</button> <a href="/blog/html-and-markdown-can-disagree">What the example found on 11 September 2026</a></p>
   </form>${field === "url" || field === "markdownUrl" || field === "selector" ? `<p class="bprint">${escapeHtml(err!)}</p>` : ""}`;
 }
@@ -20536,7 +20537,7 @@ function parityResultHtml(input: ParityReport, redacted?: ParityReport) {
     out += `<h3>JSON report</h3>
     <p class="fine" id="mpc-json-for">This JSON report is for the result above: ${word}, ${parityCount(s.errors, "error")}, Strict ${s.strict ? "on" : "off"}${pathsNote}.</p>
     <p class="fine"><button type="button" class="copy-btn" id="mpc-copy" hidden>Copy JSON</button><button type="button" class="copy-btn" id="mpc-save" hidden>Save JSON</button></p>
-    <p class="fine" id="mpc-json-status" role="status" aria-live="polite"></p>
+    <p class="fine" id="mpc-json-status" aria-live="polite" aria-atomic="true"></p>
     <details class="popts"><summary>Show the JSON report</summary><pre id="mpc-json" tabindex="0">${escapeHtml(json)}</pre></details>`;
   } else {
     out += `<p>The JSON report is ${json.length} characters, too long to show here. Request it with Accept: application/json.</p>`;
@@ -20798,7 +20799,10 @@ const PARITY_JS = `(function () {
       window.sessionStorage.setItem(LAST_KEY, JSON.stringify(rec));
     } catch (e) {}
   }
-  function flagOwed(name) {
+  // A press of Enter in the field itself does not move the focus, and the status line says what is missing. Orca in Chromium also reads the
+  // whole description of the field that has the focus when it changes, see Tek-1093 SR7. So the note joins the description when the focus
+  // leaves the field, unless an edit has taken the note away by then.
+  function flagOwed(name, pressed) {
     var field = document.getElementById("mpc-" + name);
     if (!field || !field.parentNode || !document.createElement) return;
     var err = document.getElementById("mpc-" + name + "-err");
@@ -20811,8 +20815,12 @@ const PARITY_JS = `(function () {
     err.hidden = false;
     err.textContent = OWED[name];
     field.setAttribute("aria-invalid", "true");
-    var described = field.getAttribute("aria-describedby") || "";
-    if (described.indexOf(err.id) < 0) field.setAttribute("aria-describedby", described ? described + " " + err.id : err.id);
+    var describe = function () {
+      var described = field.getAttribute("aria-describedby") || "";
+      if (!err.hidden && described.indexOf(err.id) < 0) field.setAttribute("aria-describedby", described ? described + " " + err.id : err.id);
+    };
+    if (pressed && document.activeElement === field) field.addEventListener("focusout", describe, { once: true });
+    else describe();
   }
   // Codex round 9 I01: an edit in an owed field cancels the acknowledgement, so the press that follows asks again about
   // whatever is still missing instead of taking the earlier warning as the answer. Only the flag is kept, never a value.
@@ -21008,7 +21016,7 @@ const PARITY_JS = `(function () {
       // is the visitor choosing the defaults. An empty Page URL has no default, so it is asked for first and the others wait.
       // It is asked for again when it is emptied after the others were named, and they are then not named a second time.
       event.preventDefault();
-      if (noUrl) flagOwed("url"); else owedAsked = true;
+      if (noUrl) flagOwed("url", true); else owedAsked = true;
       var asks = "mpc-" + (noUrl ? "url" : owed[0]), first = document.getElementById(asks), says = document.getElementById(asks + "-err");
       // The field may sit in More options, which the visitor may have closed again, and focus cannot land in a closed details.
       var closedOpts = form.querySelector ? form.querySelector("details.popts") : null;
@@ -21573,6 +21581,20 @@ const NAV_JS = `(function () {
           var r = from.getBoundingClientRect();
           if (document.activeElement === from && (r.bottom <= 0 || r.top >= window.innerHeight)) from.blur();
         } : function () {
+          // A step forward takes the window back to where the visitor was reading, and the button of the fold can be out of it then. Enter
+          // would shut the fold that is being read, so then the first element behind the button gets the focus (Codex round 19 R01). Enter
+          // does nothing there, and the next Tab goes on from it. On the heading in the button, Enter still shuts the fold in Chrome 156, and
+          // without any focus WebKit begins again at the top of the page. If the element cannot have the focus, nothing keeps it.
+          var b = button && button.getBoundingClientRect(), text = button && button.nextElementSibling;
+          if (b && (b.bottom <= 0 || b.top >= window.innerHeight)) {
+            if (text) {
+              text.setAttribute("tabindex", "-1");
+              text.focus({ preventScroll: true });
+              text.addEventListener("focusout", function () { text.removeAttribute("tabindex"); }, { once: true });
+            }
+            if (document.activeElement !== text && document.activeElement !== document.body) document.activeElement.blur();
+            return;
+          }
           // If the browser has given the focus to the element the address names, as it does to main after the skip link, it stays there
           // and the heading does not get a focus ring.
           if (document.activeElement === named) return;

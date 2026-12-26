@@ -149,7 +149,7 @@ test("J02: the example button of the parity form resets the options, says so and
   p.click("#mpc-example");
   assert.deepEqual(values(p), { url: "https://turva.dev/tools", md: "", sel: "", strict: false, strip: false });
   assert.equal(p.$("#mpc-fm-keep")!.checked, true);
-  assert.ok(p.text("#mpc-form [role=status]")!.startsWith("The example address is in the Page URL field"));
+  assert.ok(p.text("#mpc-form [aria-live=polite]")!.startsWith("The example address is in the Page URL field"));
   assert.equal(p.active, "mpc-submit");
 });
 
@@ -167,7 +167,7 @@ test("J02: a press shows that the check runs, a second press is stopped, and aft
     assert.ok($status(p).includes("could not confirm that the check finished"), path);
   }
 });
-const $status = (p: Page) => p.$$("main [role=status]").filter((e) => e.shown).map((e) => e.textContent).join(" ");
+const $status = (p: Page) => p.$$("main [aria-live=polite]").filter((e) => e.shown).map((e) => e.textContent).join(" ");
 
 test("J02: a finished comparison copies its JSON report and says when an edit has made it old", async () => {
   const p = await (await filled({ url: PLAIN.url })).press(CHECK);
