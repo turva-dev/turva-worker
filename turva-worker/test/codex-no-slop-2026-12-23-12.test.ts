@@ -92,14 +92,14 @@ test("AB9: an empty Page URL is asked for first, because it has no default", asy
   const p = await refused({ url: PLAIN.url + "?sample=1", md: PLAIN.md + "#top" });
   for (let press = 0; press < 2; press++) {
     assert.equal(await p.press(CHECK), null);
-    assert.deepEqual([p.text("#mpc-status"), p.active], ["Enter the Page URL first.", "mpc-url"], "press " + press);
+    assert.deepEqual([p.text("#mpc-url-err"), p.text("#mpc-status"), p.active], ["Enter the Page URL first.", "", "mpc-url"], "press " + press);
   }
   p.fill("#mpc-url", PLAIN.url);
   assert.equal(await p.press(CHECK), null);
-  assert.deepEqual([p.text("#mpc-status")!.split(".")[0], p.active], ["The Markdown URL was not kept", "mpc-markdownUrl"]);
+  assert.deepEqual([p.text("#mpc-markdownUrl-err")!.split(".")[0], p.text("#mpc-status"), p.active], ["The Markdown URL was not kept", "", "mpc-markdownUrl"]);
   p.fill("#mpc-url", " ");
   assert.equal(await p.press(CHECK), null);
-  assert.deepEqual([p.text("#mpc-status"), p.active], ["Enter the Page URL first.", "mpc-url"], "emptied after the warning");
+  assert.deepEqual([p.text("#mpc-url-err"), p.text("#mpc-status"), p.active], ["Enter the Page URL first.", "", "mpc-url"], "emptied after the warning");
   p.fill("#mpc-url", PLAIN.url);
   assert.equal((await p.press(CHECK, { env: OPEN }))!.text("#result h2"), "Result: Pass", "the warning was given once, so this press takes the default");
 });
@@ -109,6 +109,7 @@ test("Z15b: the validator says that it is checking, and says so no longer when t
   p.fill("#vurl", "turva.dev");
   for (const end of [() => p.tick(30000), () => p.awayAndBack(), () => p.fill("#vurl", "turva.dev")]) {
     assert.ok(await p.press(SEND));
+    p.tick(1000);
     assert.deepEqual([p.text("#vurl-status"), p.text(SEND)], ["Checking. The file is being fetched and read.", "Checking llms.txt"]);
     end();
     assert.ok(!p.text("#vurl-status")!.startsWith("Checking"));

@@ -58,6 +58,7 @@ export interface El {
   readonly parentNode: El | null;
   getAttribute(name: string): string | null;
   hasAttribute(name: string): boolean;
+  removeAttribute(name: string): void;
   matches(selector: string): boolean;
   closest(selector: string): El | null;
   querySelector(selector: string): El | null;
@@ -120,6 +121,11 @@ export interface Page {
   /** A press of a submit button. Resolves to the page that answers, or to null when no request was sent: the page stopped the
    *  submit, or the form asked for the address the page has and the browser only moved to its fragment. */
   press(target: string | El, next?: Visit): Promise<Page | null>;
+  /** Enter in a text field: the first submit button of its form is pressed, and the focus stays in the field. Resolves as press() does. */
+  enter(next?: Visit): Promise<Page | null>;
+  /** The visitor goes to another tab, to another window, or back to the page. The page gets no focus events in the meantime, and the
+   *  element that has the focus gets its event when the visitor is back. */
+  look(at: "page" | "tab" | "window"): void;
   /** Moves the clock and runs the timers that come due. */
   tick(ms: number): void;
   /** Lets settled promises run, such as the one of a clipboard write. */
@@ -344,6 +350,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       if (!this.visible || !this.matches(FOCUSABLE) || document.activeElement === this) return;
       const before = document.activeElement;
       document.activeElement = this;
+      if (!document.hasFocus()) return;
       if (before !== document.body) fire(before, "focusout", { relatedTarget: this });
       fire(this, "focusin");
     }
@@ -365,12 +372,13 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     return e;
   }
 
+  let looks: "page" | "tab" | "window" = "page";
   /** The place that the browser has gone to, which the selector :target finds, also when the element has no id any more. */
   let led: Node | null = null;
   const $ = (s: string): Node | null => (s === ":target" ? led : wrap(selectOne(s, tree)));
   const $$ = (s: string): Node[] => selectAll(s, tree).map((n) => wrap(n)!);
   const document = {
-    readyState: "loading", hasFocus: () => true, body: $("body")!, documentElement: $("html")!, activeElement: $("body")!,
+    readyState: "loading", hidden: false, hasFocus: () => looks === "page", body: $("body")!, documentElement: $("html")!, activeElement: $("body")!,
     getElementById: (id: string) => wrap(DomUtils.getElementById(id, tree.children, true)),
     querySelector: $, querySelectorAll: $$,
     createElement(name: string) { const e = wrap(parseDocument(`<${name}>`).children[0])!; e.remove(); return e; },
@@ -431,6 +439,25 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     const to = document.getElementById(id);
     return to && !to.hidden ? to.textContent.replace(/\s+/g, " ").trim() : "";
   }).filter(Boolean).join(" ");
+
+  /** What follows when a submit button is clicked, by the pointer or by Enter in a field. */
+  const send = async (button: Node, next: Visit): Promise<Page | null> => {
+    const form = button.form!;
+    if (button.click().defaultPrevented) return null;
+    const fields = form.querySelectorAll("input[name],textarea[name]").filter((f) => !f.hasAttribute("disabled"));
+    if (!form.hasAttribute("novalidate")) for (const f of fields) if (f.hasAttribute("required") && !f.value) { page.stopped = f.id; f.focus(); return null; }
+    if (fire(form, "submit").defaultPrevented) return null;
+    const sent = new URLSearchParams();
+    for (const f of fields) if ((f.type !== "checkbox" && f.type !== "radio") || f.checked) sent.append(f.name, f.type === "checkbox" && !f.hasAttribute("value") ? "on" : f.value);
+    const to = new URL(form.getAttribute("action") || location.href, location.href);
+    const post = (form.getAttribute("method") || "get").toLowerCase() === "post";
+    if (!post) {
+      to.search = sent.toString();
+      // HTML standard, navigate: a GET to the address the page has, with a fragment, is a move to that fragment and not a request.
+      if (to.hash && to.href.split("#")[0] === location.href.split("#")[0]) { Object.assign(location, { href: to.href, hash: to.hash }); jump(); return null; }
+    }
+    return visit(to.href, { env, store, noScripts: options.noScripts, ...next, init: post ? { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: sent.toString() } : {} });
+  };
 
   const page: Page = {
     res, status: res.status, html, location, rewrites: 0, store, clipboard, $, $$, lost: "", stopped: "",
@@ -508,25 +535,22 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       need(entry.hash).scrollIntoView();
       fire(window, "popstate", { state: entry.state }, false);
     },
-    async press(target, next = {}) {
+    press(target, next = {}) {
       const button = need(target);
-      const form = button.form;
-      if (!form || button.type !== "submit") throw new Error("not a submit button of a form");
+      if (!button.form || button.type !== "submit") throw new Error("not a submit button of a form");
       button.focus();
-      if (button.click().defaultPrevented) return null;
-      const fields = form.querySelectorAll("input[name],textarea[name]").filter((f) => !f.hasAttribute("disabled"));
-      if (!form.hasAttribute("novalidate")) for (const f of fields) if (f.hasAttribute("required") && !f.value) { page.stopped = f.id; f.focus(); return null; }
-      if (fire(form, "submit").defaultPrevented) return null;
-      const sent = new URLSearchParams();
-      for (const f of fields) if ((f.type !== "checkbox" && f.type !== "radio") || f.checked) sent.append(f.name, f.type === "checkbox" && !f.hasAttribute("value") ? "on" : f.value);
-      const to = new URL(form.getAttribute("action") || location.href, location.href);
-      const post = (form.getAttribute("method") || "get").toLowerCase() === "post";
-      if (!post) {
-        to.search = sent.toString();
-        // HTML standard, navigate: a GET to the address the page has, with a fragment, is a move to that fragment and not a request.
-        if (to.hash && to.href.split("#")[0] === location.href.split("#")[0]) { Object.assign(location, { href: to.href, hash: to.hash }); jump(); return null; }
-      }
-      return visit(to.href, { env, store, noScripts: options.noScripts, ...next, init: post ? { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: sent.toString() } : {} });
+      return send(button, next);
+    },
+    enter(next = {}) {
+      const field = document.activeElement, button = field.matches(TEXT_FIELD) && field.form && field.form.querySelector('button[type="submit"]');
+      if (!button) throw new Error("the focus is not in a text field of a form that has a submit button");
+      return send(button, next);
+    },
+
+    look(at) {
+      looks = at;
+      if (document.hidden !== (at === "tab")) { document.hidden = at === "tab"; fire(document, "visibilitychange", {}, false); }
+      if (at === "page" && document.activeElement !== document.body) fire(document.activeElement, "focusin");
     },
     tick(ms) {
       const end = now + ms;

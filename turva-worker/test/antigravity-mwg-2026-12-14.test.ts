@@ -111,7 +111,10 @@ function parityRun() {
   const win = { on: handlers(), addEventListener(t: string, fn: () => void) { this.on[t] = fn; } };
   const doc = { getElementById: (id: string) => els[id] || null };
   const timers: Array<(() => void) | null> = [];
-  const setT = (fn: () => void) => { timers.push(fn); return timers.length; };
+  const times: number[] = [];
+  const setT = (fn: () => void, ms: number) => { times.push(ms); return timers.push(fn); };
+  /** Runs the timers that come due within a second. */
+  const second = () => timers.forEach((fn, i) => { if (fn && times[i]! <= 1000) { timers[i] = null; fn(); } });
   const clearT = (id: number) => { timers[id - 1] = null; };
   const nav = { clipboard: { writeText: () => Promise.resolve() } };
   const flush = () => timers.forEach((fn) => fn && fn());
@@ -119,7 +122,7 @@ function parityRun() {
     const js = await (await get("/markdown-parity-check.js")).text();
     new Function("document", "window", "navigator", "setTimeout", "clearTimeout", js)(doc, win, nav, setT, clearT);
   };
-  return { els, win, flush, start };
+  return { els, win, flush, second, start };
 }
 
 // K5 (B5): the server's error state belongs to the page it answered with; once the visitor edits that field or loads the
@@ -189,6 +192,7 @@ test("K7: after pageshow the status element is empty and the submit button is ba
   const t = parityRun();
   await t.start();
   t.els["mpc-form"].on.submit({ preventDefault() {} });
+  t.second();
   assert.equal(t.els["mpc-status"].textContent, "Checking. Both versions are being read and compared.");
   t.win.on.pageshow();
   assert.equal(t.els["mpc-status"].textContent, "");

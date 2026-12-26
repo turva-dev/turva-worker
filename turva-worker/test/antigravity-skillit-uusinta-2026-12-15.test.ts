@@ -82,13 +82,16 @@ function parityRun(withOptions: boolean) {
   }
   const win = { on: handlers(), addEventListener(t: string, fn: () => void) { this.on[t] = fn; } };
   const doc = { getElementById: (id: string) => els[id] || null };
-  const setT = () => 0;
+  let busy: (() => void) | null = null;
+  const setT = (fn: () => void, ms: number) => { if (ms === 1000) busy = fn; return 0; };
   const nav = { clipboard: { writeText: () => Promise.resolve() } };
   const start = async () => {
     const js = await (await get("/markdown-parity-check.js")).text();
     new Function("document", "window", "navigator", "setTimeout", "clearTimeout", js)(doc, win, nav, setT, () => {});
   };
-  return { els, start };
+  /** The second passes after which the page says in words that it is checking. */
+  const second = () => { if (busy) busy(); };
+  return { els, start, second };
 }
 test("K4: changing the strict box or a front matter choice after a submit frees the button", async () => {
   for (const id of ["mpc-strict", "mpc-fm-keep", "mpc-fm-strip"]) {
@@ -96,6 +99,7 @@ test("K4: changing the strict box or a front matter choice after a submit frees 
     await t.start();
     t.els["mpc-form"].on.submit({ preventDefault() {} });
     assert.equal(t.els["mpc-submit"].getAttribute("aria-disabled"), "true", id + ": the submit locks the button");
+    t.second();
     assert.notEqual(t.els["mpc-status"].textContent, "", id + ": the submit writes a busy message");
     t.els["mpc-json-status"].textContent = "Copied.";
     assert.equal(typeof t.els[id].on.change, "function", id + ": a change listener");

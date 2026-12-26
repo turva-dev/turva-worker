@@ -659,7 +659,7 @@ test("Tek-1038: the My own site card carries the scanner result once, with the s
   assert.ok(/\nMy own site\. [^\n]*/.exec(md)?.[0].includes(claim), "the card states the score, the level and the label");
   assert.equal(md.split(claim).length - 1, 1, "the twin states the result once");
   assert.ok(md.includes("\n\nisitagentready.com " + dot + " Measured " + date + "\n\n"), "the scanner and the date stand under the card in the twin");
-  assert.match(html, new RegExp('<span class="svc-t">My own site\\.</span> [^<]*' + claim.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")), "the HTML card states the result");
+  assert.match(unwrapNumbers(html), new RegExp('<span class="svc-t">My own site\\.</span> [^<]*' + claim.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")), "the HTML card states the result");
   assert.ok(unwrapNumbers(html).includes('</p><p class="rc-src">isitagentready.com&nbsp;' + dot + " <span>Measured " + date + "</span></p></div>"), "the scanner and date line sits inside the My own site card");
   assert.equal(html.split('href="' + evidence + '"').length - 1, 1, "the raw response of the same day is linked once, from the My own site card");
   assert.ok(md.includes("\n\n[Request an audit](/contact#website-or-api-audit) [Read a sample audit report](/samples/audit-report)\n\n") && html.includes('<a class="btn-ghost" href="/samples/audit-report">Read a sample audit report</a>'), "the second hero button opens the sample report");

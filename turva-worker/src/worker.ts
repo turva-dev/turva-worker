@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.318.6 - this release follows a listening test of 3.318.4 with the screen reader Orca. The notice of a refused parity check can have a line about the kept entries. That line is now given to a screen reader in one way at a time, as part of the description of the notice or in a live region. The page can stop a press of Check parity because an entry is still missing. If the focus then moves to the field of that entry, the status line does not say the same sentence as the note of the field. In both tools, the status line now waits 1 second after the press before it says that a check is running, and no longer says it at once. When a check starts, the button label changes at once, as before. On every page a level such as "Level 5" now stays on one line. The results of both tools stay the same, with versions.mcp unchanged.
 // turva.dev worker v3.318.5 - this release fixes findings of two outside reads of 3.318.3. When a visitor goes back from a section that folds and its button ends up out of the window, the button no longer keeps the focus. Until now Enter could then open or close a section that was out of sight. This happened after a section address was typed into the address bar. It also happened after a link was pressed before the page script had arrived, if the page has several links to the section. On the legal page and the services page, a section that the visitor closes before that script arrives now stays closed, and a page opened at a section shows it open before the script arrives. When a typed address holds *** and characters that do not show, and the parity check form has masked a part of it, the form now asks for the whole address and not for another press of Check parity. The validator no longer says that file:///foo:bar or gopher:\\foo:bar names a port. In the post on the two auth.md conventions, the text now says in the past tense that the auth.md check counted toward this site's score. The hosted parity check runs markdown-parity-check 0.2.77, which masks a password in the query of a typed address behind a user name that ends in any character outside ASCII, as behind a user name of ASCII letters; versions.mcp unchanged.
 // turva.dev worker v3.318.4 - this release changes how the Markdown parity check shows a typed address that holds an at sign and a character that does not show. Until now the check removed such characters and then masked the address. When that order leaves the start of the address visible, the address is now masked as it was typed, the characters are removed from the masked text and the text is masked once more. The form field shows that text, and so does the error that says the address is not one of the published pages. The address that is checked, the status, the findings and the result stay the same.
 // turva.dev worker v3.318.3 - this release moves the hosted Markdown parity check to markdown-parity-check 0.2.75. The package has two masked forms of an address that someone typed, one of the text as typed and one of the address that the URL parser reads. It shows the one that shows less, and *** when each shows something that the other hides. The HTML form of the tool and its error messages mask a typed address with this package. The status of an answer, the findings and the result are the same as with 0.2.73.
@@ -10010,7 +10011,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.318.5",
+    "version": "3.318.6",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10333,7 +10334,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.318.5",
+  "version": "3.318.6",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -12501,12 +12502,12 @@ async function withValidator(request: Request, response: Response) {
 
 // A line may break after a hyphen between digits and at any space, so a narrow screen showed "2026-12-" on one line and "22" on the
 // next, and "300" and "000 domains". Every HTML page passes here last: in its text an ISO date, a Finnish business ID, a number with
-// spaces between its thousands and a number with one of the units below are wrapped to stay on one line. A month or a unit written as
-// a word is prose and wraps like prose. "bytes" is such a word: until 3.316.2 it was held to its number, and at 320 px with the text at
+// spaces between its thousands, a number with one of the units below and a level such as "Level 5" are wrapped to stay on one line. A
+// month or a unit written as a word is prose and wraps like prose. "bytes" is such a word: until 3.316.2 it was held to its number, and at 320 px with the text at
 // 200 % "288 788 355 bytes" was wider than its card (Codex round 12 L01).
 // The head, scripts, styles, code blocks, drawings, form text and every tag pass through as they are. A flex container would make the wrapped number an
 // item of its own and drop the space before it, so a link that is one on a touch screen holds its text in a span.
-const PAGE_PART_RE = /<(head|script|style|pre|time|svg|textarea|option)\b[\s\S]*?<\/\1>|<[^>]*>|\b(?:\d{4}-\d{2}-\d{2}\b|\d{7}-\d\b|\d+(?: \d{3})*(?:,\d+)? (?:%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|GHz|MT\/s|°C|mm|cm)(?!\w)|\d{1,3}(?: \d{3})+\b)/g;
+const PAGE_PART_RE = /<(head|script|style|pre|time|svg|textarea|option)\b[\s\S]*?<\/\1>|<[^>]*>|\b(?:\d{4}-\d{2}-\d{2}\b|\d{7}-\d\b|\d+(?: \d{3})*(?:,\d+)? (?:%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|GHz|MT\/s|°C|mm|cm)(?!\w)|\d{1,3}(?: \d{3})+\b|Level \d\b)/g;
 async function keepNumbersWhole(response: Response) {
   if (!response.body || !(response.headers.get("content-type") || "").startsWith("text/html")) return response;
   const html = await response.text();
@@ -14199,7 +14200,7 @@ function serveGuideHtml(pathname: string, canonicalUrl: string) {
   const h2s = [...withChecked.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map((m) => ({ id: m[1], text: stripTags(m[2]) }));
   const hasOwnContents = /<h2 id="contents">/.test(withChecked) || /<h2 id="[^"]*">Contents<\/h2>/.test(withChecked);
   const toc = h2s.length > 4 && !hasOwnContents
-    ? `<nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ul>${h2s.map((h) => `<li><a href="#${h.id}">${h.text}</a></li>`).join("")}</ul></nav>`
+    ? `<nav class="toc" aria-labelledby="toc-h"><p id="toc-h">On this page</p><ul>${h2s.map((h) => `<li><a href="#${h.id}"><span>${h.text}</span></a></li>`).join("")}</ul></nav>`
     : "";
   // The list goes right before the first <h2>. An intro that ends in a table closes with the table's
   // wrapping </div>, so that closing tag counts as well (kierros 28, S3-1); before 3.258.1 the list on
@@ -20620,10 +20621,12 @@ const PARITY_JS = `(function () {
   var result = document.getElementById("result");
   var label = submit ? submit.textContent : "Check parity";
   var lockTimer = 0;
+  var busyTimer = 0;
   function reset() {
     // Tek-1021: a reset cancels the release timer, so the timer cannot clear a status message written after it.
     clearTimeout(lockTimer);
-    lockTimer = 0;
+    clearTimeout(busyTimer);
+    lockTimer = busyTimer = 0;
     // A page restored from the back-forward cache comes back with the busy message it was left with.
     if (status) status.textContent = "";
     if (pre && copy) copy.hidden = false;
@@ -20702,6 +20705,17 @@ const PARITY_JS = `(function () {
     work();
     var moved = seat ? box(seat).top - top : 0;
     if (Math.abs(moved) >= 1) window.scrollBy(0, moved);
+  }
+  // A line about the kept entries waits in the description of the notice, which a screen reader reads when the notice gets the focus. If the
+  // focus does not come, the line moves to the live region. A region is read when its text changes, so a no-break space stands in for the
+  // text for a moment. The text is not left empty, because an empty paragraph has no margin here and the form below would move.
+  function sayKept() {
+    var line = kept.textContent;
+    if (notice) notice.removeAttribute("aria-describedby");
+    kept.style.minHeight = kept.getBoundingClientRect().height + "px";
+    kept.textContent = String.fromCharCode(160);
+    kept.setAttribute("role", "status");
+    setTimeout(function () { kept.textContent = line; kept.style.minHeight = ""; }, 100);
   }
   // The line about the entries goes at the first edit, and its room stays: the fields are below it, and the one that the visitor types
   // in does not move. The text is only made invisible, as an error above, and the notice is no longer described by it.
@@ -20870,7 +20884,31 @@ const PARITY_JS = `(function () {
       if (rec.dx === 1 && sel && !sel.value) owed.push("selector");
       var opts = form.querySelector ? form.querySelector("details.popts") : null;
       if (opts && (owed.length || (md && md.value) || (sel && sel.value) || rec.s === true || rec.f === true)) opts.open = true;
-      if (kept) kept.textContent = keptNote(back, typed, rec.du === 1 && url && !url.value);
+      var line = keptNote(back, typed, rec.du === 1 && url && !url.value);
+      if (kept && line) {
+        // Orca read the line twice, once as the description of the notice and once from the live region. See Tek-1090 SR1. The browser can
+        // give the notice the focus before this script runs or after it. So the line keeps only the channel that is still to come. That is
+        // the description if nothing has the focus yet, and otherwise the live region.
+        // Some browsers never give the notice the focus, and a visitor can take the focus away before this script runs. So the page stops
+        // waiting shortly after it has loaded. A page in a hidden tab waits until the tab is shown, because a browser can give the focus then.
+        // A window behind another one gives the notice the focus without an event. The notice is read when the visitor comes to it, so the
+        // line stays in the description.
+        var on = document.activeElement;
+        if (on && on !== document.body && (on !== notice || document.hasFocus())) { if (notice) notice.removeAttribute("aria-describedby"); }
+        else {
+          kept.removeAttribute("role");
+          var came = false;
+          if (notice) notice.addEventListener("focusin", function (event) { if (event.target === notice) came = true; });
+          window.addEventListener("load", function wait() {
+            setTimeout(function () {
+              if (came || document.activeElement === notice) return;
+              if (document.hidden) document.addEventListener("visibilitychange", wait, { once: true });
+              else sayKept();
+            }, 300);
+          });
+        }
+        kept.textContent = line;
+      }
       for (var n = 0; n < owed.length; n++) flagOwed(owed[n]);
     } catch (e) {
       try { store.removeItem(LAST_KEY); } catch (e2) {}
@@ -20975,8 +21013,18 @@ const PARITY_JS = `(function () {
       // The field may sit in More options, which the visitor may have closed again, and focus cannot land in a closed details.
       var closedOpts = form.querySelector ? form.querySelector("details.popts") : null;
       if (closedOpts && !noUrl) closedOpts.open = true;
-      if (status) status.textContent = noUrl ? OWED.url : owedNote();
+      // When the focus moves to a field, a screen reader reads the note of that field. So the status line does not repeat the same sentence,
+      // see Tek-1090 SR2. The status line is written when it says more than the note. It is also written when the field already had the
+      // focus, because the screen reader is silent then.
+      var missing = noUrl ? OWED.url : owedNote(), had = document.activeElement;
       if (first && first.focus) first.focus();
+      var heard = !!first && had !== first && document.activeElement === first && !!says && says.textContent === missing;
+      // If the status line already has this sentence, writing it again is not a change for a live region. So a no-break space stands in for
+      // it for a moment first.
+      var again = !heard && !!status && status.textContent === missing;
+      clearTimeout(busyTimer);
+      if (status) status.textContent = heard ? "" : again ? String.fromCharCode(160) : missing;
+      if (again) busyTimer = setTimeout(function () { status.textContent = missing; }, 60);
       // The focus keeps free space around a refused field, and that can cut the note. The note comes in last, as far as the field and its 4px ring stay (AD8).
       if (says && says.scrollIntoView) says.scrollIntoView({ block: "nearest" });
       if (first && first.getBoundingClientRect && first.getBoundingClientRect().top < 4) window.scrollBy(0, first.getBoundingClientRect().top - 4);
@@ -20994,7 +21042,11 @@ const PARITY_JS = `(function () {
     }
     submit.setAttribute("aria-disabled", "true");
     submit.textContent = "Checking parity";
-    if (status) status.textContent = "Checking. Both versions are being read and compared.";
+    // The button says at once that the check has started. The status line says it after a second, when most answers have come. With a quick
+    // answer, Orca in Chromium read the status line after the text of the new page, see Tek-1090 SR3.
+    if (status) status.textContent = "";
+    clearTimeout(busyTimer);
+    busyTimer = setTimeout(function () { if (status) status.textContent = "Checking. Both versions are being read and compared."; }, 1000);
     // Tek-1020: a cancelled navigation (Stop, Esc) sends no event, so the button frees itself after 30 seconds.
     clearTimeout(lockTimer);
     lockTimer = setTimeout(release, 30000);
@@ -21057,9 +21109,11 @@ const VALIDATOR_JS = `(function () {
   var status = document.getElementById("vurl-status");
   var result = document.getElementById("result");
   var lockTimer = 0;
+  var busyTimer = 0;
   function reset() {
     clearTimeout(lockTimer);
-    lockTimer = 0;
+    clearTimeout(busyTimer);
+    lockTimer = busyTimer = 0;
     if (status) status.textContent = "";
     if (!submit) return;
     submit.removeAttribute("aria-disabled");
@@ -21144,7 +21198,11 @@ const VALIDATOR_JS = `(function () {
     if (submit.getAttribute("aria-disabled") === "true") { event.preventDefault(); return; }
     submit.setAttribute("aria-disabled", "true");
     submit.textContent = "Checking llms.txt";
-    if (status) status.textContent = "Checking. The file is being fetched and read.";
+    // The status line waits a second, as in /markdown-parity-check.js. A quick answer arrives before that, and then nothing from this page
+    // is read after it.
+    if (status) status.textContent = "";
+    clearTimeout(busyTimer);
+    busyTimer = setTimeout(function () { if (status) status.textContent = "Checking. The file is being fetched and read."; }, 1000);
     // A cancelled navigation (Stop, Esc) sends no event, so the button frees itself after 30 seconds and says so.
     clearTimeout(lockTimer);
     lockTimer = setTimeout(release, 30000);

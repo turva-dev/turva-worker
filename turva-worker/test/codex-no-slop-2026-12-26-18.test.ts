@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/worker.ts";
 import { OPEN, visit } from "../test-support/browser.ts";
+import { visibleText } from "../test-support/html-text.ts";
 import { PARITY, PLAIN } from "../test-support/parity-form.ts";
 
 // Codex round 18 (Q01) and the Antigravity run of 2026-12-26 (AH3 to AH6), both on 3.318.3, with the cases that further trials found
@@ -134,7 +135,7 @@ test("AH4: an address without a host names no port, whatever its path says", asy
 
 test("AH5: the post on the two auth.md conventions tells of the score as it was when the file was written", async () => {
   for (const [path, accept] of [["/blog/two-auth-md-dialects", "text/html"], ["/blog/two-auth-md-dialects.md", "text/markdown"], ["/llms-full.txt", "text/plain"]]) {
-    const text = plain((await (await get(path, accept)).text()).replace(/<[^>]+>/g, "")).replace(/\s+/g, " ");
+    const text = visibleText(await (await get(path, accept)).text());
     assert.ok(text.includes("a rename would have dropped a check that counted toward this site's own score"), path);
   }
 });

@@ -35,7 +35,8 @@ for (const late of [false, true]) {
       assert.equal(p.text("#tool-notice-why"), LIMIT_TEXT);
       if (sel) {
         assert.equal(await p.press(CHECK), null, "the selector is still owed, so the first press asks about it");
-        assert.equal(p.text("#mpc-status"), OWED_SEL);
+        // The field says it, and the status does not say it again (antigravity-sr-2026-12-26.test.ts).
+        assert.deepEqual([p.text("#mpc-selector-err"), p.text("#mpc-status")], [OWED_SEL, ""]);
         assert.equal(p.active, "mpc-selector");
       } else {
         assert.equal((await p.press(CHECK, { env: OPEN }))!.status, 200);
@@ -50,7 +51,9 @@ for (const late of [false, true]) {
       assert.equal(p.active, "tool-notice");
       const notice = p.$("#tool-notice")!;
       assert.equal(p.labelledBy(notice), why, "the notice is named by its reason");
-      assert.equal(p.describedBy(notice), "Your entries are back in the form below.");
+      // A screen reader hears the line with the notice, or from the live region when the notice had the focus before the script came.
+      assert.equal(p.text("#mpc-kept"), "Your entries are back in the form below.");
+      assert.equal(p.describedBy(notice), late ? "" : "Your entries are back in the form below.");
       assert.equal(p.$("h1 + #tool-notice"), notice, "it follows the heading, so a small phone shows it without scrolling");
       assert.equal(p.$("#result"), null, "the fragment of the form's address has nothing to jump to");
       assert.deepEqual(values(p), PLAIN);
@@ -749,8 +752,8 @@ test("B-1: a machine-readable address that does not exist answers a script of an
   for (const accept of [undefined, "*/*", "application/json"]) assert.match((await ask(MISSING, accept)).headers.get("content-type")!, /^text\/html/);
 });
 
-test("S2: a date, a business ID, a number with spaces in it and a number with its unit never break over two lines", async () => {
-  const number = /\b\d{4}-\d{2}-\d{2}\b|\b\d{7}-\d\b|\b\d{1,3}( \d{3})+\b|\d (%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|GHz|MT\/s|°C|mm|cm)(?!\w)/;
+test("S2: a date, a business ID, a number with spaces in it, a number with its unit and a level never break over two lines", async () => {
+  const number = /\bLevel \d\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{7}-\d\b|\b\d{1,3}( \d{3})+\b|\d (%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|GHz|MT\/s|°C|mm|cm)(?!\w)/;
   const kept: string[] = [];
   for (const page of [...(await PAGES()), MISSING]) {
     const source = await html(page);
@@ -770,8 +773,10 @@ test("S2: a date, a business ID, a number with spaces in it and a number with it
     }
   }
   assert.ok(kept.length > 700, "the pages carry many of them: " + kept.length);
-  for (const text of kept) assert.match(text, /^(\d{4}-\d{2}-\d{2}|\d{7}-\d|\d+( \d{3})*(,\d+)? (%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|GHz|MT\/s|°C|mm|cm)|\d{1,3}( \d{3})+)$/, "nothing else is wrapped");
-  for (const text of ["256 KiB", "11,6 GiB", "16 TB", "62 °C", "250 W", "66 min", "43 h", "1,12 V", "8000 MT/s"]) assert.ok(kept.includes(text), text);
+  for (const text of kept) assert.match(text, /^(Level \d|\d{4}-\d{2}-\d{2}|\d{7}-\d|\d+( \d{3})*(,\d+)? (%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|GHz|MT\/s|°C|mm|cm)|\d{1,3}( \d{3})+)$/, "nothing else is wrapped");
+  // The card with this site's own result showed "Level" at the end of one line and "5," at the start of the next.
+  assert.match(await html("/"), /at 100\/100, <span class="nb">Level \d<\/span>, Agent-Native/);
+  for (const text of ["Level 0", "Level 5", "256 KiB", "11,6 GiB", "16 TB", "62 °C", "250 W", "66 min", "43 h", "1,12 V", "8000 MT/s"]) assert.ok(kept.includes(text), text);
 });
 
 // The rules of a page's style sheet, media blocks opened, in order.

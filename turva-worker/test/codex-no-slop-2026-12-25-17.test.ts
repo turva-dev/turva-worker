@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/worker.ts";
 import { OPEN, visit, type El } from "../test-support/browser.ts";
+import { visibleText } from "../test-support/html-text.ts";
 import { PARITY, PLAIN } from "../test-support/parity-form.ts";
 
 // Codex round 17 (AF1 and AF9 with a page script that comes late) and the second Antigravity run of 2026-12-25 (AG3, AG4, AG5 and AG7), both
@@ -163,7 +164,7 @@ test("AG5: the parity form names the characters that do not show once, and does 
 
 test("AG7: the finding of 11 September 2026 is told as the past that it is", async () => {
   for (const accept of ["text/html", "text/markdown"]) {
-    const text = plain((await (await get(PARITY, accept)).text()).replace(/<[^>]+>/g, "")).replace(/\s+/g, " ");
+    const text = visibleText(await (await get(PARITY, accept)).text());
     assert.match(text, /on 11 September 2026 found a Related heading and four links in its Markdown that the HTML left out\. It returned five errors\./, accept);
   }
 });
