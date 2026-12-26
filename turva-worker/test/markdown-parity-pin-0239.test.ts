@@ -246,6 +246,41 @@ test("pin 0.2.75: a typed address shows no password behind a letter outside ASCI
   assert.deepEqual(shown, []);
 });
 
+// 2026-12-26: The route removes the characters that do not show from what it repeats. Because the package masks these addresses as they
+// were typed, the answer must not show the password that the package hides, at any of the places tried here. The next address has a ..
+// segment once the character is gone, and the answer must not show the segment that the URL parser then drops. The last two addresses are
+// controls: the mask already hid everything before the at sign, and it still names the host.
+test("a character that does not show does not bring out a password, in both answers and both address fields", async () => {
+  const CANARY = "pwcanaryR6x3k", page = "https://turva.dev/no-such-page", shown: string[] = [];
+  const send = (address: string, own: "html" | "json", second: boolean) => viaRoute(shapeHtml, shapeMd, second ? { url: PAGE, markdown_url: address } : { url: address }, own, true);
+  for (const code of [0x09, 0x0a, 0x7f, 0xad, 0x200b, 0x2028, 0x2060, 0xfeff, 0xe0041]) {
+    const c = String.fromCodePoint(code);
+    const addresses = [`${page}${c}user:${CANARY}@other.example/q`, `${page}?a${c}user:${CANARY}@other.example/q`];
+    // The package counts a tab, a line feed, U+2028 and U+FEFF as white space after the at sign too.
+    if (/\s/.test(c)) addresses.push(`${page}/user:${CANARY}@other.example/q${c}x`);
+    for (const address of addresses) {
+      assert.ok(!mpcMaskEnteredValue(address).includes(CANARY), "the package masks " + JSON.stringify(address));
+      for (const accept of ["html", "json"] as const) for (const second of [false, true]) {
+        const r = await send(address, accept, second);
+        assert.equal(r.status, 403);
+        if (r.text.includes(CANARY)) shown.push(accept + (second ? " markdown " : " ") + JSON.stringify(address));
+      }
+    }
+    const dots = `https://turva.dev/user:${CANARY}@other.example/.${c}.`;
+    for (const accept of ["html", "json"] as const) for (const second of [false, true]) {
+      const r = await send(dots, accept, second);
+      assert.ok(r.status === 403 || r.status === 200, `${r.status} ${JSON.stringify(dots)}`);
+      if (r.text.includes(CANARY)) shown.push(accept + (second ? " markdown " : " ") + JSON.stringify(dots));
+    }
+    for (const address of [`user:${CANARY}${c}x@host.example/q`, `//user:${CANARY}${c}x@host.example/q`]) {
+      const r = await send(address, "html", false);
+      assert.equal(r.status, 400);
+      assert.ok(r.text.includes('value="***@host.example/q"'), JSON.stringify(address));
+    }
+  }
+  assert.deepEqual(shown, []);
+});
+
 test("pin 0.2.75: a space at the end of a typed address hides nothing and changes nothing in the form (control for the address itself)", async () => {
   const typed = `${PAGE}/user@name`;
   const [bare, spaced] = [await viaRoute(shapeHtml, shapeMd, { url: typed }, "html"), await viaRoute(shapeHtml, shapeMd, { url: typed + " " }, "html")];
