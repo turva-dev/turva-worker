@@ -47,7 +47,7 @@ function parityTab(opts: { refused: boolean; store?: Record<string, string>; val
   const v = opts.values || {};
   const details = el("popts", {}, { open: false });
   const form = el("mpc-form", opts.refused ? { "data-refused": "1" } : {}, { querySelector: (s: string) => (s === "details.popts" ? details : null) });
-  el("mpc-status"); el("mpc-kept"); el("mpc-submit", {}, { textContent: "Check parity" });
+  el("mpc-status", {}, { style: {}, getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }) }); el("mpc-kept"); el("mpc-submit", {}, { textContent: "Check parity" });
   el("mpc-url", {}, { value: v.url || "" }); el("mpc-markdownUrl", {}, { value: v.md || "" }); el("mpc-selector", {}, { value: v.sel || "" });
   el("mpc-strict", {}, { checked: false }); el("mpc-fm-keep", {}, { checked: true }); el("mpc-fm-strip", {}, { checked: false });
   el("mpc-example", { "data-url": "https://turva.dev/samples/audit-report" }, { hidden: true });

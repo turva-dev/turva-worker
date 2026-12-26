@@ -38,7 +38,7 @@ test("Tek-1020 F11.1: after a submit the button frees itself when its timer fire
     ...extra
   });
   const els: Record<string, Stub> = {
-    "mpc-form": el(), "mpc-status": el(), "mpc-submit": el({}, { textContent: "Check parity" }),
+    "mpc-form": el(), "mpc-status": el({}, { style: {} }), "mpc-submit": el({}, { textContent: "Check parity" }),
     "mpc-url": el({ "aria-describedby": "mpc-url-hint" }, { value: "https://turva.dev/tools" }), "mpc-url-err": el(),
     "mpc-markdownUrl": el({ "aria-describedby": "mpc-markdownUrl-hint" }), "mpc-markdownUrl-err": el(),
     "mpc-selector": el({ "aria-describedby": "mpc-selector-hint" }),
@@ -142,7 +142,7 @@ test("Tek-1021 U1: the example button cancels the release timer, so the timer ca
     ...extra
   });
   const els: Record<string, Stub> = {
-    "mpc-form": el(), "mpc-status": el(), "mpc-submit": el({}, { textContent: "Check parity" }),
+    "mpc-form": el(), "mpc-status": el({}, { style: {}, getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }) }), "mpc-submit": el({}, { textContent: "Check parity" }),
     "mpc-url": el({ "aria-describedby": "mpc-url-hint" }, { value: "https://turva.dev/tools" }), "mpc-url-err": el(),
     "mpc-example": el({ "data-url": "https://turva.dev/tools" }, { hidden: true })
   };
@@ -155,6 +155,13 @@ test("Tek-1021 U1: the example button cancels the release timer, so the timer ca
   els["mpc-form"]!.on.submit!({ preventDefault() {} });
   assert.equal(timers.filter((t) => t && t.ms === 30000).length, 1, "the submit starts the release timer");
   els["mpc-example"]!.on.click!();
+  assert.equal(els["mpc-status"]!.textContent, "", "the message waits, so that it does not come with the focus");
+  // The example's message comes 350 ms later (Tek-1094). Its timer is taken out of the list as it runs.
+  const due = timers.findIndex((t) => t && t.ms === 350);
+  assert.ok(due >= 0, "the example's message has its timer");
+  const say = timers[due]!;
+  timers[due] = null;
+  say.fn();
   const message = els["mpc-status"]!.textContent;
   assert.ok(message.includes("Press Check parity to run it."), "the example writes its message");
   assert.equal(timers.filter((t) => t && t.ms === 30000).length, 0, "the example cancelled the release timer");

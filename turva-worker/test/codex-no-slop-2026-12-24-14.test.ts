@@ -84,19 +84,22 @@ test("N02: when the filter hides the post that has the focus and the menu is ope
 
 test("N03: a line that the top edge of the window cuts stays when a note goes in right below it", async () => {
   const places = [
-    [PARITY, "#mpc-url", PLAIN.url, "https://turva.dev/guides", "#result h2", "#mpc-stale"],
+    [PARITY, "#mpc-url", PLAIN.url, "https://turva.dev/guides", "#result", "#mpc-stale"],
     [PARITY, "#mpc-url", PLAIN.url, "https://turva.dev/guides", "#mpc-json-for", "#mpc-stale-json"],
-    [VALIDATOR, "#vurl", "turva.dev", "example.com", "#result h2", "#vurl-stale"]
+    [VALIDATOR, "#vurl", "turva.dev", "example.com", "#result", "#vurl-stale"]
   ];
   for (const [path, field, typed, next, line, note] of places) for (const past of [0, 5, LINE - 5]) {
     const form = await visit(path);
     form.fill(field, typed);
     // While half of the line is in the window, that line is what is read. With less of it, the text below it is.
     const half = past <= LINE / 2;
-    const under = (q: Page) => { const all = q.$$("#result *").filter((e) => e.shown && e.tagName === "P" && "#" + e.id !== note); const top = q.$(line)!.getBoundingClientRect().top; return all.find((e) => e.getBoundingClientRect().top > top)!; };
+    const under = (q: Page) => { const all = q.$$(".answer *").filter((e) => e.shown && e.tagName === "P" && "#" + e.id !== note); const top = q.$(line)!.getBoundingClientRect().top; return all.find((e) => e.getBoundingClientRect().top > top)!; };
     const read = (q: Page) => (half ? q.$(line)! : under(q)).getBoundingClientRect().top;
     let before = NaN;
-    const p = (await form.press(SEND, { parsed: (q) => { q.fill(field, next); q.scroll(line, past); before = read(q); } }))!;
+    // The result's heading is the place that the address names, and the style sheet keeps 1rem free above it. /nav.js takes a window that
+    // stands there, with that space, to be held by the browser, so the model has to know the space (Tek-1094).
+    assert.ok(form.html.includes(".sec>h2,.sec>h3{scroll-margin-top:1rem;}"), path + ": the free space above the heading");
+    const p = (await form.press(SEND, { margins: { ".sec>h2": 16 }, parsed: (q) => { q.fill(field, next); q.scroll(line, past); before = read(q); } }))!;
     const name = `${path}, ${line}, the edge ${past} px below its top`;
     assert.ok(p.text(note)!.includes("before your edits"), name + ": the note is on the page");
     assert.equal(before, (half ? 0 : LINE) - past, name);

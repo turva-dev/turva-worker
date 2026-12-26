@@ -320,7 +320,7 @@ test("parity check: the form posts back a result page with the JSON report, no-s
   assert.equal(res.headers.get("cache-control"), "no-store");
   assert.equal(res.headers.get("x-robots-tag"), "noindex");
   const html = await res.text();
-  assert.match(html, /<h2 id="result-h">Result: (Pass|Fail)<\/h2>/);
+  assert.match(html, /<h2 id="result" tabindex="-1">Result: (Pass|Fail)<\/h2>/);
   assert.ok(html.includes('<pre id="mpc-json" tabindex="0">'));
   assert.ok(html.includes('id="mpc-strict" name="strict" value="on" checked'));
   const pre = html.match(/<pre id="mpc-json" tabindex="0">([\s\S]*?)<\/pre>/)![1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");

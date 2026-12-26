@@ -188,10 +188,10 @@ test("our own finding: the note that a result is for an earlier entry does not m
   for (const [path, field, typed, next, note] of [[PARITY, "#mpc-url", PLAIN.url, "https://turva.dev/guides", "#mpc-stale"], [VALIDATOR, "#vurl", "turva.dev", "example.com", "#vurl-stale"]] as const) {
     // The first line of the answer that comes after the heading, one in the middle of it, its last one, and the text after it.
     const places: Array<[string, (q: Page) => ReturnType<Page["$$"]>[number]]> = [
-      ["the line under the heading", (q) => q.$$("#result *").find((e) => e.shown && e.tagName === "P" && e.textContent.trim())!],
-      ["the middle of the answer", (q) => { const all = q.$$("#result p, #result h3").filter((e) => e.shown && e.textContent.trim()); return all[Math.floor(all.length / 2)]; }],
-      ["the end of the answer", (q) => q.$$("#result p, #result h3").filter((e) => e.shown && e.textContent.trim()).at(-1)!],
-      ["the text after the answer", (q) => q.$$("main > section.sec:not(#result) h2")[1]]
+      ["the line under the heading", (q) => q.$$(".answer *").find((e) => e.shown && e.tagName === "P" && e.textContent.trim())!],
+      ["the middle of the answer", (q) => { const all = q.$$(".answer p, .answer h3").filter((e) => e.shown && e.textContent.trim()); return all[Math.floor(all.length / 2)]; }],
+      ["the end of the answer", (q) => q.$$(".answer p, .answer h3").filter((e) => e.shown && e.textContent.trim()).at(-1)!],
+      ["the text after the answer", (q) => q.$$("main > section.sec:not(.answer) h2")[1]]
     ];
     for (const [what, find] of places) {
       const form = await visit(path);
@@ -205,8 +205,8 @@ test("our own finding: the note that a result is for an earlier entry does not m
     const form = await visit(path);
     form.fill(field, typed);
     let heading = NaN;
-    const p = (await form.press(SEND, { parsed: (q) => { q.scroll(field); q.fill(field, next); heading = q.$("#result h2")!.getBoundingClientRect().top; } }))!;
-    assert.deepEqual([p.$("#result h2")!.getBoundingClientRect().top, p.active], [heading, field.slice(1)], path);
+    const p = (await form.press(SEND, { parsed: (q) => { q.scroll(field); q.fill(field, next); heading = q.$("#result")!.getBoundingClientRect().top; } }))!;
+    assert.deepEqual([p.$("#result")!.getBoundingClientRect().top, p.active], [heading, field.slice(1)], path);
   }
 });
 
@@ -226,13 +226,13 @@ test("AC7: a visitor who reads the answer before the script runs is not taken ba
       return (await form.press(SEND, next))!;
     };
     let place = "";
-    const reader = await answer({ parsed: (q) => { const last = q.$$("#result p").at(-1)!; q.scroll(last); place = q.at; assert.ok(last.getBoundingClientRect().top === 0); } });
+    const reader = await answer({ parsed: (q) => { const last = q.$$(".answer p").at(-1)!; q.scroll(last); place = q.at; assert.ok(last.getBoundingClientRect().top === 0); } });
     assert.deepEqual([reader.at, reader.active], [place, "BODY"], path);
     assert.ok(reader.$("#result"), path + ": the answer has its id again once the page has loaded");
     // A few lines into the answer are enough.
     const near = await answer({ parsed: (q) => {
       const start = q.$("#result")!.getBoundingClientRect().top;
-      q.scroll(q.$$("#result *").find((e) => e.shown && e.getBoundingClientRect().top - start >= 60)!);
+      q.scroll(q.$$(".answer *").find((e) => e.shown && e.getBoundingClientRect().top - start >= 60)!);
       place = q.at;
       assert.ok(q.$("#result")!.getBoundingClientRect().top > -200);
     } });
@@ -299,7 +299,7 @@ test("M03: the address of a result that is opened without a check says that no r
   assert.deepEqual(about(p), [200, "no-store", "noindex"]);
   assert.deepEqual(p.dangling(), []);
   p.fill("#mpc-url", PLAIN.url);
-  assert.equal((await p.press(CHECK))!.text("#result h2"), "Result: Pass", "the form there works");
+  assert.equal((await p.press(CHECK))!.text("#result"), "Result: Pass", "the form there works");
   const plain = await visit(PARITY);
   assert.ok(!plain.$("#tool-notice") && !plain.html.includes("No result is stored"));
   assert.ok(about(plain)[1] !== "no-store" && about(plain)[2] === null, "the page itself is stored and indexed as before");
@@ -321,7 +321,7 @@ test("F1: the validator's field names the domain that was checked, so the next p
     const first = [...new Set(asked)];
     assert.equal(first.length, 1, "one domain is asked: " + first.join(", "));
     asked.length = 0;
-    assert.ok(p.$("#result")!.textContent.includes(first[0]), "the answer names " + first[0]);
+    assert.ok(p.$(".answer")!.textContent.includes(first[0]), "the answer names " + first[0]);
     await p.press(SEND);
     assert.deepEqual([...new Set(asked)], first, encodeURIComponent(typed) + " came back as " + p.$("#vurl")!.value);
   }

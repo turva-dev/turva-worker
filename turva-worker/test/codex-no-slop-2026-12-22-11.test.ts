@@ -149,6 +149,9 @@ test("J02: the example button of the parity form resets the options, says so and
   p.click("#mpc-example");
   assert.deepEqual(values(p), { url: "https://turva.dev/tools", md: "", sel: "", strict: false, strip: false });
   assert.equal(p.$("#mpc-fm-keep")!.checked, true);
+  // The message comes 350 ms after the focus (Tek-1094).
+  assert.equal(p.text("#mpc-form [aria-live=polite]"), "");
+  p.tick(350);
   assert.ok(p.text("#mpc-form [aria-live=polite]")!.startsWith("The example address is in the Page URL field"));
   assert.equal(p.active, "mpc-submit");
 });
@@ -173,7 +176,7 @@ test("J02: a finished comparison copies its JSON report and says when an edit ha
   const p = await (await filled({ url: PLAIN.url })).press(CHECK);
   assert.equal(p!.status, 200);
   assert.equal(p!.active, "result");
-  assert.equal(p!.labelledBy(p!.$("#result")!), "Result: Pass");
+  assert.equal(p!.labelledBy(p!.$(".answer")!), "Result: Pass");
   assert.equal(p!.$("#tool-notice"), null);
   assert.deepEqual(p!.dangling(), []);
   p!.click("#mpc-copy");
@@ -338,10 +341,10 @@ test("F-3: the validator's result is a named section, and an edit says that the 
   form.fill("#vurl", "turva.dev");
   const p = (await form.press("form button[type=submit]"))!;
   assert.equal(p.active, "result");
-  assert.equal(p.labelledBy(p.$("#result")!), p.text("#result h2"));
-  assert.ok(p.text("#result h2")!.startsWith("Result: "));
+  assert.equal(p.labelledBy(p.$(".answer")!), p.text("#result"));
+  assert.ok(p.text("#result")!.startsWith("Result: "));
   p.fill("#vurl", "example.org");
-  assert.ok(p.text("#result")!.includes("before your edits"));
+  assert.ok(p.text(".answer")!.includes("before your edits"));
   assert.deepEqual(p.dangling(), []);
 });
 
@@ -485,7 +488,7 @@ test("S25: an address with white space at its ends gets the same answer from the
   const same = async (left: string, right: string, name: string) => {
     let p = await form({ url: left + PLAIN.url + right, markdown_url: left + PLAIN.md + right });
     for (let press = 1; press <= 2; press++) {
-      assert.equal(p.text("#result h2"), "Result: Pass", name + ", press " + press);
+      assert.equal(p.text("#result"), "Result: Pass", name + ", press " + press);
       assert.equal(p.$("#mpc-url")!.getAttribute("value"), PLAIN.url, name);
       assert.equal(p.$("#mpc-markdownUrl")!.getAttribute("value"), PLAIN.md, name);
       if (press === 1) p = (await p.press("#mpc-submit"))!;
@@ -501,7 +504,7 @@ test("S25: an address with white space at its ends gets the same answer from the
   // The selector is not an address: the form gives it back as it was typed.
   const typed = await form({ url: PLAIN.url, markdown_url: PLAIN.md, selector: "  main " });
   assert.equal(typed.$("#mpc-selector")!.getAttribute("value"), "  main ");
-  assert.equal(typed.text("#result h2"), "Result: Pass");
+  assert.equal(typed.text("#result"), "Result: Pass");
 });
 
 // Since round 13 the search box has its room before the script shows it. A browser that does not know the scripting media feature has no

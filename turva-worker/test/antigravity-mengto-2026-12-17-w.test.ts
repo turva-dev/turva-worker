@@ -349,11 +349,13 @@ test("Tek-1023 N3: the duplicate pre width, focus, margin and selector rules are
   const heroEnd = homeBody.indexOf("</section>", heroAt);
   const btns = [...homeBody.matchAll(/class="btn(?:-ghost)?"/g)].map((m) => m.index!);
   assert.ok(btns.length > 0 && btns.every((i) => i > heroAt && i < heroEnd), "home buttons are all inside the hero");
-  // Every copy button is in #result or the parity form, whose rules set its whole margin.
+  // Every copy button is in the result section or the parity form, whose rules set its whole margin.
   const parity = bodyOf(await (await post({ url: "https://turva.dev/tools" }, "text/html", { PARITY_LIMITER: limiter() })).text());
-  const resultAt = parity.indexOf('<section class="sec" id="result"');
+  const resultAt = parity.indexOf('<section class="sec answer" aria-labelledby="result"');
   const formAt = parity.indexOf('<form class="vform pform"');
   const formEnd = parity.indexOf("</form>", formAt);
+  // Until 3.318.8 the search named markup that no page had, so the check below held for every button.
+  assert.ok(resultAt > 0 && formAt > 0 && formEnd > formAt, "the page has the form and a result");
   for (const m of parity.matchAll(/class="copy-btn"/g)) assert.ok((m.index! > formAt && m.index! < formEnd) || m.index! > resultAt, "copy button at " + m.index + " is in the form or the result");
 });
 
@@ -456,7 +458,7 @@ test("Tek-1025 R4: a field error, a finished comparison and any other error each
   assert.ok(!field.includes('id="result"'), "a field error page has no result section to repeat the field's error");
   assert.ok(/id="mpc-url"[^>]*aria-invalid="true"[^>]*autofocus/.test(field), "the field that names the error takes focus on load");
   const done = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("pass") }))))).text();
-  assert.ok(done.includes('<section class="sec answer" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: Pass</h2>'), "a finished comparison is the result section");
+  assert.ok(done.includes('<section class="sec answer" aria-labelledby="result"><h2 id="result" tabindex="-1">Result: Pass</h2>'), "a finished comparison is the result section");
   const other = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("error-after-html") }))))).text();
   assert.ok(other.includes('id="tool-notice"') && !other.includes('id="result"'), "an error that is not a field's is the notice under the heading");
   const p = await visit("/markdown-parity-check", { init: { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "url=http%3A%2F%2Fturva.dev%2Ftools" } });
@@ -492,7 +494,7 @@ test("Tek-1027 S3: only an inline field error stands next to a field, and anothe
   assert.ok(fm.includes('id="tool-notice"') && !fm.includes('id="result"'), "the front matter error is the notice under the heading");
   // A finished comparison that names a field is not a field error: its Limits and JSON report stay.
   const named = await (await post(EXAMPLE, "text/html", remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: remoteReport("pass"), field: "url" }))))).text();
-  assert.ok(named.includes('aria-labelledby="result-h"><h2 id="result-h">Result: Pass</h2>'), "a passing result that names a field is a result");
+  assert.ok(named.includes('aria-labelledby="result"><h2 id="result" tabindex="-1">Result: Pass</h2>'), "a passing result that names a field is a result");
   assert.ok(named.includes("<h3>Limits of this result</h3>"), "and keeps its Limits");
   // The page script: an edit of another field leaves a field's error, an edit of that field clears it.
   const js = await (await get("/markdown-parity-check.js")).text();
@@ -505,7 +507,7 @@ test("Tek-1027 S3: only an inline field error stands next to a field, and anothe
       getAttribute(n: string) { return this.attrs[n] ?? null; }
     });
     const errored = "mpc-" + mark;
-    const els: Record<string, any> = { "mpc-form": el(), "mpc-status": el(), "mpc-submit": el() };
+    const els: Record<string, any> = { "mpc-form": el(), "mpc-status": Object.assign(el(), { style: {} }), "mpc-submit": el() };
     for (const f of ["mpc-url", "mpc-markdownUrl", "mpc-selector"]) {
       els[f] = el(f === errored ? { "aria-invalid": "true", "aria-describedby": f + "-hint " + f + "-err" } : { "aria-describedby": f + "-hint" });
       els[f + "-err"] = el();
@@ -609,7 +611,7 @@ test("a finding prints each text once, names the version when the excerpts do no
   const r: any = { ...remoteReport("pass"), findings };
   r.summary = { ...r.summary, result: "fail", errors: findings.length, exitCode: 1 };
   const p = await visit("/markdown-parity-check", { env: remoteEnv(async () => new Response(JSON.stringify({ status: 200, report: r }))), init: { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "url=https%3A%2F%2Fexample.com%2Fpage" } });
-  const rows = p.$$("#result .chk").map((row) => row.textContent);
+  const rows = p.$$(".answer .chk").map((row) => row.textContent);
   assert.equal(rows.length, findings.length);
   for (const text of ["Only here", "Only there", "One wording", "Another wording"]) assert.equal(rows.join("\n").split(text).length - 1, 1, text);
   const unseen = "The difference is in a part that is not shown here.";

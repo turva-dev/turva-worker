@@ -65,14 +65,15 @@ test("K17 and K19 and K21: save message, focus after the example, and the stale 
   assert.ok(js.includes("The JSON report download was requested as markdown-parity-report.json. Check your downloads."));
   assert.ok(!js.includes("The JSON report was saved as"));
   const heading = el();
-  const parent: Stub = { inserted: [] as Stub[], insertBefore(n: Stub) { this.inserted.push(n); } };
-  heading.parentNode = parent;
+  // The result section around the heading. The script hides it and puts the notes in it.
+  const section: Stub = { hidden: false, inserted: [] as Stub[], insertBefore(n: Stub) { this.inserted.push(n); } };
+  heading.parentNode = section;
   heading.nextSibling = null;
   const els: Record<string, Stub> = {
-    "mpc-form": el(), "mpc-status": el(), "mpc-submit": el({}, { textContent: "Check parity" }),
+    "mpc-form": el(), "mpc-status": el({}, { style: {}, getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }) }), "mpc-submit": el({}, { textContent: "Check parity" }),
     "mpc-url": el(), "mpc-example": el({ "data-url": "https://turva.dev/tools" }, { hidden: true }),
     "mpc-json": el({}, { textContent: "{}" }), "mpc-json-status": el(), "mpc-copy": el({}, { hidden: true }),
-    result: el(), "result-h": heading
+    result: heading
   };
   const win = { on: {} as Record<string, () => void>, addEventListener(t: string, fn: () => void) { this.on[t] = fn; } };
   const created: Stub[] = [];
@@ -81,7 +82,7 @@ test("K17 and K19 and K21: save message, focus after the example, and the stale 
   new Function("document", "window", "navigator", "setTimeout", "clearTimeout", js)(doc, win, {}, () => 0, () => {});
   els["mpc-example"].on.click();
   assert.equal(els["mpc-submit"].focused, true, "focus goes to the Check button after the example is filled in");
-  els.result.hidden = false;
+  section.hidden = false;
   els["mpc-url"].on.input();
   assert.equal(created.length, 1);
   // Codex no-slop A17 (2026-12-20): the note names the checked target and the Strict state, never the field "above".

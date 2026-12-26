@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.318.8 - this release fixes findings of two outside tests of 3.318.7. When a visitor steps forward to a section that folds, its button now gets the focus only when at least half a row of its heading is in the window. Until now the lower edge of the button was enough, and Enter closed the section that the visitor was reading. A step back uses the same measure. In both tools the heading of a finished result now gets the focus, and not the section around it. Until now the screen reader Orca in Firefox said "region" and not the result. In the Markdown parity check, the message of the example button now comes 350 ms after the press, because Orca in Chromium did not read a message that came together with the focus. When Enter is pressed again in an empty Page URL field, the status line is now empty for a moment and no longer holds a no-break space, because Orca in Firefox then read "Enter the Page URL first." twice. The results of both tools stay the same, with versions.mcp unchanged.
 // turva.dev worker v3.318.7 - this release fixes findings of two outside tests of 3.318.6. When a visitor steps forward to a section that folds and its button ends up out of the window, the first element behind the button now gets the focus and not the button. Until now Enter then closed the section that the visitor was reading. In the Markdown parity check, a visitor can press Enter in an empty Page URL field after a refused check. In Chromium, the screen reader Orca then read the hint of the field and read "Enter the Page URL first." twice. The note is now joined to the field when the focus leaves it, so only the status line says the sentence. Three empty status lines, one in each tool and one for the JSON report, no longer have the status role, and they stay live regions. A screen reader that reads the page line by line stopped at the empty line of the validator until now. The results of both tools stay the same, with versions.mcp unchanged.
 // turva.dev worker v3.318.6 - this release follows a listening test of 3.318.4 with the screen reader Orca. The notice of a refused parity check can have a line about the kept entries. That line is now given to a screen reader in one way at a time, as part of the description of the notice or in a live region. The page can stop a press of Check parity because an entry is still missing. If the focus then moves to the field of that entry, the status line does not say the same sentence as the note of the field. In both tools, the status line now waits 1 second after the press before it says that a check is running, and no longer says it at once. When a check starts, the button label changes at once, as before. On every page a level such as "Level 5" now stays on one line. The results of both tools stay the same, with versions.mcp unchanged.
 // turva.dev worker v3.318.5 - this release fixes findings of two outside reads of 3.318.3. When a visitor goes back from a section that folds and its button ends up out of the window, the button no longer keeps the focus. Until now Enter could then open or close a section that was out of sight. This happened after a section address was typed into the address bar. It also happened after a link was pressed before the page script had arrived, if the page has several links to the section. On the legal page and the services page, a section that the visitor closes before that script arrives now stays closed, and a page opened at a section shows it open before the script arrives. When a typed address holds *** and characters that do not show, and the parity check form has masked a part of it, the form now asks for the whole address and not for another press of Check parity. The validator no longer says that file:///foo:bar or gopher:\\foo:bar names a port. In the post on the two auth.md conventions, the text now says in the past tense that the auth.md check counted toward this site's score. The hosted parity check runs markdown-parity-check 0.2.77, which masks a password in the query of a typed address behind a user name that ends in any character outside ASCII, as behind a user name of ASCII letters; versions.mcp unchanged.
@@ -10012,7 +10013,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.318.7",
+    "version": "3.318.8",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10335,7 +10336,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.318.7",
+  "version": "3.318.8",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -14893,7 +14894,7 @@ search.bfilter:not([hidden]){display:block;}
 @supports (hanging-punctuation:first){html:has(.vform input[aria-invalid="true"][autofocus]:focus){scroll-padding-block:3em min(16em,50vh);}}
 .vform button[aria-disabled="true"]{opacity:.75;cursor:progress;}
 .answer h3{margin:1.4rem 0 .6rem;}
-.answer:focus{outline:none;}
+.answer>h2:focus{outline:none;}
 .answer pre{max-height:28rem;overflow:auto;}
 .answer q{color:#F2F4F3;}
 .answer .copy-btn{margin:0 10px 0 0;}
@@ -19524,7 +19525,9 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
       // string put it in, so the page reads the same while the JSON field stays separate.
       `<div class="chk ${c.status}"><span class="s">${word[c.status] || escapeHtml(c.status)}</span> <span class="l">${escapeHtml(c.label)}</span> <span class="d">${c.value !== undefined ? escapeHtml(c.value) + " " : ""}${escapeHtml(c.detail)}</span></div>`
     ).join("\n    ");
-    resultHtml = `<section class="sec answer" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: ${escapeHtml(summarizeChecks(result.checks))}</h2>
+    // The heading is the place that the address names, and not the section: Orca in Firefox read a focused section as "region" without its
+    // name (Tek-1094 SR9).
+    resultHtml = `<section class="sec answer" aria-labelledby="result"><h2 id="result" tabindex="-1">Result: ${escapeHtml(summarizeChecks(result.checks))}</h2>
     <p class="aview-cmd">${escapeHtml(result.target)}</p>
     <p class="result-sum">${counts}</p>
     ${rows}
@@ -20501,7 +20504,8 @@ function parityResultHtml(input: ParityReport, redacted?: ParityReport) {
     if (f.before !== undefined && f.before === f.after) parts.push("The difference is in a part that is not shown here.");
     return parts.length ? `<span class="d">${parts.join(" ")}</span>` : "";
   };
-  let out = `<section class="sec answer" id="result" tabindex="-1" aria-labelledby="result-h"><h2 id="result-h">Result: ${word}</h2>`;
+  // The heading has the id and the focus, as in the validator (Tek-1094 SR9).
+  let out = `<section class="sec answer" aria-labelledby="result"><h2 id="result" tabindex="-1">Result: ${word}</h2>`;
   out += `<p class="result-sum"><span><b>Errors</b> ${s.errors}</span><span><b>Warnings</b> ${s.warnings}</span><span><b>Information</b> ${s.infos}</span><span><b>Strict</b> ${s.strict ? "on" : "off"}</span></p>`;
   // A17: the JSON caption below names the two compared pages by path alone, so no host and no query string reaches the line.
   const pathOf = (m: ParityReport["sources"]["html"]) => { if (!m || m.kind !== "url" || !m.url) return ""; try { return stripBidi(new URL(m.url).pathname); } catch (_e) { return ""; } };
@@ -20619,17 +20623,32 @@ const PARITY_JS = `(function () {
   var submit = document.getElementById("mpc-submit");
   var url = document.getElementById("mpc-url");
   var example = document.getElementById("mpc-example");
-  var result = document.getElementById("result");
+  var heading = document.getElementById("result");
+  var result = heading && heading.parentNode;
   var label = submit ? submit.textContent : "Check parity";
   var lockTimer = 0;
   var busyTimer = 0;
+  // Writes the status line, and drops a sentence that was still to come. With a delay the sentence has its room at once, so nothing below
+  // it moves when it comes. The line is empty until then. A no-break space in it would be a change of its own, and Orca in Firefox then
+  // read the sentence twice (Tek-1094 SR10).
+  function say(text, delay) {
+    clearTimeout(busyTimer);
+    busyTimer = 0;
+    if (!status) return;
+    if (status.textContent !== text) status.textContent = text;
+    status.style.minHeight = status.style.marginBottom = "";
+    if (!delay) return;
+    status.style.minHeight = status.getBoundingClientRect().height + "px";
+    status.style.marginBottom = "10px"; // The style sheet moves the text after an empty status line up by this much.
+    status.textContent = "";
+    busyTimer = setTimeout(function () { say(text); }, delay);
+  }
   function reset() {
     // Tek-1021: a reset cancels the release timer, so the timer cannot clear a status message written after it.
     clearTimeout(lockTimer);
-    clearTimeout(busyTimer);
-    lockTimer = busyTimer = 0;
+    lockTimer = 0;
     // A page restored from the back-forward cache comes back with the busy message it was left with.
-    if (status) status.textContent = "";
+    say("");
     if (pre && copy) copy.hidden = false;
     if (pre && save) save.hidden = false;
     if (!submit) return;
@@ -20657,7 +20676,7 @@ const PARITY_JS = `(function () {
   // The timer cannot tell a cancelled check from a slow one, so after it the page says what it cannot confirm.
   function release() {
     reset();
-    if (status) status.textContent = "The page could not confirm that the check finished. Press Check parity to run it again.";
+    say("The page could not confirm that the check finished. Press Check parity to run it again.");
   }
   // The error the server wrote next to a field describes the text that was submitted. Once the visitor edits that
   // field, or the example replaces it, it describes nothing: the field stops being invalid, the error text goes and
@@ -20940,17 +20959,16 @@ const PARITY_JS = `(function () {
     try { return new URL(sentUrl).pathname; } catch (e) { return sentUrl.slice(0, 60); }
   }
   function markStale() {
-    var heading = document.getElementById("result-h");
-    if (!result || !heading || result.hidden) return;
+    if (!result || result.hidden) return;
     var same = snapshot() === sent;
     var made = sentTarget() + ", Strict " + (sentStrict ? "on" : "off");
     var stale = document.getElementById("mpc-stale");
-    if (!stale && !same && document.createElement && heading.parentNode) {
+    if (!stale && !same && document.createElement) {
       stale = document.createElement("p");
       stale.id = "mpc-stale";
       stale.className = "fine";
       stale.textContent = "Result for " + made + ", before your edits.";
-      heading.parentNode.insertBefore(stale, heading.nextSibling);
+      result.insertBefore(stale, heading.nextSibling);
     }
     if (stale) stale.hidden = same;
     var buttons = document.getElementById("mpc-copy");
@@ -21002,9 +21020,11 @@ const PARITY_JS = `(function () {
       owedAsked = false;
       tell("");
       dropKept();
-      if (status) status.textContent = "The example address is in the Page URL field, and the other options are back to their defaults. Press Check parity to run it.";
       // Focus goes to the button the message names, so the next Tab does not land on the blog link after the example button.
       if (submit && submit.focus) submit.focus();
+      // Orca in Chromium did not read a message that came together with the focus, and it read one that came 350 ms later (Codex round 20
+      // S02). A check, an edit or another press that comes first drops the message, because each of them writes the line itself.
+      say("The example address is in the Page URL field, and the other options are back to their defaults. Press Check parity to run it.", 350);
     });
   }
   form.addEventListener("submit", function (event) {
@@ -21027,12 +21047,9 @@ const PARITY_JS = `(function () {
       var missing = noUrl ? OWED.url : owedNote(), had = document.activeElement;
       if (first && first.focus) first.focus();
       var heard = !!first && had !== first && document.activeElement === first && !!says && says.textContent === missing;
-      // If the status line already has this sentence, writing it again is not a change for a live region. So a no-break space stands in for
-      // it for a moment first.
-      var again = !heard && !!status && status.textContent === missing;
-      clearTimeout(busyTimer);
-      if (status) status.textContent = heard ? "" : again ? String.fromCharCode(160) : missing;
-      if (again) busyTimer = setTimeout(function () { status.textContent = missing; }, 60);
+      // If the status line already has this sentence, writing it again is not a change for a live region. So the line is empty for a moment
+      // first.
+      say(heard ? "" : missing, !heard && !!status && status.textContent === missing ? 60 : 0);
       // The focus keeps free space around a refused field, and that can cut the note. The note comes in last, as far as the field and its 4px ring stay (AD8).
       if (says && says.scrollIntoView) says.scrollIntoView({ block: "nearest" });
       if (first && first.getBoundingClientRect && first.getBoundingClientRect().top < 4) window.scrollBy(0, first.getBoundingClientRect().top - 4);
@@ -21052,9 +21069,8 @@ const PARITY_JS = `(function () {
     submit.textContent = "Checking parity";
     // The button says at once that the check has started. The status line says it after a second, when most answers have come. With a quick
     // answer, Orca in Chromium read the status line after the text of the new page, see Tek-1090 SR3.
-    if (status) status.textContent = "";
-    clearTimeout(busyTimer);
-    busyTimer = setTimeout(function () { if (status) status.textContent = "Checking. Both versions are being read and compared."; }, 1000);
+    say("");
+    busyTimer = setTimeout(function () { say("Checking. Both versions are being read and compared."); }, 1000);
     // Tek-1020: a cancelled navigation (Stop, Esc) sends no event, so the button frees itself after 30 seconds.
     clearTimeout(lockTimer);
     lockTimer = setTimeout(release, 30000);
@@ -21115,7 +21131,8 @@ const VALIDATOR_JS = `(function () {
   var submit = form.querySelector('button[type="submit"]');
   var label = submit ? submit.textContent : "Check llms.txt";
   var status = document.getElementById("vurl-status");
-  var result = document.getElementById("result");
+  var heading = document.getElementById("result");
+  var result = heading && heading.parentNode;
   var lockTimer = 0;
   var busyTimer = 0;
   function reset() {
@@ -21149,16 +21166,15 @@ const VALIDATOR_JS = `(function () {
   // because a visitor can type before this script runs.
   var sent = input.defaultValue;
   function markStale() {
-    if (!result || result.hidden || !result.querySelector) return;
-    var heading = result.querySelector("h2");
+    if (!result) return;
     var same = input.value === sent;
     var stale = document.getElementById("vurl-stale");
-    if (!stale && !same && heading && heading.parentNode && document.createElement) {
+    if (!stale && !same && document.createElement) {
       stale = document.createElement("p");
       stale.id = "vurl-stale";
       stale.className = "fine";
       stale.textContent = "Result for the address you checked, before your edits.";
-      heading.parentNode.insertBefore(stale, heading.nextSibling);
+      result.insertBefore(stale, heading.nextSibling);
     }
     if (stale) stale.hidden = same;
   }
@@ -21529,6 +21545,14 @@ const NAV_JS = `(function () {
       try { id = decodeURIComponent(String(hash).slice(1)); } catch (x) {}
       return id ? document.getElementById(id) : null;
     };
+    // The button of a fold is taller than the heading in it, so its edge can be in the window when the heading is not. Enter would then
+    // open or shut a fold whose name nobody sees (Codex round 20 S01). So the button counts as in view when at least half of the first or
+    // the last row of its heading is in the window.
+    var inView = function (button) {
+      var text = button.querySelector("h2,h3,h4,h5,h6") || button, r = text.getBoundingClientRect();
+      var half = (parseFloat(window.getComputedStyle(text).lineHeight) || 0) / 2;
+      return r.bottom > half && r.top < window.innerHeight - half;
+    };
     var steps = 0;
     // The place the visitor stood at when this script came, and the one he stands at now. A link that was pressed before the script
     // left no mark in its entry. So on a step back from that first place to the address without a place, the link to it gets the
@@ -21571,22 +21595,21 @@ const NAV_JS = `(function () {
         }
         var none = !target || tag.length !== 2 || tag.charAt(0) !== "H" || "123456".indexOf(tag.charAt(1)) < 0 || !target.closest || !target.closest("main");
         // Then nothing here takes the focus. The browser had given it to the button of the fold that the visitor came to, and a step back
-        // does not take it away. When the step leaves that button out of the window, Enter would open or close a fold that nobody sees, so
-        // the button lets the focus go (Codex round 18 Q01). A button in the window keeps it.
+        // does not take it away. When the step leaves that button out of view, Enter would open or close a fold that nobody sees, so the
+        // button lets the focus go (Codex round 18 Q01). A button in view keeps it.
         if (none && (!from || from !== was || String(from.tagName) !== "SUMMARY")) return;
         // The heading of a fold stands inside its button. The button takes the focus, so Enter and Space open and close the fold there as
         // everywhere else; with the focus on the heading they did nothing or moved the page (AF1 of the Antigravity run of 2026-12-25).
         var button = none ? null : target.closest("summary");
         go = none ? function () {
-          var r = from.getBoundingClientRect();
-          if (document.activeElement === from && (r.bottom <= 0 || r.top >= window.innerHeight)) from.blur();
+          if (document.activeElement === from && !inView(from)) from.blur();
         } : function () {
-          // A step forward takes the window back to where the visitor was reading, and the button of the fold can be out of it then. Enter
+          // A step forward takes the window back to where the visitor was reading, and the button of the fold can be out of view then. Enter
           // would shut the fold that is being read, so then the first element behind the button gets the focus (Codex round 19 R01). Enter
           // does nothing there, and the next Tab goes on from it. On the heading in the button, Enter still shuts the fold in Chrome 156, and
           // without any focus WebKit begins again at the top of the page. If the element cannot have the focus, nothing keeps it.
-          var b = button && button.getBoundingClientRect(), text = button && button.nextElementSibling;
-          if (b && (b.bottom <= 0 || b.top >= window.innerHeight)) {
+          if (button && !inView(button)) {
+            var text = button.nextElementSibling;
             if (text) {
               text.setAttribute("tabindex", "-1");
               text.focus({ preventScroll: true });

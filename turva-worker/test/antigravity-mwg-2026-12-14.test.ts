@@ -99,7 +99,7 @@ function parityRun() {
     ...extra
   });
   const els: Record<string, Stub> = {
-    "mpc-form": el(), "mpc-status": el(), "mpc-submit": el({}, { textContent: "Check parity" }),
+    "mpc-form": el(), "mpc-status": el({}, { style: {}, getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }) }), "mpc-submit": el({}, { textContent: "Check parity" }),
     "mpc-url": el({ "aria-invalid": "true", "aria-describedby": "mpc-url-hint mpc-url-err" }),
     "mpc-url-err": el({}, { textContent: "Enter a full address." }),
     "mpc-markdownUrl": el({ "aria-invalid": "true", "aria-describedby": "mpc-markdownUrl-hint mpc-markdownUrl-err" }),

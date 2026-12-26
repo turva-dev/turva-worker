@@ -159,6 +159,6 @@ test("a finding about the response names its value once and says nothing about t
       summary: { result: "fail", strict: false, errors: 1, warnings: 0, infos: 0, coverage: null, exitCode: 1 }, findings: [finding(more)] };
     const env = { ...OPEN, PARITY_REMOTE_FETCH: "on", PARITY: { fetch: async () => new Response(JSON.stringify({ status: 200, report })) } };
     const p = await visit("/markdown-parity-check", { env: env as never, init: { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "url=https%3A%2F%2Fexample.com%2Fp" } });
-    assert.deepEqual(p.$$("#result .chk").map((row) => row.textContent.replace(/\s+/g, " ").trim()), ["Error DELIVERY_HTTP_ERROR, Markdown only: " + finding({}).message]);
+    assert.deepEqual(p.$$(".answer .chk").map((row) => row.textContent.replace(/\s+/g, " ").trim()), ["Error DELIVERY_HTTP_ERROR, Markdown only: " + finding({}).message]);
   }
 });

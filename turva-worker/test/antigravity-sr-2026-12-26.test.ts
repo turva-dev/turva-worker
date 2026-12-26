@@ -196,6 +196,8 @@ test("SR3: a page says in words that it is checking when the answer has taken a 
   // What the status said before the press is not left there for the second.
   const p = await filled({});
   p.click("#mpc-example");
+  assert.equal(p.text("#mpc-status"), "");
+  p.tick(350);
   assert.ok(p.text("#mpc-status")!.includes("Press Check parity to run it."));
   assert.ok(await p.press(CHECK));
   assert.equal(p.text("#mpc-status"), "");

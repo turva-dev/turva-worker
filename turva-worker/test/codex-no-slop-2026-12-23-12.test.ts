@@ -45,7 +45,7 @@ for (const [path, field, first, next] of [[PARITY, "#mpc-url", PLAIN.url, "https
 
 test("L04: the example button hides the answer also while the answer is without its id", async () => {
   const p = (await (await filled({ url: PLAIN.url })).press(CHECK, { parsed: (q) => q.$("#mpc-url")!.focus(), placed: (q) => { assert.ok(!q.$("#result")); q.click("#mpc-example"); } }))!;
-  assert.equal(p.$("#result")!.hidden, true);
+  assert.equal(p.$(".answer")!.hidden, true);
 });
 
 test("L03: a refused field has room around it, so the sentence under it comes into the window with the focus", async () => {
@@ -101,7 +101,7 @@ test("AB9: an empty Page URL is asked for first, because it has no default", asy
   assert.equal(await p.press(CHECK), null);
   assert.deepEqual([p.text("#mpc-url-err"), p.text("#mpc-status"), p.active], ["Enter the Page URL first.", "", "mpc-url"], "emptied after the warning");
   p.fill("#mpc-url", PLAIN.url);
-  assert.equal((await p.press(CHECK, { env: OPEN }))!.text("#result h2"), "Result: Pass", "the warning was given once, so this press takes the default");
+  assert.equal((await p.press(CHECK, { env: OPEN }))!.text("#result"), "Result: Pass", "the warning was given once, so this press takes the default");
 });
 
 test("Z15b: the validator says that it is checking, and says so no longer when the page is left or the check may have been stopped", async () => {
@@ -147,7 +147,7 @@ test("AB2, R-1: an answer next to a field says when the field no longer has a ch
       assert.ok(p.text("#" + id + "-err")!.endsWith(LOST + p.text(button) + " again."), name + ": " + p.text("#" + id + "-err"));
       assert.ok(p.describedBy(field).includes(LOST), "the sentence is read with the field");
       const next = (await p.press(button))!;
-      assert.match(next.text("#result h2")!, /^Result: (Pass|valid)/, name + ": the next press checks what the field shows");
+      assert.match(next.text("#result")!, /^Result: (Pass|valid)/, name + ": the next press checks what the field shows");
     }
   }
   // What is left can be refused as well. The next press then gives the reason alone, because the field holds what is sent.

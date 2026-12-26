@@ -130,15 +130,18 @@ test("AE1: a visitor who goes on with Tab right after a step back keeps the focu
 
 test("O01: a line that the top edge of the window cuts at its half stays, with a fraction of a pixel to either side", async () => {
   const places = [
-    [PARITY, "#mpc-url", PLAIN.url, "https://turva.dev/guides", "#result h2", "#mpc-stale"],
+    [PARITY, "#mpc-url", PLAIN.url, "https://turva.dev/guides", "#result", "#mpc-stale"],
     [PARITY, "#mpc-url", PLAIN.url, "https://turva.dev/guides", "#mpc-json-for", "#mpc-stale-json"],
-    [VALIDATOR, "#vurl", "turva.dev", "example.com", "#result h2", "#vurl-stale"]
+    [VALIDATOR, "#vurl", "turva.dev", "example.com", "#result", "#vurl-stale"]
   ];
   for (const [path, field, typed, next, line, note] of places) for (const past of [-0.6, LINE / 2 - 0.4, LINE / 2 + 0.4, LINE / 2 + 0.9]) {
     const form = await visit(path);
     form.fill(field, typed);
     let before = NaN;
-    const p = (await form.press(SEND, { parsed: (q) => { q.fill(field, next); q.scroll(line, past); before = top(q.$(line)!); } }))!;
+    // The result's heading is the place that the address names, and the style sheet keeps 1rem free above it. /nav.js takes a window that
+    // stands there, with that space, to be held by the browser, so the model has to know the space (Tek-1094).
+    assert.ok(form.html.includes(".sec>h2,.sec>h3{scroll-margin-top:1rem;}"), path + ": the free space above the heading");
+    const p = (await form.press(SEND, { margins: { ".sec>h2": 16 }, parsed: (q) => { q.fill(field, next); q.scroll(line, past); before = top(q.$(line)!); } }))!;
     const name = `${path}, ${line}, the edge ${past} px below its top`;
     assert.ok(p.text(note)!.includes("before your edits"), name + ": the note is on the page");
     assert.ok(Math.abs(top(p.$(line)!) - before) < 1, `${name}: it went from ${before} to ${top(p.$(line)!)}`);
@@ -180,7 +183,7 @@ test("AE6: the validator gives back what the visitor can use of an address with 
   // The answer names the host it checked, and the field names it too.
   for (const [typed, host] of [["https://turva.dev/@erik", "turva.dev"], ["https://example.com/@erik/1?tab=posts#top", "example.com"], ["example.com/@erik", "example.com"], ["example.com/library@1.2.3/index.js", "example.com"], ["//example.com/?from=erik@turva.dev", "example.com"]]) {
     const p = await checked(typed);
-    assert.deepEqual([p.$("#vurl")!.value, p.text("#vurl-err"), p.text("#result")!.includes(`https://${host}/llms.txt`)], [host, null, true], typed);
+    assert.deepEqual([p.$("#vurl")!.value, p.text("#vurl-err"), p.text(".answer")!.includes(`https://${host}/llms.txt`)], [host, null, true], typed);
   }
   // Without a slash right after the host, what stands before the @ can be a user name or a password. The parser reads a user name with a dot
   // in it as the host when a ? or a # follows it, also with a slash further on, and an empty port hides a password that starts with a slash.

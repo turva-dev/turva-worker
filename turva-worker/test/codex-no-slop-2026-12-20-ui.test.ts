@@ -102,14 +102,14 @@ test("A20: a refused address focuses the field with its reason beside it, and a 
 
 function validatorRun() {
   const heading = el();
-  const parent: Stub = { inserted: [] as Stub[], insertBefore(n: Stub) { this.inserted.push(n); } };
-  heading.parentNode = parent;
+  // The result section around the heading.
+  const section = el({}, { inserted: [] as Stub[], insertBefore(this: Stub, n: Stub) { this.inserted.push(n); }, contains: () => false });
+  heading.parentNode = section;
   heading.nextSibling = null;
-  const result = el({}, { querySelector: (s: string) => (s === "h2" ? heading : null), contains: () => false });
   const submit = el({}, { textContent: "Check llms.txt" });
   const form = el({}, { querySelector: () => submit });
   const input = el({}, { form, value: "example.com", defaultValue: "example.com" });
-  const els: Record<string, Stub> = { vurl: input, result, "vurl-status": el() };
+  const els: Record<string, Stub> = { vurl: input, result: heading, "vurl-status": el() };
   const created: Stub[] = [];
   const doc = { getElementById: (id: string) => els[id] || created.find((n) => n.id === id) || null, createElement: () => { const n = el(); created.push(n); return n; } };
   const win = winStub();
@@ -159,19 +159,19 @@ test("B03: the validator frees the button on pagehide, and after the timer says 
 
 function parityRun(opts: { strict?: boolean } = {}) {
   const heading = el();
-  const hp: Stub = { inserted: [] as Stub[], insertBefore(n: Stub) { this.inserted.push(n); } };
-  heading.parentNode = hp;
+  // The result section around the heading.
+  const section = el({}, { inserted: [] as Stub[], insertBefore(this: Stub, n: Stub) { this.inserted.push(n); } });
+  heading.parentNode = section;
   heading.nextSibling = null;
-  const result = el();
   const rowParent: Stub = { inserted: [] as Stub[], insertBefore(n: Stub) { this.inserted.push(n); } };
   const row: Stub = { parentNode: rowParent };
   const copy = el({}, { hidden: true, parentNode: row });
   const els: Record<string, Stub> = {
-    "mpc-form": el(), "mpc-status": el(), "mpc-submit": el({}, { textContent: "Check parity" }),
+    "mpc-form": el(), "mpc-status": el({}, { style: {} }), "mpc-submit": el({}, { textContent: "Check parity" }),
     "mpc-url": el({}, { value: "https://turva.dev/tools", defaultValue: "https://turva.dev/tools" }), "mpc-markdownUrl": el(), "mpc-selector": el(),
     "mpc-strict": el({}, { checked: !!opts.strict, defaultChecked: !!opts.strict }), "mpc-fm-keep": el({}, { checked: true }), "mpc-fm-strip": el({}, { checked: false }),
     "mpc-json": el({}, { textContent: "{}" }), "mpc-json-status": el(), "mpc-copy": copy,
-    result, "result-h": heading
+    result: heading
   };
   const created: Stub[] = [];
   const doc = { getElementById: (id: string) => els[id] || created.find((n) => n.id === id) || null, createElement: () => { const n = el(); created.push(n); return n; } };
