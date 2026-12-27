@@ -58,7 +58,8 @@ test("R01: a step forward that leaves the button of a fold out of the window giv
   }
 });
 
-test("SR7: Enter in the empty Page URL field leaves the description of the field alone while the field has the focus", async () => {
+// Changed for SR11 (2026-12-27): the note does not join the description when the focus leaves the field. It is the error message of the field.
+test("SR7 and SR11: Enter in the empty Page URL field leaves the description of the field alone, and the note is its error message", async () => {
   const start = async () => {
     const p = await refused({ url: PLAIN.url + "?sample=1", sel: DROPPED });
     p.$("#mpc-url")!.focus();
@@ -68,23 +69,29 @@ test("SR7: Enter in the empty Page URL field leaves the description of the field
       assert.equal(await p.enter(), null, "press " + press);
       p.tick(100);
       assert.deepEqual([p.active, p.text("#mpc-status"), p.text("#mpc-url-err")], ["mpc-url", FIRST, FIRST], "press " + press);
-      assert.deepEqual([p.describedBy(p.$("#mpc-url")!), p.$("#mpc-url")!.getAttribute("aria-invalid")], [hint, "true"], "press " + press);
+      assert.deepEqual([p.describedBy(p.$("#mpc-url")!), p.errorOf(p.$("#mpc-url")!), p.$("#mpc-url")!.getAttribute("aria-invalid")], [hint, FIRST, "true"], "press " + press);
     }
     return { p, hint };
   };
   // The focus leaves the field, and a visitor who comes back to it hears the note with it, once.
   const { p, hint } = await start();
   p.$("footer a")!.focus();
-  assert.equal(p.describedBy(p.$("#mpc-url")!), hint + " " + FIRST);
+  assert.deepEqual([p.describedBy(p.$("#mpc-url")!), p.errorOf(p.$("#mpc-url")!)], [hint, FIRST]);
   // The button sends the visitor back to the field, whose note says the sentence, and the status line is silent.
   const button = await start();
   assert.equal(await button.p.press(CHECK), null);
-  assert.deepEqual([button.p.active, button.p.text("#mpc-status"), button.p.describedBy(button.p.$("#mpc-url")!)], ["mpc-url", "", button.hint + " " + FIRST]);
-  // An edit takes the note away, and leaving the field does not bring it back.
+  // Then the note is a part of the description, which every screen reader reads, and it is linked only once.
+  const told = () => [button.p.active, button.p.text("#mpc-status"), button.p.describedBy(button.p.$("#mpc-url")!), button.p.errorOf(button.p.$("#mpc-url")!)];
+  assert.deepEqual(told(), ["mpc-url", "", button.hint + " " + FIRST, ""]);
+  // Enter after that changes nothing in the links, and the status line says the sentence.
+  assert.equal(await button.p.enter(), null);
+  button.p.tick(100);
+  assert.deepEqual(told(), ["mpc-url", FIRST, button.hint + " " + FIRST, ""]);
+  // An edit takes the note away with its link, and leaving the field does not bring it back.
   const edit = await start();
   edit.p.fill("#mpc-url", "https://turva.dev/guides");
   edit.p.$("footer a")!.focus();
-  assert.deepEqual([edit.p.describedBy(edit.p.$("#mpc-url")!), edit.p.text("#mpc-url-err")], [edit.hint, null]);
+  assert.deepEqual([edit.p.describedBy(edit.p.$("#mpc-url")!), edit.p.$("#mpc-url")!.getAttribute("aria-errormessage"), edit.p.text("#mpc-url-err")], [edit.hint, null, null]);
 });
 
 test("SR6: a status line that is empty when the page comes is a live region without a role, so it is no stop of its own", async () => {

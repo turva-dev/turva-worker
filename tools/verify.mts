@@ -34,6 +34,7 @@ import {
   scopeListsAgree, readmeMeasurementDates, homeRequiresMatches, requiredServiceName, markdownTwinProblem,
   htmlTwinProblem, jwkToEd25519Key, isRealIsoDate, headersFileProblems, servicePrerequisiteProblems, advisoryExitProblems, machineSurfaceProblems,
   optionalRowProblems, dnsSourceLine, signedBytesProblem, pricedSurfaceProblems, rateAge, RATE_NOTE_DAYS, RATE_FAIL_DAYS,
+  scriptElements, ownUrl, ownPath, followLink, followOwn,
 } from './verify-helpers.mts';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -110,11 +111,9 @@ type VerifyErrShape = { name?: string; code?: string | number; message?: string;
 // expected condition rather than the fault being measured.
 const FETCH_TIMEOUT_MS = Number(process.env.VERIFY_FETCH_TIMEOUT_MS || 20000);
 const nativeFetch = globalThis.fetch;
-const timedFetch = (input: string | URL | Request, init: any = {}) => (
-  init && init.signal
-    ? nativeFetch(input, init)
-    : nativeFetch(input, { ...init, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
-);
+// followOwn() keeps a redirect on turva.dev's own origins, and the one time limit covers the whole chain.
+const timedFetch = (input: string | URL | Request, init: any = {}) => followOwn(input,
+  init && init.signal ? init : { ...init, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) }, nativeFetch);
 type VerifyFactsCat = { id: string; label: string; score: string; prose?: string[]; checks?: unknown; countsInScore?: boolean; historicalProse?: string[] };
 // THE SITE'S OWN RATE LIMIT, added 2026-09-23 (Tek-455). Both Workers allow about 100 requests
 // per 60 s per client IP, counted approximately in each Cloudflare location, and answer above
@@ -2648,7 +2647,13 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
     const maskedFields = (fetchLlmsTxtSrc.match(/location: shownTarget[(]/g) || []).length;
     const shownTargetSrc = region('function shownTarget(', '\n}');
     // Since 3.304.0 (Tek-1015, U4) the address goes through cleanAddress(), which is cleanSiteText() plus the removal of any gap between two slashes.
-    check(/return cut[(]maskLocation[(]cleanAddress[(]raw[)], base, written === undefined [?] undefined : cleanAddress[(]written[)][)], 120[)];/.test(shownTargetSrc),
+    // The body has two ways out, and both mask with maskLocation and cut to 120: the cleaned written text when cleaning
+    // changed one that holds an "@", and otherwise the cleaned address with the cleaned written text.
+    const shownReturns = shownTargetSrc.match(/return [^;]*;/g) || [];
+    check(shownTargetSrc.includes('const seen = cleanAddress(stripSiteAddressLead(written));')
+      && shownTargetSrc.includes('if (seen !== written && seen.includes("@")) return ')
+      && shownTargetSrc.includes('written = seen;')
+      && shownReturns.join(' ') === 'return cut(maskLocation(seen, base), 120); return cut(maskLocation(cleanAddress(raw), base, written), 120);',
       'shownTarget cleans the site text, masks it with maskLocation and cuts it to 120');
     const emptyFields = (fetchLlmsTxtSrc.match(/location: ""/g) || []).length;
     check(locFields > 0 && maskedFields + emptyFields === locFields,
@@ -3374,8 +3379,11 @@ if (LIVE) {
   // Third-party links: the Hardenize and Internet.nl website reports and the scanner's home page. The
   // Internet.nl email report (facts.security.internetnlMail.url) is only compared as text, not fetched.
   for (const u of [H.url, I.url, 'https://isitagentready.com/']) {
-    try { const r = await fetch(u, {redirect:'follow'}); check(r.ok, `GET ${u} -> ${r.status}`); }
-    catch (e) { bad(`GET ${u} -> ${errWhy(e)}`); }
+    // Each redirect hop is checked before it is fetched.
+    try {
+      const r = await followLink(u, fetch);
+      check(r.ok, `GET ${u} -> ${r.status}${r.url === u ? '' : ' at ' + r.url}${r.problem ? ', not fetched further: ' + r.problem : ''}`);
+    } catch (e) { bad(`GET ${u} -> ${errWhy(e)}`); }
   }
 
   // Round 15 P4-2: a CORS preflight is part of the served contract of an agent-api surface.
@@ -3733,57 +3741,12 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
   try {
     const { createContext, runInContext } = await import('node:vm');
     const homeHtml2 = await (await fetch(base + '/')).text();
-    // Every script element, typed or not, plus any external one. The first version
-    // skipped elements carrying any type= attribute, so a second modelContext script
-    // with type="module", or one loaded with src=, was invisible to a check whose own
-    // message claimed the page carries exactly one.
-    // A regexp cannot do this job, and two CodeQL alerts said so in a row: browsers
-    // accept <SCRIPT> and end tags such as </script foo="bar">, so every pattern that
-    // looked right still missed one corner. This scans by index, the way a parser reads
-    // this one element: the opening tag ends at the first >, and the element ends at the
-    // first </script that is followed by whitespace, a slash or >. It is a scan and not
-    // a parser, and the remaining differences from a browser all make this gate louder
-    // rather than quieter: a script written inside an HTML comment or inside <textarea>
-    // is counted, script data double escaping ends the element early, and an unclosed
-    // element is not counted at all. The one case that can still hand this gate a wrong
-    // body is an unclosed <script inside a comment, and the byte-identity check below
-    // is what catches that.
-    const scriptElements: (html: string) => { attrs: string; body: string }[] = (html) => {
-      const low = html.toLowerCase();
-      const out = [];
-      let i = 0;
-      while ((i = low.indexOf('<script', i)) !== -1) {
-        const nameEnd = i + 7;
-        if (!/[\s/>]/.test(html[nameEnd] || '')) { i = nameEnd; continue; }
-        // The opening tag ends at the first > that is NOT inside a quoted attribute
-        // value. A hostile read of this function found that case: in
-        // <script data-x="a>b" src="https://cdn.example/x.js"> the attribute list was
-        // cut at the quoted >, src= fell outside it, and the gate reported "no external
-        // script" about a page that loads one. That was the only difference from a
-        // browser parser that made this gate quieter instead of louder.
-        let openEnd = -1;
-        let quote = '';
-        for (let j = nameEnd; j < html.length; j++) {
-          const ch = html[j];
-          if (quote) { if (ch === quote) quote = ''; continue; }
-          if (ch === '"' || ch === "'") { quote = ch; continue; }
-          if (ch === '>') { openEnd = j; break; }
-        }
-        if (openEnd === -1) break;
-        let close = low.indexOf('</script', openEnd);
-        while (close !== -1 && !/[\s/>]/.test(html[close + 8] || '')) close = low.indexOf('</script', close + 8);
-        if (close === -1) break;
-        const closeEnd = html.indexOf('>', close);
-        if (closeEnd === -1) break;
-        out.push({ attrs: html.slice(nameEnd, openEnd), body: html.slice(openEnd + 1, close) });
-        i = closeEnd + 1;
-      }
-      return out;
-    };
+    // Every script element, typed or not, plus any external one. The first version skipped elements carrying any type= attribute, so
+    // a second modelContext script with type="module", or one loaded with src=, was invisible to a check whose own message claimed
+    // the page carries exactly one. scriptElements() in verify-helpers.mts reads the tags, and its comment says where it is not a browser.
     const allScripts = scriptElements(homeHtml2);
-    // \b would also fire on data-src=, so the boundary is spelled out: start of the
-    // attribute list, whitespace, a slash, or the quote that closed the previous value.
-    const external = allScripts.filter((s) => /(?:^|[\s/"'])src\s*=/i.test(s.attrs));
+    // An SVG script loads its file from href or xlink:href, so those count as src does.
+    const external = allScripts.filter((s) => s.names.some((n) => n === 'src' || n === 'href' || n === 'xlink:href'));
     // One named exception (Tek-560): the same-origin /nav.js that closes the mobile menu on
     // Escape and when focus leaves it. It is allowed only as exactly src="/nav.js?v=" and the hash that
     // scriptTag adds since v3.316.0, with an empty body, only once, only when the served file is byte-identical
@@ -4120,7 +4083,9 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
     check(skills.length > 0, `agent-skills index lists skills (${skills.map((s: { name: string }) => s.name).join(', ') || 'none'})`);
     const bodies: Record<string, any> = {};
     for (const s of skills) {
-      const r = await fetch(base + s.url);
+      const at = ownPath(s.url);
+      if (!at) { bad(`agent-skills ${s.name}: ${JSON.stringify(s.url)} is not a path on turva.dev, not fetched`); continue; }
+      const r = await fetch(at, { redirect: 'manual' });
       const text = await r.text();
       bodies[s.name] = text;
       check(r.ok, `agent-skills ${s.name} GET ${s.url} -> ${r.status}`);
@@ -4225,7 +4190,9 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       }
     }
     for (const [p, s] of Object.entries<any>(sigs.signatures)) {
-      const body = await fetchBytes(p);
+      const at = ownPath(p);
+      if (!at) { bad(`signed path ${JSON.stringify(p)} is not a path on turva.dev, not fetched`); continue; }
+      const body = Buffer.from(await (await fetch(at, { redirect: 'manual' })).arrayBuffer());
       const pub = keyByKid[s.kid];
       const valid = !!pub && edVerify(null, body, pub, Buffer.from(s.signature, 'base64url'));
       check(valid, `signature valid: ${p}`);
@@ -4480,7 +4447,9 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       const svcPages = [...new Set<string>(svcList.flatMap((s: { url?: unknown; sample_url?: unknown }) => [s.url, s.sample_url])
         .filter((u: unknown): u is string => typeof u === 'string').map((u: string) => u.split('#')[0]))];
       for (const u of svcPages) {
-        const r = await fetch(u, { redirect: 'manual' });
+        const at = ownUrl(u);
+        if (!at) { bad(`get_services page ${JSON.stringify(u)} is not on https://turva.dev, not fetched`); continue; }
+        const r = await fetch(at, { redirect: 'manual' });
         check(r.status === 200, `get_services page ${u} answers 200 (saw ${r.status})`);
         await r.arrayBuffer().catch(() => null);
       }

@@ -136,6 +136,7 @@ export interface Page {
   /** The text aria-describedby and aria-labelledby give for an element. */
   describedBy(e: El): string;
   labelledBy(e: El): string;
+  errorOf(e: El): string;
   /** ARIA references and labels that point at an id the page does not have. */
   dangling(): string[];
 }
@@ -571,6 +572,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     },
     describedBy: (e) => refs(e, "aria-describedby"),
     labelledBy: (e) => refs(e, "aria-labelledby"),
+    errorOf: (e) => refs(e, "aria-errormessage"),
     dangling() {
       const out: string[] = [];
       for (const attr of ["aria-describedby", "aria-labelledby", "aria-controls", "for"]) {

@@ -47,7 +47,7 @@ npm --prefix turva-worker run dev -- --local
 
 `tools/verify.mts`, the Worker's tests and the Worker itself import markdown-parity-check and css-what. Two test files also import four Markdown parsing packages, and the tests' stand-in for a browser, `test-support/browser.ts`, imports htmlparser2 and css-select. All six are listed as development dependencies. Use the full install for the tests. If you only run `verify.mts`, `npm --prefix turva-worker ci --omit=dev --ignore-scripts` installs enough.
 
-The live variant contacts a fixed list of declared public endpoints and the separate MCP server. It also fetches three third-party pages (the Hardenize and Internet.nl website reports and the isitagentready.com home page). For these three it checks only that each page answers with a success status, and it does not read the result the page shows. For the site's mail domain records it asks the DNS-over-HTTPS resolver at 1.1.1.2 (with the machine's own resolver as a fallback). It sends POST requests to the Worker's A2A message route and to the MCP server, and verifies the four signed manifests against the published JWKS. The site publishes that key itself, so the check shows that each manifest matches its signature. It does not show who holds the key.
+The live variant contacts a fixed list of declared public endpoints and the separate MCP server. It also fetches three third-party pages (the Hardenize and Internet.nl website reports and the isitagentready.com home page). For these three it follows redirects one at a time and fetches each address only when it is https on a public host name. It checks only that the last answer has a success status, and it does not read the result the page shows. A path or address that a served file or an MCP answer names is fetched only when it is on the expected origin. For the site's mail domain records it asks the DNS-over-HTTPS resolver at 1.1.1.2 (with the machine's own resolver as a fallback). It sends POST requests to the Worker's A2A message route and to the MCP server, and verifies the four signed manifests against the published JWKS. The site publishes that key itself, so the check shows that each manifest matches its signature. It does not show who holds the key.
 
 Adding `--twins` to the live run fetches every canonical page and its Markdown twin. Without `--live` the flag does nothing, and the closing hint of a static run names it. The live checks do not deploy changes:
 
@@ -169,7 +169,7 @@ The manifest signatures need no runtime secret. They are prepared ahead of deplo
 After adapting the configuration and passing the checks under Develop, the tests included, run from the repository root:
 
 ```sh
-npm --prefix turva-worker ci
+npm --prefix turva-worker ci --ignore-scripts
 npm --prefix turva-worker run deploy
 ```
 

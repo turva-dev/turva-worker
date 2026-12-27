@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.319.2 - this release fixes findings of three outside security reads and of a listening test with the screen reader Orca. A refused parity check can bring its form back without the Markdown URL or the CSS selector that was typed. In such a form, every press of Enter in the empty Page URL field now gets an answer. Until now Orca in Chromium was silent from the third press on, because Orca drops a sentence that is the same as the last one it got. The status line now ends the same sentence in a no-break space every other time. If the note of the field is not in its description yet, such a press links it with aria-errormessage, and Orca in Firefox no longer reads the hint and the note twice when the visitor comes back to the field. The llms.txt validator now has the changes of turva-llms-txt-validator 0.10.18, so for some files a check gives a different status than before. The file it fetches and the body of a parity request are now read into one buffer that grows. Many small pieces no longer take memory of their own. A redirect that carries the validator's query is not stored. When a brief is missing, a request for its Markdown now gets the same CORS and CORP headers as a brief that exists. A code span inside an address ends the link. The text of the pages stays the same, with versions.mcp unchanged.
 // turva.dev worker v3.319.1 - the MCP server moves to 1.17.1, so the MCP server card states that version. The server now runs on version 2.6.0 of the MCP server package, and search_pages refuses a search answer that lists more than ten pages or whose first line does not close the echoed query. The text of the pages stays the same, the card is re-signed and versions.mcp is 1.17.1.
 // turva.dev worker v3.319.0 - the MCP server now serves its server card itself at https://mcp.turva.dev/mcp/server-card, the address the accepted proposal recommends, and the AI Catalog and ard.json name that address. The signed copy stays at /.well-known/mcp/server-card.json with the same bytes. The card lists no tools any more, because the proposal leaves them to the running server. The card has the media type application/mcp-server-card+json, and the AI Catalog and ard.json have application/ai-catalog+json. The API catalog, openapi.json and the links of every page say the same. The WebMCP script of the pages now asks for window.toolManager first, then document.modelContext and navigator.modelContext last. Until now it asked for the oldest interface first. The guide on MCP server cards follows; card re-signed; versions.mcp 1.17.0.
 // turva.dev worker v3.318.9 - this release corrects statements on the pages and in the posts. The pages that say where the isitagentready.com scanner finds an MCP server card now name the site's AI Catalog, and the fixed /.well-known paths are the older convention. The guides on agent commerce follow OpenAI's current product feed reference and UCP's business profile schema. The services page and the audit page state that work beyond the question and page limits of the written scope is quoted at the day rate, and the services page states when MCP server design is done. The MCP server already gave both terms. Four guides and nine posts carry a dated line on what changed, and four older dated lines that name the scanner's recipe now link it. Some sentences on those pages are shorter or gone, which keeps the pages inside their length limits. The legal page says that Claude fills in the report of an MCP server security test by default, and it links the Melious model page. The x402 manifest writes its decimals with a comma. The x402 manifest, the OpenAPI document and the ACP checkout answer say that the advisory price is per month. Three share cards lose a serial comma. Both Workers build with @cloudflare/workers-types 5, the version wrangler itself requires (Tek-1095); versions.mcp 1.16.1.
@@ -10044,7 +10045,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.319.1",
+    "version": "3.319.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10363,7 +10364,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.319.1",
+  "version": "3.319.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -12469,6 +12470,8 @@ const SITE_WEBMANIFEST = JSON.stringify({
 function redirectTo(location: string, status: number, pathLower: string, kind?: string | null) {
   const headers = new Headers({ location: location });
   applySecurityHeaders(headers, kind || (AGENT_API_PATH_RE.test(pathLower || "") ? "agent-api" : "default"));
+  // The validator's query holds the address that was typed, so a redirect that carries it is not kept, as its answer is not.
+  if (/^https:\/\/turva\.dev\/+llms-txt-validator(?:\.html)?(?:\.md)?\/*\?/i.test(location)) headers.set("cache-control", "no-store");
   return new Response(null, { status: status, headers: headers });
 }
 
@@ -12586,11 +12589,13 @@ function serve404(pathname: string, request?: Request | null) {
       "content-type": "text/markdown; charset=utf-8",
       "cache-control": "no-store",
       "content-language": "en",
-      "access-control-allow-origin": "*",
       "vary": "Accept"
     });
+    // A missing brief answers with the CORS and CORP headers of a brief that exists, so another site cannot tell the two apart.
+    const isBrief = briefRoute(pathname || "") !== null;
+    if (!isBrief) mdHeaders.set("access-control-allow-origin", "*");
     appendAgentLinks(mdHeaders);
-    applySecurityHeaders(mdHeaders, "agent-api");
+    applySecurityHeaders(mdHeaders, isBrief ? "default" : "agent-api");
     return new Response(md, { status: 404, headers: mdHeaders });
   }
   const body = `${cardPageOpen(`<meta name="robots" content="noindex" />
@@ -13071,8 +13076,8 @@ function renderInline(text: string) {
   const linkMark = String.fromCharCode(0xE0F1);
   const holdLink = (html: string) => { links.push(html); return linkMark + (links.length - 1) + linkMark; };
   if (typeof src === "string" && !src.includes(linkMark)) {
-    out = out.replace(new RegExp('&lt;mailto:((?:(?!&lt;|&gt;)[^\\s<>"' + linkMark + '])+)&gt;', "g"), (m: string, a: string) => { const v = stripBidi(a); return holdLink('<a href="mailto:' + v + '">' + v + "</a>"); });
-    out = out.replace(new RegExp('&lt;(https?:\\/\\/(?:(?!&lt;|&gt;)[^\\s<>"' + linkMark + '])+)&gt;', "g"), (m: string, a: string) => { const v = stripBidi(a); return holdLink('<a href="' + v + '">' + v + "</a>"); });
+    out = out.replace(new RegExp('&lt;mailto:((?:(?!&lt;|&gt;)[^\\s<>"' + linkMark + mark + '])+)&gt;', "g"), (m: string, a: string) => { const v = stripBidi(a); return holdLink('<a href="mailto:' + v + '">' + v + "</a>"); });
+    out = out.replace(new RegExp('&lt;(https?:\\/\\/(?:(?!&lt;|&gt;)[^\\s<>"' + linkMark + mark + '])+)&gt;', "g"), (m: string, a: string) => { const v = stripBidi(a); return holdLink('<a href="' + v + '">' + v + "</a>"); });
   }
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, label, href) => {
     // out has already been through escapeHtml, so href arrives escaped, and escaping it
@@ -13104,8 +13109,9 @@ function renderInline(text: string) {
   // reports live; a Sonnet checker found it on 2026-09-06.
   const outside = (text: string, fn: (s: string) => string) => text.split(/(<a [^>]*>[\s\S]*?<\/a>)/).map((seg: string, i: number) => (i % 2 ? seg : fn(seg))).join("");
   out = outside(out, (t: string) => t.replace(/(^|[\s(])(info@turva\.dev)/g, '$1<a href="mailto:info@turva.dev">$2</a>'));
-  // An address ends at a held angle-bracket link's marker as it ends at "<" (see the hold above).
-  const urlChar = '[^\\s<)"' + linkMark + "]";
+  // An address ends at a held angle-bracket link's marker or a held code span's marker as it ends at "<" (see the holds above).
+  // The two angle-bracket rules above refuse both markers too: a code span inside an address became a tag inside the href.
+  const urlChar = '[^\\s<)"' + linkMark + mark + "]";
   out = outside(out, (t: string) => t.replace(new RegExp("(^|[\\s(])(https?:\\/\\/" + urlChar + "+)", "g"), function(m: string, pre: string, url: string) {
     const tm = url.match(/[.,;:!?]+$/);
     let tail = "";
@@ -15897,8 +15903,14 @@ function maskLocation(href: string, base?: string, written?: string): string {
 // Every Location, Link header, href and final address goes through it (K2 of the fix plan, 2026-12-06).
 function shownTarget(raw: string, base?: string, written?: string): string {
   raw = stripSiteAddressLead(raw);
-  if (written !== undefined) written = stripSiteAddressLead(written);
-  return cut(maskLocation(cleanAddress(raw), base, written === undefined ? undefined : cleanAddress(written)), 120);
+  if (written !== undefined) {
+    // The parser read the written text with these characters in it, so when cleaning changes a text that holds an "@",
+    // its parsed form is not the address a reader sees, and the cleaned written text is masked instead.
+    const seen = cleanAddress(stripSiteAddressLead(written));
+    if (seen !== written && seen.includes("@")) return cut(maskLocation(seen, base), 120);
+    written = seen;
+  }
+  return cut(maskLocation(cleanAddress(raw), base, written), 120);
 }
 // The start of an address from the checked site (a Location, a Link header target, a link element): a run of combining marks,
 // enclosing marks, lone surrogates and the characters of the gap class is removed, because a reader sees none of them and
@@ -16222,7 +16234,7 @@ async function fetchLlmsTxt(host: string, path?: string, accept?: string, sign?:
       continue;
     }
     let bytes = 0, truncated = false;
-    const chunks = [];
+    let held = new Uint8Array(0);
     if (res.body) {
       const reader = res.body.getReader();
       for (;;) {
@@ -16231,23 +16243,22 @@ async function fetchLlmsTxt(host: string, path?: string, accept?: string, sign?:
         bytes += value.length;
         if (bytes > cap) {
           truncated = true;
-          chunks.push(value.slice(0, value.length - (bytes - cap)));
+          held = appendChunk(held, bytes - value.length, value.subarray(0, value.length - (bytes - cap)), cap);
           bytes = cap;
           // A cancel that throws must not turn a read that already hit the cap into a network error (K45 of the Antigravity review).
           try { await reader.cancel(); } catch { /* the cap is the answer */ }
           break;
         }
-        chunks.push(value);
+        held = appendChunk(held, bytes - value.length, value, cap);
       }
     }
-    const buf = new Uint8Array(bytes);
-    let o = 0;
-    for (const c of chunks) { buf.set(c, o); o += c.length; }
+    const buf = held.subarray(0, bytes);
     return {
       status: res.status,
       contentType: res.headers.get("content-type") || "",
       linkHeader: res.headers.get("link") || "",
-      text: new TextDecoder("utf-8").decode(buf),
+      // One byte-order mark leaves here. Two stay, because validateLlmsTxt takes one more from a direct caller.
+      text: new TextDecoder("utf-8", { ignoreBOM: true }).decode(buf).replace(/^\uFEFF(?!\uFEFF)/, ""),
       bytes,
       truncated,
       redirectedFrom,
@@ -16281,7 +16292,8 @@ type LlmsTxtInput = FetchRedirect | (Partial<FetchedLlmsTxt> & Pick<FetchedLlmsT
 // costs nothing however far apart they sit. Runs are grouped by length and every group is read
 // with one forward pointer, so the scan stays linear on a document of unmatched runs. The
 // package turva-llms-txt-validator mirrors this from 0.6.0.
-function codeSpanMask(text: string, lineBlocks: number[] = readBlocks(text.split("\n"))): Uint8Array {
+// literal, called with rising positions, is true for a backtick run that lies in a link target and so opens no span.
+function codeSpanMask(text: string, lineBlocks: number[] = readBlocks(text.split("\n")), literal?: (at: number, mask: Uint8Array) => boolean): Uint8Array {
   const mask = new Uint8Array(text.length);
   const runs = [];
   let line = 0;
@@ -16303,6 +16315,7 @@ function codeSpanMask(text: string, lineBlocks: number[] = readBlocks(text.split
   const ptr = new Map<number, number>();
   for (let k = 0; k < runs.length; k++) {
     const r = runs[k];
+    if (literal && literal(r.at, mask)) continue;
     const len = r.escaped ? r.len - 1 : r.len;
     const list = len > 0 ? byLen.get(len) : undefined;
     if (!list) continue;
@@ -16419,6 +16432,7 @@ interface ParsedBlocks {
   defs: Map<string, string>;
   defAt: Set<number>;
   defLines: boolean[];
+  inList: boolean[];
 }
 
 // A CommonMark link reference label is matched without regard to case or the exact run of
@@ -16582,12 +16596,15 @@ type BlockContainer =
   | { kind: "list_item"; indent: number; empty: boolean; afterIndented?: 1 | 2 };
 interface ParaLine { idx: number; content: string; bracketOffset: number; }
 type BlockLeaf =
-  | { kind: "paragraph"; id: number; containerDepth: number; lines: ParaLine[]; lazyType7?: number }
+  | { kind: "paragraph"; id: number; containerDepth: number; lines: ParaLine[]; lazyType7?: number; markerText?: boolean }
   | { kind: "fenced"; char: string; len: number; containerDepth: number }
   | { kind: "indented"; id: number; containerDepth: number }
   | { kind: "html"; ends: string[] | null; contKind: number; htmlId: number; containerDepth: number };
 
-function createBlockReader(htmlBlocks = false): { feed: (line: string) => number; finish: () => ParsedBlocks } {
+// htmlOf, the HTML block numbers of a reading with htmlBlocks, is given to a reading without them. Such a reading takes
+// the lines of an HTML block as Markdown, and what they leave open ends with the block.
+function createBlockReader(htmlBlocks = false, htmlOf?: Int32Array): { feed: (line: string) => number; finish: () => ParsedBlocks } {
+  const inList: boolean[] = [];
   const blocks: number[] = [];
   const code: boolean[] = [];
   const fenced: boolean[] = [];
@@ -16616,10 +16633,15 @@ function createBlockReader(htmlBlocks = false): { feed: (line: string) => number
   // Container depth of an indented code block just closed, kept across blank lines and deeper
   // blockquotes until another non-blockquote block opens or an enclosing container closes (Class 5).
   let indentedCodeDepth = -1;
+  // True when the last indented code block opened outside every container.
+  let topCode = false;
   let nextId = 0;
+  // The shallowest the container stack has been since the current HTML block opened, for a reading given htmlOf.
+  let low = 0;
 
   const truncateContainers = (len: number): void => {
     containers.length = len;
+    if (len < low) low = len;
     if (len < indentedCodeDepth) indentedCodeDepth = -1;
     while (quoteIndices.length > 0 && quoteIndices[quoteIndices.length - 1] >= len) quoteIndices.pop();
     while (emptyItems.length > 0 && emptyItems[emptyItems.length - 1] >= len) emptyItems.pop();
@@ -16671,7 +16693,7 @@ function createBlockReader(htmlBlocks = false): { feed: (line: string) => number
     leaf = null;
   };
 
-  const feed = (line: string): number => {
+  const feedLine = (line: string): number => {
     const i = blocks.length;
     blocks.push(0);
     code.push(false);
@@ -16838,6 +16860,8 @@ function createBlockReader(htmlBlocks = false): { feed: (line: string) => number
     let handled = false;
     let pushedContainer = false;
     let quoteInterruptedPara = false;
+    let listInterruptedPara = false;
+    let markerText = false;
     const isAfterIndentedTop = (): boolean =>
       containers.length === 1 && containers[0].kind === "list_item" && !!containers[0].afterIndented;
     for (;;) {
@@ -16846,6 +16870,7 @@ function createBlockReader(htmlBlocks = false): { feed: (line: string) => number
       if (ind.cols >= 4) {
         if (leaf && leaf.kind === "paragraph") break;
         indentedCodeDepth = -1;
+        topCode = containers.length === 0;
         truncateContainers(matched);
         const id = ++nextId;
         leaf = { kind: "indented", id, containerDepth: containers.length };
@@ -16859,7 +16884,9 @@ function createBlockReader(htmlBlocks = false): { feed: (line: string) => number
       const p = ind.nextP;
       // Blockquote opener (CommonMark 5.1).
       if (line[p] === ">") {
-        if (leaf && leaf.kind === "paragraph") quoteInterruptedPara = true;
+        // A paragraph that is only the text of an empty marker does not count: until that marker was read as text there
+        // was no paragraph here, and a quote after it kept the reading it had.
+        if (leaf && leaf.kind === "paragraph" && !leaf.markerText) quoteInterruptedPara = true;
         closeLeaf();
         truncateContainers(matched);
         cur.col += ind.cols + 1;
@@ -17039,8 +17066,10 @@ function createBlockReader(htmlBlocks = false): { feed: (line: string) => number
         // line interrupting a paragraph), keep the earlier reading (site 3.287.7, package 0.9.11).
         if (
           (leaf && leaf.kind === "paragraph" && allMatched && isSpecialMarker) ||
+          (listInterruptedPara && isSpecialMarker) ||
           blockedQuoteEmpty
         ) {
+          if (listInterruptedPara && isSpecialMarker) markerText = true;
           if (blockedQuoteEmpty) {
             closeLeaf();
             truncateContainers(matched);
@@ -17054,6 +17083,9 @@ function createBlockReader(htmlBlocks = false): { feed: (line: string) => number
           matched === 0 && isSpecialMarker && (indentedCodeDepth === 0 || prevEmptyAfterInd)
             ? (itemEmpty ? 2 : 1)
             : undefined;
+        // micromark reads an empty marker after a bullet or a "1." as text also when that marker follows an indented code
+        // block which opened outside every container.
+        if ((leaf && leaf.kind === "paragraph" && allMatched) || (topCode && indentedCodeDepth === 0 && matched === 0 && !isSpecialMarker)) listInterruptedPara = true;
         closeLeaf();
         indentedCodeDepth = -1;
         truncateContainers(matched);
@@ -17116,13 +17148,42 @@ function createBlockReader(htmlBlocks = false): { feed: (line: string) => number
       indentedCodeDepth = -1;
       truncateContainers(matched);
       const id = ++nextId;
-      leaf = { kind: "paragraph", id, containerDepth: containers.length, lines: [{ idx: i, content, bracketOffset }] };
+      leaf = { kind: "paragraph", id, containerDepth: containers.length, lines: [{ idx: i, content, bracketOffset }], markerText };
       blocks[i] = id;
       if (lastQuoteEndP > 0) quotePrefixLen[i] = lastQuoteEndP;
       markItemsNonEmpty();
     }
     linkOff += line.length + 1;
     return blocks[i];
+  };
+
+  // What the current HTML block started from, kept by a reading that was given htmlOf. Nothing is copied: a copy of the
+  // container stack for every block took time that grew with the depth times the number of blocks.
+  let opened: { id: number; length: number; leaf: BlockLeaf | null; depth: number } | null = null;
+  const feed = (line: string): number => {
+    const i = blocks.length;
+    const htmlId = htmlOf ? htmlOf[i] : 0;
+    if (opened && htmlId !== opened.id) {
+      // A container or a fence that only the lines of the block opened does not reach past it. The containers below low
+      // are the ones the block started in. One that a line of the block closed stays closed.
+      if (containers.length > low || (leaf !== null && leaf.kind === "fenced")) {
+        truncateContainers(low);
+        leaf = low === opened.length ? opened.leaf : null;
+        indentedCodeDepth = opened.depth <= low ? opened.depth : -1;
+      }
+      opened = null;
+    }
+    const paragraphBefore = leaf && leaf.kind === "paragraph" ? leaf : null;
+    const depthBefore = containers.length;
+    const block = feedLine(line);
+    // A paragraph that was open before the block may go on after it, so a backtick pair across the block stays a code span.
+    if (htmlId > 0 && !opened) {
+      low = containers.length;
+      opened = { id: htmlId, length: low, leaf: low === depthBefore ? paragraphBefore : null, depth: indentedCodeDepth };
+    }
+    // True for a line that lies in a list item which stands outside every block quote.
+    inList.push(containers.length > 0 && containers[0].kind === "list_item");
+    return block;
   };
 
   return {
@@ -17142,13 +17203,14 @@ function createBlockReader(htmlBlocks = false): { feed: (line: string) => number
         defs,
         defAt,
         defLines,
+        inList,
       };
     },
   };
 }
 
-function parseBlocks(lines: string[], htmlBlocks = false): ParsedBlocks {
-  const reader = createBlockReader(htmlBlocks);
+function parseBlocks(lines: string[], htmlBlocks = false, htmlOf?: Int32Array): ParsedBlocks {
+  const reader = createBlockReader(htmlBlocks, htmlOf);
   for (let i = 0; i < lines.length; i++) reader.feed(lines[i]);
   return reader.finish();
 }
@@ -17204,7 +17266,6 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
   let hasDefLines = false;
   for (let ln = 0; ln < defLineMask.length; ln++) { if (defLineMask[ln]) { hasDefLines = true; break; } }
   const blocksForCode = hasDefLines ? blocks.map((b, ln) => (defLineMask[ln] ? -1 : b)) : blocks;
-  const code = codeSpanMask(text, blocksForCode);
   let defCharMask: Uint8Array | null = null;
   if (hasDefLines) {
     defCharMask = new Uint8Array(text.length);
@@ -17472,6 +17533,38 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
   // so the scan stays linear. A tag ends at the paragraph, where blankAt says it does, as a link label does, and also before
   // a line that opens an HTML block of types 1 to 6, the ones that can interrupt a paragraph: "a <!--x [a](b)" followed by
   // a "<div>" line holds one link (independent check of 2026-12-04).
+  // CommonMark reads the destination and the title of an inline link or image when it reaches the "]", so a backtick in
+  // them opens no code span, while a span that opened earlier still takes the "]" with it. This walks the brackets up to
+  // each backtick run that asks, so it sees the spans found before that run.
+  const targetWalk = (): ((at: number, mask: Uint8Array) => boolean) => {
+    let q = 0, skipTo = -1;
+    // One entry per open "[", true for an image. A link "[" below dead holds a link already and can make none.
+    let open: boolean[] = [], dead = 0;
+    return (at, mask) => {
+      for (; q < at; q++) {
+        if (mask[q] || (defCharMask && defCharMask[q])) continue;
+        const c = text[q];
+        if (c === "\\") { if (text[q + 1] !== "\n") q++; }
+        else if (c === "[") open.push(text[q - 1] === "!" && !isEscaped(text, q - 1));
+        else if (c === "]" && open.length > 0) {
+          const image = open.pop();
+          const active = image || open.length >= dead;
+          dead = Math.min(dead, open.length);
+          if (active && text[q + 1] === "(") {
+            const t = readTarget(q + 2);
+            if (t) {
+              if (!image) dead = open.length;
+              skipTo = t.end;
+              q = t.end;
+            }
+          }
+        }
+        else if (c === "\n" && blankAt(q)) { open = []; dead = 0; }
+      }
+      return at <= skipTo;
+    };
+  };
+  const code = codeSpanMask(text, blocksForCode, text.includes("](") ? targetWalk() : undefined);
   const paragraphEnds: number[] = [];
   for (let k = text.indexOf("\n"); k !== -1; k = text.indexOf("\n", k + 1)) {
     if (blankAt(k)) { paragraphEnds.push(k); continue; }
@@ -17619,14 +17712,6 @@ function inlineHtmlMask(text: string, code: Uint8Array, paragraphEnds: number[])
   return mask;
 }
 
-// A markdown list item that carries a link. A bullet or an ordered marker (1. or 1)) followed by
-// a space or a tab opens the item; an ordered list and a tab after the marker were not read as
-// list items until 2026-09-27 (Tek-496). The link is found by collectLinks, so code, escapes
-// and images count here exactly as they do in the links check. The caller has already turned CR
-// and CRLF into LF (Tek-560), and hasLink says whether collectLinks found a link on the line.
-function listItemHasLink(l: string, hasLink: boolean): boolean {
-  return !!hasLink && /^ {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]/.test(l);
-}
 
 // Character references in Markdown text and in a destination (S3, LV-18): a decimal reference of one to seven digits, a hex one of
 // one to six and a named one, each ended by a semicolon, the way CommonMark reads them. The HTML attribute reader
@@ -17692,6 +17777,13 @@ function quoteHasText(line: string): boolean {
   }
 }
 
+// True for a position inside one of the link targets that collectLinks found.
+function insideSpans(spans: [number, number][], length: number): (at: number) => boolean {
+  const inside = new Uint8Array(length);
+  for (const [start, end] of spans) inside.fill(1, start, end);
+  return (at) => inside[at] === 1;
+}
+
 // Code is not markup (Tek-730, 2026-10-31). Before the HTML check reads the file, every character
 // of an inline code span, every backslash-escaped angle bracket outside raw HTML blocks, every line
 // of a parsed link reference definition (CommonMark 4.7), and every destination/title span of a
@@ -17700,7 +17792,7 @@ function quoteHasText(line: string): boolean {
 // across a raw HTML block stays a code span for no-html.
 function blankCodeForHtml(prose: string, lineBlocks: number[], defLines: boolean[], proseTargetSpans: [number, number][], htmlIds: Int32Array): string {
   const codeBlocks = defLines.some(Boolean) ? lineBlocks.map((b, ln) => (defLines[ln] ? -1 : b)) : lineBlocks;
-  const mask = codeSpanMask(prose, codeBlocks);
+  const mask = codeSpanMask(prose, codeBlocks, insideSpans(proseTargetSpans, prose.length));
   const out: string[] = new Array(prose.length);
   let ln = 0;
   for (let i = 0; i < prose.length; i++) {
@@ -17980,7 +18072,7 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   const htmlKinds = linkParsed.htmlKinds;
   const htmlIds = linkParsed.htmlIds;
   const hasHtml = linkParsed.hasHtml;
-  const baseBlocks = hasHtml ? parseBlocks(lines, false) : linkParsed;
+  const baseBlocks = hasHtml ? parseBlocks(lines, false, htmlIds) : linkParsed;
   const lineBlocks = baseBlocks.blocks;
   const codeLine = linkParsed.code;
   const linkFenced = linkParsed.fenced;
@@ -18121,71 +18213,15 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
   let sectionsWithList = 0;
   const misplaced = topH1s.length >= 2 ? topH1s[1].startLine : -1;
   {
-    let inSection = false, counted = false, itemOpen = false, itemGap = false, itemEmpty = false, emptyOuter = false, afterFence = false;
-    // The content column of the outermost open list item. A line after a blank line or a fence stays in
-    // the list when it reaches this column, so in a nested list it can be the outer item's (Tek-749).
-    let outerCol = 0;
-    // Width of the leading white space of a line in columns, a tab running to the next multiple of 4.
-    const indentWidth = (s: string) => { let c = 0; for (const ch of s) { if (ch === " ") c++; else if (ch === "\t") c += 4 - (c % 4); else break; } return c; };
+    let inSection = false, counted = false;
+    // Which lines lie in a list item is the block reader's answer. A link counts when it starts on such a line, a marker
+    // line or a continuation line, and the line is not indented code (S3, WL-11 and LV-03). Fenced code and HTML blocks
+    // hold no link in linkedLineIdx.
     for (let i = 0; i < lines.length; i++) {
-      const l = lines[i];
-      // A code fence indented less than an item's content column closes that item, so a link
-      // after it is not that item's link. The content column is where the item's text starts, 2 for
-      // "- item" and 4 for "-   item". A fence indented to that column is inside the item and keeps
-      // it open, as in CommonMark, but the line after it then counts only when it is indented to
-      // that column too, because a lazy continuation cannot follow a fence.
-      if (linkFenced[i]) {
-        if (!isMdBlank(l) && indentWidth(l) < outerCol) itemOpen = false;
-        if (itemOpen) { afterFence = true; itemEmpty = false; }
-        continue;
-      }
       if (headingSkip[i]) continue;
-      if (h2Start[i]) { inSection = true; counted = false; itemOpen = false; continue; }
-      if (h1Start[i]) { inSection = false; itemOpen = false; continue; }
-      // A line inside a raw HTML block holds no list item: a marker line there opens no list state, and the block ends any
-      // open item (S57). Before this, such a marker line followed by an indented link paragraph passed this check.
-      if (htmlLine[i]) { itemOpen = false; afterFence = false; continue; }
-      // A link on a line that continues an open list item counts as that item's link (Tek-560):
-      // a marker alone on its line, a link on the next line, or a lazy continuation line. A blank
-      // line keeps the item open only for a line indented to the item's content column after it. A
-      // heading, a blockquote or a thematic break ends the item, except "- - -" or "* * *", read as a marker first. An empty marker takes no lazy
-      // continuation (CommonMark): the next line counts only when indented to the content column,
-      // and a blank line right after the empty marker closes the item.
-      if (isMdBlank(l)) { if (itemEmpty) { if (emptyOuter) itemOpen = false; itemEmpty = false; } itemGap = itemOpen; continue; }
-      const fromFence = afterFence;
-      afterFence = false;
-      if (/^ {0,3}(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/.test(l)) {
-        itemGap = false;
-        itemEmpty = /^ {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]*$/.test(l);
-        {
-          // Content column: where the text after the marker starts when one to four spaces
-          // separate them, and the column after the marker when the line is empty or five or
-          // more spaces follow, which makes the rest indented code.
-          const mk = /^( {0,3})([-*+]|\d{1,9}[.)])([ \t]*)/.exec(l)!;
-          const markerEnd = mk[1].length + mk[2].length;
-          let c = markerEnd;
-          for (const ch of mk[3]) c += ch === "\t" ? 4 - (c % 4) : 1;
-          emptyOuter = false;
-          if (!itemOpen || mk[1].length < outerCol) {
-            outerCol = (mk[0].length === l.length || c - markerEnd > 4) ? markerEnd + 1 : c;
-            emptyOuter = itemEmpty;
-          }
-        }
-        itemOpen = true;
-        // Indented code after the marker (five or more spaces) is code and no file list (S3, WL-11 and LV-03).
-        if (inSection && !counted && !codeLine[i] && listItemHasLink(l, linkedLineIdx.has(i))) { sectionsWithList++; counted = true; }
-        continue;
-      }
-      if (/^ {0,3}(?:#{1,6}(?:[ \t]|$)|>|([-*_])(?: *\1){2,} *$)/.test(l)) { itemOpen = false; continue; }
-      const indented = indentWidth(l) >= outerCol;
-      if (itemOpen && (!itemGap || indented) && (!itemEmpty || indented) && (!fromFence || indented)) {
-        // A line the reader took as indented code, such as a link six columns in after a blank line under "- item", is code (S3, WL-11).
-        if (inSection && !counted && !codeLine[i] && linkedLineIdx.has(i)) { sectionsWithList++; counted = true; }
-        itemGap = false;
-        itemEmpty = false;
-      } else {
-        itemOpen = false;
-      }
+      if (h2Start[i]) { inSection = true; counted = false; continue; }
+      if (h1Start[i]) { inSection = false; continue; }
+      if (inSection && !counted && linkParsed.inList[i] && !codeLine[i] && linkedLineIdx.has(i)) { sectionsWithList++; counted = true; }
     }
   }
   if (h2Count > 0 && sectionsWithList > 0) {
@@ -18263,7 +18299,7 @@ function validateLlmsTxt(f: LlmsTxtInput): LlmsCheck[] {
     bl.detail += ". The Base URL line at line " + baseLine + " is not an absolute http or https URL";
   }
   // A list line that looks like a link entry but is not one (Tek-730) turns the links check to a warn.
-  const lookalikes = unparsedLinkEntries(lines, linkFenced, new Set(proseLinks.map((m) => m.at)), codeSpanMask(linkText, linkBlocks.map((b, ln) => (defLines[ln] ? -1 : b))), defAt, htmlLine, defLines, h2Start, h1Start, headingSkip);
+  const lookalikes = unparsedLinkEntries(lines, linkFenced, new Set(proseLinks.map((m) => m.at)), codeSpanMask(linkText, linkBlocks.map((b, ln) => (defLines[ln] ? -1 : b)), insideSpans(targetSpans, linkText.length)), defAt, htmlLine, defLines, h2Start, h1Start, headingSkip);
   // A truncated read can end inside a list line, so that last line is left out of this check:
   // calling a line malformed when the read cut it is unsupported (Codex K3 104, 2026-11-28).
   if (f.truncated) {
@@ -19335,6 +19371,19 @@ function pointsNowhere(href: string): boolean {
   const t = trimEnds(href, isUrlEdge);
   return t === "" || t[0] === "#";
 }
+// The link elements of a home page are read only when it is served as HTML, as a browser makes none of a text/plain, a
+// Markdown or a JSON response. The last media type of the header that parses counts, as in the Fetch standard. With no
+// usable type a browser sniffs the body, and SNIFFED_HTML holds the openings that the MIME Sniffing standard reads as HTML.
+const SNIFFED_HTML = /^[\t\n\f\r ]*<(?:!doctype html|html|head|script|iframe|h1|div|font|table|a|style|title|b|body|br|p|!--)[ >]/i;
+function htmlBody(contentType: string, text: string): string {
+  let essence = "";
+  for (const value of contentType.split(",")) {
+    const type = trimEnds(value.split(";")[0], isHttpSpace);
+    if (/^[^\s\/]+\/[^\s\/]+$/.test(type) && type !== "*/*") essence = asciiLower(type);
+  }
+  const html = essence === "" ? SNIFFED_HTML.test(text) : essence === "text/html" || essence === "application/xhtml+xml";
+  return html ? text : "";
+}
 function findLinkRelations(html: unknown, linkHeader: unknown, readCut: boolean = false, homeUrls: readonly string[] = []): LinkRelations {
   const found: LinkRelations = { describedby: null, markdown: null };
   // Only the head, and only what a parser would put there: a commented-out link element
@@ -19506,7 +19555,7 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
             ? validateV2Discovery(null, homeRedirectNote(home))
             : home.status !== 200
               ? validateV2Discovery(null, "the home page returned HTTP " + home.status + ", so this was not measured")
-              : validateV2Discovery(findLinkRelations(home.text, home.linkHeader, home.truncated, [home.finalUrl, "https://" + host + "/"]));
+              : validateV2Discovery(findLinkRelations(htmlBody(home.contentType, home.text), home.linkHeader, home.truncated, [home.finalUrl, "https://" + host + "/"]));
         } catch {
           discovery = validateV2Discovery(null, "the home page could not be read, so this was not measured");
         }
@@ -19737,16 +19786,19 @@ class ParityError extends Error { declare kind: string; declare status: number; 
 async function parityReadCapped(body: ReadableStream<Uint8Array> | null, cap: number, deadlineMs?: number): Promise<{ buf: Uint8Array; bytes: number; over: false } | { buf: null; bytes: number; over: true }> {
   if (!body) return { buf: new Uint8Array(0), bytes: 0, over: false };
   const reader = body.getReader();
-  const chunks = [];
+  let held = new Uint8Array(0);
   let bytes = 0;
   // An incoming request passes deadlineMs: one timer for the whole read, raced against every chunk, so a sender that stalls
-  // is cancelled and throws like a broken stream. A fetched response passes nothing and keeps its own budget.
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  const expired = deadlineMs ? new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("request body read deadline")), deadlineMs); }) : null;
+  // is cancelled and throws like a broken stream. A fetched response passes nothing and keeps its own budget. Each chunk races a
+  // promise of its own, because every race on one shared promise stays on it, with its chunk, until that promise settles.
+  let timer: number | null = null;
+  let late: Error | null = null;
+  let abort: ((reason: Error) => void) | null = null;
+  if (deadlineMs) timer = setTimeout(() => { late = new Error("request body read deadline"); abort?.(late); }, deadlineMs) as unknown as number;
   for (;;) {
     let step;
     try {
-      step = expired ? await Promise.race([reader.read(), expired]) : await reader.read();
+      step = deadlineMs ? await Promise.race([reader.read(), new Promise<never>((_, reject) => { abort = reject; if (late) reject(late); })]) : await reader.read();
     } catch (e) {
       clearTimeout(timer);
       reader.cancel().catch(() => { /* the deadline is the answer */ });
@@ -19760,13 +19812,23 @@ async function parityReadCapped(body: ReadableStream<Uint8Array> | null, cap: nu
       try { await reader.cancel(); } catch { /* the size verdict is the answer */ }
       return { buf: null, bytes, over: true };
     }
-    chunks.push(value);
+    held = appendChunk(held, bytes - value.length, value, cap);
   }
   clearTimeout(timer);
-  const buf = new Uint8Array(bytes);
-  let o = 0;
-  for (const c of chunks) { buf.set(c, o); o += c.length; }
-  return { buf, bytes, over: false };
+  return { buf: held.subarray(0, bytes), bytes, over: false };
+}
+
+// A body is copied into one buffer that doubles up to the cap. An array of the chunks held one object per piece, so a body sent
+// in one-byte pieces took hundreds of times its own size. The caller has checked that used + chunk.length is within the cap.
+function appendChunk(buf: Uint8Array<ArrayBuffer>, used: number, chunk: Uint8Array, cap: number): Uint8Array<ArrayBuffer> {
+  if (!chunk.length) return buf;
+  if (used + chunk.length > buf.length) {
+    const grown = new Uint8Array(Math.min(cap, Math.max(buf.length * 2, used + chunk.length)));
+    grown.set(buf.subarray(0, used));
+    buf = grown;
+  }
+  buf.set(chunk, used);
+  return buf;
 }
 
 // Decodes with the charset from Content-Type, UTF-8 when it is missing or the runtime does not know it.
@@ -20675,12 +20737,19 @@ const PARITY_JS = `(function () {
   var lockTimer = 0;
   var busyTimer = 0;
   // Writes the status line, and drops a sentence that was still to come. With a delay the sentence has its room at once, so nothing below
-  // it moves when it comes. The line is empty until then. A no-break space in it would be a change of its own, and Orca in Firefox then
-  // read the sentence twice (Tek-1094 SR10).
+  // it moves when it comes. The line is empty until then. A no-break space alone in it would be a change of its own, and Orca in Firefox
+  // then read the sentence twice (Tek-1094 SR10).
+  // Orca drops a sentence that is the same as the last one it got from a live region, so in Chromium the third Enter was silent. The same
+  // sentence therefore ends in a no-break space every other time, and Orca leaves that out of its speech (Tek-1104 SR13).
+  var said = "";
   function say(text, delay) {
     clearTimeout(busyTimer);
     busyTimer = 0;
     if (!status) return;
+    if (text && !delay) {
+      if (text === said) text += String.fromCharCode(160);
+      said = text;
+    }
     if (status.textContent !== text) status.textContent = text;
     status.style.minHeight = status.style.marginBottom = "";
     if (!delay) return;
@@ -20735,6 +20804,7 @@ const PARITY_JS = `(function () {
     var err = document.getElementById("mpc-" + name + "-err");
     if (field) {
       field.removeAttribute("aria-invalid");
+      field.removeAttribute("aria-errormessage");
       var ids = (field.getAttribute("aria-describedby") || "").split(" ");
       var kept = [];
       for (var i = 0; i < ids.length; i++) if (ids[i] && ids[i] !== "mpc-" + name + "-err") kept.push(ids[i]);
@@ -20864,9 +20934,11 @@ const PARITY_JS = `(function () {
       window.sessionStorage.setItem(LAST_KEY, JSON.stringify(rec));
     } catch (e) {}
   }
-  // A press of Enter in the field itself does not move the focus, and the status line says what is missing. Orca in Chromium also reads the
-  // whole description of the field that has the focus when it changes, see Tek-1093 SR7. So the note joins the description when the focus
-  // leaves the field, unless an edit has taken the note away by then.
+  // A note is a part of the description of its field, which every screen reader reads when the focus comes to the field. A press of Enter in
+  // the field itself does not move the focus, and the status line says what is missing. Orca in Chromium also reads the whole description of
+  // the field that has the focus when it changes (Tek-1093 SR7), and Orca in Firefox read a description that had changed when the focus left
+  // the field twice (Tek-1104 SR11). So the note is then linked with aria-errormessage and the description stays as it is. It is not linked
+  // like that everywhere, because VoiceOver on macOS does not read it, and a press of the button leaves the sentence to the field alone.
   function flagOwed(name, pressed) {
     var field = document.getElementById("mpc-" + name);
     if (!field || !field.parentNode || !document.createElement) return;
@@ -20880,12 +20952,11 @@ const PARITY_JS = `(function () {
     err.hidden = false;
     err.textContent = OWED[name];
     field.setAttribute("aria-invalid", "true");
-    var describe = function () {
-      var described = field.getAttribute("aria-describedby") || "";
-      if (!err.hidden && described.indexOf(err.id) < 0) field.setAttribute("aria-describedby", described ? described + " " + err.id : err.id);
-    };
-    if (pressed && document.activeElement === field) field.addEventListener("focusout", describe, { once: true });
-    else describe();
+    var described = field.getAttribute("aria-describedby") || "";
+    if (described.indexOf(err.id) >= 0) return;
+    if (pressed && document.activeElement === field) { field.setAttribute("aria-errormessage", err.id); return; }
+    field.removeAttribute("aria-errormessage");
+    field.setAttribute("aria-describedby", described ? described + " " + err.id : err.id);
   }
   // Codex round 9 I01: an edit in an owed field cancels the acknowledgement, so the press that follows asks again about
   // whatever is still missing instead of taking the earlier warning as the answer. Only the flag is kept, never a value.
@@ -21094,8 +21165,8 @@ const PARITY_JS = `(function () {
       if (first && first.focus) first.focus();
       var heard = !!first && had !== first && document.activeElement === first && !!says && says.textContent === missing;
       // If the status line already has this sentence, writing it again is not a change for a live region. So the line is empty for a moment
-      // first.
-      say(heard ? "" : missing, !heard && !!status && status.textContent === missing ? 60 : 0);
+      // first. The sentence in the line can end in a no-break space, see say().
+      say(heard ? "" : missing, !heard && !!status && status.textContent.indexOf(missing) === 0 ? 60 : 0);
       // The focus keeps free space around a refused field, and that can cut the note. The note comes in last, as far as the field and its 4px ring stay (AD8).
       if (says && says.scrollIntoView) says.scrollIntoView({ block: "nearest" });
       if (first && first.getBoundingClientRect && first.getBoundingClientRect().top < 4) window.scrollBy(0, first.getBoundingClientRect().top - 4);

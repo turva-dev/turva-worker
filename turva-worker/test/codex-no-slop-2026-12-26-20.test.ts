@@ -99,18 +99,23 @@ test("S02: what the visitor does before the message comes drops it, and a move o
   assert.equal(gone.text("#mpc-status"), EXAMPLE, "the sentence is still true");
 });
 
-test("SR10: the sentence that Enter asks for again leaves an empty line for a moment, and no character that does not show", async () => {
+// Changed for SR13 (2026-12-27): the empty line stays, and every other time the sentence itself ends in a no-break space.
+test("SR10 and SR13: the sentence that Enter asks for again leaves an empty line for a moment and is never the same text twice in a row", async () => {
   const p = await refused({ url: PLAIN.url + "?sample=1", sel: 'a[title="@"]' });
   p.$("#mpc-url")!.focus();
   assert.equal(await p.enter(), null);
   assert.equal(p.$("#mpc-status")!.textContent, FIRST, "the first press writes it at once");
-  for (const press of [2, 3]) {
+  let last = FIRST;
+  for (const press of [2, 3, 4, 5]) {
     const before = p.$("#mpc-example")!.getBoundingClientRect().top;
     assert.equal(await p.enter(), null, "press " + press);
     assert.equal(p.$("#mpc-status")!.textContent, "", "press " + press);
     assert.equal(p.$("#mpc-example")!.getBoundingClientRect().top, before, `press ${press}: nothing below moves`);
     p.tick(60);
-    assert.equal(p.$("#mpc-status")!.textContent, FIRST, "press " + press);
+    const now = p.$("#mpc-status")!.textContent;
+    assert.equal(now, press % 2 ? FIRST : FIRST + "\u00a0", "press " + press);
+    assert.notEqual(now, last, "press " + press);
+    last = now;
     assert.equal(p.$("#mpc-example")!.getBoundingClientRect().top, before, `press ${press}: nothing below moves`);
   }
 });

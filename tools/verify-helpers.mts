@@ -351,3 +351,225 @@ export function advisoryExitProblems(workerSource: string, price: number): { rea
   });
   return { read, problems };
 }
+
+// The script elements of a page, with each tag read as the tokenizer of the HTML standard reads it: names are matched in any ASCII
+// case only (toLowerCase() would turn one U+0130 into two characters and move every index after it), an attribute is read through its
+// own states, so a quote inside a name opens nothing, and comments, the raw text elements and the escaped script data are read past.
+// It is not a tree builder, so where a browser would need one it counts too much rather than too little. After the first <svg>,
+// <math>, <select> or <frameset> tag it skips nothing any more: every later "<script" is counted, one in a comment or in a string
+// too, and reading goes on inside it. There CDATA, the integration points and the tags that leave foreign content decide what is
+// markup. A script in a <template> is counted although it never runs.
+export interface ScriptElement { attrs: string; body: string; names: string[] }
+
+const HTML_SPACE = '\t\n\f\r ';
+const isSpace = (c: string) => c !== '' && HTML_SPACE.includes(c);
+const isAlpha = (c: string) => /^[A-Za-z]$/.test(c);
+const RAW_TEXT = new Set(['style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes', 'noscript', 'plaintext']);
+const NEEDS_TREE = new Set(['svg', 'math', 'select', 'frameset']);
+const asciiLower = (s: string) => s.replace(/[A-Z]+/g, (m) => m.toLowerCase());
+
+// Reads a tag from its name, at start, to its ">". Returns null when the page ends inside the tag, which makes no element.
+function readTag(html: string, start: number) {
+  let i = start;
+  const at = () => html[i] || '';
+  const skip = () => { while (isSpace(at())) i++; };
+  while (at() !== '' && !isSpace(at()) && at() !== '/' && at() !== '>') i++;
+  const name = asciiLower(html.slice(start, i));
+  const nameEnd = i;
+  const names: string[] = [];
+  let selfClosing = false;
+  for (;;) {
+    skip();
+    if (at() === '') return null;
+    if (at() === '>') break;
+    if (at() === '/') {
+      i++;
+      if (at() === '>') { selfClosing = true; break; }
+      continue;
+    }
+    const from = i;
+    i++; // the first character belongs to the name, "=" and a quote included
+    while (at() !== '' && !isSpace(at()) && at() !== '/' && at() !== '>' && at() !== '=') i++;
+    names.push(asciiLower(html.slice(from, i)));
+    skip();
+    if (at() !== '=') continue;
+    i++;
+    skip();
+    const quote = at();
+    if (quote === '"' || quote === "'") {
+      const close = html.indexOf(quote, i + 1);
+      if (close === -1) return null;
+      i = close + 1;
+    } else {
+      while (at() !== '' && !isSpace(at()) && at() !== '>') i++;
+    }
+  }
+  return { name, names, attrs: html.slice(nameEnd, i - (selfClosing ? 1 : 0)), end: i + 1, selfClosing };
+}
+
+// The index of the end tag that closes a raw text element whose content starts at from, or -1.
+function rawTextEnd(html: string, lower: string, name: string, from: number) {
+  let i = from;
+  while ((i = lower.indexOf('</' + name, i)) !== -1) {
+    const next = html[i + name.length + 2] || '';
+    if (isSpace(next) || next === '/' || next === '>') return i;
+    i += 2;
+  }
+  return -1;
+}
+
+// The same for a script: "<!--" starts the escaped state, a "<script" inside it the double escaped one, where "</script" only goes back.
+function scriptDataEnd(html: string, lower: string, from: number) {
+  let state = 0;
+  const tagAt = (i: number, open: string) => {
+    if (!lower.startsWith(open, i)) return false;
+    const next = html[i + open.length] || '';
+    return isSpace(next) || next === '/' || next === '>';
+  };
+  for (let i = from; i < html.length; i++) {
+    if (state === 0 && lower.startsWith('<!--', i)) { state = 1; i += 1; continue; }
+    if (state > 0 && lower.startsWith('-->', i)) { state = 0; i += 2; continue; }
+    if (state === 1 && tagAt(i, '<script')) { state = 2; i += 6; continue; }
+    if (tagAt(i, '</script')) {
+      if (state !== 2) return i;
+      state = 1;
+      i += 7;
+    }
+  }
+  return -1;
+}
+
+// Every "<script" from here on, whatever it stands in. A browser creates no script element without that text.
+function readEveryScript(html: string, lower: string, from: number, out: ScriptElement[]) {
+  let i = from;
+  while ((i = lower.indexOf('<script', i)) !== -1) {
+    const next = html[i + 7] || '';
+    const tag = isSpace(next) || next === '/' || next === '>' ? readTag(html, i + 1) : null;
+    if (tag) {
+      const close = scriptDataEnd(html, lower, tag.end);
+      out.push({ attrs: tag.attrs, body: close === -1 ? '' : html.slice(tag.end, close), names: tag.names });
+    }
+    i += 7;
+  }
+}
+
+export function scriptElements(html: string): ScriptElement[] {
+  const lower = asciiLower(html);
+  const out: ScriptElement[] = [];
+  let i = 0;
+  while ((i = html.indexOf('<', i)) !== -1) {
+    const next = html[i + 1] || '';
+    if (lower.startsWith('<!--', i)) {
+      // "<!-->" and "<!--->" are whole comments. Every other one ends at "-->" or "--!>".
+      const abrupt = /^<!---?>/.exec(html.slice(i, i + 5));
+      if (abrupt) { i += abrupt[0].length; continue; }
+      const close = /--!?>/g;
+      close.lastIndex = i + 4;
+      if (!close.exec(html)) break;
+      i = close.lastIndex;
+      continue;
+    }
+    const endTag = next === '/' && isAlpha(html[i + 2] || '');
+    if (next === '!' || next === '?' || (next === '/' && !endTag)) {
+      // A doctype or a bogus comment ends at the first ">".
+      const close = html.indexOf('>', i + 2);
+      if (close === -1) break;
+      i = close + 1;
+      continue;
+    }
+    if (!endTag && !isAlpha(next)) { i++; continue; }
+    const tag = readTag(html, i + (endTag ? 2 : 1));
+    if (!tag) break;
+    i = tag.end;
+    if (endTag) continue;
+    if (NEEDS_TREE.has(tag.name)) {
+      readEveryScript(html, lower, tag.end, out);
+      break;
+    }
+    if (tag.name === 'script') {
+      const close = scriptDataEnd(html, lower, tag.end);
+      if (close === -1) break;
+      out.push({ attrs: tag.attrs, body: html.slice(tag.end, close), names: tag.names });
+      i = close;
+    } else if (RAW_TEXT.has(tag.name)) {
+      if (tag.name === 'plaintext') break;
+      const close = rawTextEnd(html, lower, tag.name, tag.end);
+      if (close === -1) break;
+      i = close;
+    }
+  }
+  return out;
+}
+
+// A --live run fetches an address that a served file or an MCP answer names only when it is on the expected origin, so a changed
+// answer cannot send the operator's machine to another host. ownPath() is for a path that is joined to the origin: without its
+// leading slash "@other.example/x" would make turva.dev the user name of another host.
+export function ownUrl(value: unknown, origin = 'https://turva.dev'): string | null {
+  if (typeof value !== 'string' || !URL.canParse(value)) return null;
+  const u = new URL(value);
+  return u.origin === origin && !u.username && !u.password ? u.href : null;
+}
+export function ownPath(value: unknown, origin = 'https://turva.dev'): string | null {
+  return typeof value === 'string' && value.startsWith('/') ? ownUrl(origin + value, origin) : null;
+}
+
+// Why a third-party link check does not fetch an address: only https on the default port, to a public name, with no credentials.
+// The name is not resolved, so a public name that points at a private address still passes.
+export function linkHopProblem(address: string): string | null {
+  if (!URL.canParse(address)) return 'not an address';
+  const u = new URL(address);
+  if (u.protocol !== 'https:') return 'not https';
+  if (u.username || u.password) return 'carries credentials';
+  if (u.port) return 'another port';
+  const host = u.hostname.replace(/\.+$/, '');
+  // URL writes every IPv4 form as four decimal numbers and an IPv6 address in brackets.
+  if (host.startsWith('[') || /^\d+\.\d+\.\d+\.\d+$/.test(host)) return 'an IP literal';
+  if (!host.includes('.') || /\.(?:localhost|local|localdomain|internal|lan|home\.arpa)$/.test(host)) return 'a local or private name';
+  return null;
+}
+
+// The origins a --live run may be redirected to on its own reads.
+export const LIVE_ORIGINS = new Set(['https://turva.dev', 'https://www.turva.dev', 'https://mcp.turva.dev']);
+type AnyFetch = (input: string | URL | Request, init: any) => Promise<Response>;
+
+// fetch for the live run. A call that asks for redirect "manual" or "error" passes as it is. Otherwise a GET or HEAD is redirected
+// one hop at a time, and a hop to another origin throws before it is fetched, so its check is red. Any other method, or a Request
+// object, gets the redirect itself back.
+export async function followOwn(input: string | URL | Request, init: any, get: AnyFetch): Promise<Response> {
+  if (init.redirect === 'manual' || init.redirect === 'error') return get(input, init);
+  const manual = { ...init, redirect: 'manual' };
+  if (typeof input !== 'string' && !(input instanceof URL)) return get(input, manual);
+  const method = String(init.method || 'GET').toUpperCase();
+  let url = String(input);
+  for (let hop = 0; ; hop++) {
+    const r = await get(url, manual);
+    const location = [301, 302, 303, 307, 308].includes(r.status) ? r.headers.get('location') : null;
+    if (!location || (method !== 'GET' && method !== 'HEAD')) return r;
+    const next = new URL(location, url);
+    try { await r.body?.cancel(); } catch { /* the redirect is the answer */ }
+    if (!LIVE_ORIGINS.has(next.origin)) throw new Error(`redirect from ${url} to ${next.origin} not followed, it is not an own origin`);
+    if (hop >= LINK_MAX_HOPS) throw new Error(`more than ${LINK_MAX_HOPS} redirects from ${String(input)}`);
+    url = next.href;
+  }
+}
+
+export const LINK_MAX_HOPS = 5;
+type LinkFetch = (url: string, init: { redirect: 'manual' }) => Promise<{ status: number; ok: boolean; headers: { get(name: string): string | null }; body?: { cancel(): Promise<void> } | null }>;
+
+// Follows a third-party link one hop at a time, checking each address before it is fetched, and reports the last answer.
+export async function followLink(start: string, get: LinkFetch): Promise<{ ok: boolean; status: number; url: string; problem: string | null }> {
+  let url = start;
+  let status = 0;
+  for (let hop = 0; ; hop++) {
+    const problem = linkHopProblem(url);
+    if (problem) return { ok: false, status, url, problem };
+    const r = await get(url, { redirect: 'manual' });
+    status = r.status;
+    try { await r.body?.cancel(); } catch { /* the status is the answer */ }
+    const location = status >= 300 && status < 400 ? r.headers.get('location') : null;
+    if (!location) return { ok: r.ok, status, url, problem: null };
+    if (hop >= LINK_MAX_HOPS) return { ok: false, status, url, problem: 'more than ' + LINK_MAX_HOPS + ' redirects' };
+    if (!URL.canParse(location, url)) return { ok: false, status, url, problem: 'a redirect to something that is not an address' };
+    url = new URL(location, url).href;
+  }
+}
