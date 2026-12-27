@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.319.1 - the MCP server moves to 1.17.1, so the MCP server card states that version. The server now runs on version 2.6.0 of the MCP server package, and search_pages refuses a search answer that lists more than ten pages or whose first line does not close the echoed query. The text of the pages stays the same, the card is re-signed and versions.mcp is 1.17.1.
 // turva.dev worker v3.319.0 - the MCP server now serves its server card itself at https://mcp.turva.dev/mcp/server-card, the address the accepted proposal recommends, and the AI Catalog and ard.json name that address. The signed copy stays at /.well-known/mcp/server-card.json with the same bytes. The card lists no tools any more, because the proposal leaves them to the running server. The card has the media type application/mcp-server-card+json, and the AI Catalog and ard.json have application/ai-catalog+json. The API catalog, openapi.json and the links of every page say the same. The WebMCP script of the pages now asks for window.toolManager first, then document.modelContext and navigator.modelContext last. Until now it asked for the oldest interface first. The guide on MCP server cards follows; card re-signed; versions.mcp 1.17.0.
 // turva.dev worker v3.318.9 - this release corrects statements on the pages and in the posts. The pages that say where the isitagentready.com scanner finds an MCP server card now name the site's AI Catalog, and the fixed /.well-known paths are the older convention. The guides on agent commerce follow OpenAI's current product feed reference and UCP's business profile schema. The services page and the audit page state that work beyond the question and page limits of the written scope is quoted at the day rate, and the services page states when MCP server design is done. The MCP server already gave both terms. Four guides and nine posts carry a dated line on what changed, and four older dated lines that name the scanner's recipe now link it. Some sentences on those pages are shorter or gone, which keeps the pages inside their length limits. The legal page says that Claude fills in the report of an MCP server security test by default, and it links the Melious model page. The x402 manifest writes its decimals with a comma. The x402 manifest, the OpenAPI document and the ACP checkout answer say that the advisory price is per month. Three share cards lose a serial comma. Both Workers build with @cloudflare/workers-types 5, the version wrangler itself requires (Tek-1095); versions.mcp 1.16.1.
 // turva.dev worker v3.318.8 - this release fixes findings of two outside tests of 3.318.7. When a visitor steps forward to a section that folds, its button now gets the focus only when at least half a row of its heading is in the window. Until now the lower edge of the button was enough, and Enter closed the section that the visitor was reading. A step back uses the same measure. In both tools the heading of a finished result now gets the focus, and not the section around it. Until now the screen reader Orca in Firefox said "region" and not the result. In the Markdown parity check, the message of the example button now comes 350 ms after the press, because Orca in Chromium did not read a message that came together with the focus. When Enter is pressed again in an empty Page URL field, the status line is now empty for a moment and no longer holds a no-break space, because Orca in Firefox then read "Enter the Page URL first." twice. The results of both tools stay the same, with versions.mcp unchanged.
@@ -10043,7 +10044,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.319.0",
+    "version": "3.319.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10186,7 +10187,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"mu--iYqfFQ10De3g3XX42IFaa_lcYkpjds0yazr16bDjCs4NZb6XXh_3Ien33uU5E7zYO_E9md6uOev269R_DA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WFpbfoACs442wdGQKjY6k3SfeLJ08WQ9Jb4NirjZvD5xXsT88IKlaM-dWa3sF1CPUuqqgmLDcRSTwEnTJU47CA\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1kSH0cND4Zu2oSHRea3-T8OZSVgIqV6T2UaKzX4c5gSREaNwmwVnMu8iUQANbic2q716arkSQmN9mDgNO5uWAg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WFpbfoACs442wdGQKjY6k3SfeLJ08WQ9Jb4NirjZvD5xXsT88IKlaM-dWa3sF1CPUuqqgmLDcRSTwEnTJU47CA\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10204,7 +10205,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.17.0",
+  "version": "1.17.1",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10213,7 +10214,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.17.0",
+    "version": "1.17.1",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index, the site search and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10362,7 +10363,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.319.0",
+  "version": "3.319.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
