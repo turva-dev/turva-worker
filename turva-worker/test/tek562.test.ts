@@ -155,10 +155,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-25: card 1.15.52 (turva-mcp 1.15.52, site 3.316.10, Tek-1079: two texts of the tools end a sentence with a full stop; version-only bump of the card, length unchanged at 5623, digest moved).
 // 2026-12-25: card 1.15.53 (turva-mcp 1.15.53, site 3.317.0, Tek-1081: the legal mirror says that search words go to Cloudflare AI Search; version-only bump of the card, length unchanged at 5623, digest moved).
 // 2026-12-25: card 1.16.0 (turva-mcp 1.16.0, site 3.318.0, Tek-1083: the card lists the new tool search_pages, get_page points to it and the server description names the site search; length 5623 to 5896).
+// 2026-12-27: card 1.16.1 (turva-mcp 1.16.1, site 3.318.9, Tek-1095: the legal mirror says that Claude fills in the report of an MCP server security test by default; version-only bump of the card, length unchanged at 5896, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 5896);
-  assert.equal(await sha256Hex(b), "9743d77e77059e929d7b47752ee21c9d2c0e148869b03f786a65bbc21d18910e");
+  assert.equal(await sha256Hex(b), "33759efd684d522f76becafb349e88bea8c329283eefe1faebf263a23f70a1bf");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -315,7 +316,10 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-12-21 (site 3.311.3, Tek-1049 C03): the acceptance section opens with "In this invented example, when turva.dev does the fixes", so the digest moved; the revised date is still the release day.
 // 2026-12-21 (site 3.311.4, Codex round 7 G03): the F2 content line points to the open-source markdown-parity-check CLI with --selector instead of the hosted check that refuses other sites, so the digest moved; the revised date is still the release day.
 // 2026-12-21 (site 3.311.5, Codex round 8 H03 and D03): the delivery date is named as invented in its sentence and F1 and F9 are links in the follow-up column of the error table, so the digest moved; the revised date is still the release day.
-const SAMPLE_REPORT_PIN = { digest: "d6c5f2e828c9748afe903b8bce139ae4f67da62cf9d62780df8d665990055d82", revised: "21 December 2026" };
+// 2026-12-27 (site 3.318.9, Tek-1095 K1 and K11): F6 publishes the MCP server card at the server's own address and lists it in the AI Catalog without
+// a tool list, the WebMCP line names no interface, and F2 and the retest use the words of the validator and of the product record, so the digest moved
+// and the revised date is the release day.
+const SAMPLE_REPORT_PIN = { digest: "dd0be747a68595e07495c051373f43a89b3ef2705236605418202e99726d8b48", revised: "27 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");

@@ -2494,9 +2494,11 @@ check(twPlanted.length >= 80, 'twin gate self-test: planted paragraph reads as l
   // specification or release notes without a link. The test is a word list, so it sees a
   // line that names its source with one of these words and nothing else: a line that names
   // a source only by its owner ("Microsoft says") passes unread. Lines dated before
-  // 2026-12-04 are left as they are.
+  // 2026-12-04 are left as they are. The word recipe joined the list on 2026-12-27
+  // (Tek-1095), because audit round 38 found lines that named the scanner's recipe
+  // without a link.
   {
-    const SOURCE_WORD = /\b(documentation|docs|specification|RFC \d|release notes|changelog|announcement|model card|Internet-Draft|draft|register|press release|blog post|paper|README|repository|datatracker)\b/i;
+    const SOURCE_WORD = /\b(documentation|docs|specification|RFC \d|release notes|changelog|announcement|model card|Internet-Draft|draft|register|press release|blog post|paper|README|repository|datatracker|recipe)\b/i;
     const miss = [];
     let seen = 0;
     for (const m of w.slice(w.indexOf('const META_BY_PATH')).matchAll(/\n  "(\/(?:blog|guides)\/[a-z0-9-]+)": \{/g)) {
@@ -3200,8 +3202,10 @@ console.log('\nx402 amounts derive from facts.json eurUsdc (round 18, S6-1)');
     }
     // The manifest names the rate and the day it was read (Tek-500), so a reader can tell a stale
     // conversion from a price. Both come from facts.json, which keeps the prose one copy of the rate.
-    check(src.worker.text.includes(`converted at ${eu.rate} USDC per EUR, the rate read on ${eu.measuredAt}`),
-      `x402 manifest priceNote states the facts.json rate ${eu.rate} and its date ${eu.measuredAt}`);
+    // facts.json holds a JSON number, and the prose writes it with a decimal comma like the site's other texts (Tek-1095).
+    const rateText = String(eu.rate).replace('.', ',');
+    check(src.worker.text.includes(`converted at ${rateText} USDC per EUR, the rate read on ${eu.measuredAt}`),
+      `x402 manifest priceNote states the facts.json rate ${rateText} and its date ${eu.measuredAt}`);
   }
 }
 

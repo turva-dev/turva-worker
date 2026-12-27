@@ -47,17 +47,18 @@ test("SL14: the lower limit is stated in UTF-16 code units in the error, the Ope
   assert.equal((await get("/.well-known/search?q=" + encodeURIComponent("\u{1D49C}"))).status, 200, "one astral letter is two code units and still passes");
 });
 
-test("SL15: the OpenAPI token description names the 16,384 byte cap and the unreadable body, and the route keeps both", async () => {
+// 2026-12-27 (round 38 K14): the number has no thousands separator, because the site writes a comma only for decimals.
+test("SL15: the OpenAPI token description names the 16384 byte cap and the unreadable body, and the route keeps both", async () => {
   const spec = JSON.parse(await text("/openapi.json"));
   const d = spec.paths["/oauth/token"].post.responses["400"].description;
-  assert.match(d, /read up to 16,384 bytes/);
-  assert.match(d, /including a body over 16,384 bytes or a body that cannot be read/);
+  assert.match(d, /read up to 16384 bytes/);
+  assert.match(d, /including a body over 16384 bytes or a body that cannot be read/);
   const post = (body: string) => get("/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body });
   assert.equal(((await (await post("grant_type=refresh_token")).json()) as { error: string }).error, "unsupported_grant_type");
   const exact = "grant_type=refresh_token&pad=" + "x".repeat(16384 - "grant_type=refresh_token&pad=".length);
   assert.equal(exact.length, 16384);
-  assert.equal(((await (await post(exact)).json()) as { error: string }).error, "unsupported_grant_type", "16,384 bytes is still read");
-  assert.equal(((await (await post(exact + "x")).json()) as { error: string }).error, "invalid_request", "16,385 bytes is over the cap");
+  assert.equal(((await (await post(exact)).json()) as { error: string }).error, "unsupported_grant_type", "16384 bytes is still read");
+  assert.equal(((await (await post(exact + "x")).json()) as { error: string }).error, "invalid_request", "16385 bytes is over the cap");
   // 2026-12-12 (deep read S28): a body that cannot be read keeps invalid_request and does not become a 500.
   const broken = new ReadableStream<Uint8Array>({ pull(controller) { controller.error(new Error("boom")); } });
   const unreadable = await get("/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: broken, duplex: "half" } as RequestInit);

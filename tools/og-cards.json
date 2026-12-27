@@ -98,7 +98,7 @@
   "og-enforcing-the-rate-limit-i-advertised.jpg": {
     "green": "Nothing enforced it.",
     "kicker": "Blog",
-    "subhead": "The fix, the measurement that proved nothing, and the draft archaeology behind the header.",
+    "subhead": "The fix, the measurement that proved nothing and the draft archaeology behind the header.",
     "white": "Every response promised a rate limit."
   },
   "og-everyone-has-the-same-models.jpg": {
@@ -170,7 +170,7 @@
   "og-guide-agentic-commerce-readiness.jpg": {
     "green": "selling to AI shopping agents",
     "kicker": "Guide",
-    "subhead": "What a shopping agent needs to discover an offer, drive a checkout, and complete a purchase.",
+    "subhead": "What a shopping agent needs to discover an offer, drive a checkout and complete a purchase.",
     "white": "Agentic commerce readiness:"
   },
   "og-guide-agentic-resource-discovery.jpg": {
@@ -278,7 +278,7 @@
   "og-guide-x402-agent-payments.jpg": {
     "green": "and agent payments",
     "kicker": "Guide",
-    "subhead": "HTTP 402 lets agents discover a price, pay, and continue without a human checkout.",
+    "subhead": "HTTP 402 lets agents discover a price, pay and continue without a human checkout.",
     "white": "x402"
   },
   "og-guides.jpg": {

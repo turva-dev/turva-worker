@@ -35,7 +35,8 @@ test("K1: every FAIL cell of the sample scanner table links to a finding anchor 
 
 test("K2: the sample's F3 keeps the two home page links apart from the structure result", async () => {
   const md = await text("/samples/audit-report.md");
-  assert.match(md, /reads the file's structure as valid and, separately, reports two home page links as information/);
+  // 2026-12-27 (round 38 K11): the hosted validator gives both home page link checks a pass, so the sample no longer calls them information.
+  assert.match(md, /reads the file's structure as valid and, separately, reads both home page link checks as pass/);
   assert.ok(!md.includes("a reading of the file's own shape and of the two home page links"));
 });
 

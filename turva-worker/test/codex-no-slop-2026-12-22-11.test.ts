@@ -699,7 +699,7 @@ const MISSING = "/no-such-page";
 test("B-3: a script's address changes with its text, so no page runs a script that was cached from an earlier release", async () => {
   const fnv1a = (text: string) => {
     let hash = 2166136261;
-    for (const unit of Buffer.from(text, "utf16le").filter((_, i) => i % 2 === 0)) hash = Number((BigInt(hash ^ unit) * 16777619n) & 0xffffffffn);
+    for (const unit of Buffer.from(text, "utf16le").filter((_: number, i: number) => i % 2 === 0)) hash = Number((BigInt(hash ^ unit) * 16777619n) & 0xffffffffn);
     return hash.toString(16).padStart(8, "0");
   };
   const seen = new Set<string>();

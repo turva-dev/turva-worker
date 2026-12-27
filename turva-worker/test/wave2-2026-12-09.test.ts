@@ -11,11 +11,12 @@ const env = { PARITY_LIMITER: { limit: async () => ({ success: true }) } };
 const get = (path: string): Promise<Response> => worker.fetch(new Request("https://turva.dev" + path), env, {});
 const text = async (path: string) => (await get(path)).text();
 
-test("K6: the retest sentence names turva.dev's own copy of the script and the confirmed product register", async () => {
+// 2026-12-27 (round 38 K11): the sentence says product record, the name the rest of the sample uses for the same data.
+test("K6: the retest sentence names turva.dev's own copy of the script and the confirmed product record", async () => {
   const md = await text("/samples/audit-report.md");
   const lines = md.split("\n").filter((l) => l.includes("In every case the retest is the same"));
   assert.equal(lines.length, 1);
-  assert.match(lines[0], /turva\.dev runs its own copy of the whole-catalog script from F1 against the live site and the product register that the company has confirmed, and its output goes into the retest report/);
+  assert.match(lines[0], /turva\.dev runs its own copy of the whole-catalog script from F1 against the live site and the product record that the company has confirmed, and its output goes into the retest report/);
   assert.doesNotMatch(lines[0], /the whole-catalog script from F1 is run against the live site/);
 });
 

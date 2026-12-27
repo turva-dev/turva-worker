@@ -332,13 +332,15 @@ test("K5-1: the step and service cards have no hover effect, and reduced motion 
 // modified date moved from 2026-09-06 to 2026-11-25; the 2026-09-06 correction note is unchanged.
 // 2026-12-04 (site 3.281.1): the post gained a Corrected 2026-12-04 note from the outside source check, so its
 // modified date moved to 2026-12-04; the 2026-09-06 correction and the November 25 status line are unchanged.
+// 2026-12-27 (site 3.318.9, round 38 K13): the post gained a Corrected 2026-12-27 note on when external links are
+// checked, so its modified date moved to 2026-12-27; the two older lines are unchanged.
 
 test("C4-1: the Codeberg post's article:modified_time reads its newest dated note and the 2026-09-06 correction is its own paragraph", async () => {
   const htmlRes = await get("/blog/moving-source-to-codeberg");
   const html = await htmlRes.text();
   assert.ok(
-    html.includes('property="article:modified_time" content="2026-12-04"'),
-    "article:modified_time must read 2026-12-04"
+    html.includes('property="article:modified_time" content="2026-12-27"'),
+    "article:modified_time must read 2026-12-27"
   );
   assert.ok(html.includes("Status, November 25:"), "the November 25 status line must be on the page");
   const mdRes = await get("/blog/moving-source-to-codeberg.md");

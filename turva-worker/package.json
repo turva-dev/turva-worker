@@ -1,6 +1,6 @@
 {
   "name": "turva-worker",
-  "version": "3.318.8",
+  "version": "3.318.9",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -19,7 +19,7 @@
     "markdown-parity-check": "0.2.77"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260523.1",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@types/node": "^22.20.8",
     "css-select": "7.0.0",
     "htmlparser2": "12.0.0",
@@ -29,9 +29,6 @@
     "micromark-extension-gfm": "3.0.0",
     "typescript": "^7.1.2",
     "wrangler": "^4.177.0"
-  },
-  "overrides": {
-    "@cloudflare/workers-types": "$@cloudflare/workers-types"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

@@ -292,9 +292,10 @@ test("K14: the MCP description on the tools page names no topic the MCP guide la
   const section = tools.slice(start, tools.indexOf("\n## ", start + 4));
   const desc = section.split("\n\n")[1];
   // 2026-12-14 (round 34 K5): the description names what the server answers with, and the guide says the same list.
-  assert.match(desc, /^The public MCP server is read-only\. It answers with turva\.dev's service catalog and prices, its principles, its contact and privacy details, its published scan evidence and the markdown of its pages\.$/);
+  // 2026-12-27 (round 38 K12): both lists name the page index and the page search too, two of the server's eight tools.
+  assert.match(desc, /^The public MCP server is read-only\. It answers with turva\.dev's service catalog and prices, its principles and its contact and privacy details\. It also gives published scan evidence, a page index, a page search and the markdown of its pages\.$/);
   assert.match(section, /\(\/guides\/mcp-server-card\)/);
   const guide = flat(await twin("/guides/mcp-server-card")).toLowerCase();
-  for (const phrase of ["read-only", "service catalog and prices", "its principles", "contact and privacy details", "published scan evidence", "markdown of its pages"]) assert.ok(guide.includes(phrase), "the guide says: " + phrase);
+  for (const phrase of ["read-only", "service catalog and prices", "its principles", "contact and privacy details", "published scan evidence", "a page index", "a page search", "markdown of its pages"]) assert.ok(guide.includes(phrase), "the guide says: " + phrase);
   for (const gone of ["service information", "scan results", "working principles"]) assert.ok(!desc.includes(gone), gone);
 });

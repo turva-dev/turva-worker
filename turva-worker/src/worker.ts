@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.318.9 - this release corrects statements on the pages and in the posts. The pages that say where the isitagentready.com scanner finds an MCP server card now name the site's AI Catalog, and the fixed /.well-known paths are the older convention. The guides on agent commerce follow OpenAI's current product feed reference and UCP's business profile schema. The services page and the audit page state that work beyond the question and page limits of the written scope is quoted at the day rate, and the services page states when MCP server design is done. The MCP server already gave both terms. Four guides and nine posts carry a dated line on what changed, and four older dated lines that name the scanner's recipe now link it. Some sentences on those pages are shorter or gone, which keeps the pages inside their length limits. The legal page says that Claude fills in the report of an MCP server security test by default, and it links the Melious model page. The x402 manifest writes its decimals with a comma. The x402 manifest, the OpenAPI document and the ACP checkout answer say that the advisory price is per month. Three share cards lose a serial comma. Both Workers build with @cloudflare/workers-types 5, the version wrangler itself requires (Tek-1095); versions.mcp 1.16.1.
 // turva.dev worker v3.318.8 - this release fixes findings of two outside tests of 3.318.7. When a visitor steps forward to a section that folds, its button now gets the focus only when at least half a row of its heading is in the window. Until now the lower edge of the button was enough, and Enter closed the section that the visitor was reading. A step back uses the same measure. In both tools the heading of a finished result now gets the focus, and not the section around it. Until now the screen reader Orca in Firefox said "region" and not the result. In the Markdown parity check, the message of the example button now comes 350 ms after the press, because Orca in Chromium did not read a message that came together with the focus. When Enter is pressed again in an empty Page URL field, the status line is now empty for a moment and no longer holds a no-break space, because Orca in Firefox then read "Enter the Page URL first." twice. The results of both tools stay the same, with versions.mcp unchanged.
 // turva.dev worker v3.318.7 - this release fixes findings of two outside tests of 3.318.6. When a visitor steps forward to a section that folds and its button ends up out of the window, the first element behind the button now gets the focus and not the button. Until now Enter then closed the section that the visitor was reading. In the Markdown parity check, a visitor can press Enter in an empty Page URL field after a refused check. In Chromium, the screen reader Orca then read the hint of the field and read "Enter the Page URL first." twice. The note is now joined to the field when the focus leaves it, so only the status line says the sentence. Three empty status lines, one in each tool and one for the JSON report, no longer have the status role, and they stay live regions. A screen reader that reads the page line by line stopped at the empty line of the validator until now. The results of both tools stay the same, with versions.mcp unchanged.
 // turva.dev worker v3.318.6 - this release follows a listening test of 3.318.4 with the screen reader Orca. The notice of a refused parity check can have a line about the kept entries. That line is now given to a screen reader in one way at a time, as part of the description of the notice or in a live region. The page can stop a press of Check parity because an entry is still missing. If the focus then moves to the field of that entry, the status line does not say the same sentence as the note of the field. In both tools, the status line now waits 1 second after the press before it says that a check is running, and no longer says it at once. When a check starts, the button label changes at once, as before. On every page a level such as "Level 5" now stays on one line. The results of both tools stay the same, with versions.mcp unchanged.
@@ -364,7 +365,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 - [My validator signs Web Bot Auth the Cloudflare way](https://turva.dev/blog/web-bot-auth-the-cloudflare-way.md): The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.
 - [Microsoft's own December CVE count was ten times the old level. Its warning list was three times.](https://turva.dev/blog/microsofts-flagged-cves.md): In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.
 - [My audit report kept eight folders it flagged](https://turva.dev/blog/my-audit-report-kept-eight-folders.md): An audit by 92 Sonnet subagents flagged 32 folders for archiving, and its own appendix kept eight in place because my script read it as a reference.
-- [97 of 278 llms.txt files changed in four days](https://turva.dev/blog/llms-txt-files-changed-in-four-days.md): Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.
+- [97 of 278 llms.txt files changed in four days](https://turva.dev/blog/llms-txt-files-changed-in-four-days.md): Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed. On 30 November, 88 of 291 had no short summary directly under the title.
 - [Four more outside reads of my TLA+ models](https://turva.dev/blog/four-more-outside-reads-of-my-tla-plus-models.md): Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.
 - [Why I built two Cloudflare agent features myself](https://turva.dev/blog/why-i-built-two-cloudflare-agent-features-myself.md): Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.
 - [The top Finnish health sites say no to AI training](https://turva.dev/blog/finnish-health-sites-and-ai-training.md): Of 33 Finnish health service sites, 31 gave a reading. The two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.
@@ -793,7 +794,7 @@ No. Both runs reported 0 findings, and a reading of the 47 risks its planner fla
 
 In network samples taken every 3 seconds, every connection went from the Claude process to one address on port 443, which the DNS cache of the first run named as api.anthropic.com. Bun itself made no outbound connection in the samples.
 
-Corrected 2026-12-21. The opening said "it is good that the work done is proven". A scan with zero findings does not prove that, as the last section of this post says, so the sentence now says it is good to see the work hold up under the scan.
+Corrected 2026-12-21. The opening said "it is good that the work done is proven". A scan with zero findings does not prove that, as the Method and limits section of this post says, so the sentence now says it is good to see the work hold up under the scan.
 
 ## Related
 
@@ -1160,7 +1161,7 @@ Of the 400 hosts in the sample, 291 answered HTTP 200 with a file on 30 November
 
 Across the 278 re-read files there were 37 970 links. Leaving out the 91 that point only at a fragment on the same page, 35 631 of 37 879, or 94,07 %, were absolute URLs and 2 248, or 5,93 %, were relative.
 
-## The summary line is a frequent gap
+## A missing short summary is a frequent gap
 
 The llms.txt format puts a short summary in a blockquote right after the H1 title. My validator reports a missing summary as a warning, because the format recommends it and does not require it. It also warns when a blockquote exists but sits further down, after other text.
 
@@ -1807,7 +1808,7 @@ Five incidents from my records since August, and none of them forced me to start
 - 17 September. A second cloud sync service I ran then started with an empty sync state and rolled 1 380 files back to their July versions. I recovered them from the renamed files that the client left on my local disk, so no backup layer was used. I removed that service a week later.
 - 30 September. I reinstalled Windows and restored my workspace from a Proton file copy made before my first sign-in to the new Windows. Proton had not downloaded its online-only files, so the work folder came back as empty folders, and I refilled it from Proton. Whatever I wrote that day before the reinstall is lost. My secrets vault would not decrypt under the new Windows profile, and the private keys came back from encrypted copies kept elsewhere. I did not restore anything from the nightly clone, and no image was on a schedule yet.
 - 15 October. I deleted my first two images on the NAS by accident. No snapshot existed yet and the share had no recycle bin, so both are gone for good. I set up snapshots the same day.
-- 18 and 19 October. The image failed on both nights because the power cord of the NAS was not pressed fully into its UPS, so the NAS path was not found. The clone ran normally. I did not follow it up until 27 October, when an agent session read the header of every log. A morning check now also goes red when the newest successful clone or image is older than 30 hours.
+- 18 and 19 October. The image failed on both nights because the power cord of the NAS was not pressed fully into its UPS, so the NAS path was not found. The clone ran normally. I did not follow it up until 27 October, when an agent session read the header of every log. After that a morning check went red whenever the newest successful clone or image was older than 30 hours. I removed that check on 4 December, because Macrium runs a missed job when the machine starts.
 
 From 16 October to 4 November the Macrium logs show a clone on each of the 20 days with no error, and an image attempted on each of the 20 days, of which 18 completed and 2 failed.
 
@@ -1846,6 +1847,8 @@ Updated 2026-11-12. The question "Is a mirrored NAS a backup?" was removed from 
 Updated 2026-11-17. The sentence on the Macrium logs said there was an image on each of the 20 days "with those two failures". It now says that an image was attempted on each day and that 18 completed and 2 failed.
 
 Corrected 2026-12-21. The entry for 30 September said "I did not read the nightly disk", which left open what was not done. The restore that day came from the Proton copy, so the sentence now says I did not restore anything from the nightly clone.
+
+Updated 2026-12-27. The entry for 18 and 19 October said that a morning check goes red when the newest clone or image is older than 30 hours. I removed that check on 4 December, and the entry now says so.
 
 ## Related
 
@@ -1957,7 +1960,7 @@ Third, all five descriptions carry a sentence telling a model when to use the to
 
 Fourth, the flags. All five tools say read-only, in the annotations and again in the description text. The specification tells you not to rely on that, and reading the source still leaves you to accept that the deployed code matches it.
 
-turva.dev scored 100/100 Level 5 with the isitagentready.com scanner, and both runs on 2 November 2026 passed every scored check. The scanner's MCP row reads the fields of the server card. That is a discovery check, and it says nothing about any reading in this section.
+turva.dev scored 100/100 Level 5 with the isitagentready.com scanner, and both runs on 2 November 2026 passed every scored check. The scanner's MCP row is a discovery check, and it reports none of the descriptions, schemas or errors that I read in this section.
 
 ## What this does not say
 
@@ -1985,13 +1988,15 @@ Not from a server it does not trust. The MCP specification says clients must tre
 
 **Does a high agent-readiness score mean an MCP server's tools are well defined?**
 
-No. On isitagentready.com the MCP row reads the fields of the server card, which is a discovery check. The row reports fields such as tools and description and nothing from a call to the server, so tool definitions and error text have to be read separately.
+No. On isitagentready.com the MCP row is a discovery check. It reports fields of the server card, the protocol version from a server/discover request and a tool count. It reports no tool definitions or error text, so those have to be read separately.
 
 Corrected 2026-11-22. A tool without an output schema leaves the operator no schema to check a structured result against, and the post no longer says that it leaves nothing to check. The figure of 3 174 bytes now names the version and the day it was read. The method said that every raw response was saved. Two were not: the responses of version 1.7.1 to a short and a long unknown key were overwritten during the run, and only their log lines were kept.
 
 Corrected 2026-12-04. The opening paragraph described an MCP server as a row in the connector layer or the tool registry. In [ASD's list of harness components](https://www.cyber.gov.au/publication/agentic-ai-harnesses) only the connector layer row names MCP-enabled tools, and the tool registry row covers tool definitions in general, so the paragraph now says that. The section on schemas said an operator can validate only against what you publish. ASD tells the operator to validate tool parameters and outputs and does not limit that to the publisher's material. The sentence now says an operator can apply rules of its own and can check a result against a schema only if the publisher supplies one.
 
 Corrected 2026-12-07. That sentence said an operator can check a result against a schema only if you publish one. An operator can also validate against a schema of its own, so the sentence now says the publisher's schema, which is the one that lets it check your declared contract.
+
+Updated 2026-12-27. The answer on agent-readiness scores said that the scanner's MCP row reports nothing from a call to the server. Its report on turva.dev of 26 December 2026 also has the protocol version from a server/discover request and a tool count, so the answer now names them. The section on my own server said that the row reads the fields of the server card. It now says what the row does not report.
 
 ## Related
 
@@ -2143,6 +2148,8 @@ The virtual machine isolates execution. Code that runs and packages that are ins
 Corrected 2026-11-11. The sentence above said that the model runs at the AI tool's provider. Since 11 November security work runs with GLM 5.3 through Melious AI GmbH while the agent program stays Claude Code, so the sentence now says that the model runs at its provider.
 
 Corrected 2026-12-21. Since 21 December security work runs with DeepSeek V4.1 Flash through Melious AI GmbH instead of GLM 5.3. The agent program is still Claude Code, so the sentence that the model runs at its provider still holds.
+
+Updated 2026-12-27. Since 22 December the default in security work is that DeepSeek V4.1 Flash does the testing and Claude checks the findings and writes the report, as the [legal page](/legal) says. The sentence that the model runs at its provider holds for both models.
 
 Deletion removes files and does not overwrite the freed disk space. The virtual machine's disk file sits on my workstation's own disk and is in its disk images. Two test clients are not a real engagement.
 
@@ -3280,7 +3287,7 @@ GitHub counts 544 commits in nine of my repositories for September, and the mont
 
 ## Why does my own site change this often?
 
-The rules I measure other sites against change every month, and a buyer can hold my site up against them on any day. If my site falls behind those rules, it shows the opposite of what I sell. Two working rules follow from that. A security finding is fixed on the day it comes in. A tool update goes in on the day it is out, together with the repairs it forces.
+The rules I measure other sites against change every month, and a buyer can hold my site up against them on any day. If my site falls behind those rules, it shows the opposite of what I sell. Two working rules follow from that. A security finding is fixed on the day it comes in. A tool update goes in together with the repairs it forces. I hold a few packages on an older version on purpose, each named, with the reason, in the Dependabot file of the repository that uses it.
 
 ## What does the same day look like?
 
@@ -3345,6 +3352,8 @@ Corrected 2026-11-09. The opening paragraph said anyone can read every release i
 Corrected 2026-12-04. Two sentences said more than the sources support. One said the cause of the failed Dependabot runs sat on an error page that only the repository owner can open. [GitHub's documentation](https://docs.github.com/en/code-security/how-tos/view-and-interpret-data/view-dependabot-logs) says users with write access can view Dependabot job logs, and the sentence now says that. The other said an agent reading one of the 567 sites gets what an ordinary CMS gives it, although the study did not record which CMS each site runs. It now says only what the scanner looks for on most of the sites, on the days I measured. No number changed.
 
 Corrected 2026-12-14. A sentence said: "The published OpenPGP key carries a post-quantum ML-DSA-65 key next to the Ed25519 one". The key published at /pgp-key.asc and in Web Key Directory is Ed25519 with a Curve25519 subkey. The post-quantum pair is in a second, version 6 key, as [the contact page](/contact) describes, so the sentence now names that key.
+
+Corrected 2026-12-27. The second working rule said that a tool update goes in on the day it is out. Dependabot checks the packages of my public code repositories once a week, and a few packages are held back on purpose, each named in the Dependabot file of the repository that uses it, such as [this site's Dependabot file](https://github.com/turva-dev/turva-worker/blob/main/.github/dependabot.yml). The rule no longer names a day.
 
 ## Related
 
@@ -3748,7 +3757,7 @@ Corrected 2026-12-21. The last section said my own site reads Level 5 "today, wi
 
 In September 2026 two auth.md conventions named the same fields differently. This comparison records the mismatch and the limited role of turva.dev's own file.
 
-Updated 2026-12-25. The mismatch is gone. The scanner's recipe now uses the field names of version 0.6.0 of the WorkOS protocol, and so does turva.dev. The sections that compare the two documents describe them as they were on 4 September, and the warning there about building to one and testing with the other no longer applies.
+Updated 2026-12-25. The mismatch is gone. The [scanner's recipe](https://isitagentready.com/.well-known/agent-skills/auth-md/SKILL.md) now uses the field names of version 0.6.0 of the WorkOS protocol, and so does turva.dev. The sections that compare the two documents describe them as they were on 4 September, and the warning there about building to one and testing with the other no longer applies.
 
 WorkOS released [Agent Auth for AuthKit](https://workos.com/changelog/agent-auth) in early access on 2 September, a way to give the agents you build into your own product short-lived scoped tokens instead of a long-lived API key. Next to it in the same product menu sits something else with a wider blast radius, and it is a month older: an open protocol called auth.md, [built into AuthKit on 4 August](https://workos.com/changelog/agent-registration), in which a service publishes a markdown file at its own root telling outside agents how to register on behalf of a user. This site has served a file at that same address since June. The two are not the same document. I read both on 4 September to find out how far apart they are.
 
@@ -3810,7 +3819,7 @@ Corrected 2026-11-06. The first sentence said "WorkOS shipped Agent Auth for Aut
 
 Corrected 2026-12-04. Three passages described the [scanner's recipe](https://isitagentready.com/.well-known/agent-skills/auth-md/SKILL.md) as asking for an agent_auth block in the authorization server metadata in every case. The recipe asks for that block when authorization server metadata is available and for a self-contained /auth.md when it is not, and it is still 2 112 bytes, the size this post recorded on 4 September. The paragraph on the recipe, the paragraph comparing the two documents and the sentence on a site built from either now say that. The recipe also prefers protected resource metadata and does not require it, and the 31 October correction above stands. The third row of the table and the sentence under it now say revocation or identity-event surface. WorkOS's events_endpoint is where the provider pushes identity events, and its revocation_endpoint is a separate, standard OAuth field.
 
-Updated 2026-12-25. I read both documents again. On 4 December the scanner's recipe still used its older names, and it now follows version 0.6.0 of the WorkOS protocol and has 2 809 bytes. The note at the top is new. The first sentence now gives the month. The section on this site and the first two answers now describe the shared names, so the sentence added on 2 November is gone from the answer on field names. The table and the comparison are unchanged, and the section on what I am not claiming now puts its conclusion in September.
+Updated 2026-12-25. I read both documents again. On 4 December the [scanner's recipe](https://isitagentready.com/.well-known/agent-skills/auth-md/SKILL.md) still used its older names, and it now follows version 0.6.0 of the WorkOS protocol and has 2 809 bytes. The note at the top is new. The first sentence now gives the month. The section on this site and the first two answers now describe the shared names, so the sentence added on 2 November is gone from the answer on field names. The table and the comparison are unchanged, and the section on what I am not claiming now puts its conclusion in September.
 
 ## Related
 
@@ -4416,7 +4425,7 @@ Yesterday it was a green check reading a lane the server no longer serves. Today
 
 So the habit, for anything with a compatibility layer beneath it. Before reading the result, work out which lane answered. If the protocol will not tell you, put the discriminator in the request yourself and check that the answer moves.
 
-Little of this is visible to the agent-readiness scanner I measure with. It checks for an MCP server card, and its report on turva.dev of 21 December 2026 shows that it also sends the endpoint a server/discover request on the 2026-07-28 revision and reads the tools from the answer. That shows the new lane answers a request built for it. It does not show what the legacy lane answers or how the server reads a request that a client builds wrong, so a passing readiness level says nothing about the misreading this post is about. That one belongs to whoever runs the server.
+Little of this is visible to the agent-readiness scanner I measure with. It checks for an MCP server card, and its report on turva.dev of 21 December 2026 shows that it also sends the endpoint a server/discover request on the 2026-07-28 revision. The report records the protocol version and a tool count. That shows the new lane answers a request built for it. It does not show what the legacy lane answers or how the server reads a request that a client builds wrong, so a passing readiness level says nothing about the misreading this post is about. That one belongs to whoever runs the server.
 
 Corrected 2026-09-27. The heading above the results said four requests. The first row covers two, so it now says five.
 
@@ -4424,7 +4433,9 @@ Corrected 2026-11-02. Two sentences spoke of scanners in general. They now name 
 
 Corrected 2026-12-04. [The specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) defines the version, method and name headers for the Streamable HTTP transport, so the sentence on reaching the new lane now says so. The sentence saying a request without the new keys is not malformed now says that holds on a server that serves both eras. The cheap test now says a successful initialize shows the legacy lane, and that a server supporting only the new versions may refuse it. No number changed.
 
-Corrected 2026-12-21. The closing paragraph said the scanner, "going by its published recipe, does not open an MCP session". Its report on turva.dev of 21 December 2026 shows it sending a server/discover request to the MCP endpoint, so the paragraph now says what that request shows and what it does not.
+Corrected 2026-12-21. The closing paragraph said the scanner, "going by its published recipe, does not open an MCP session". [The recipe](https://isitagentready.com/.well-known/agent-skills/mcp-server-card/SKILL.md) describes the card, and the scanner's report on turva.dev of 21 December 2026 shows it also sending a server/discover request to the MCP endpoint, so the paragraph now says what that request shows and what it does not.
+
+Corrected 2026-12-27. The closing paragraph said the scanner reads the tools from the answer to its server/discover request. [The specification](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) gives that answer no list of tools, so the paragraph now says what the scanner's report records.
 
 ## Related
 
@@ -4525,7 +4536,7 @@ Corrected 2026-12-20. The sentence saying that scope is agreed in writing before
 The three fixed offerings have a card checkout link each, prices ex VAT. Scope is agreed in writing before any of the three is paid.
 
 - [Agent-readiness audit, €4,300](https://buy.stripe.com/bJe5kD5Tu0dBcFG9o75EY03)
-- [Ongoing advisory, €3,000, minimum three months](https://buy.stripe.com/7sYcN5eq04tRfRSeIr5EY01). If you are not satisfied, you can end it by email during the first month, so only that month is charged.
+- [Ongoing advisory, €3,000 per month, minimum three months](https://buy.stripe.com/7sYcN5eq04tRfRSeIr5EY01). If you are not satisfied, you can end it by email during the first month, so only that month is charged.
 - [Implementation day, €1,500](https://buy.stripe.com/6oUaEX81C0dBfRSbwf5EY02)
 
 Scope before payment is what the terms say, and it is what the OpenAPI spec says about these same three links. The link is how the card payment is made once scope is settled, not a way around settling it. VAT is added on the invoice rather than by the link, so an EU business buying under reverse charge sends its VAT ID with the scope.
@@ -4543,6 +4554,8 @@ Corrected 2026-12-04. The section on settlement said a green check says the surf
 Updated 2026-12-04. Revision -01 of the [payment-discovery draft](https://paymentauth.org/draft-payment-discovery-01.pdf), as read on 4 December 2026, says servers publishing new discovery documents should use the multi-offer form and that clients and registries must accept both forms. The single-offer form this post describes is an accepted shorthand in that revision. I did not re-measure how the scanner reads either form.
 
 Corrected 2026-12-14. The update of 4 December said revision -01 of the [payment-discovery draft](https://paymentauth.org/draft-payment-discovery-01.pdf) was "published on 4 December 2026". That is the day I read it, so the update now says "as read on 4 December 2026".
+
+Corrected 2026-12-27. The link text for the ongoing advisory gave its price and left out that it is charged per month. The text now says so, and the price is the same as before.
 
 ## Related
 
@@ -4779,7 +4792,7 @@ That has a consequence worth sitting with. Anthropic gives access to Claude Myth
 
 In January 2026 the curl project shut down its bug bounty. Twenty reports arrived in the first twenty-one days of the year, seven of them in one 16-hour window, and none was a real vulnerability, according to [Bugcrowd's account of the shutdown](https://www.bugcrowd.com/blog/hacker-opinion-piece-how-lazy-hacking-killed-curls-bug-bounty/). Daniel Stenberg called such reports AI slop. HackerOne reported March 2026 submissions up 76 % year over year, with the share of valid findings steady at roughly 25 % ([HackerOne](https://www.hackerone.com/blog/continuous-threat-exposure-management-remediation-crisis)). Google raised the proof it requires in its open-source reward program after a surge of low-quality reports ([Google's rule update](https://bughunters.google.com/blog/ossvrp-rule-updates-2026)). GitHub now asks for a working proof of concept with demonstrated security impact ([GitHub's May 2026 post](https://github.blog/security/raising-the-bar-quality-shared-responsibility-and-the-future-of-githubs-bug-bounty-program/)).
 
-So in the same six months, one organization shipped a July package that listed 1150 real CVEs, 663 of them Microsoft-assigned on the October recount, and said AI-assisted discovery would raise update volume, and another ended its bug bounty when its share of real findings collapsed, with AI slop the first of three causes its lead developer names.
+So in the same six months, one organization shipped a July package that listed 1150 real CVEs and said AI-assisted discovery would raise update volume, and another ended its bug bounty when its share of real findings collapsed, with AI slop the first of three causes its lead developer names.
 
 Same technology. My reading is that the difference is the prove pipeline. Microsoft built one, with dedicated cloud infrastructure behind it. curl has paid backing too: its [sponsor page](https://curl.se/sponsors.html) names Haxx as the primary sponsor and says wolfSSL employs Daniel Stenberg and lets him spend paid work hours on curl. For bounty reports it relied on the platform's reputation system and program settings, and in [his account of the shutdown](https://daniel.haxx.se/blog/2026/01/26/the-end-of-the-curl-bug-bounty/) Stenberg writes that these were not enough to keep the bad reports out. The share of submissions confirmed as vulnerabilities fell from above 15 % in earlier years to below 5 % in 2025, and curl dropped the rewards to remove the incentive to submit made-up reports. Pull requests are a different case, Stenberg writes: tests, scanners and 200 CI jobs check a contribution before anyone spends human time on it, so they are not a problem for curl.
 
@@ -4828,6 +4841,8 @@ Corrected 2026-12-04. [Microsoft's 9 July post](https://blogs.windows.com/window
 Corrected 2026-12-09. A sentence said MDASH's orchestration "is controlled by nobody". Microsoft's [12 May 2026 announcement](https://www.microsoft.com/en-us/security/blog/2026/05/12/defense-at-ai-speed-microsofts-new-multi-model-agentic-security-system-tops-leading-industry-benchmark/) presents MDASH as Microsoft's own system, so the sentence now says that and that only its description is public. The bounty paragraph said GitHub tightened its requirements without a source. It now cites [GitHub's post of 15 May 2026](https://github.blog/security/raising-the-bar-quality-shared-responsibility-and-the-future-of-githubs-bug-bounty-program/), which asks for a working proof of concept with demonstrated security impact.
 
 Corrected 2026-12-21. The correction of 14 October said the severity table does not hold for Microsoft-assigned CVEs, while four sentences kept the severity conclusion without that limit. "It did the opposite." now says the whole package moved and the Microsoft-assigned CVEs did not. The median sentence now says it covers the whole package. "The severity claim above holds for what Microsoft scored." now says the figures cover the CVEs that carry a score in the file. The closing example no longer says "the median CVE gained a full point of severity". The bounty section's "1150 real CVEs" now names the 663 Microsoft-assigned CVEs of the October recount, and "The difference is the prove pipeline." is now marked as my reading. No count changed.
+
+Corrected 2026-12-27. The bounty section and the correction of 21 December tied the 663 Microsoft-assigned CVEs of the October recount to the July package of 1150. The 663 belong to [the July document](https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/2026-Jul) as it stood in October, when it had grown to 2005 entries. Read on 26 December 2026, the document has 1157 CVEs with a first revision date of 15 July or earlier, and Microsoft assigned 622 of them. The bounty section no longer gives the number.
 
 ## Related
 
@@ -5005,7 +5020,7 @@ For an agent-readiness audit that checks whether the facts and files your site p
 
 Corrected 2026-11-11. The closing line offered an audit that reads agent-facing claims the way a skeptic would. It now names what the audit checks, which is whether the published facts and files agree.
 
-Updated 2026-12-25. The scanner's recipe no longer asks for credential types, so the agent_auth block no longer lists them. The API key is still issued on request, and both auth.md and a note in the block say so.
+Updated 2026-12-25. The [scanner's recipe](https://isitagentready.com/.well-known/agent-skills/auth-md/SKILL.md) no longer asks for credential types, so the agent_auth block no longer lists them. The API key is still issued on request, and both auth.md and a note in the block say so.
 
 ## Related
 
@@ -5117,6 +5132,8 @@ Corrected 2026-09-06: the paragraph above used to carry the mirror's own address
 
 Corrected 2026-12-04. One sentence said no scanner runs the logged-out check on external pointers. I know only that the agent-readiness scanner I measure with does not, so the sentence now says that.
 
+Corrected 2026-12-27. The section on why the move stuck said that a monthly self-audit checks every external pointer. The full check of external links runs in each audit round of the site and has no monthly schedule, so the sentence now says that.
+
 ## Two weeks of 404s I could not see
 
 On June 18 GitHub's spam detection flagged my account. There was no notification. Logged in, everything looked normal and every repo was in place. Logged out, the profile and every repo returned 404, and the search API answered "flagged as spammy". Every public pointer at the source was dead for everyone except me: the homepage hero, the guides, the READMEs, the profile links.
@@ -5135,7 +5152,7 @@ The measurable part is two weeks of broken pointers. The probable part is worse.
 
 ## Why the move, and why it stuck
 
-I moved the repos to Codeberg on July 2 with full history, updated every public link the same day and deleted the GitHub account once the flag was lifted. Codeberg is run by a non-profit on open-source infrastructure, which I like, but that is not the reason. No host is immune to mistakes. The reason is what the incident showed about the failure mode: a silent flag, no notification, an appeal channel that took two weeks to reach a human, and a breakage only visible from outside my own session. A dependency that can fail that way gets treated accordingly. Source hosting now sits in the site's threat model like any other third-party dependency, and the monthly self-audit checks logged-out visibility of every external pointer, because the scanner I measure with does not run that check.
+I moved the repos to Codeberg on July 2 with full history, updated every public link the same day and deleted the GitHub account once the flag was lifted. Codeberg is run by a non-profit on open-source infrastructure, which I like, but that is not the reason. No host is immune to mistakes. The reason is what the incident showed about the failure mode: a silent flag, no notification, an appeal channel that took two weeks to reach a human, and a breakage only visible from outside my own session. A dependency that can fail that way gets treated accordingly. Source hosting now sits in the site's threat model like any other third-party dependency, and in every audit round of the site I fetch each external link logged out, because the scanner I measure with does not run that check.
 
 Update, July 7: GitHub is back, in a different role and on my own initiative. The account erekola now exists as a push mirror: every push lands on both hosts, and Codeberg stays canonical for fetch and for every source link on this site. The failure-mode reasoning above is unchanged, and losing the mirror would break nothing.
 
@@ -5403,7 +5420,7 @@ Enter a turva.dev page address to compare the main content of its HTML and Markd
 
 ## Read turva.dev through MCP
 
-The public MCP server is read-only. It answers with turva.dev's service catalog and prices, its principles, its contact and privacy details, its published scan evidence and the markdown of its pages.
+The public MCP server is read-only. It answers with turva.dev's service catalog and prices, its principles and its contact and privacy details. It also gives published scan evidence, a page index, a page search and the markdown of its pages.
 
 [Read the MCP server guide](/guides/mcp-server-card)
 
@@ -5490,7 +5507,7 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 - [My validator signs Web Bot Auth the Cloudflare way](/blog/web-bot-auth-the-cloudflare-way). 2026-12-13. Build notes. The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.
 - [Microsoft's own December CVE count was ten times the old level. Its warning list was three times.](/blog/microsofts-flagged-cves) 2026-12-09. Research. In December Microsoft-assigned CVEs were ten times the old level, and the set Microsoft marks with a warning only three times. It marked 47 of 1329.
 - [My audit report kept eight folders it flagged](/blog/my-audit-report-kept-eight-folders). 2026-12-05. Lab notes. An audit by 92 Sonnet subagents flagged 32 folders for archiving, and its own appendix kept eight in place because my script read it as a reference.
-- [97 of 278 llms.txt files changed in four days](/blog/llms-txt-files-changed-in-four-days). 2026-12-04. Research. Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.
+- [97 of 278 llms.txt files changed in four days](/blog/llms-txt-files-changed-in-four-days). 2026-12-04. Research. Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed. On 30 November, 88 of 291 had no short summary directly under the title.
 - [Four more outside reads of my TLA+ models](/blog/four-more-outside-reads-of-my-tla-plus-models). 2026-11-29. Lab notes. Four more outside reads of my TLA+ models raised 884 claims and no final A, and several real faults sat at the edge of an earlier fix.
 - [Why I built two Cloudflare agent features myself](/blog/why-i-built-two-cloudflare-agent-features-myself). 2026-11-27. Build notes. Cloudflare offers Markdown for Agents and Search for Agents as switches. I tried both, and my Worker serves its own. One removed the ETag from every HTML page.
 - [The top Finnish health sites say no to AI training](/blog/finnish-health-sites-and-ai-training). 2026-11-23. Research. Of 33 Finnish health service sites, 31 gave a reading. The two above Level 1 of 5 got there with a Cloudflare setting that says no to AI training crawlers.
@@ -5777,7 +5794,7 @@ I am writing this ahead of the fact rather than after it, because the mechanism 
 
 ## Why this lands on my desk
 
-An agent-readiness audit has mostly answered one question: can an agent read this site. Verifiable identity adds the other half. Can the site tell which agent is reading, and admit it on purpose. The two questions are different, and the second one is where most marketing sites have nothing in place at all.
+An agent-readiness audit has mostly answered one question: can an agent read this site. Verifiable identity adds the other half. Can the site tell which agent is reading, and admit it on purpose. The two questions are different, and my view is that most marketing sites have nothing in place for the second one.
 
 The concrete uses are easy to name. Validate Web Bot Auth signatures at the edge instead of pattern-matching user-agent strings that anyone can fake. Base allow rules on the public directory rather than on IP lists kept by hand. The decision envelope, the set of actions an agent is permitted to take, should then turn on a verified identity rather than on an unverified claim. A verified signature is evidence of who is asking. It does not by itself grant permission to act. That permission stays a separate decision the site has to make. A site built this way can open a real capability to a known agent and keep it closed to everything else, without falling back on the blunt switch that blocks every bot at once.
 
@@ -5810,6 +5827,8 @@ Corrected 2026-11-13. A heading asked what "the tag" actually is without saying 
 Updated 2026-11-30. The [IETF draft of 29 October 2026](https://www.ietf.org/archive/id/draft-ietf-webbotauth-httpsig-protocol-01.txt) lets the Signature-Agent header name the agent's key set at any HTTPS address, and it says an agent may sign every request or only when a site asks for a signature. The post said the key sits at a fixed location and that every request is signed. It now says that the fixed location is what Cloudflare requires, and that the agent may sign every request or only on request.
 
 Corrected 2026-12-04. Two passages said an IP range drifts as providers move their infrastructure. [Anthropic's IP address page](https://platform.claude.com/docs/en/api/ip-addresses) says its addresses will not change without notice, and it also lists phased-out addresses. Both passages now say a range can drift and that at least one provider, Anthropic, says its addresses will not change without notice.
+
+Updated 2026-12-27. Since 1 July 2026 Cloudflare has counted signed agents as [verified bots](https://developers.cloudflare.com/bots/concepts/bot/verified-bots/) and labels each verified bot as Direct or Intermediary, so signed agents no longer have a class of their own. What this post says about the signed list and about Claude describes the situation on 25 June 2026. The sentence on marketing sites now says that it is my view, because I have not measured it.
 
 ## Related
 
@@ -5937,7 +5956,7 @@ Corrected 2026-12-04. The closing section said Mastodon's account-move feature a
 
 Northwind Fasteners Oy and all readings in this report are invented. The example shows what a client receives: the finding, its evidence, who makes the correction and how the result is checked.
 
-Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 21 December 2026.
+Illustrative report date: 8 September 2026, which is the delivery date in the engagement record below. This page itself was last revised on 27 December 2026.
 
 ## What to fix first
 
@@ -6267,7 +6286,7 @@ Fictional example.
 
 **Who does it and estimated effort.** turva.dev or the company's developer, at the edge. About 90 minutes. The text of llms.txt is decision D3: it goes live after the company has read it, because it is the company's own description of itself.
 
-**How to check the fix.** linkHeaders reads PASS on the next full scan. The free validator at [turva.dev/llms-txt-validator](/llms-txt-validator) reads the file's structure as valid and, separately, reports two home page links as information. It fetches nothing that the file points at. Every link in llms.txt is then requested once by hand, and the result is recorded per link as the URL, the HTTP status and either the expected content or the redirect that was followed and where it ended. A link resolves when it answers 200 with the page it names, or redirects inside the same host to a page that does. GET /.well-known/security.txt returns status 200 with a text/plain content type in UTF-8, at least one Contact line whose value is a mailto: or https: URI, and an Expires date in the future. The two Link relations are then read apart on two kinds of address: an ordinary content page carries describedby and an alternate pointing at its own .md twin, and /cart/, /checkout/, /my-account/, /wp-admin/, /wp-login.php and a /wp-json/ route come back byte for byte as the origin served them, with no describedby and no alternate added.
+**How to check the fix.** linkHeaders reads PASS on the next full scan. The free validator at [turva.dev/llms-txt-validator](/llms-txt-validator) reads the file's structure as valid and, separately, reads both home page link checks as pass. It fetches nothing that the file points at. Every link in llms.txt is then requested once by hand, and the result is recorded per link as the URL, the HTTP status and either the expected content or the redirect that was followed and where it ended. A link resolves when it answers 200 with the page it names, or redirects inside the same host to a page that does. GET /.well-known/security.txt returns status 200 with a text/plain content type in UTF-8, at least one Contact line whose value is a mailto: or https: URI, and an Expires date in the future. The two Link relations are then read apart on two kinds of address: an ordinary content page carries describedby and an alternate pointing at its own .md twin, and /cart/, /checkout/, /my-account/, /wp-admin/, /wp-login.php and a /wp-json/ route come back byte for byte as the origin served them, with no describedby and no alternate added.
 
 **Guides.** [llms.txt explained](/guides/llms-txt) and [Response headers for AI clients](/guides/response-headers-for-agents).
 
@@ -6319,7 +6338,7 @@ Fictional example.
 
 **What to change.** Publish /.well-known/api-catalog, one JSON linkset that names the /wp-json/ base URL and its description, with the content type application/linkset+json. Return a real 404 with a plain text body for every path under /.well-known/ that the edge does not serve, which here is every path except this linkset and the security.txt that F3 publishes in the same directory. A path published on purpose keeps answering with its own content and its own content type. If the company wants its API described in OpenAPI too, the implementer that decision D1 names publishes an OpenAPI document for the Store API routes the catalog uses and adds it to the linkset as a second service-desc, and the retest reads it against live responses. It is not part of this finding's minimum, because apiCatalog passes on the REST index alone.
 
-The other eight checks in the category each have a fix for the day the company runs what the check looks for, and each publishes only what the company really runs. oauthDiscovery and oauthProtectedResource: when an agent has to sign in to an API the company runs, publish the authorization server metadata at /.well-known/oauth-authorization-server and the protected resource metadata at /.well-known/oauth-protected-resource, both naming that server and its real scopes. authMd: on the same day, publish /auth.md, which tells an agent how to ask for access and where. mcpServerCard and ard: when the company runs an MCP server, publish its server card at /.well-known/mcp/server-card.json and its capability manifest at the path the ard check reads, both pointing at that server and listing only the tools it serves. a2aAgentCard and agentSkills: when the company runs an agent that other agents call, publish /.well-known/agent-card.json and /.well-known/agent-skills/index.json for that agent and the skills it really has. webMcp: when a page offers an action an agent should take in the browser, register that action as a navigator.modelContext tool on the page that offers it. Each new path under /.well-known/ joins the list of published paths that the 404 rule checks against. None of the eight has hours in this round.
+The other eight checks in the category each have a fix for the day the company runs what the check looks for, and each publishes only what the company really runs. oauthDiscovery and oauthProtectedResource: when an agent has to sign in to an API the company runs, publish the authorization server metadata at /.well-known/oauth-authorization-server and the protected resource metadata at /.well-known/oauth-protected-resource, both naming that server and its real scopes. authMd: on the same day, publish /auth.md, which tells an agent how to ask for access and where. mcpServerCard and ard: when the company runs an MCP server, publish its server card, preferably at the server's own address followed by /server-card, and list the card in an AI Catalog at /.well-known/ai-catalog.json, which the ard check reads. The card names the server and its address and lists no tools, because a client gets those from the server itself. a2aAgentCard and agentSkills: when the company runs an agent that other agents call, publish /.well-known/agent-card.json and /.well-known/agent-skills/index.json for that agent and the skills it really has. webMcp: when a page offers an action an agent should take in the browser, register that action as a WebMCP tool on the page that offers it. Each new path under /.well-known/ joins the list of published paths that the 404 rule checks against. None of the eight has hours in this round.
 
 **Why the gap stays open in this round.** Northwind runs none of what the eight checks describe today. No agent needs to sign in here, there is no MCP server or agent for a card to describe, and browser tools are worth a look only after the data is right. A server card that points at no server is a false claim, so this report does not recommend publishing one now, and the eight checks stay red until the company runs something for them to describe.
 
@@ -6397,7 +6416,7 @@ Three routes, and the report is written so that any of them works.
 - turva.dev makes every implementation correction on the fix list, in both columns, for the fixed price on the services page, bought with the audit or its report, or after the report and before implementation starts. That price needs the access listed under What each party delivers, arranged in writing before the work starts. Without that access the add-on is not sold, and the report still carries every instruction.
 - Nothing is done, and the report stands as a dated record of where the site was on 2026-09-03.
 
-In every case the retest is the same, and it is included in the audit price: once within 30 days of this report, so by 2026-10-08, or within 30 days of the delivered corrections when turva.dev makes them under the second route, on the day the company names, the scanner is run again with the same profile, turva.dev runs its own copy of the whole-catalog script from F1 against the live site and the product register that the company has confirmed, and its output goes into the retest report, the 15 questions are put to the same four assistants under the same conditions and the readings are printed next to the ones above with the versions from F7 stated. One round of written follow-up questions is open until 2026-09-22.
+In every case the retest is the same, and it is included in the audit price: once within 30 days of this report, so by 2026-10-08, or within 30 days of the delivered corrections when turva.dev makes them under the second route, on the day the company names, the scanner is run again with the same profile, turva.dev runs its own copy of the whole-catalog script from F1 against the live site and the product record that the company has confirmed, and its output goes into the retest report, the 15 questions are put to the same four assistants under the same conditions and the readings are printed next to the ones above with the versions from F7 stated. One round of written follow-up questions is open until 2026-09-22.
 
 ## Scope limits
 
@@ -6489,7 +6508,7 @@ The audit is described on the [services page](/services). To start one, email [i
 
   "/guides/agent-commerce-discovery": `# Agent commerce discovery: A2A, AP2, ACP and UCP
 
-Commerce discovery describes the interfaces and payment-related capabilities a service supports. This guide separates the named protocols and the versions used in each example.
+Commerce discovery describes the interfaces and payment-related capabilities a service supports.
 
 Before an AI agent can transact with a site, it has to discover what the site supports and how to reach it. Four mechanisms can carry that information: an A2A Agent Card, its AP2 v0.1 extension, an ACP discovery document and a UCP profile. Each answers a different question. An agent reads the declaration for the protocol it uses, which may be one of the four. Some integrations use a registry or direct configuration instead.
 
@@ -6512,7 +6531,7 @@ AP2 is the Agent Payments Protocol. Under the v0.1 specification, a merchant dec
 
 The detail that trips people up is the URI. Some helper guides write it with an uppercase AP2 in the path and a three-part version tag. The v0.1 A2A extension document requires \`https://github.com/google-agentic-commerce/ap2/tree/v0.1\`, lowercase, version v0.1. A scanner that validates against that specification rejects the uppercase form even when everything else is correct. Copy the URI from the spec, not from a fix message.
 
-The URI is an identifier, not an address. The repository is named AP2 and its tag carries a three-part version, so the lowercase form answers 404 in a browser. A check may compare the string instead of fetching it. Do not correct the identifier to a working URL to silence the 404. That answer is expected.
+The URI is an identifier, not an address. The repository is named AP2 and its tag carries a three-part version, so the lowercase form answers 404 in a browser. A check may compare the string instead of fetching it. Do not correct the identifier to a working URL to silence the 404.
 
 The current AP2 specification, v0.2 from April 2026, restructures the protocol around checkout and payment mandates and drops the Agent Card extension entirely. The deployed convention still follows v0.1, so publish that declaration for discoverability today and expect this surface to change as v0.2 adoption arrives.
 
@@ -6534,7 +6553,7 @@ A site that sells through a written quote can still return a genuine session in 
 
 ## UCP, the fourth surface
 
-The Universal Commerce Protocol adds a profile at /.well-known/ucp. It is a JSON object whose ucp member lists the services the business offers under namespaced keys. Each service binding states a version, a specification URL and a transport, and an endpoint, which the specification marks optional. The profile also carries a payment_handlers block, which states how an agent may pay, and may carry a capabilities block, which states what an agent may do through it.
+The Universal Commerce Protocol adds a profile at /.well-known/ucp. It is a JSON object whose ucp member lists the services the business offers under namespaced keys. Each service binding states a version and a transport, and the [business profile schema](https://ucp.dev/2026-08-25/schemas/service.json) requires an endpoint for REST, MCP and A2A bindings. The profile also carries a payment_handlers block, which states how an agent may pay, and may carry a capabilities block, which states what an agent may do through it.
 
 The same rule holds as for the three surfaces above: a business should implement each advertised capability through an applicable service binding. An empty block is accurate, and a declared block that nothing serves is not.
 
@@ -6556,7 +6575,7 @@ turva.dev publishes an A2A Agent Card, an AP2 merchant declaration, an ACP disco
 
 **What is the correct AP2 extension URI?**
 
-For the AP2 v0.1 Agent Card extension, the URI is \`https://github.com/google-agentic-commerce/ap2/tree/v0.1\`, lowercase and version v0.1, exactly as the v0.1 A2A extension document specifies. It is a compatibility declaration for clients and scanners that implement v0.1, not a requirement of AP2 v0.2, which has no Agent Card extension. The isitagentready scanner validated the v0.1 form on 2026-12-02 when its ap2 check was run. That check is not part of its page's default run.
+For the AP2 v0.1 Agent Card extension, the URI is \`https://github.com/google-agentic-commerce/ap2/tree/v0.1\`, lowercase and version v0.1, exactly as the v0.1 A2A extension document specifies. It is a compatibility declaration for clients and scanners that implement v0.1, not a requirement of AP2 v0.2, which has no Agent Card extension. The isitagentready scanner validated the v0.1 form on 2026-12-02 when its ap2 check was run.
 
 **Why does an AP2 declaration fail validation?**
 
@@ -6565,6 +6584,8 @@ One known cause is the case of the extension URI. Some fix texts show an upperca
 **What does a UCP profile declare?**
 
 A UCP profile at /.well-known/ucp lists the services the business offers. It also holds a payment_handlers block and may hold a capabilities block. The specification requires the services and payment_handlers blocks to be present even when empty and lets the capabilities block be omitted. An empty block therefore declares nothing of its kind through UCP, which is the truthful state for a business that sells on a written quote. It is not a statement about how the business takes payment. The business says that in its own words, for example on its pages or in its ACP session messages.
+
+Corrected 2026-12-27. The UCP section said that a service binding states a specification URL and can omit its endpoint. The [business profile schema](https://ucp.dev/2026-08-25/schemas/service.json) requires the endpoint for REST, MCP and A2A bindings but no specification URL.
 
 ## Sources
 
@@ -6742,11 +6763,11 @@ I'm Erik Rekola, and I run turva.dev as an independent consultant in Tampere, Fi
 
 A technical scan, a manual review of your website and API surfaces, and a recorded question set put to selected AI assistants. I read and approve the finished report before it is sent, without reproducing each finding by hand.
 
-The audit covers up to two targets named in the written scope, at one fixed price. Each hostname is one target: a site and its API count as two on different hostnames and one on the same. Dates in a written scope move by the business days spent waiting for your approval or access. Access counts as arranged when the account named in writing for that access works.
+The audit covers up to two targets named in the written scope, at one fixed price. Each hostname is one target: a site and its API count as two on different hostnames and one on the same. The written scope sets the number of follow-up questions and any page limit. Work beyond them is quoted at the day rate. Dates in a written scope move by the business days spent waiting for your approval or access. Access counts as arranged when the account named in writing for that access works.
 
 ### What the audit delivers
 - The findings and a correction plan with acceptance checks.
-- One round of written follow-up questions, submitted within 14 calendar days of the report and answered within five business days. The written scope agreed before kickoff sets how many questions that round covers.
+- One round of written follow-up questions, submitted within 14 calendar days of the report and answered within five business days.
 - One re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. You choose the day, and if you choose no day, the re-scan lapses.
 
 [Read the full scope and the deliverables](/agent-readiness-audit)
@@ -6807,7 +6828,7 @@ A separately scoped day does not include DNS changes, tool declarations inside y
 
 ### Change plan, deadline and billable day
 
-For separately scoped days, I deliver a written change plan before the work day starts, listing each correction, its target system, dependencies and acceptance check. For the €499 add-on, the audit report is the change plan.
+For separately scoped days, I deliver a written change plan before the work day starts, listing each correction, its target system, dependencies and acceptance check. Work beyond the pages and handover questions in the written scope is quoted at the day rate. For the €499 add-on, the audit report is the change plan.
 
 Implementation has its own kickoff, after the audit report or your own measured baseline and the required access are ready, and we agree a completion deadline in business days before it. I obtain written approval before deploying production changes. At the deadline, I deliver the changes with test results, deployment and rollback instructions and unresolved external dependencies. One billable day is seven and a half hours. The fee excludes recurring hosting, monitoring and maintenance after handover.
 
@@ -6947,13 +6968,13 @@ One round of written questions is included, on the same terms as the audit's. Be
 
 Give agents a supported way to read your product data. I design and build an MCP interface with agreed tools, data sources and access rules.
 
-The default is a read-only server using Streamable HTTP. For public, non-sensitive data, authentication and logging are off by default. Where the risks call for them, authentication and an audit trail are added, and the scope records that decision and any price change. Typical work includes read-only tools, a server card at /.well-known/mcp/server-card.json, which is the path the scanner reads, and submission to one agreed MCP registry. The accepted MCP proposal recommends another default path, as the [MCP server card guide](/guides/mcp-server-card) explains.
+The default is a read-only server using Streamable HTTP. For public, non-sensitive data, authentication and logging are off by default. Where the risks call for them, authentication and an audit trail are added, and the scope records that decision and any price change.
 
 The price depends on the number of tools and data sources, whether an API already exists and whether write capabilities are required. Writes are scoped separately and are not included by default.
 
 ### Server deliverables
 
-Within five business days of the agreed written kickoff, I deliver a written design covering tool names, input and output schemas, data fields, examples, errors and access rules. Within fifteen business days, I deliver the working server, its source code, deployment configuration, server card, test results and an operating guide covering dependencies, credentials, limits, deployment, rollback and the person responsible after handover. In that window, I also submit the server to one MCP registry and record whether the listing is accepted, pending or rejected.
+Within five business days of the agreed written kickoff, I deliver a written design covering tool names, input and output schemas, data fields, examples, errors and access rules. Within fifteen business days, I deliver the working server, its source code, deployment configuration, [server card](/guides/mcp-server-card), test results and an operating guide covering dependencies, credentials, limits, deployment, rollback and the person responsible after handover. In that window, I also submit the server to one MCP registry and record whether the listing is accepted, pending or rejected.
 
 ### Server scope
 
@@ -6965,7 +6986,7 @@ I need API documentation, representative data, permission to expose the agreed f
 
 ### Server acceptance checks
 
-For every tool, I record tests for a valid request, invalid input, missing data, an unavailable source and the agreed limits. I check the returned data against the source API, confirm that the interface exposes only the operations in the written scope and compare the server card with the running endpoint. I deliver the two named clients' connection and tool-call results with their versions. Failed or untested checks stay open, and payment does not depend on an outside scanner's result.
+For every tool, I record tests for a valid request, invalid input, missing data, an unavailable source and the agreed limits. I check the returned data against the source API, confirm that the interface exposes only the operations in the written scope and compare the server card with the running endpoint. I deliver the two named clients' connection and tool-call results with their versions. Failed or untested checks stay open. The work is done when the checks named in the written plan pass. Payment does not depend on an outside scanner's result.
 
 ### Server follow-up and price
 
@@ -7032,7 +7053,7 @@ The goal of the audit is that AI agents can use your website and find your compa
 
 I'm [Erik Rekola](/company), and you work directly with me, in writing.
 
-We agree the work in writing before it starts. The audit uses public information by default and does not require production credentials. A test account is used only when you name it in writing and the written scope states what it allows. The services are sold only to businesses and other organizations acting in their trade or profession, not to consumers. Your email reply that confirms the written scope is the order.
+We agree the work in writing before it starts. The audit uses public information by default and does not require production credentials. A test account is used only when you name it in writing and the written scope states what it allows. Your email reply that confirms the written scope is the order.
 
 [Email Erik about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A) [Read the sample report](/samples/audit-report)
 
@@ -7110,7 +7131,7 @@ A synthetic [sample report](/samples/audit-report) shows the format. It holds th
 
 ## How the two weeks work
 
-I confirm the scope, price and start date in writing.
+I confirm the scope, price and start date in writing. Work beyond the follow-up question or page limit in the scope is quoted separately at the [day rate](/services#implementation).
 
 Dates in the written scope move by the business days spent waiting for your approval or access. Access counts as arranged when the account named in writing for it works.
 
@@ -7483,7 +7504,7 @@ A company that asks not to be contacted stays on an exclusion list for as long a
 
 By default the AI tool used in the work is Claude. In security work DeepSeek V4.1 Flash does the testing, and Claude checks the findings and writes the report. Security work means active security testing, the MCP server security test and, in an audit, the internet.nl tests, the published security scans and the security headers of the client's domain.
 
-Security headers are the response headers that set a browser security policy: Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy, Cross-Origin-Embedder-Policy and Cross-Origin-Resource-Policy, together with the report-only forms of those that have one. In an MCP server security test, Claude fills in and checks the whole report on a fixed template from turva.dev that holds no client material. The test's scripted walkthrough uses no AI model.
+Security headers are the response headers that set a browser security policy: Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy, Cross-Origin-Embedder-Policy and Cross-Origin-Resource-Policy, together with the report-only forms of those that have one. In an MCP server security test, Claude by default fills in and checks the whole report on a fixed template from turva.dev that holds no client material. The test's scripted walkthrough uses no AI model.
 
 Apart from DeepSeek's testing, client material, including test records and what is read from a client's public site, is processed only under Anthropic's [commercial terms](https://www.anthropic.com/legal/commercial-terms), through a Claude Team plan or the Anthropic API. If the client asks, the engagement agreement can instead have DeepSeek V4.1 Flash process all client material, the checking and writing in security work included, on the terms the section AI tools in security work describes. The recorded questions of an audit are put to the assistants named in the written scope in anonymous sessions. They contain only the public product name and the question text, never client material.
 
@@ -7505,7 +7526,7 @@ In active security testing and the MCP server security test the tools send test 
 
 The testing in security work runs with DeepSeek V4.1 Flash, an open-weight model from DeepSeek published under the [MIT License](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/main/LICENSE). It runs through Melious AI GmbH in Saarbrücken, Germany, under its [terms](https://melious.ai/legal/terms) and [data processing agreement](https://melious.ai/legal/dpa). Their English versions are translations, and the German text prevails. The agent program is Claude Code, which in the testing is set to send its model calls only to Melious. Its other traffic to Anthropic, such as telemetry and error reports, is switched off.
 
-Melious's model page states that DeepSeek V4.1 Flash is hosted in the EU on Melious's own GPUs. The agreement, in the version updated on 10 December 2026, names Melious's own hardware at DataCrunch Oy in Finland, Leaseweb Deutschland GmbH in Germany and OVH SAS in France as the hardware that its zero retention clause covers. For processing on that hardware, the agreement states that inputs and outputs are processed only in volatile memory and are not logged, used for training or permanently stored. The exceptions are processing that the law requires and operational metadata such as time stamps, the model used and token counts.
+Melious's [model page](https://melious.ai/models/deepseek-v4.1-flash-1214) states that DeepSeek V4.1 Flash is hosted in the EU on Melious's own GPUs. The agreement, in the version updated on 10 December 2026, names Melious's own hardware at DataCrunch Oy in Finland, Leaseweb Deutschland GmbH in Germany and OVH SAS in France as the hardware that its zero retention clause covers. For processing on that hardware, the agreement states that inputs and outputs are processed only in volatile memory and are not logged, used for training or permanently stored. The exceptions are processing that the law requires and operational metadata such as time stamps, the model used and token counts.
 
 Anything stored with Melious's own storage functions, which this work does not use, falls under the same exceptions. The agreement also lists other providers in the EU that can run models for Melious. turva.dev's Melious account and the API key it uses are limited to Melious's own route, and Melious states that no request is then routed to other providers.
 
@@ -7572,7 +7593,7 @@ If Cloudflare's bot protection or its challenge page is triggered, Cloudflare ca
 The terms apply to engagements started on or after the Terms date below, and the privacy sections from the Privacy date below.
 
 - **Terms last updated:** 2026-12-22
-- **Privacy last updated:** 2026-12-25
+- **Privacy last updated:** 2026-12-27
 `,
 
   "/guides/open-knowledge-format": `# Open Knowledge Format explained
@@ -7778,7 +7799,7 @@ My working assumption, which no guide here measures, is that a model cites conte
 
 **What is an MCP server card?**
 
-An MCP server card is a JSON file that lets an agent discover a site's Model Context Protocol server, its endpoint and its transport, so the agent can connect without a human wiring up the connection. The isitagentready.com scanner asks for a card at /.well-known/mcp/server-card.json.
+An MCP server card is a JSON file that lets an agent discover a site's Model Context Protocol server, its endpoint and its transport, so the agent can connect without a human wiring up the connection. The isitagentready.com scanner finds the card through the site's AI Catalog at /.well-known/ai-catalog.json and still accepts older fixed paths.
 
 **Is agent-readiness the same as SEO?**
 
@@ -7995,13 +8016,13 @@ Corrected 2026-12-16. The paragraph on turva.dev's own file said it "lists its a
 
   "/guides/mcp-server-card": `# MCP server cards and discovery
 
-A server card describes an MCP endpoint for clients that support the relevant discovery convention. A server card should match the live endpoint and the client's protocol support, but a client can connect to a supported endpoint even when the card is stale.
+A server card is a small JSON file that describes an MCP endpoint for clients that support the relevant discovery convention. A server card should match the live endpoint and the client's protocol support, but a client can connect to a supported endpoint even when the card is stale.
 
-The server card has two location conventions in use, and they have not converged. The isitagentready.com scanner asks for the card at /.well-known/mcp/server-card.json (it also accepts server-cards.json and /.well-known/mcp.json), and turva.dev serves its card there. [SEP-2127](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127), the proposal behind the card, was merged on 2026-10-06 and reads Status: Final on the Extensions Track, so the protocol's proposal process has accepted it. It recommends the MCP endpoint URL followed by /server-card and lets a card be hosted at any unreserved URI. It does not recommend a /.well-known path for the card itself.
+An older convention puts the card at a fixed path under /.well-known. The newer one comes from [SEP-2127](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127), which was merged on 2026-10-06 and reads Status: Final on the Extensions Track, so the protocol's proposal process has accepted it. It recommends the MCP endpoint URL followed by /server-card, lets a card be hosted at any unreserved URI and does not recommend a /.well-known path for the card itself.
 
 Site-level discovery sits in a catalog instead. An AI Catalog at /.well-known/ai-catalog.json can link to or embed cards. ARD v1.0 also accepts /.well-known/ard.json and requires its consumers to read both catalog paths. The README of the [extension repository](https://github.com/modelcontextprotocol/ext-server-card) still describes the SEP as under review and labels itself Experimental and not an accepted or official MCP extension.
 
-An MCP server card is a small JSON file that describes a site's Model Context Protocol server. A client can find it and learn how to connect before any connection is made.
+The isitagentready.com scanner finds the card through the site's AI Catalog. Its [recipe](https://isitagentready.com/.well-known/agent-skills/mcp-server-card/SKILL.md) still accepts three older paths and calls them legacy. turva.dev serves its card at one of them, /.well-known/mcp/server-card.json, and lists it in its AI Catalog.
 
 ## What an MCP server is
 
@@ -8035,9 +8056,9 @@ For npm, the [package types page](https://modelcontextprotocol.io/registry/packa
 
 ## How it fits with other discovery files
 
-A server card is discovery metadata that a well-known catalog, for example an AI Catalog, can point to. Other discovery files include an API catalog, an OpenAPI description and OAuth authorization-server metadata. The card answers which MCP server a site runs and how to reach it. The API catalog answers what endpoints exist. OAuth authorization-server metadata answers where the authorization endpoints are.
+Other discovery files include an API catalog, an OpenAPI description and OAuth authorization-server metadata. The card answers which MCP server a site runs and how to reach it. The API catalog answers what endpoints exist. OAuth authorization-server metadata answers where the authorization endpoints are.
 
-turva.dev publishes a server card that points to a read-only MCP server. The server answers with the site's service catalog and prices, its principles, its contact and privacy details, its published scan evidence and the markdown of its pages.
+turva.dev publishes a server card that points to a read-only MCP server. The server answers with the site's service catalog and prices, its principles and its contact and privacy details. It also gives published scan evidence, a page index, a page search and the markdown of its pages.
 
 ## Practical steps
 
@@ -8045,7 +8066,7 @@ Publish the card where your target clients check. Confirm the endpoint with a li
 
 The extension's discovery document requires HTTPS with TLS 1.2 or later in production, and CORS headers that let a browser-based client read the card, such as Access-Control-Allow-Origin: *. turva.dev's card is served with them.
 
-Where a client supports the location the proposal recommends, publish there too. turva.dev does not yet serve its card at the MCP endpoint URL followed by /server-card.
+Where a client supports the location the proposal recommends, publish there too. turva.dev does not yet serve its card there.
 
 For an audit of whether a site's MCP server card and its live endpoint agree, contact info@turva.dev.
 
@@ -8065,9 +8086,11 @@ Without a card or a registry listing, a domain alone does not yet tell a client 
 
 **Where does an MCP server card live?**
 
-The isitagentready.com scanner asks for a card at /.well-known/mcp/server-card.json, and turva.dev serves one there. The accepted proposal recommends a different default, the MCP endpoint URL followed by /server-card. A scanner may check a fixed path, while a catalog-aware client follows the url in the catalog entry. A publisher can serve both until the convention settles.
+The accepted proposal recommends the MCP endpoint URL followed by /server-card, and a site's AI Catalog tells a client where the card is. The isitagentready.com scanner follows that catalog and still accepts older fixed paths such as /.well-known/mcp/server-card.json, where turva.dev serves its card. A publisher can serve both addresses until the convention settles.
 
 Updated 2026-12-21. The site-level discovery paragraph named ARD v0.91. It now names v1.0 of the [ARD specification](https://github.com/ards-project/ard-spec/blob/main/spec/ard.md), released on 17 December 2026.
+
+Updated 2026-12-27. The scanner's [recipe for the server card](https://isitagentready.com/.well-known/agent-skills/mcp-server-card/SKILL.md) now points clients to the AI Catalog and calls the fixed /.well-known paths legacy, and this guide says so.
 
 ## Sources
 
@@ -8460,23 +8483,23 @@ The /.well-known directory is a standard place at the root of a site where clien
 | /.well-known/api-catalog | Lists a site's public APIs from one URL | RFC 9727 |
 | /.well-known/oauth-authorization-server | Lists authorization-server endpoints and, optionally, the client authentication methods the token endpoint supports | OAuth discovery, RFC 8414 |
 | /.well-known/security.txt | States where to report a security problem | RFC 9116 |
-| /.well-known/mcp/server-card.json | Describes an MCP server and how to reach it | Convention the isitagentready.com scanner checks, not yet standardized |
+| /.well-known/mcp/server-card.json | Describes an MCP server and how to reach it | Older convention, which the isitagentready.com scanner's recipe calls legacy |
 | /.well-known/agent-skills/index.json | Lists the agent skills a publisher offers, with a type, a URL and a SHA-256 digest for each | Draft in a Cloudflare GitHub repository, version 0.2.0, not yet standardized |
 | /.well-known/x402 | Payment and agent-payment manifests: how a service advertises its payment offers, while for MPP the runtime 402 challenge remains the authoritative source of terms | As of November 2026, /.well-known/x402 is described in an individual IETF Internet-Draft. MPP's discovery documentation names /openapi.json with x-payment-info, not a well-known path. AP2 v0.1 declares itself in the A2A Agent Card and v0.2 no longer defines that extension. turva.dev also serves /.well-known/mpp and /.well-known/ap2, which neither specification defines. |
 
 ## What each file establishes
 
-An API catalog at a well-known path, defined by RFC 9727, lets a client enumerate a site's public APIs from a single URL. OAuth metadata lists the authorization server's endpoints and may list the client authentication methods its token endpoint supports. security.txt says where to report a problem.
+An API catalog, defined by RFC 9727, lets a client enumerate a site's public APIs from a single URL. OAuth metadata lists the authorization server's endpoints and may list the client authentication methods its token endpoint supports. security.txt says where to report a problem.
 
 ## Where MCP discovery still moves
 
-A server card is not yet settled the way the three above are. The isitagentready.com scanner asks for the card at /.well-known/mcp/server-card.json.
+A server card is not yet settled the way the three above are. The isitagentready.com scanner finds it through the site's AI Catalog, and [its recipe](https://isitagentready.com/.well-known/agent-skills/mcp-server-card/SKILL.md) calls the path in the table legacy.
 
-The Server Card extension specification, accepted in October 2026 as SEP-2127 although its repository is still labeled experimental, instead recommends the MCP endpoint URL followed by /server-card. Treat the MCP card path as a convention, not as a ratified standard on the same footing as RFC 9727 or OAuth discovery. [MCP server cards and discovery](/guides/mcp-server-card) covers both locations.
+The Server Card proposal SEP-2127, accepted in October 2026, recommends the MCP endpoint URL followed by /server-card. Treat the MCP card path as a convention, not as a ratified standard like RFC 9727. [MCP server cards and discovery](/guides/mcp-server-card) covers both locations.
 
 ## Where skills discovery stands
 
-Agent Skills Discovery is a draft in a Cloudflare GitHub repository. Its README labels version 0.2.0 as Draft, published on 17 January 2026 and updated on 12 March 2026. It proposes registering \`agent-skills\` as a well-known URI suffix, with a JSON index at \`/.well-known/agent-skills/index.json\` that carries a top-level \`$schema\` field. Each entry requires a name, a type of \`skill-md\` or \`archive\`, a description, a URL and a SHA-256 digest. Version 0.2.0 renamed the earlier \`/.well-known/skills/\` path, and the repository has no tags, so the path and field names may change.
+Agent Skills Discovery is a draft in a Cloudflare GitHub repository, with version 0.2.0 published on 17 January 2026 and updated on 12 March 2026. It proposes registering \`agent-skills\` as a well-known URI suffix, with a JSON index at \`/.well-known/agent-skills/index.json\` that carries a top-level \`$schema\` field. Each entry requires a name, a type of \`skill-md\` or \`archive\`, a description, a URL and a SHA-256 digest. Version 0.2.0 renamed the earlier \`/.well-known/skills/\` path, and the repository has no tags, so the path and field names may change.
 
 ## Why lookup beats crawling
 
@@ -8496,11 +8519,13 @@ The /.well-known directory is a standard place at the root of a site where clien
 
 **What files do agents look for under /.well-known?**
 
-An API catalog defined by RFC 9727, an MCP server card, OAuth metadata, a security contact and, where a service supports them, payment manifests such as the path in the x402 draft or the OpenAPI document MPP uses for discovery. Payment discovery is mixed: x402 appears in an individual IETF Internet-Draft, while MPP and AP2 v0.2 define no well-known path. The MCP card is the one whose home is still moving: the isitagentready.com scanner asks for /.well-known/mcp/server-card.json, while the Server Card extension specification recommends the MCP endpoint URL plus /server-card.
+An API catalog defined by RFC 9727, an MCP server card, OAuth metadata, a security contact and, where a service supports them, payment manifests such as the path in the x402 draft or the OpenAPI document MPP uses for discovery. Payment discovery is mixed: x402 appears in an individual IETF Internet-Draft, while MPP and AP2 v0.2 define no well-known path. The MCP card is the one whose home is still moving: the accepted Server Card proposal recommends the MCP endpoint URL plus /server-card, and the isitagentready.com scanner's recipe calls the older /.well-known/mcp/server-card.json legacy.
 
 **Why do clients use the well-known directory instead of crawling pages?**
 
 Because it turns discovery into a lookup rather than a search.
+
+Updated 2026-12-27. The scanner's [recipe](https://isitagentready.com/.well-known/agent-skills/mcp-server-card/SKILL.md) now calls the fixed MCP card paths legacy, and this guide says so.
 
 ## Sources
 
@@ -8616,7 +8641,7 @@ The service still decides at request time whether to grant the scope. Discovery 
 
 ## The written entry point
 
-A short auth description, sometimes published as an auth.md, gives an agent a human-readable entry point to the same flow. It is a convention rather than a standard. WorkOS publishes it as an open protocol, and since December 2026 the recipe of the isitagentready.com scanner uses the same field names. An older site can still publish names such as register_uri, which version 0.6.0 calls identity_endpoint. [The post on the two auth.md conventions](/blog/two-auth-md-dialects) shows how the names differed.
+A short auth description, sometimes published as an auth.md, gives an agent a human-readable entry point to the same flow. It is a convention rather than a standard. WorkOS publishes it as an open protocol, and since December 2026 the recipe of the isitagentready.com scanner uses the same field names. An older site can still publish names such as register_uri, which version 0.6.0 of the WorkOS protocol calls identity_endpoint. [The post on the two auth.md conventions](/blog/two-auth-md-dialects) shows how the names differed.
 
 The OAuth metadata documents define the machine-readable discovery. They can point to a human-readable documentation page and, in RFC 8414, to an OAuth client registration endpoint. They do not define the auth.md format or an account sign-up flow for the agent's user, so an agent follows only the endpoints a site advertises for itself.
 
@@ -9153,7 +9178,7 @@ An A2A Agent Card describes the interface, AP2 authorizes agent payments, ACP ca
 
 ## OpenAI's product feed for ChatGPT discovery
 
-OpenAI documents a file-upload product feed. The [feed reference](https://developers.openai.com/commerce/specs/file-upload/products) offers a Stable schema, which it expects to remain the supported path, and a Draft schema for planning and feedback only. A feed has one row per purchasable item or variant. Besides nine required fields, it requires \`target_countries\` and \`store_country\` too. Standard uploads use \`["US"]\` regardless of the \`target_countries\` column. Checkout needs a separately enabled integration, and setting \`is_eligible_checkout\` does not complete onboarding.
+OpenAI documents a file-upload product feed. The [feed reference](https://developers.openai.com/commerce/specs/file-upload/products) offers a Stable schema, which it expects to remain the supported path, and a Draft schema for planning and feedback only. A feed has one row per purchasable item or variant. Besides nine required fields, it requires \`target_countries\`. Standard uploads use \`["US"]\` regardless of the \`target_countries\` column. Checkout needs a separately enabled integration, and setting \`is_eligible_checkout\` does not complete onboarding.
 
 In Business Hub a merchant [verifies identity before uploading](https://developers.openai.com/commerce/guides/submit-product-feeds), then delivers the feed by manual upload, a hosted HTTPS URL or SFTP. [OpenAI's help page](https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt) says a successful upload confirms only that the file was received, and that connecting a feed does not guarantee a recommendation. A Shopify store connected to Business Hub needs no separate feed. The [ACP repository](https://github.com/agentic-commerce-protocol/agentic-commerce-protocol) calls the protocol beta, and its 2026-04-17 release marks version 2026-01-30 as deprecated.
 
@@ -9186,7 +9211,7 @@ A catalog can lose the agent before checkout.
 - A maintenance interstitial can interrupt the purchase flow.
 - A discovery file that claims a capability the endpoint does not answer stops an agent that trusted the file.
 
-Each can interrupt a purchase without telling the site. The agent may stop, ask the user to take over or move on to a seller whose path resolves. A failed purchase may show up as missing traffic rather than a broken page, so it can go unmeasured.
+Each can interrupt a purchase without telling the site. A failed purchase may show up as missing traffic rather than a broken page, so it can go unmeasured.
 
 ## Readiness is testable
 
@@ -9211,6 +9236,8 @@ That the business needs buyer input its API cannot collect or buyer review that 
 **Why does a failed agent purchase look like no traffic?**
 
 The agent does not complain. It may stop, ask the user to take over or move on to a seller whose path resolves.
+
+Updated 2026-12-27. OpenAI's [feed reference](https://developers.openai.com/commerce/specs/file-upload/products) no longer has a \`store_country\` field, so this guide no longer names it as required.
 
 ## Sources
 
@@ -10013,7 +10040,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.318.8",
+    "version": "3.318.9",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10057,14 +10084,14 @@ const OPENAPI_SPEC = JSON.stringify({
         }
       },
       "post": {
-        "summary": "Ongoing advisory, three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged. Answers 402: the engagement is agreed by email and a written scope",
+        "summary": "Ongoing advisory, priced per month with a three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged. Answers 402: the engagement is agreed by email and a written scope",
         "operationId": "subscribeAdvisory",
         "x-payment-info": {
           "intent": "charge",
           "method": "stripe",
           "amount": "300000",
           "currency": "eur",
-          "description": "Card checkout link, completed by a person after the scope is agreed in writing. Not an agent-settleable rail: no API completes this payment. https://buy.stripe.com/7sYcN5eq04tRfRSeIr5EY01 Amount is in minor units (cents)."
+          "description": "Card checkout link, completed by a person after the scope is agreed in writing. Not an agent-settleable rail: no API completes this payment. https://buy.stripe.com/7sYcN5eq04tRfRSeIr5EY01 Amount is the price per month in minor units (cents)."
         },
         "responses": {
           "402": { "description": "Payment Required (x402)", "content": { "application/json": { "schema": { "type": "object" } } } }
@@ -10100,7 +10127,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/agent/auth/claim": { "get": { "summary": "Agent claim instructions", "operationId": "getAgentAuthClaim", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "Agent claim instructions", "operationId": "postAgentAuthClaim", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/agent/auth/revoke": { "get": { "summary": "Agent revocation instructions", "operationId": "getAgentAuthRevoke", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "Agent revocation instructions", "operationId": "postAgentAuthRevoke", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/oauth/authorize": { "get": { "summary": "OAuth authorization endpoint, closed: a spec-valid access_denied error pointing to the agent auth flow", "operationId": "getOauthAuthorize", "responses": { "400": { "description": "access_denied, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth authorization endpoint, closed", "operationId": "postOauthAuthorize", "responses": { "400": { "description": "access_denied, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/oauth/token": { "get": { "summary": "OAuth token endpoint, closed: a spec-valid invalid_request error pointing to the agent auth flow", "operationId": "getOauthToken", "responses": { "400": { "description": "invalid_request, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth token endpoint, closed", "operationId": "postOauthToken", "requestBody": { "required": false, "content": { "application/x-www-form-urlencoded": { "schema": { "type": "object", "properties": { "grant_type": { "type": "string", "description": "Read only to choose the error code. A value other than authorization_code answers unsupported_grant_type. The value authorization_code, or no value, answers invalid_request. No token is issued." } } } } } }, "responses": { "400": { "description": "unsupported_grant_type when the form body, read up to 16,384 bytes, names a grant_type other than authorization_code, and invalid_request otherwise, including a body over 16,384 bytes or a body that cannot be read, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/oauth/token": { "get": { "summary": "OAuth token endpoint, closed: a spec-valid invalid_request error pointing to the agent auth flow", "operationId": "getOauthToken", "responses": { "400": { "description": "invalid_request, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth token endpoint, closed", "operationId": "postOauthToken", "requestBody": { "required": false, "content": { "application/x-www-form-urlencoded": { "schema": { "type": "object", "properties": { "grant_type": { "type": "string", "description": "Read only to choose the error code. A value other than authorization_code answers unsupported_grant_type. The value authorization_code, or no value, answers invalid_request. No token is issued." } } } } } }, "responses": { "400": { "description": "unsupported_grant_type when the form body, read up to 16384 bytes, names a grant_type other than authorization_code, and invalid_request otherwise, including a body over 16384 bytes or a body that cannot be read, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/llms.txt": { "get": { "summary": "LLM summary", "operationId": "getLlmsTxt", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/llms-full.txt": { "get": { "summary": "Full concatenated content", "operationId": "getLlmsFullTxt", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/auth.md": { "get": { "summary": "Agent registration metadata", "operationId": "getAuthMd", "responses": { "200": { "description": "ok", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
@@ -10156,7 +10183,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialise the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Qdxsl00Fo2Zh_9i5_Xl6FvF2pokSurrs6LfDVMyjVIjRuX4NNM_LQQU26zwTyoOz4UvR47M_1KsCX7spQ2a7Cw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"smhdOedW4Sqdp1Ir0xgA-mXp6_wdCMEkSzhh8dyH1JeGbMvwVuVNOuPTAuJWiqiT4yoyCq-kaM05_FlkKduwCw\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WZ8RJBgkqDMwoRCjSGTlDUYmWyDjifcQGwxYa1bYfM6KqshAN3qk0l1l_kRlrglhiv6_piBeg3gZX5NobKIgDA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WFpbfoACs442wdGQKjY6k3SfeLJ08WQ9Jb4NirjZvD5xXsT88IKlaM-dWa3sF1CPUuqqgmLDcRSTwEnTJU47CA\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10170,7 +10197,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.16.0",
+  "version": "1.16.1",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10179,7 +10206,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.16.0",
+    "version": "1.16.1",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index, the site search and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10336,7 +10363,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.318.8",
+  "version": "3.318.9",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10440,7 +10467,7 @@ const AI_CATALOG = JSON.stringify({
       "displayName": "turva.dev MCP server",
       "type": "application/mcp-server-card+json",
       "url": "https://turva.dev/.well-known/mcp/server-card.json",
-      "description": "Public read-only MCP server: service catalog, own agent-readiness scores, security evidence, engagement principles, contact and privacy details, a page index and page markdown."
+      "description": "Public read-only MCP server: service catalog, own agent-readiness scores, security evidence, engagement principles, contact and privacy details, a page index, a page search and page markdown."
     },
     {
       "identifier": "urn:air:turva.dev:agent:a2a",
@@ -10517,14 +10544,14 @@ const X402_MANIFEST = JSON.stringify({
   "network": "eip155:8453",
   "asset": "USDC",
   "scheme": "exact",
-  "priceNote": "The USDC amounts of the three services are the EUR list prices converted at 1.0703 USDC per EUR, the rate read on 2026-12-22, and rounded to the nearest whole USDC. They do not follow the market. The two 0.001 USDC entries are discovery probes and not converted prices. The written quote sets the amount and the currency that are settled.",
+  "priceNote": "The USDC amounts of the three services are the EUR list prices converted at 1,0703 USDC per EUR, the rate read on 2026-12-22, and rounded to the nearest whole USDC. They do not follow the market. The two 0,001 USDC entries are discovery probes and not converted prices. The written quote sets the amount and the currency that are settled.",
   "accepts": [
     {
       "scheme": "exact",
       "network": "eip155:8453",
       "amount": "1000",
       "resource": "https://turva.dev/x402",
-      "description": "x402 discovery probe (0.001 USDC)",
+      "description": "x402 discovery probe (0,001 USDC)",
       "mimeType": "application/json",
       "payTo": X402_PAY_TO,
       "maxTimeoutSeconds": 300,
@@ -10536,7 +10563,7 @@ const X402_MANIFEST = JSON.stringify({
       "network": "eip155:8453",
       "amount": "1000",
       "resource": "https://turva.dev/api",
-      "description": "turva.dev agent API discovery probe (0.001 USDC)",
+      "description": "turva.dev agent API discovery probe (0,001 USDC)",
       "mimeType": "application/json",
       "payTo": X402_PAY_TO,
       "maxTimeoutSeconds": 300,
@@ -10560,7 +10587,7 @@ const X402_MANIFEST = JSON.stringify({
       "network": "eip155:8453",
       "amount": "3211000000",
       "resource": "https://turva.dev/api/agent/advisory",
-      "description": "Ongoing advisory (€3,000 / 3211 USDC), minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged",
+      "description": "Ongoing advisory (€3,000 / 3211 USDC) per month, minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged",
       "mimeType": "application/json",
       "payTo": X402_PAY_TO,
       "maxTimeoutSeconds": 300,
@@ -11111,7 +11138,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-25";
+const SITEMAP_LASTMOD = "2026-12-27";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -11548,7 +11575,7 @@ const META_BY_PATH = {
   },
   "/blog/llms-txt-files-changed-in-four-days": {
     title: "97 of 278 llms.txt files changed in four days · turva.dev",
-    description: "Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed, and 88 of 291 had no summary line directly under the title.",
+    description: "Of 278 llms.txt files read on 30 November and again on 4 December, 97 had changed. On 30 November, 88 of 291 had no short summary directly under the title.",
     date: "2026-12-04",
     modified: "2026-12-09",
     kind: "Research",
@@ -11605,7 +11632,7 @@ const META_BY_PATH = {
     title: "I can't start over, so I back up every night · turva.dev",
     description: "A nightly disk clone, encrypted images on a mirrored NAS and off-site copies, what has failed so far and what I have not yet restored.",
     date: "2026-11-04",
-    modified: "2026-12-21",
+    modified: "2026-12-27",
     kind: "Lab notes",
     image: "/og-why-i-back-up-every-night.jpg",
     imageAlt: "turva.dev blog card: I can't start over, so I back up every night. A nightly clone, encrypted NAS images and what has failed so far.",
@@ -11614,7 +11641,7 @@ const META_BY_PATH = {
     title: "What a publisher owes someone else's agent · turva.dev",
     description: "ASD's guide on agentic AI is written for operators. What an MCP server's publisher owes them, read from the MCP spec and from my own server.",
     date: "2026-11-02",
-    modified: "2026-12-07",
+    modified: "2026-12-27",
     kind: "Protocol notes",
     image: "/og-what-a-publisher-owes-someone-elses-agent.jpg",
     imageAlt: "turva.dev blog card: What a publisher owes someone else's agent. Tool definitions and error text, read from the MCP spec and my own server.",
@@ -11632,7 +11659,7 @@ const META_BY_PATH = {
     title: "Keeping my lab and my client work apart · turva.dev",
     description: "Client work now runs in a Windows virtual machine apart from my own lab. How I tested it with two test clients, and what it does not isolate.",
     date: "2026-10-26",
-    modified: "2026-12-21",
+    modified: "2026-12-27",
     kind: "Build notes",
     image: "/og-keeping-my-lab-and-client-work-apart.jpg",
     imageAlt: "turva.dev blog card: My lab and my client work, kept apart. Client work now runs in its own Windows virtual machine, tested end to end with two test clients.",
@@ -11732,7 +11759,7 @@ const META_BY_PATH = {
     title: "My own site is my proof of work · turva.dev",
     description: "Why my site shipped 54 minor versions in three weeks, what gets fixed the same day and what it cost when a change broke my own parity check.",
     date: "2026-09-26",
-    modified: "2026-12-14",
+    modified: "2026-12-27",
     kind: "Build notes",
     image: "/og-my-own-site-is-my-proof-of-work.jpg",
     imageAlt: "turva.dev blog card: My own site is my proof of work. What gets fixed the same day, and what it cost when a change broke my own tools.",
@@ -11854,7 +11881,7 @@ const META_BY_PATH = {
     title: "A red reading that measured my own client · turva.dev",
     description: "An MCP request seemed to expose a server regression but selected the wrong compatibility path. The article records how request and response were told apart.",
     date: "2026-07-30",
-    modified: "2026-12-21",
+    modified: "2026-12-27",
     kind: "Build notes",
     image: "/og-red-reading-that-measured-my-own-client.jpg",
     imageAlt: "turva.dev blog card: A red reading that measured my own client. The compatibility lane answered politely, and the reading was about my own request."
@@ -11873,7 +11900,7 @@ const META_BY_PATH = {
     description: "A dated implementation note separates discoverable payment declarations from settlement. The scanner checks changed, the settlement boundary did not.",
     date: "2026-07-20",
     kind: "Build notes",
-    modified: "2026-12-20",
+    modified: "2026-12-27",
     image: "/og-finishing-the-optional-commerce-checks.jpg",
     imageAlt: "turva.dev blog card: Finishing the optional commerce checks. x402 and MPP to green on isitagentready, without faking settlement."
   },
@@ -11894,7 +11921,7 @@ const META_BY_PATH = {
     modified: "2026-12-24",
     kind: "Build notes",
     image: "/og-enforcing-the-rate-limit-i-advertised.jpg",
-    imageAlt: "turva.dev blog card: Every response promised a rate limit. Nothing enforced it. The fix, the measurement that proved nothing, and the draft archaeology behind the header."
+    imageAlt: "turva.dev blog card: Every response promised a rate limit. Nothing enforced it. The fix, the measurement that proved nothing and the draft archaeology behind the header."
   },
   "/blog/measuring-the-ai-patch-surge": {
     title: "Microsoft said the patches would get bigger. I measured how much bigger. · turva.dev",
@@ -11902,7 +11929,7 @@ const META_BY_PATH = {
     description: "A comparison of selected Microsoft security-update datasets examines changes in reported vulnerability counts and severity, with the comparison limits stated.",
     date: "2026-07-15",
     kind: "Research",
-    modified: "2026-12-21",
+    modified: "2026-12-27",
     image: "/og-measuring-the-ai-patch-surge.jpg",
     imageAlt: "turva.dev blog card: Microsoft said the patches would get bigger. I measured how much bigger. Twelve months of MSRC data: the July package is 3,0 times the sampled baseline, and the CVE mix moved the severity figures."
   },
@@ -11958,7 +11985,7 @@ const META_BY_PATH = {
     description: "The source moved to Codeberg and later returned to GitHub. This dated incident log preserves the sequence and links readers to the current public source.",
     date: "2026-07-04",
     kind: "Build notes",
-    modified: "2026-12-04",
+    modified: "2026-12-27",
     image: "/og-moving-source-to-codeberg.jpg",
     imageAlt: "turva.dev blog card: Moving the source from GitHub to Codeberg. Two weeks of silent 404s that only a logged-out visitor could see."
   },
@@ -12048,7 +12075,7 @@ const META_BY_PATH = {
     title: "When an agent can prove it is Claude · turva.dev",
     description: "Signed requests can give evidence of a sender's identity. This dated article separates that evidence from trusting a user-agent string or granting an action.",
     date: "2026-06-25",
-    modified: "2026-12-04",
+    modified: "2026-12-27",
     kind: "Protocol notes",
     image: "/og-verifiable-agent-identity.jpg",
     imageAlt: "turva.dev blog card: When an agent can prove it is Claude. Web Bot Auth gives an AI agent a verifiable, signed identity a site can check."
@@ -12165,7 +12192,7 @@ const META_BY_PATH = {
     checked: "2026-12-16",
     description: "x402 describes an HTTP-based payment flow. A payment declaration, an accepted payment and settlement are different states and should be documented separately.",
     image: "/og-guide-x402-agent-payments.jpg",
-    imageAlt: "turva.dev guide card: x402 and agent payments. HTTP 402 lets agents discover a price, pay, and continue without a human checkout."
+    imageAlt: "turva.dev guide card: x402 and agent payments. HTTP 402 lets agents discover a price, pay and continue without a human checkout."
   },
   "/guides/response-headers-for-agents": {
     title: "Response headers for AI clients · turva.dev",
@@ -12242,7 +12269,7 @@ const META_BY_PATH = {
     checked: "2026-12-16",
     description: "Agent commerce involves product data, permitted actions and a supported checkout path. A readiness review records which steps work and where the test stops.",
     image: "/og-guide-agentic-commerce-readiness.jpg",
-    imageAlt: "turva.dev guide card: Agentic commerce readiness: selling to AI shopping agents. What a shopping agent needs to discover an offer, drive a checkout, and complete a purchase."
+    imageAlt: "turva.dev guide card: Agentic commerce readiness: selling to AI shopping agents. What a shopping agent needs to discover an offer, drive a checkout and complete a purchase."
   },
   "/guides/letting-agents-act-on-data": {
     title: "Define what an agent may do with your data · turva.dev",
@@ -21764,7 +21791,7 @@ const X402_ROUTES = {
 
 const ACP_SERVICES = {
   audit: { item: "audit", name: "Agent-readiness audit", amount: 430000, description: "Fixed scope, delivered within two weeks of the agreed written kickoff. Independent scanner sweep, manual review, written report with prioritized fixes. Includes one re-scan within 30 days of the report, or within 30 days of the delivered corrections when the correction add-on is bought. You choose the day, and if you choose no day, the re-scan lapses." },
-  advisory: { item: "advisory", name: "Ongoing advisory", amount: 300000, description: "Monthly re-scan, score delta report, written review, roadmap input. Minimum three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged." },
+  advisory: { item: "advisory", name: "Ongoing advisory", amount: 300000, description: "Monthly re-scan, score delta report, written review, roadmap input. The price is per month, with a minimum of three months, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged." },
   implementation: { item: "implementation", name: "Implementation day", amount: 150000, description: "Hands-on work at your edge, scoped per task." }
 };
 
