@@ -3406,6 +3406,14 @@ if (LIVE) {
     const o = await fetch(base + '/.well-known/mcp/server-card.json', { method: 'OPTIONS', headers: { origin: 'https://example.com', 'access-control-request-method': 'GET' } });
     check(o.status === 204 && /if-none-match/i.test(o.headers.get('access-control-allow-headers') || '') && /etag/i.test(o.headers.get('access-control-expose-headers') || ''),
       `OPTIONS server card allows If-None-Match and exposes ETag (saw ${o.status} / ${o.headers.get('access-control-allow-headers')} / ${o.headers.get('access-control-expose-headers')})`);
+    // Audit round 38, P3 (Tek-1095): the card and the two catalogs are served under their own media types, the card's older alias included.
+    for (const [p, type] of [
+      ['/.well-known/mcp/server-card.json', 'application/mcp-server-card+json'], ['/.well-known/mcp.json', 'application/mcp-server-card+json'],
+      ['/.well-known/ai-catalog.json', 'application/ai-catalog+json'], ['/.well-known/ard.json', 'application/ai-catalog+json'],
+    ] as const) {
+      const seen = (await fetch(base + p, { redirect: 'follow' })).headers.get('content-type');
+      check(seen === type, `GET ${p} is served as ${type} (saw ${seen})`);
+    }
     const x = JSON.parse(await (await fetch(base + '/.well-known/x402')).text());
     const main = (x.accepts || []).filter((a: { network?: string; asset: string }) => a.network === 'eip155:8453' && /^0x833589fcd6edb6e08f4c7c32d4f71b54bda02913$/i.test(a.asset));
     check(main.length > 0 && main.every((a: { extra?: { name?: string } }) => (a.extra || {}).name === 'USD Coin'),
@@ -3962,12 +3970,13 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
         check(!missing.length, `every WebMCP open_page destination is in CANONICAL_PATHS${missing.length ? ' :: ' + missing.join(', ') : ''}`);
       }
 
-      // The same script, run again in an environment that offers ONLY the newer
-      // registerTool interface. Two things are measured here and neither is provable from
-      // the source: that the compatibility branch registers the same six tools, and that
-      // an environment offering BOTH interfaces registers them once and not twice. The
-      // second is the one that could cost the public scanner's webMcp pass, because a
-      // page that offers the same six tools through two interfaces has offered twelve.
+      // The same script, run again in an environment that offers ONLY the registerTool
+      // interface of document.modelContext. Two things are measured here and in the block
+      // below and neither is provable from the source: that every branch registers the same
+      // six tools, and that an environment offering several interfaces registers them once
+      // and not twice. The second is the one that could cost the public scanner's webMcp
+      // pass, because a page that offers the same six tools through two interfaces has
+      // offered twelve.
       const ctx2 = createContext(Object.create(null));
       ctx2.__URL = URL;
       ctx2.__TextEncoder = TextEncoder;
@@ -3986,23 +3995,49 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       check(viaRegister.length === viaProvide.length && viaProvide.every((n: string) => viaRegister.includes(n)),
         `WebMCP registerTool branch registers the same ${viaProvide.length} tools (saw ${viaRegister.length}: ${viaRegister.join(', ') || 'none'})`);
 
-      const ctx3 = createContext(Object.create(null));
-      ctx3.__URL = URL;
-      ctx3.__TextEncoder = TextEncoder;
-      runInContext(`
-        globalThis.__provided = null;
-        globalThis.__registered = [];
-        globalThis.URL = __URL;
-        globalThis.TextEncoder = __TextEncoder;
-        globalThis.navigator = { modelContext: { provideContext: function (a) { globalThis.__provided = a; }, registerTool: function (t) { globalThis.__registered.push(t); } } };
-        globalThis.document = { modelContext: { registerTool: function (t) { globalThis.__registered.push(t); } } };
-        globalThis.fetch = function () { return Promise.resolve({ ok: true, status: 200, headers: { get: function () { return 'text/markdown; charset=utf-8'; } }, text: function () { return Promise.resolve(''); } }); };
-      `, ctx3, { timeout: 5000 });
-      runInContext(servedBody!, ctx3, { timeout: 5000 });
-      const bothProvided = ctx3.__provided && Array.isArray(ctx3.__provided.tools) ? ctx3.__provided.tools.length : 0;
-      const bothRegistered = (ctx3.__registered || []).length;
-      check(bothProvided === viaProvide.length && bothRegistered === 0,
-        `WebMCP registers through one interface only when both are present (provideContext ${bothProvided}, registerTool ${bothRegistered})`);
+      // The newest interface wins (Tek-1095, P2; until site 3.319.0 the oldest did): window.toolManager,
+      // the interface of the WebMCP draft, then document.modelContext, then navigator.modelContext, whose
+      // provideContext is the last resort. Each interface keeps a list of its own, so the check names the one
+      // that got the tools and not only how many there were.
+      const MANAGER = 'globalThis.window = { toolManager: { registerTool: function (t) { globalThis.__got.toolManager.push(t); return Promise.resolve(); } } };';
+      const DOCUMENT = 'globalThis.document = { modelContext: { registerTool: function (t) { globalThis.__got.document.push(t); } } };';
+      const NAVIGATOR = 'globalThis.navigator = { modelContext: { registerTool: function (t) { globalThis.__got.navigator.push(t); }, provideContext: function (a) { globalThis.__got.provideContext.push.apply(globalThis.__got.provideContext, a.tools); } } };';
+      const registeredWith = (offered: string): Record<string, any[]> => {
+        const c = createContext(Object.create(null));
+        c.__URL = URL;
+        c.__TextEncoder = TextEncoder;
+        runInContext(`
+          globalThis.__got = { toolManager: [], document: [], navigator: [], provideContext: [] };
+          globalThis.URL = __URL;
+          globalThis.TextEncoder = __TextEncoder;
+          ${offered}
+        `, c, { timeout: 5000 });
+        runInContext(servedBody!, c, { timeout: 5000 });
+        return c.__got;
+      };
+      for (const [label, offered, winner] of [
+        ['toolManager, document and navigator', MANAGER + DOCUMENT + NAVIGATOR, 'toolManager'],
+        ['document and navigator', DOCUMENT + NAVIGATOR, 'document'],
+        ['navigator alone, with registerTool and provideContext', NAVIGATOR, 'navigator'],
+      ] as const) {
+        const got = registeredWith(offered);
+        const counts = Object.entries(got).map(([k, v]) => `${k} ${v.length}`).join(', ');
+        check(Object.entries(got).every(([k, v]) => v.length === (k === winner ? viaProvide.length : 0)),
+          `WebMCP registers its ${viaProvide.length} tools once, through ${winner}, when the page offers ${label} (${counts})`);
+      }
+      // The draft's tool object is not the older one: the texts and the schemas sit in naturalLanguageProperties, and
+      // effectHint is none for a tool that only reads and modifies for open_page. A tool in the older shape would be refused.
+      const draftTools = registeredWith(MANAGER).toolManager;
+      const misshapen = draftTools.filter((t) => {
+        const p = (t && t.naturalLanguageProperties) || {};
+        const old = byName[t && t.name] || {};
+        const reads = !!(old.annotations && old.annotations.readOnlyHint);
+        return typeof t.execute !== 'function' || t.description !== undefined || t.inputSchema !== undefined
+          || !p.description || p.description !== old.description || !p.inputSchema || !p.outputSchema
+          || (p.annotations || {}).effectHint !== (reads ? 'none' : 'modifies');
+      }).map((t) => String(t && t.name));
+      check(draftTools.length === viaProvide.length && viaProvide.every((n: string) => draftTools.some((t) => t.name === n)) && !misshapen.length,
+        `WebMCP hands window.toolManager the same ${viaProvide.length} tools in the draft's own shape (saw ${draftTools.length}${misshapen.length ? ', wrong shape: ' + misshapen.join(', ') : ''})`);
     }
   } catch (e) { bad('WebMCP tools: ' + (errWhy(e))); }
 
@@ -4275,6 +4310,28 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       } catch (e) { bad('signature of the MCP server card bytes the version is read from: ' + errWhy(e)); }
     }
 
+    // The same card at the address the accepted proposal reserves, the endpoint URL plus /server-card (audit round 38, P3). The AI Catalog
+    // names that address, and the signature checked above covers its bytes only while they are the signed ones. The CORS headers are the
+    // four the card's specification requires.
+    {
+      const at = MCP + '/server-card';
+      const type = 'application/mcp-server-card+json';
+      const r = await fetch(at, { headers: { origin: 'https://example.com', accept: type } });
+      const served = Buffer.from(await r.arrayBuffer());
+      check(r.status === 200 && served.equals(cardBytes),
+        `GET ${at} serves the signed card byte for byte (saw ${r.status}, ${served.length} bytes, signed card ${cardBytes.length})`);
+      check(r.headers.get('content-type') === type && r.headers.get('cache-control') === 'public, max-age=3600',
+        `GET ${at} is served as ${type} and may be kept for an hour (saw ${r.headers.get('content-type')} / ${r.headers.get('cache-control')})`);
+      const cors = ['allow-origin', 'allow-methods', 'allow-headers', 'expose-headers'].map((k) => r.headers.get('access-control-' + k)).join(' / ');
+      check(cors === '* / GET / Content-Type, If-None-Match / ETag', `GET ${at} carries the four CORS headers of its specification (saw ${cors})`);
+      const tag = r.headers.get('etag');
+      const again = tag === null ? null : await fetch(at, { headers: { 'if-none-match': tag } });
+      check(again !== null && again.status === 304, `GET ${at} answers 304 to its own ETag (saw ${again === null ? 'no ETag' : again.status})`);
+      const catalog = JSON.parse(await (await fetch(base + '/.well-known/ai-catalog.json', { redirect: 'follow' })).text());
+      const named = (catalog.entries || []).filter((e: { type?: string }) => e.type === type).map((e: { url?: string }) => e.url);
+      check(named.length === 1 && named[0] === at, `ai-catalog.json names one MCP server card, at ${at} (saw ${named.join(', ') || 'none'})`);
+    }
+
     check(Array.isArray(result.supportedVersions) && result.supportedVersions.includes(REV),
       `server/discover advertises ${REV} (saw ${JSON.stringify(result.supportedVersions)})`);
     check(result.resultType === 'complete',
@@ -4322,11 +4379,12 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       check(!!r.body.error || r.res.status >= 400, `undeclared "${cap}" correctly does not answer ${m}`);
     }
 
-    const cardTools = (card.tools || []).map((t: { name: string }) => t.name).sort();
+    // The card lists no tools, resources or prompts since site 3.319.0, because the accepted proposal leaves them to the running server. The
+    // live tool list used to be compared with the card's; it is compared with the tools this block calls, at the end of the block.
+    const listed = ['tools', 'resources', 'prompts'].filter((k) => k in card);
+    check(listed.length === 0, `server-card lists no tools, resources or prompts (saw ${listed.join(', ') || 'none'})`);
     const liveList = await rpc('tools/list', {});
     const liveTools = ((liveList.body.result && liveList.body.result.tools) || []).map((t: { name: string }) => t.name).sort();
-    check(cardTools.length > 0 && cardTools.join(',') === liveTools.join(','),
-      `tool-name parity: card [${cardTools}] == live [${liveTools}]`);
     // Since turva-mcp 1.5.0 every tool describes its output, and each names the arguments it allows and refuses any other (get_page names path since 1.14.0).
     for (const t of (liveList.body.result && liveList.body.result.tools) || []) {
       check(!!t.outputSchema && t.outputSchema.type === 'object',
@@ -4393,7 +4451,9 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
     // get_page and search_pages are the two tools with an argument: get_page is called with the path of the site's own
     // index and search_pages with a fixed query.
     const TOOL_ARGUMENTS: Record<string, object> = { get_page: { path: '/llms.txt' }, search_pages: { query: 'llms.txt validator' } };
+    const called = new Set<string>();
     const callTool = async (name: string) => {
+      called.add(name);
       const r = await rpc('tools/call', { name, arguments: TOOL_ARGUMENTS[name] ?? {} }, { 'mcp-name': name });
       const result = r.body.result || {};
       const first = (result.content || [])[0] || {};
@@ -4726,6 +4786,9 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       const unindexed = found.filter((p) => p !== '/index.md' && !indexed.has(p));
       check(found.length > 0 && unindexed.length === 0, `every search_pages path is listed by get_page_index or is /index.md (not listed: ${unindexed.join(', ') || 'none'})`);
     }
+
+    check(liveTools.length > 0 && [...called].sort().join(',') === liveTools.join(','),
+      `every tool the live server lists is called above, and no other: called [${[...called].sort()}] == live [${liveTools}]`);
 
     // The name-agreement rule, proven rather than assumed. Without this a server that
     // ignored Mcp-Name would answer get_services to a header asking for get_principles,

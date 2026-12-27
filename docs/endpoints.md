@@ -11,7 +11,7 @@ The public routes this Worker serves. The [README](../README.md) links here for 
 | `/<page>.md` | The markdown twin of any page at its own address, `/index.md` for the home page (llms.txt v2). Each page that has a twin also answers at `/<page>.html.md`, the second address form llms.txt v2 names |
 | `/.well-known/agent.json` | ai-plugin / agent manifest |
 | `/.well-known/ai-plugin.json` | ai-plugin manifest, byte-identical to `agent.json` and signed with it |
-| `/.well-known/mcp/server-card.json` | MCP server card |
+| `/.well-known/mcp/server-card.json` | MCP server card, signed. The MCP server serves the same bytes at `https://mcp.turva.dev/mcp/server-card` |
 | `/.well-known/agent-card.json` | A2A agent card |
 | `/.well-known/ard.json` | Agentic Resource Discovery manifest. It lists the same four resources as ai-catalog.json and adds `representativeQueries` to each |
 | `/.well-known/ai-catalog.json` | Agentic Resource Discovery catalog at the AI Catalog path, which ARD consumers also read. It lists the same four resources as ard.json, without `representativeQueries` |

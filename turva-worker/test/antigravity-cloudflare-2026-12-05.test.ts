@@ -136,7 +136,7 @@ test("K4: www hops to a brief address carry no-store and noindex with one or mor
 // ---- K5 (worker E6): the ARD guide says rel="ard" is in every page head, so the 404 page and a brief carry it too ----
 
 test("K5: the 404 page and a brief page carry the rel=ard link in the head, as the ARD guide says every page does", async () => {
-  const ard = '<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/json" />';
+  const ard = '<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/ai-catalog+json" />';
   const missing = await worker.fetch(new Request("https://turva.dev/no-such-page-k5"), {});
   assert.equal(missing.status, 404);
   const missingHtml = await missing.text();

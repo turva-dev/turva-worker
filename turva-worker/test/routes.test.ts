@@ -60,7 +60,8 @@ test("MCP server card declares only the capabilities the server implements", asy
   assert.deepEqual(Object.keys(card.capabilities), ["tools"],
     "the live server registers tools only and answers -32601 to resources/list and prompts/list; " +
     "declaring more here puts a promise the code does not keep inside a signed manifest");
-  assert.equal(card.tools.length, 8);
+  // The card has listed no tools since 3.319.0 (audit round 38, P3), because the accepted proposal leaves them to the running server.
+  assert.equal("tools" in card, false);
 });
 
 test("commerce surfaces never report an unpaid request as paid", async () => {
@@ -950,8 +951,8 @@ const DOCUMENTED_ROUTES: [string, number, RegExp][] = [
   ["/agent/auth/revoke", 200, /application\/json/],
   ["/.well-known/ai.txt", 200, /text\/plain/],
   ["/.well-known/agent.json", 200, /application\/json/],
-  ["/.well-known/ard.json", 200, /application\/json/],
-  ["/.well-known/ai-catalog.json", 200, /application\/json/],
+  ["/.well-known/ard.json", 200, /^application\/ai-catalog\+json$/],
+  ["/.well-known/ai-catalog.json", 200, /^application\/ai-catalog\+json$/],
   ["/.well-known/agent-skills/index.json", 200, /application\/json/],
   // SKILLS names services with skill.md content, src/worker.ts.
   ["/.well-known/agent-skills/services/skill.md", 200, /text\/markdown/],
@@ -970,7 +971,7 @@ const DOCUMENTED_ROUTES: [string, number, RegExp][] = [
   // Aliases row.
   ["/ai.txt", 200, /text\/plain/],
   ["/security.txt", 200, /text\/plain/],
-  ["/.well-known/mcp.json", 200, /application\/json/],
+  ["/.well-known/mcp.json", 200, /^application\/mcp-server-card\+json$/],
   ["/.well-known/openid-configuration", 200, /application\/json/],
   ["/.well-known/openapi.json", 200, /application\/json/],
   ["/favicon.ico", 200, /image\/svg\+xml/],

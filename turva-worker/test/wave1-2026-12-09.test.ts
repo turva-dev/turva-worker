@@ -73,13 +73,14 @@ test("K5: every machine-readable add-on object carries the purchase window, in f
   assert.equal([...region.matchAll(/bundledImplementation: bundled\b/g)].length, 2, "result and error branch both return the object");
 });
 
-test("K5: the four descriptions name the fixed 499 euro correction add-on sold only with the audit", async () => {
+test("K5: the three descriptions name the fixed 499 euro correction add-on sold only with the audit", async () => {
   // 2026-12-14 (round 34 P2): the add-on has one name on every surface, correction add-on.
   const phrase = "the fixed €499 correction add-on sold only with the audit";
   const card = await text("/.well-known/mcp/server-card.json");
   assert.ok(card.includes(phrase), "server card descriptions");
   const hits = src.split(phrase).length - 1;
-  assert.equal(hits, 4, `card description, card get_services text, A2A skill, WebMCP tool (saw ${hits})`);
+  // 2026-12-27 (audit round 38, P3): the card's get_services text left with its tool list, so the phrase stands in three places.
+  assert.equal(hits, 3, `card description, A2A skill, WebMCP tool (saw ${hits})`);
   const a = src.indexOf("name: 'get_services'");
   assert.ok(src.slice(a, src.indexOf("name: 'get_company'", a)).includes(phrase), "WebMCP get_services description");
 });

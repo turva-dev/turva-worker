@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.319.0 - the MCP server now serves its server card itself at https://mcp.turva.dev/mcp/server-card, the address the accepted proposal recommends, and the AI Catalog and ard.json name that address. The signed copy stays at /.well-known/mcp/server-card.json with the same bytes. The card lists no tools any more, because the proposal leaves them to the running server. The card has the media type application/mcp-server-card+json, and the AI Catalog and ard.json have application/ai-catalog+json. The API catalog, openapi.json and the links of every page say the same. The WebMCP script of the pages now asks for window.toolManager first, then document.modelContext and navigator.modelContext last. Until now it asked for the oldest interface first. The guide on MCP server cards follows; card re-signed; versions.mcp 1.17.0.
 // turva.dev worker v3.318.9 - this release corrects statements on the pages and in the posts. The pages that say where the isitagentready.com scanner finds an MCP server card now name the site's AI Catalog, and the fixed /.well-known paths are the older convention. The guides on agent commerce follow OpenAI's current product feed reference and UCP's business profile schema. The services page and the audit page state that work beyond the question and page limits of the written scope is quoted at the day rate, and the services page states when MCP server design is done. The MCP server already gave both terms. Four guides and nine posts carry a dated line on what changed, and four older dated lines that name the scanner's recipe now link it. Some sentences on those pages are shorter or gone, which keeps the pages inside their length limits. The legal page says that Claude fills in the report of an MCP server security test by default, and it links the Melious model page. The x402 manifest writes its decimals with a comma. The x402 manifest, the OpenAPI document and the ACP checkout answer say that the advisory price is per month. Three share cards lose a serial comma. Both Workers build with @cloudflare/workers-types 5, the version wrangler itself requires (Tek-1095); versions.mcp 1.16.1.
 // turva.dev worker v3.318.8 - this release fixes findings of two outside tests of 3.318.7. When a visitor steps forward to a section that folds, its button now gets the focus only when at least half a row of its heading is in the window. Until now the lower edge of the button was enough, and Enter closed the section that the visitor was reading. A step back uses the same measure. In both tools the heading of a finished result now gets the focus, and not the section around it. Until now the screen reader Orca in Firefox said "region" and not the result. In the Markdown parity check, the message of the example button now comes 350 ms after the press, because Orca in Chromium did not read a message that came together with the focus. When Enter is pressed again in an empty Page URL field, the status line is now empty for a moment and no longer holds a no-break space, because Orca in Firefox then read "Enter the Page URL first." twice. The results of both tools stay the same, with versions.mcp unchanged.
 // turva.dev worker v3.318.7 - this release fixes findings of two outside tests of 3.318.6. When a visitor steps forward to a section that folds and its button ends up out of the window, the first element behind the button now gets the focus and not the button. Until now Enter then closed the section that the visitor was reading. In the Markdown parity check, a visitor can press Enter in an empty Page URL field after a refused check. In Chromium, the screen reader Orca then read the hint of the field and read "Enter the Page URL first." twice. The note is now joined to the field when the focus leaves it, so only the status line says the sentence. Three empty status lines, one in each tool and one for the JSON report, no longer have the status role, and they stay live regions. A screen reader that reads the page line by line stopped at the empty line of the validator until now. The results of both tools stay the same, with versions.mcp unchanged.
@@ -207,7 +208,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-Y1rXnYSZeAucJgN1CusHeroX47wFydBSxPq91/TKx4c='",
+  "script-src 'self' 'sha256-dE0XnkwtQuYkt3Eb5WkCRXgpnx8B+9CgueneCit6VUU='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -8022,7 +8023,7 @@ An older convention puts the card at a fixed path under /.well-known. The newer 
 
 Site-level discovery sits in a catalog instead. An AI Catalog at /.well-known/ai-catalog.json can link to or embed cards. ARD v1.0 also accepts /.well-known/ard.json and requires its consumers to read both catalog paths. The README of the [extension repository](https://github.com/modelcontextprotocol/ext-server-card) still describes the SEP as under review and labels itself Experimental and not an accepted or official MCP extension.
 
-The isitagentready.com scanner finds the card through the site's AI Catalog. Its [recipe](https://isitagentready.com/.well-known/agent-skills/mcp-server-card/SKILL.md) still accepts three older paths and calls them legacy. turva.dev serves its card at one of them, /.well-known/mcp/server-card.json, and lists it in its AI Catalog.
+The isitagentready.com scanner finds the card through the site's AI Catalog. Its [recipe](https://isitagentready.com/.well-known/agent-skills/mcp-server-card/SKILL.md) still accepts three older paths and calls them legacy. turva.dev's catalog names the card at [mcp.turva.dev/mcp/server-card](https://mcp.turva.dev/mcp/server-card), and the same card stays at the older /.well-known/mcp/server-card.json.
 
 ## What an MCP server is
 
@@ -8036,7 +8037,7 @@ A server can offer three core primitives. A client can ask for each kind with a 
 
 ## What the card states
 
-A useful card states the server name, the endpoint and the transport, in a shape a client can parse. The turva.dev card also lists the tools the server offers. The accepted proposal leaves that list to the live MCP connection, because the running server's answer needs no separate static copy.
+A useful card states the server name, the endpoint and the transport, in a shape a client can parse. The turva.dev card lists no tools. The accepted proposal leaves that list to the live MCP connection, because a static file cannot reliably represent it.
 
 ## Where discovery can fail
 
@@ -8066,7 +8067,7 @@ Publish the card where your target clients check. Confirm the endpoint with a li
 
 The extension's discovery document requires HTTPS with TLS 1.2 or later in production, and CORS headers that let a browser-based client read the card, such as Access-Control-Allow-Origin: *. turva.dev's card is served with them.
 
-Where a client supports the location the proposal recommends, publish there too. turva.dev does not yet serve its card there.
+Where a client supports the location the proposal recommends, publish there too.
 
 For an audit of whether a site's MCP server card and its live endpoint agree, contact info@turva.dev.
 
@@ -8086,11 +8087,13 @@ Without a card or a registry listing, a domain alone does not yet tell a client 
 
 **Where does an MCP server card live?**
 
-The accepted proposal recommends the MCP endpoint URL followed by /server-card, and a site's AI Catalog tells a client where the card is. The isitagentready.com scanner follows that catalog and still accepts older fixed paths such as /.well-known/mcp/server-card.json, where turva.dev serves its card. A publisher can serve both addresses until the convention settles.
+The accepted proposal recommends the MCP endpoint URL followed by /server-card, and a site's AI Catalog tells a client where the card is. The isitagentready.com scanner follows that catalog and still accepts older fixed paths such as /.well-known/mcp/server-card.json. A publisher can serve both addresses until the convention settles, as turva.dev does.
 
 Updated 2026-12-21. The site-level discovery paragraph named ARD v0.91. It now names v1.0 of the [ARD specification](https://github.com/ards-project/ard-spec/blob/main/spec/ard.md), released on 17 December 2026.
 
 Updated 2026-12-27. The scanner's [recipe for the server card](https://isitagentready.com/.well-known/agent-skills/mcp-server-card/SKILL.md) now points clients to the AI Catalog and calls the fixed /.well-known paths legacy, and this guide says so.
+
+Updated 2026-12-27. turva.dev's card is now also at the address the proposal recommends and no longer lists tools.
 
 ## Sources
 
@@ -10014,9 +10017,9 @@ const API_CATALOG = JSON.stringify({
       { "href": "https://turva.dev/", "type": "text/html" }
     ],
     "service-meta": [
-      { "href": "https://turva.dev/.well-known/ard.json", "type": "application/json", "title": "ARD manifest" },
-      { "href": "https://turva.dev/.well-known/ai-catalog.json", "type": "application/json", "title": "AI catalog (AI Catalog path, also read by ARD)" },
-      { "href": "https://turva.dev/.well-known/mcp/server-card.json", "type": "application/json", "title": "MCP Server Card" },
+      { "href": "https://turva.dev/.well-known/ard.json", "type": "application/ai-catalog+json", "title": "ARD manifest" },
+      { "href": "https://turva.dev/.well-known/ai-catalog.json", "type": "application/ai-catalog+json", "title": "AI catalog (AI Catalog path, also read by ARD)" },
+      { "href": "https://turva.dev/.well-known/mcp/server-card.json", "type": "application/mcp-server-card+json", "title": "MCP Server Card" },
       { "href": "https://turva.dev/.well-known/agent-card.json", "type": "application/json", "title": "A2A Agent Card" },
       { "href": "https://turva.dev/.well-known/agent-skills/index.json", "type": "application/json", "title": "Agent Skills Index" },
       { "href": "https://turva.dev/.well-known/oauth-authorization-server", "type": "application/json", "title": "OAuth Authorization Server" },
@@ -10040,7 +10043,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.318.9",
+    "version": "3.319.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10134,11 +10137,11 @@ const OPENAPI_SPEC = JSON.stringify({
     "/sitemap.xml": { "get": { "summary": "Sitemap", "operationId": "getSitemap", "responses": { "200": { "description": "ok", "content": { "application/xml": { "schema": { "type": "string" } } } } } } },
     "/.well-known/search": { "get": { "summary": "Search over turva.dev's own pages (Search for Agents), results as Markdown. Cloudflare AI Search answers first, and the site's own keyword search answers when AI Search does not", "operationId": "searchSite", "parameters": [{ "name": "q", "in": "query", "required": true, "description": "The search words, at most 200 UTF-16 code units, which is 200 characters for text in the Basic Multilingual Plane and fewer for characters outside it. The limit applies to the cleaned value, with control characters replaced by a space, invisible characters removed, runs of whitespace collapsed to one space and the ends trimmed. The schema maxLength of 200 approximates that limit on the raw value, so a padded query over 200 raw characters can still be accepted. A search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units. In the keyword search, only the first 10 distinct search words of a query count.", "schema": { "type": "string", "maxLength": 200 } }, { "name": "limit", "in": "query", "required": false, "description": "How many results to return, 1 to 50, default 10", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } }], "responses": { "200": { "description": "A Markdown list of matching pages, best first, under the heading Search results for the query", "content": { "text/markdown": { "schema": { "type": "string" } } } }, "400": { "description": "q is missing, too long or has no searchable word", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
     "/.well-known/ai.txt": { "get": { "summary": "AI policy", "operationId": "getAiPolicy", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
-    "/.well-known/mcp/server-card.json": { "get": { "summary": "MCP Server Card", "operationId": "getMcpCard", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/.well-known/mcp/server-card.json": { "get": { "summary": "MCP Server Card", "operationId": "getMcpCard", "responses": { "200": { "description": "ok", "content": { "application/mcp-server-card+json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/agent-skills/index.json": { "get": { "summary": "Agent Skills index", "operationId": "getSkillsIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/api-catalog": { "get": { "summary": "API catalog", "operationId": "getApiCatalog", "responses": { "200": { "description": "ok", "content": { "application/linkset+json": { "schema": { "type": "object" } } } } } } },
-    "/.well-known/ard.json": { "get": { "summary": "ARD manifest", "operationId": "getArdManifest", "responses": { "200": { "description": "Agentic Resource Discovery manifest, the same four resources as ai-catalog.json, with representativeQueries on each entry and the MCP Server Card media type on the MCP entry", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/.well-known/ai-catalog.json": { "get": { "summary": "AI catalog (AI Catalog path, also read by ARD)", "operationId": "getAiCatalog", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/.well-known/ard.json": { "get": { "summary": "ARD manifest", "operationId": "getArdManifest", "responses": { "200": { "description": "Agentic Resource Discovery manifest, the same four resources as ai-catalog.json, with representativeQueries on each entry and the MCP Server Card media type on the MCP entry", "content": { "application/ai-catalog+json": { "schema": { "type": "object" } } } } } } },
+    "/.well-known/ai-catalog.json": { "get": { "summary": "AI catalog (AI Catalog path, also read by ARD)", "operationId": "getAiCatalog", "responses": { "200": { "description": "ok", "content": { "application/ai-catalog+json": { "schema": { "type": "object" } } } } } } },
     "/v1/message:send": { "post": { "summary": "A2A message:send (HTTP+JSON transport, revision 0.3.0)", "operationId": "a2aMessageSend", "description": "Send an A2A message. Name one of the agent card skills with message.metadata.skillId (services, contact-info, company-info), or leave it out and the skills named in the message text are returned, falling back to all three. Responds with { message } carrying data parts. The answer is automatic: the message is not stored and nobody reads it. No authentication.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["message"], "properties": { "message": { "type": "object", "required": ["parts"], "properties": { "messageId": { "type": "string", "description": "A unique identifier for the message, typically a UUID, generated by the sender." }, "kind": { "type": "string", "enum": ["message"] }, "role": { "type": "string" }, "parts": { "type": "array", "maxItems": 32, "items": { "type": "object", "properties": { "kind": { "type": "string" }, "text": { "type": "string", "description": "Read for skill names when metadata.skillId is absent" } } } }, "metadata": { "type": "object", "properties": { "skillId": { "type": "string", "enum": ["services", "contact-info", "company-info"] } } } } } } }, "example": { "message": { "kind": "message", "messageId": "3f8c1a52-7e4b-4d19-9a6e-5c0b2d7f8e41", "role": "user", "parts": [{ "kind": "text", "text": "What does turva.dev sell?" }], "metadata": { "skillId": "services" } } } } } }, "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "invalid params or more than 32 parts gives -32602, a body that is not valid JSON gives -32700 and a body that cannot be read gives -32600", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "body larger than 16384 bytes", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/agent-card.json": { "get": { "summary": "A2A Agent Card", "operationId": "getAgentCard", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/agent.json": { "get": { "summary": "Agent manifest (signed, the same document as ai-plugin.json)", "operationId": "getAgentJson", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -10183,7 +10186,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WZ8RJBgkqDMwoRCjSGTlDUYmWyDjifcQGwxYa1bYfM6KqshAN3qk0l1l_kRlrglhiv6_piBeg3gZX5NobKIgDA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WFpbfoACs442wdGQKjY6k3SfeLJ08WQ9Jb4NirjZvD5xXsT88IKlaM-dWa3sF1CPUuqqgmLDcRSTwEnTJU47CA\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"mu--iYqfFQ10De3g3XX42IFaa_lcYkpjds0yazr16bDjCs4NZb6XXh_3Ien33uU5E7zYO_E9md6uOev269R_DA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WFpbfoACs442wdGQKjY6k3SfeLJ08WQ9Jb4NirjZvD5xXsT88IKlaM-dWa3sF1CPUuqqgmLDcRSTwEnTJU47CA\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10191,13 +10194,17 @@ const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.jso
 // modelcontextprotocol.io does exactly that. Read the schema before moving anything here:
 // $schema has to be the /v1/ URL, name is reverse-DNS with one slash, and description is
 // capped at 100 characters. Measured against the schema and against the scanner 2026-08-29,
-// see Tek-298. Changing the card means re-signing it.
+// see Tek-298. Changing the card means re-signing it and making the same change in SERVER_CARD of
+// turva-mcp: since 3.319.0 the MCP server serves these bytes itself at
+// https://mcp.turva.dev/mcp/server-card, the address the accepted proposal (SEP-2127) reserves and
+// the one the AI Catalog below names. The card stays here too, because this is the signed address
+// and older clients look for it here.
 const MCP_SERVER_CARD = JSON.stringify({
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.16.1",
+  "version": "1.17.0",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10206,7 +10213,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.16.1",
+    "version": "1.17.0",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index, the site search and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10222,19 +10229,11 @@ const MCP_SERVER_CARD = JSON.stringify({
   // listChanged is false, the value server/discover returns since turva-mcp 1.5.0: the tool
   // set changes only on deploy and the server sends no list_changed notification. The public
   // verify compares this object with the live one field by field, not only by its keys.
+  // The card lists no tools since 3.319.0. The proposal leaves tools, resources and prompts to the
+  // running server, whose own answer cannot go stale. Do not add a list back.
   "capabilities": {
     "tools": { "listChanged": false }
   },
-  "tools": [
-    { "name": "get_services", "description": "Service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design), the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, the engagement model, the contract terms, the sample report and pricing." },
-    { "name": "get_agent_readiness", "description": "turva.dev's own agent-readiness score from an independent public scanner (isitagentready.com), with category sub-scores, measurement date and a link to the scanner start page." },
-    { "name": "get_security_evidence", "description": "Latest public web and email security scan results for turva.dev's own domain (Hardenize, Internet.nl site and mail), each with its scan date." },
-    { "name": "get_principles", "description": "Engagement principles: async-only, least access, each fix checked with a scanner or a direct test, open and verifiable." },
-    { "name": "get_contact", "description": "Who runs turva.dev, its business details and legal page, the official contact channels, the first-reply time, what access an audit needs and how personal data is handled." },
-    { "name": "get_page_index", "description": "The pages of turva.dev by section, each with its title and a path, read from the site's index when called. Every path works in get_page." },
-    { "name": "search_pages", "description": "At most ten pages of turva.dev that match a query, best match first, each with its title, its description and a path, from the site's own search. Every path works in get_page." },
-    { "name": "get_page", "description": "The markdown of one page on turva.dev, read from the site when called, by path. Call get_page_index or search_pages to find the paths." }
-  ],
   "_meta": {
     "homepage": "https://turva.dev/",
     "mcpEndpoint": "https://mcp.turva.dev/mcp",
@@ -10363,7 +10362,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.318.9",
+  "version": "3.319.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10458,6 +10457,7 @@ const A2A_AGENT_CARD = JSON.stringify({
 // Every entry identifier takes the spec's domain-anchored form urn:air:<publisher>:<namespace>:<name>
 // (ARD v0.91 section 4.2 and Appendix C, and the ard-spec URN naming guide). Until 3.166.0 the
 // prefix was urn:ai:, which the scanner counted as not conformant (urnConformantCount 0).
+// The MCP entry names the card where the MCP server serves it since 3.319.0 (audit round 38, P3).
 const AI_CATALOG = JSON.stringify({
   "specVersion": "1.0",
   "host": { "displayName": "turva.dev", "identifier": "turva.dev" },
@@ -10466,7 +10466,7 @@ const AI_CATALOG = JSON.stringify({
       "identifier": "urn:air:turva.dev:mcp-server:turva-mcp",
       "displayName": "turva.dev MCP server",
       "type": "application/mcp-server-card+json",
-      "url": "https://turva.dev/.well-known/mcp/server-card.json",
+      "url": "https://mcp.turva.dev/mcp/server-card",
       "description": "Public read-only MCP server: service catalog, own agent-readiness scores, security evidence, engagement principles, contact and privacy details, a page index, a page search and page markdown."
     },
     {
@@ -11077,20 +11077,38 @@ const WEBMCP_SCRIPT = `<script>
  }
  }
  ];
- // ONE registration, and provideContext comes first on purpose. The public scanner
- // detects this page through navigator.modelContext.provideContext today, measured
- // 2026-09-09 as detectionMethod imperative_api with these six tools, so that branch
- // stays exactly what it was and the newer registerTool interface is added BELOW it,
- // not in front of it. Registering the same six tools through two interfaces in one
- // environment would offer them twice, so the chain stops at the first one that answers.
- var nav = (typeof navigator !== 'undefined' && navigator) ? navigator.modelContext : null;
+ // ONE registration, the newest interface first and the oldest last. Registering the same
+ // six tools through two interfaces in one environment would offer them twice, so the chain
+ // stops at the first one that answers. window.toolManager is the interface of the WebMCP
+ // draft, read 2026-12-27, and takes a tool object of its own shape. Earlier drafts had the
+ // interface on document.modelContext and before that on navigator.modelContext, where
+ // provideContext is the oldest call. In the draft registerTool returns a promise, so the
+ // rejection of a refused tool is caught here and does not reach the visitor's console.
+ var quiet = function () {};
+ var registerEach = function (target, tools) {
+  for (var i = 0; i < tools.length; i++) {
+   var done = target.registerTool(tools[i]);
+   if (done && typeof done.then === 'function') done.then(quiet, quiet);
+  }
+ };
+ // The draft reads a missing effectHint as unknown, so every tool states one. Five tools only
+ // read. open_page moves this tab, a small change that the back button undoes.
+ var asDraftTool = function (tool) {
+  var words = { description: tool.description, inputSchema: tool.inputSchema, outputSchema: tool.outputSchema };
+  words.annotations = { effectHint: tool.annotations && tool.annotations.readOnlyHint ? 'none' : 'modifies' };
+  return { name: tool.name, naturalLanguageProperties: words, execute: tool.execute };
+ };
+ var mgr = (typeof window !== 'undefined' && window) ? window.toolManager : null;
  var doc = (typeof document !== 'undefined' && document) ? document.modelContext : null;
- if (nav && typeof nav.provideContext === 'function') {
-  nav.provideContext({ tools: TOOLS });
+ var nav = (typeof navigator !== 'undefined' && navigator) ? navigator.modelContext : null;
+ if (mgr && typeof mgr.registerTool === 'function') {
+  registerEach(mgr, TOOLS.map(asDraftTool));
  } else if (doc && typeof doc.registerTool === 'function') {
-  for (var i = 0; i < TOOLS.length; i++) { doc.registerTool(TOOLS[i]); }
+  registerEach(doc, TOOLS);
  } else if (nav && typeof nav.registerTool === 'function') {
-  for (var j = 0; j < TOOLS.length; j++) { nav.registerTool(TOOLS[j]); }
+  registerEach(nav, TOOLS);
+ } else if (nav && typeof nav.provideContext === 'function') {
+  nav.provideContext({ tools: TOOLS });
  }
  } catch (e) {}
 })();
@@ -12383,14 +12401,14 @@ ${jsonLdSafe(mdFaqBlocks("/", "Frequently asked").pairs.map((p) => `{"@type":"Qu
 
 function appendAgentLinks(headers: Headers) {
   headers.append("Link", '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"');
-  headers.append("Link", '</.well-known/ard.json>; rel="ard"; type="application/json"');
-  headers.append("Link", '</.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/json"');
+  headers.append("Link", '</.well-known/ard.json>; rel="ard"; type="application/ai-catalog+json"');
+  headers.append("Link", '</.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json"');
   headers.append("Link", '</openapi.json>; rel="service-desc"; type="application/json"');
   headers.append("Link", '</llms.txt>; rel="service-doc"; type="text/plain"');
   headers.append("Link", '</llms-full.txt>; rel="service-doc"; type="text/plain"; title="Full content"');
   headers.append("Link", '</.well-known/signatures.json>; rel="signature"; type="application/json"');
   headers.append("Link", '</auth.md>; rel="agent-registration"; type="text/markdown"; title="Agent registration"');
-  headers.append("Link", '</.well-known/mcp/server-card.json>; rel="service-meta"; type="application/json"');
+  headers.append("Link", '</.well-known/mcp/server-card.json>; rel="service-meta"; type="application/mcp-server-card+json"');
   headers.append("Link", '</.well-known/agent-skills/index.json>; rel="agent-skills"; type="application/json"');
   headers.append("Link", '</.well-known/agent-card.json>; rel="service-meta"; type="application/json"; title="A2A Agent Card"');
   headers.append("Link", '</llms.txt>; rel="describedby"; type="text/plain"');
@@ -12577,7 +12595,7 @@ function serve404(pathname: string, request?: Request | null) {
   const body = `${cardPageOpen(`<meta name="robots" content="noindex" />
 <title>Page not found · turva.dev</title>
 ${scriptTag("/nav.js", NAV_JS)}
-<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/json" />`)}
+<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/ai-catalog+json" />`)}
 ${cardPageNav("")}
 <main id="main" tabindex="-1">
 <h1>Page not found</h1>
@@ -14276,7 +14294,7 @@ ${jsonLd}
 ${WEBMCP_SCRIPT}
 ${scriptTag("/nav.js", NAV_JS)}
 <link rel="canonical" href="${canonicalUrl}" />
-<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/json" />
+<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/ai-catalog+json" />
 <link rel="alternate" href="${markdownUrlFor(canonicalUrl)}" type="text/markdown" />
 <style>
 html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background-color:#0A1316;overflow-wrap:break-word;color:#F2F4F3;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;color-scheme:dark;}
@@ -14453,7 +14471,7 @@ ${SCHEMA_HOME}
 ${WEBMCP_SCRIPT}
 ${scriptTag("/nav.js", NAV_JS)}
 <link rel="canonical" href="${canonicalUrl}" />
-<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/json" />
+<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/ai-catalog+json" />
 <link rel="alternate" href="${markdownUrlFor(canonicalUrl)}" type="text/markdown" />
 <style>
 html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;background-color:#0A1316;overflow-wrap:break-word;color:#F2F4F3;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased;color-scheme:dark;}
@@ -14973,7 +14991,7 @@ ${jsonLd}
 ${WEBMCP_SCRIPT}
 ${scriptTag("/nav.js", NAV_JS)}${extraHead ? "\n" + extraHead : ""}
 <link rel="canonical" href="${canonicalUrl}" />
-<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/json" />
+<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/ai-catalog+json" />
 <link rel="alternate" href="${markdownUrlFor(canonicalUrl)}" type="text/markdown" />`);
 }
 
@@ -15218,7 +15236,7 @@ ${WEBMCP_SCRIPT}
 ${scriptTag("/nav.js", NAV_JS)}
 <link rel="alternate" href="${canonicalUrl}.md" type="text/markdown" />
 <link rel="alternate" href="${canonicalUrl}.json" type="application/json" />
-<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/json" />
+<link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/ai-catalog+json" />
 <style>
 ${CARDPAGE_CSS}
 ${FOOTER_CSS}
@@ -22578,17 +22596,18 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
   if (pathLower === "/.well-known/mcp/server-card.json" || pathLower === "/.well-known/mcp.json") {
     // The card is fetched cross-origin with a conditional request, so a browser client needs to read
     // the ETag (expose) and send If-None-Match (the preflight branch above). The body is signed and unchanged.
-    const cardRes = serveStatic(MCP_SERVER_CARD, "application/json; charset=utf-8", "agent-api");
+    // The card and the two catalogs below carry their own media types since 3.319.0. Neither type has a charset parameter.
+    const cardRes = serveStatic(MCP_SERVER_CARD, "application/mcp-server-card+json", "agent-api");
     cardRes.headers.set("access-control-expose-headers", "ETag");
     cardRes.headers.set("access-control-allow-methods", "GET");
     cardRes.headers.set("access-control-allow-headers", "Content-Type, If-None-Match");
     return cardRes;
   }
   if (pathLower === "/.well-known/ard.json") {
-    return serveStatic(ARD_MANIFEST, "application/json; charset=utf-8", "agent-api");
+    return serveStatic(ARD_MANIFEST, "application/ai-catalog+json", "agent-api");
   }
   if (pathLower === "/.well-known/ai-catalog.json" || pathLower === "/.well-known/ai-catalog") {
-    return serveStatic(AI_CATALOG, "application/json; charset=utf-8", "agent-api");
+    return serveStatic(AI_CATALOG, "application/ai-catalog+json", "agent-api");
   }
   if (pathLower === "/.well-known/agent.json" || pathLower === "/.well-known/ai-plugin.json") {
     return serveStatic(AGENT_JSON, "application/json; charset=utf-8", "agent-api");
