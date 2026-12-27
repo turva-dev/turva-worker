@@ -32,13 +32,14 @@ The routes `/nav.js`, `/blog-filter.js`, `/llms-txt-validator.js` and `/markdown
 Run these from the repository root. Type checking needs the full install, so use `npm ci` without `--omit=dev`:
 
 ```sh
-npm --prefix turva-worker ci
+npm --prefix turva-worker ci --ignore-scripts
 npm --prefix turva-worker run typecheck
 npm --prefix turva-worker test
 node tools/verify.mts
 npm --prefix turva-worker run dev -- --local
 ```
 
+- `ci --ignore-scripts` installs the locked versions without running the install scripts of any dependency, as the workflow does. Bundling, the tests and the type check work without those scripts. The `allowScripts` list in `turva-worker/package.json` is not enough on its own, because npm 11 only warns about a script outside the list and still runs it.
 - `typecheck` runs `tsc` three times: once for `src` under [tsconfig.json](turva-worker/tsconfig.json) with `strict` on, once for the tests under `tsconfig.test.json` and once for `tools/verify.mts` under `tsconfig.tools.json`.
 - `test` runs `node --experimental-strip-types --test` over the files in `turva-worker/test/`.
 - [tools/verify.mts](tools/verify.mts) compares source and documentation with [tools/facts.json](tools/facts.json). It checks published claims and file integrity, including the use of Markdown content sources. These checks are tailored to turva.dev, so update the facts and checks for your own site.
