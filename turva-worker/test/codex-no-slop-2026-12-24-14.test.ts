@@ -194,7 +194,7 @@ test("AD8: a press that finds an entry missing says so at its field, and the who
   p.click("#mpc-form details.popts > summary");
   for (let press = 0; press < 2; press++) {
     assert.equal(await p.press(CHECK), null);
-    assert.deepEqual([p.$$(CHECK + " + #mpc-url-err").length, p.$("#mpc-url")!.getAttribute("aria-describedby"), p.$("#mpc-url")!.getAttribute("aria-invalid"), options.open], [1, "mpc-url-hint mpc-url-err", "true", false]);
+    assert.deepEqual([p.$$(CHECK + " + #mpc-url-err").length, p.$("#mpc-url")!.getAttribute("aria-describedby"), p.$("#mpc-url")!.getAttribute("aria-invalid"), options.open], [1, "mpc-url-hint", "true", false]); // SR15: the press leaves the description as it is.
   }
   p.fill("#mpc-url", PLAIN.url);
   assert.deepEqual([p.text("#mpc-url-err"), p.$("#mpc-url")!.getAttribute("aria-describedby"), p.$("#mpc-url")!.getAttribute("aria-invalid")], [null, "mpc-url-hint", null]);

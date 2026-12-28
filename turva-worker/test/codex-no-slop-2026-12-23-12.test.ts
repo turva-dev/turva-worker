@@ -90,16 +90,19 @@ test("K02: what the visitor entered again on the page is not said to be back", a
 
 test("AB9: an empty Page URL is asked for first, because it has no default", async () => {
   const p = await refused({ url: PLAIN.url + "?sample=1", md: PLAIN.md + "#top" });
+  // Changed for SR15 (2026-12-28): the status line says the sentence, once the focus has moved.
   for (let press = 0; press < 2; press++) {
     assert.equal(await p.press(CHECK), null);
-    assert.deepEqual([p.text("#mpc-url-err"), p.text("#mpc-status"), p.active], ["Enter the Page URL first.", "", "mpc-url"], "press " + press);
+    p.tick(350);
+    assert.deepEqual([p.text("#mpc-url-err"), p.text("#mpc-status"), p.active], ["Enter the Page URL first.", "Enter the Page URL first.", "mpc-url"], "press " + press);
   }
   p.fill("#mpc-url", PLAIN.url);
   assert.equal(await p.press(CHECK), null);
   assert.deepEqual([p.text("#mpc-markdownUrl-err")!.split(".")[0], p.text("#mpc-status"), p.active], ["The Markdown URL was not kept", "", "mpc-markdownUrl"]);
   p.fill("#mpc-url", " ");
   assert.equal(await p.press(CHECK), null);
-  assert.deepEqual([p.text("#mpc-url-err"), p.text("#mpc-status"), p.active], ["Enter the Page URL first.", "", "mpc-url"], "emptied after the warning");
+  p.tick(350);
+  assert.deepEqual([p.text("#mpc-url-err"), p.text("#mpc-status"), p.active], ["Enter the Page URL first.", "Enter the Page URL first.", "mpc-url"], "emptied after the warning");
   p.fill("#mpc-url", PLAIN.url);
   assert.equal((await p.press(CHECK, { env: OPEN }))!.text("#result"), "Result: Pass", "the warning was given once, so this press takes the default");
 });

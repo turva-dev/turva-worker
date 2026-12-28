@@ -77,16 +77,17 @@ test("SR7 and SR11: Enter in the empty Page URL field leaves the description of 
   const { p, hint } = await start();
   p.$("footer a")!.focus();
   assert.deepEqual([p.describedBy(p.$("#mpc-url")!), p.errorOf(p.$("#mpc-url")!)], [hint, FIRST]);
-  // The button sends the visitor back to the field, whose note says the sentence, and the status line is silent.
+  // Changed for SR15 (2026-12-28): the button sends the visitor back to the field, whose description stays as it is, and the status line says
+  // the sentence. The link with the note is away for that time, so that the sentence is not said twice.
   const button = await start();
   assert.equal(await button.p.press(CHECK), null);
-  // Then the note is a part of the description, which every screen reader reads, and it is linked only once.
+  button.p.tick(350);
   const told = () => [button.p.active, button.p.text("#mpc-status"), button.p.describedBy(button.p.$("#mpc-url")!), button.p.errorOf(button.p.$("#mpc-url")!)];
-  assert.deepEqual(told(), ["mpc-url", "", button.hint + " " + FIRST, ""]);
-  // Enter after that changes nothing in the links, and the status line says the sentence.
+  assert.deepEqual(told(), ["mpc-url", FIRST, button.hint, ""]);
+  // Enter after that links the note as the error message, and the status line says the sentence.
   assert.equal(await button.p.enter(), null);
   button.p.tick(100);
-  assert.deepEqual(told(), ["mpc-url", FIRST, button.hint + " " + FIRST, ""]);
+  assert.deepEqual(told(), ["mpc-url", FIRST, button.hint, FIRST]);
   // An edit takes the note away with its link, and leaving the field does not bring it back.
   const edit = await start();
   edit.p.fill("#mpc-url", "https://turva.dev/guides");

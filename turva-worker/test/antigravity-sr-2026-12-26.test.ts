@@ -125,14 +125,19 @@ test("SR2: a stopped press gives its sentence once, with the field that gets the
   const query = PLAIN.url + "?sample=1", hash = PLAIN.md + "#top";
   for (const [entry, field, sentence] of [
     [{ url: PLAIN.url, md: hash }, "#mpc-markdownUrl", markdown],
-    [{ url: PLAIN.url, sel: DROPPED }, "#mpc-selector", selector],
-    [{ url: query, md: hash }, "#mpc-url", "Enter the Page URL first."]
+    [{ url: PLAIN.url, sel: DROPPED }, "#mpc-selector", selector]
   ] as const) {
     const p = await refused(entry);
     assert.equal(await p.press(CHECK), null, field + ": the press is stopped");
     assert.deepEqual([p.active, p.text("#mpc-status")], [field.slice(1), ""], field);
     assert.ok(p.describedBy(p.$(field)!).endsWith(sentence), field + ": the sentence is read with the field");
   }
+  // The Page URL is asked for by the status line instead, because its note comes with the press (SR15, 2026-12-28).
+  const asked = await refused({ url: query, md: hash });
+  assert.equal(await asked.press(CHECK), null);
+  asked.tick(1000);
+  assert.deepEqual([asked.active, asked.text("#mpc-status")], ["mpc-url", "Enter the Page URL first."]);
+  assert.ok(!asked.describedBy(asked.$("#mpc-url")!).includes("Enter the Page URL first."));
   // Two fields are missing: the status names both, and the field that gets the focus names itself.
   const p = await refused({ url: PLAIN.url, md: hash, sel: DROPPED });
   assert.equal(await p.press(CHECK), null);

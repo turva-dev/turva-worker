@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.319.6 - on /markdown-parity-check, Orca read the hint and the error of an empty Page URL field twice when Check parity was pressed in a refused form. This was a form that had come back without that address and also without the Markdown URL or the CSS selector that was typed. The press changed the description of the field right before the focus came to it. The description now stays as it is, and the status line says the error once, 350 ms after the focus has moved. When the visitor leaves the field, the note under it becomes its error message, so Orca also reads it on the way back. The text of the pages stays the same, with versions.mcp unchanged.
 // turva.dev worker v3.319.5 - a screen reader hears the same status sentence again. On /markdown-parity-check, Orca was silent when Copy JSON was pressed a second time in a row, in Firefox and in Chromium. In Chromium the llms.txt validator had the same fault when the address was edited during a check and sent again. The same sentence now ends in a no-break space every other time, and Orca leaves that out of its speech. The note under the JSON report is also written at once and no longer emptied first. The text of the pages stays the same, with versions.mcp unchanged.
 // turva.dev worker v3.319.4 - the llms.txt validator limits its work on unusually built input. It keeps less in memory when a file mixes long paragraphs with many HTML blocks. A link target whose host is longer than 1,024 characters no longer counts as an absolute URL, and a DNS name has at most 253 characters. In the Link header of a home page, at most 100 anchors are compared with the page address. Ordinary files and headers get the same result as before. The text of the pages stays the same, with versions.mcp unchanged.
 // turva.dev worker v3.319.3 - the hosted Markdown parity check moves from markdown-parity-check 0.2.77 to 0.3.1. One parser that follows the HTML standard now reads the page and its Markdown. Raw HTML in the Markdown is read as a browser parses it, and MARKDOWN_RAW_HTML_SKIPPED is no longer given. A pair that passed before can now fail. For example, a comma that moves from one link text to another no longer hides that the two links changed places. A paragraph with more than 511 inline elements open inside each other now ends the check with an error, because the hosted limit is 512 levels. The text of the pages and versions.mcp stay the same.
@@ -10048,7 +10049,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.319.5",
+    "version": "3.319.6",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10367,7 +10368,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.319.5",
+  "version": "3.319.6",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -20964,11 +20965,11 @@ const PARITY_JS = `(function () {
       window.sessionStorage.setItem(LAST_KEY, JSON.stringify(rec));
     } catch (e) {}
   }
-  // A note is a part of the description of its field, which every screen reader reads when the focus comes to the field. A press of Enter in
-  // the field itself does not move the focus, and the status line says what is missing. Orca in Chromium also reads the whole description of
-  // the field that has the focus when it changes (Tek-1093 SR7), and Orca in Firefox read a description that had changed when the focus left
-  // the field twice (Tek-1104 SR11). So the note is then linked with aria-errormessage and the description stays as it is. It is not linked
-  // like that everywhere, because VoiceOver on macOS does not read it, and a press of the button leaves the sentence to the field alone.
+  // A note that the page adds when it loads is a part of the description of its field, which every screen reader reads with the field.
+  // A press that finds the Page URL empty does not change the description, because Orca reads a changed one again. It did so when the field
+  // had the focus (Tek-1093 SR7), when the focus left the field (Tek-1104 SR11) and when the change came right before the focus (SR15). The
+  // status line says the sentence then, and the note is linked with aria-errormessage. When the press moves the focus to the field, that link waits
+  // until the focus leaves it, or Orca would say the sentence twice. VoiceOver on macOS does not read aria-errormessage, so other notes do not use it.
   function flagOwed(name, pressed) {
     var field = document.getElementById("mpc-" + name);
     if (!field || !field.parentNode || !document.createElement) return;
@@ -20986,6 +20987,10 @@ const PARITY_JS = `(function () {
     if (described.indexOf(err.id) >= 0) return;
     if (pressed && document.activeElement === field) { field.setAttribute("aria-errormessage", err.id); return; }
     field.removeAttribute("aria-errormessage");
+    if (pressed) {
+      field.addEventListener("focusout", function () { if (!err.hidden) field.setAttribute("aria-errormessage", err.id); }, { once: true });
+      return;
+    }
     field.setAttribute("aria-describedby", described ? described + " " + err.id : err.id);
   }
   // Codex round 9 I01: an edit in an owed field cancels the acknowledgement, so the press that follows asks again about
@@ -21188,15 +21193,17 @@ const PARITY_JS = `(function () {
       // The field may sit in More options, which the visitor may have closed again, and focus cannot land in a closed details.
       var closedOpts = form.querySelector ? form.querySelector("details.popts") : null;
       if (closedOpts && !noUrl) closedOpts.open = true;
-      // When the focus moves to a field, a screen reader reads the note of that field. So the status line does not repeat the same sentence,
-      // see Tek-1090 SR2. The status line is written when it says more than the note. It is also written when the field already had the
-      // focus, because the screen reader is silent then.
+      // When the focus moves to a field whose description has the note, a screen reader reads the note there. So the status line does not
+      // repeat the same sentence, see Tek-1090 SR2. The status line is written when it says more than the note, when the note is not in the
+      // description, and when the field already had the focus, because the screen reader is silent then.
       var missing = noUrl ? OWED.url : owedNote(), had = document.activeElement;
       if (first && first.focus) first.focus();
-      var heard = !!first && had !== first && document.activeElement === first && !!says && says.textContent === missing;
+      var heard = !!first && had !== first && document.activeElement === first && !!says && says.textContent === missing
+        && (first.getAttribute("aria-describedby") || "").indexOf(says.id) >= 0;
       // If the status line already has this sentence, writing it again is not a change for a live region. So the line is empty for a moment
-      // first. The sentence in the line can end in a no-break space, see say().
-      say(heard ? "" : missing, !heard && !!status && status.textContent.indexOf(missing) === 0 ? 60 : 0);
+      // first. The sentence in the line can end in a no-break space, see say(). After a press of the button the sentence waits until the
+      // focus has moved, for the reason given at the example button (S02).
+      say(heard ? "" : missing, heard ? 0 : noUrl && had !== first ? 350 : !!status && status.textContent.indexOf(missing) === 0 ? 60 : 0);
       // The focus keeps free space around a refused field, and that can cut the note. The note comes in last, as far as the field and its 4px ring stay (AD8).
       if (says && says.scrollIntoView) says.scrollIntoView({ block: "nearest" });
       if (first && first.getBoundingClientRect && first.getBoundingClientRect().top < 4) window.scrollBy(0, first.getBoundingClientRect().top - 4);
