@@ -18,7 +18,7 @@ for the hosted check at `/markdown-parity-check`. Since version 3.284.0 it also
 imports `css-what`, the selector parser that `markdown-parity-check` already
 used through `css-select`, so that the route can count a selector's limits
 before the check runs. Wrangler bundles both into the deployed script together
-with the code they use from their own dependencies, such as `htmlparser2` and
+with the code they use from their own dependencies, such as `parse5` and
 the `micromark` parsers. `turva-worker/package-lock.json` resolves the
 runtime tree to 71 packages, both of them included.
 
@@ -46,12 +46,14 @@ None of them is wide or deep enough to trigger one of these.
 build and test toolchain. Since 2026-12-22 `devDependencies` also lists six
 packages that the tests import: four Markdown parsing packages, and
 `htmlparser2` and `css-select`, which the tests' stand-in for a browser uses.
-All six are part of the runtime tree too,
-through `markdown-parity-check`, so an advisory against one of them is a
-production issue. The toolchain advisories are still
+All except `htmlparser2` are part of the runtime tree too,
+through `markdown-parity-check`, so an advisory against one of those five is a
+production issue. `htmlparser2` left the runtime tree in site version 3.319.3.
+That version moved to `markdown-parity-check` 0.3.1, which uses `parse5` in its
+place. The toolchain advisories are still
 cleared as they appear, because this repository is a reference implementation
 people fork. `npm audit` finds no advisories in the runtime tree and none in
-the full tree, which adds the development packages. Checked 2026-12-25: both
+the full tree, which adds the development packages. Checked 2026-12-28: both
 reported 0 vulnerabilities. The development tree had last held one advisory, GHSA-37g9-w4hg-h9qr
 in `ws` 8.21.0, which `miniflare` pulls in
 through wrangler. The advisory covers 8.0.0 to 8.22.2 and was in the development tree only. Since wrangler

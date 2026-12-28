@@ -225,9 +225,28 @@ const shapeMd = `# Tools\n\nWrite to user:${SECRET}@host.tld/path for access.\n\
 // 2026-12-26 (Tek-1087): the pin moved from 0.2.75 to 0.2.77. In the published code, 0.2.76 changed only the version number. 0.2.77
 // finds the user name in a query name whatever character outside ASCII it ends in. Until then a password behind an upper-case umlaut was
 // shown and one behind a lower-case umlaut was not (AH2 of the Antigravity run of that day). No status, finding or result changed.
-test("pin 0.2.77: the package is the pinned one", () => {
-  assert.equal(TOOL_VERSION, "0.2.77");
-  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.2.77");
+// 2026-12-28 (Tek-1101, Tek-1105): the pin moved from 0.2.77 to 0.3.1. Since 0.3.0 one parser, parse5, reads the page and the HTML that
+// the Markdown is written as, and no report has MARKDOWN_RAW_HTML_SKIPPED. A paragraph that leaves many elements open is no longer read
+// without its tags: up to the hosted limit of 512 levels it is compared, and above it the run ends with an error. The test of 528 open
+// elements below had pinned the old rule and now pins this one.
+test("pin 0.3.1: the package is the pinned one", () => {
+  assert.equal(TOOL_VERSION, "0.3.1");
+  assert.equal(JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).dependencies["markdown-parity-check"], "0.3.1");
+});
+
+// 0.3.1: two links that change places in one sentence are told also when a comma moves with them. 0.2.77 passed this pair.
+test("pin 0.3.1: two links that changed places are errors in both answers of the route", async () => {
+  const htmlBody = `<main><h1>Tools</h1><p>Official <a href="/a">here</a>, mirror <a href="/b">here,</a> now.</p></main>`;
+  const markdown = `# Tools\n\nOfficial [here,](/b) mirror [here](/a), now.\n`;
+  const json = await viaRoute(htmlBody, markdown, { url: PAGE }, "json");
+  assert.equal(json.status, 200, json.text.slice(0, 300));
+  const report = JSON.parse(json.text);
+  const codes = report.findings.map((f: { code: string }) => f.code);
+  assert.equal(codes.filter((c: string) => c === "LINK_TARGET_CHANGED").length, 2, JSON.stringify(codes));
+  assert.equal(report.summary.result, "fail");
+  const html = await viaRoute(htmlBody, markdown, { url: PAGE }, "html");
+  assert.equal(html.status, 200);
+  assert.ok(html.text.includes("LINK_TARGET_CHANGED"));
 });
 
 test("pin 0.2.77: a typed address shows no password behind a character outside ASCII, and no host from a query value or a fragment, in both answers of the route", async () => {
@@ -368,20 +387,23 @@ test("pin 0.2.66, kept on 0.2.67: a target with user information behind a leadin
   }
 });
 
-// 0.2.65 (M8): a paragraph that leaves 528 inline elements open (the hosted limit of 512 plus 16) is read without its inline
-// tags and now says so with one MARKDOWN_INLINE_HTML_UNSUPPORTED warning, where 0.2.64 gave no finding. 527 stays quiet.
-test("pin 0.2.65: 528 open inline elements in a paragraph give MARKDOWN_INLINE_HTML_UNSUPPORTED, 527 give none, through the route", async () => {
+// From 0.2.65 to 0.2.77 a paragraph that left 528 span elements open (the hosted limit of 512 plus 16) was read without its inline
+// tags and got one MARKDOWN_INLINE_HTML_UNSUPPORTED warning. Since 0.3.0 the elements are nested as in the page, so 511 of them in a
+// paragraph reach the hosted limit of 512 levels and pass, and one more ends the run with the limit's own error.
+test("pin 0.3.1: 511 open inline elements in a paragraph are compared, 512 are over the nesting limit, through the route", async () => {
   const htmlBody = `<main><h1>Tools</h1><p>Read the guide.</p></main>`;
-  const codesFor = async (n: number) => {
+  const summaryFor = async (n: number, status: number) => {
     const markdown = `# Tools\n\nRead the guide.${"<span>".repeat(n)}\n`;
     const r = await viaRoute(htmlBody, markdown, { url: PAGE }, "json");
-    assert.equal(r.status, 200, r.text.slice(0, 300));
-    return (JSON.parse(r.text).findings as { code: string }[]).map((f) => f.code);
+    assert.equal(r.status, status, r.text.slice(0, 300));
+    const report = JSON.parse(r.text);
+    assert.deepEqual(report.findings, [], "no finding for " + n);
+    return report.summary;
   };
-  const at528 = await codesFor(528);
-  assert.equal(at528.filter((c) => c === "MARKDOWN_INLINE_HTML_UNSUPPORTED").length, 1, JSON.stringify(at528));
-  const at527 = await codesFor(527);
-  assert.ok(!at527.includes("MARKDOWN_INLINE_HTML_UNSUPPORTED"), JSON.stringify(at527));
+  assert.equal((await summaryFor(511, 200)).result, "pass");
+  const over = await summaryFor(512, 422);
+  assert.equal(over.result, "error");
+  assert.match(over.error, /nesting depth 513 exceeds the limit of 512 levels/);
 });
 
 // Regression guard for the link rule, not a pin of M9: the route resolves both sides against the fetched address, so a

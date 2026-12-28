@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.319.3 - the hosted Markdown parity check moves from markdown-parity-check 0.2.77 to 0.3.1. One parser that follows the HTML standard now reads the page and its Markdown. Raw HTML in the Markdown is read as a browser parses it, and MARKDOWN_RAW_HTML_SKIPPED is no longer given. A pair that passed before can now fail. For example, a comma that moves from one link text to another no longer hides that the two links changed places. A paragraph with more than 511 inline elements open inside each other now ends the check with an error, because the hosted limit is 512 levels. The text of the pages and versions.mcp stay the same.
 // turva.dev worker v3.319.2 - this release fixes findings of three outside security reads and of a listening test with the screen reader Orca. A refused parity check can bring its form back without the Markdown URL or the CSS selector that was typed. In such a form, every press of Enter in the empty Page URL field now gets an answer. Until now Orca in Chromium was silent from the third press on, because Orca drops a sentence that is the same as the last one it got. The status line now ends the same sentence in a no-break space every other time. If the note of the field is not in its description yet, such a press links it with aria-errormessage, and Orca in Firefox no longer reads the hint and the note twice when the visitor comes back to the field. The llms.txt validator now has the changes of turva-llms-txt-validator 0.10.18, so for some files a check gives a different status than before. The file it fetches and the body of a parity request are now read into one buffer that grows. Many small pieces no longer take memory of their own. A redirect that carries the validator's query is not stored. When a brief is missing, a request for its Markdown now gets the same CORS and CORP headers as a brief that exists. A code span inside an address ends the link. The text of the pages stays the same, with versions.mcp unchanged.
 // turva.dev worker v3.319.1 - the MCP server moves to 1.17.1, so the MCP server card states that version. The server now runs on version 2.6.0 of the MCP server package, and search_pages refuses a search answer that lists more than ten pages or whose first line does not close the echoed query. The text of the pages stays the same, the card is re-signed and versions.mcp is 1.17.1.
 // turva.dev worker v3.319.0 - the MCP server now serves its server card itself at https://mcp.turva.dev/mcp/server-card, the address the accepted proposal recommends, and the AI Catalog and ard.json name that address. The signed copy stays at /.well-known/mcp/server-card.json with the same bytes. The card lists no tools any more, because the proposal leaves them to the running server. The card has the media type application/mcp-server-card+json, and the AI Catalog and ard.json have application/ai-catalog+json. The API catalog, openapi.json and the links of every page say the same. The WebMCP script of the pages now asks for window.toolManager first, then document.modelContext and navigator.modelContext last. Until now it asked for the oldest interface first. The guide on MCP server cards follows; card re-signed; versions.mcp 1.17.0.
@@ -10045,7 +10046,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.319.2",
+    "version": "3.319.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10364,7 +10365,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.319.2",
+  "version": "3.319.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
