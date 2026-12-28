@@ -19,7 +19,7 @@
     "markdown-parity-check": "0.3.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261217.1",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@types/node": "^22.20.8",
     "css-select": "7.0.0",
     "htmlparser2": "12.0.0",

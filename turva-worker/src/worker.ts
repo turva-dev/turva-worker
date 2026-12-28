@@ -19395,14 +19395,14 @@ function pointsNowhere(href: string): boolean {
 // The link elements of a home page are read only when it is served as HTML, as a browser makes none of a text/plain, a
 // Markdown or a JSON response. The last media type of the header that parses counts, as in the Fetch standard. With no
 // usable type a browser sniffs the body, and SNIFFED_HTML holds the openings that the MIME Sniffing standard reads as HTML.
-const SNIFFED_HTML = /^[\t\n\f\r ]*<(?:!doctype html|html|head|script|iframe|h1|div|font|table|a|style|title|b|body|br|p|!--)[ >]/i;
+const SNIFFED_HTML = ["!doctype html", "html", "head", "script", "iframe", "h1", "div", "font", "table", "a", "style", "title", "b", "body", "br", "p", "!--"];
 function htmlBody(contentType: string, text: string): string {
   let essence = "";
   for (const value of contentType.split(",")) {
     const type = trimEnds(value.split(";")[0], isHttpSpace);
     if (/^[^\s\/]+\/[^\s\/]+$/.test(type) && type !== "*/*") essence = asciiLower(type);
   }
-  const html = essence === "" ? SNIFFED_HTML.test(text) : essence === "text/html" || essence === "application/xhtml+xml";
+  const html = essence === "" ? SNIFFED_HTML.includes(asciiLower(/^[\t\n\f\r ]*<(!doctype html|[^ >]*)[ >]/i.exec(text)?.[1] ?? "")) : essence === "text/html" || essence === "application/xhtml+xml";
   return html ? text : "";
 }
 function findLinkRelations(html: unknown, linkHeader: unknown, readCut: boolean = false, homeUrls: readonly string[] = []): LinkRelations {
