@@ -122,7 +122,7 @@ test("K50: the blog filter is a <search> element and not a div", async () => {
   assert.ok(!blog.includes('<div class="bfilter"'));
 });
 
-// K51: the blog filter counts after a pause in typing, and the copy note is cleared before a new message.
+// K51: the blog filter counts after a pause in typing, and the copy note never gets the same text twice in a row.
 test("K51: the blog filter does not update the live count on every keystroke", async () => {
   const js = await (await get("/blog-filter.js")).text();
   const mk = (search: string) => ({ hidden: false, getAttribute: (n: string) => (n === "data-search" ? search : "Research") });
@@ -143,23 +143,24 @@ test("K51: the blog filter does not update the live count on every keystroke", a
   assert.equal(els.bcount.textContent, "1 article.");
 });
 
-test("K51: the copy note is emptied before the same message is written again", async () => {
+// 2026-12-28 (site 3.319.5): this test asked for an empty note before the same message. A listening test showed that Orca is silent then
+// too, in Firefox and in Chromium (SR14), so the second message now differs from the first by a no-break space at its end.
+test("K51: the copy note gets another text when the same message is written again", async () => {
   const js = await (await get("/markdown-parity-check.js")).text();
   const el = (extra: object = {}): any => ({ hidden: true, textContent: "", value: "", addEventListener(this: any, t: string, fn: (e?: unknown) => void) { this[t] = fn; }, removeAttribute() {}, setAttribute() {}, getAttribute: () => null, ...extra });
   const els: Record<string, any> = {
     "mpc-form": el(), "mpc-status": el(), "mpc-submit": el({ textContent: "Check" }), "mpc-url": el(),
-    "mpc-json": el({ textContent: "{}" }), "mpc-json-status": el({ textContent: "The JSON report is copied." }), "mpc-copy": el()
+    "mpc-json": el({ textContent: "{}" }), "mpc-json-status": el(), "mpc-copy": el()
   };
   const doc = { getElementById: (id: string) => els[id] || null };
-  const timers: Array<() => void> = [];
   const nav = { clipboard: { writeText: () => Promise.resolve() } };
-  new Function("document", "window", "navigator", "setTimeout", js)(doc, { addEventListener() {} }, nav, (fn: () => void) => { timers.push(fn); return timers.length; });
-  els["mpc-copy"].click();
-  await Promise.resolve();
-  await Promise.resolve();
-  assert.equal(els["mpc-json-status"].textContent, "", "the stale message is gone before the new one is written");
-  timers.forEach((fn) => fn());
-  assert.equal(els["mpc-json-status"].textContent, "The JSON report is copied.");
+  new Function("document", "window", "navigator", "setTimeout", js)(doc, { addEventListener() {} }, nav, () => 1);
+  for (const end of ["", String.fromCharCode(160), ""]) {
+    els["mpc-copy"].click();
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(els["mpc-json-status"].textContent, "The JSON report is copied." + end);
+  }
 });
 
 // K52: a pressed filter button must differ from an unpressed one in forced-colors mode too.

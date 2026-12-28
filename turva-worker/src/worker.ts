@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.319.5 - a screen reader hears the same status sentence again. On /markdown-parity-check, Orca was silent when Copy JSON was pressed a second time in a row, in Firefox and in Chromium. In Chromium the llms.txt validator had the same fault when the address was edited during a check and sent again. The same sentence now ends in a no-break space every other time, and Orca leaves that out of its speech. The note under the JSON report is also written at once and no longer emptied first. The text of the pages stays the same, with versions.mcp unchanged.
 // turva.dev worker v3.319.4 - the llms.txt validator limits its work on unusually built input. It keeps less in memory when a file mixes long paragraphs with many HTML blocks. A link target whose host is longer than 1,024 characters no longer counts as an absolute URL, and a DNS name has at most 253 characters. In the Link header of a home page, at most 100 anchors are compared with the page address. Ordinary files and headers get the same result as before. The text of the pages stays the same, with versions.mcp unchanged.
 // turva.dev worker v3.319.3 - the hosted Markdown parity check moves from markdown-parity-check 0.2.77 to 0.3.1. One parser that follows the HTML standard now reads the page and its Markdown. Raw HTML in the Markdown is read as a browser parses it, and MARKDOWN_RAW_HTML_SKIPPED is no longer given. A pair that passed before can now fail. For example, a comma that moves from one link text to another no longer hides that the two links changed places. A paragraph with more than 511 inline elements open inside each other now ends the check with an error, because the hosted limit is 512 levels. The text of the pages and versions.mcp stay the same.
 // turva.dev worker v3.319.2 - this release fixes findings of three outside security reads and of a listening test with the screen reader Orca. A refused parity check can bring its form back without the Markdown URL or the CSS selector that was typed. In such a form, every press of Enter in the empty Page URL field now gets an answer. Until now Orca in Chromium was silent from the third press on, because Orca drops a sentence that is the same as the last one it got. The status line now ends the same sentence in a no-break space every other time. If the note of the field is not in its description yet, such a press links it with aria-errormessage, and Orca in Firefox no longer reads the hint and the note twice when the visitor comes back to the field. The llms.txt validator now has the changes of turva-llms-txt-validator 0.10.18, so for some files a check gives a different status than before. The file it fetches and the body of a parity request are now read into one buffer that grows. Many small pieces no longer take memory of their own. A redirect that carries the validator's query is not stored. When a brief is missing, a request for its Markdown now gets the same CORS and CORP headers as a brief that exists. A code span inside an address ends the link. The text of the pages stays the same, with versions.mcp unchanged.
@@ -10047,7 +10048,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.319.4",
+    "version": "3.319.5",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10366,7 +10367,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.319.4",
+  "version": "3.319.5",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -21229,14 +21230,13 @@ const PARITY_JS = `(function () {
   var note = document.getElementById("mpc-json-status");
   var copy = document.getElementById("mpc-copy");
   var save = document.getElementById("mpc-save");
-  // The note is emptied first and the message written a moment later, so the same message said twice in a
-  // row is announced twice by the live region instead of being a text node that did not change.
-  var tellTimer = 0;
+  // The same sentence twice in a row ends in a no-break space every other time, as in say() above. Emptying the note first and writing
+  // the sentence 60 ms later did not help: Orca dropped it as a duplicate in Firefox, and Chromium sent Orca no event for it (SR14).
+  var told = "";
   function tell(text) {
     if (!note) return;
-    clearTimeout(tellTimer);
-    note.textContent = "";
-    if (text) tellTimer = setTimeout(function () { note.textContent = text; }, 60);
+    if (text) told = text === told ? text + String.fromCharCode(160) : text;
+    note.textContent = text ? told : "";
   }
   if (pre && copy) {
     copy.hidden = false;
@@ -21281,6 +21281,13 @@ const VALIDATOR_JS = `(function () {
   var result = heading && heading.parentNode;
   var lockTimer = 0;
   var busyTimer = 0;
+  // Orca drops a sentence that is the same as the last one it got from a live region. In Chromium a check that was sent again after an edit
+  // was therefore silent. The same sentence now ends in a no-break space every other time, as in /markdown-parity-check.js (SR16).
+  var said = "";
+  function say(text) {
+    said = text === said ? text + String.fromCharCode(160) : text;
+    if (status) status.textContent = said;
+  }
   function reset() {
     clearTimeout(lockTimer);
     clearTimeout(busyTimer);
@@ -21293,7 +21300,7 @@ const VALIDATOR_JS = `(function () {
   // The timer cannot tell a cancelled check from a slow one, so after it the page says what it cannot confirm.
   function release() {
     reset();
-    if (status) status.textContent = "The page could not confirm that the check finished. Press Check llms.txt to run it again.";
+    say("The page could not confirm that the check finished. Press Check llms.txt to run it again.");
   }
   // A page restored from the back-forward cache comes back with the busy label it was left with, and a page that is
   // being left or cached is no longer checking (Codex no-slop B03). The browser may also have emptied the field on that
@@ -21372,7 +21379,7 @@ const VALIDATOR_JS = `(function () {
     // is read after it.
     if (status) status.textContent = "";
     clearTimeout(busyTimer);
-    busyTimer = setTimeout(function () { if (status) status.textContent = "Checking. The file is being fetched and read."; }, 1000);
+    busyTimer = setTimeout(function () { say("Checking. The file is being fetched and read."); }, 1000);
     // A cancelled navigation (Stop, Esc) sends no event, so the button frees itself after 30 seconds and says so.
     clearTimeout(lockTimer);
     lockTimer = setTimeout(release, 30000);
