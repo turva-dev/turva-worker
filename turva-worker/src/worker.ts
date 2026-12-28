@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.319.4 - the llms.txt validator limits its work on unusually built input. It keeps less in memory when a file mixes long paragraphs with many HTML blocks. A link target whose host is longer than 1,024 characters no longer counts as an absolute URL, and a DNS name has at most 253 characters. In the Link header of a home page, at most 100 anchors are compared with the page address. Ordinary files and headers get the same result as before. The text of the pages stays the same, with versions.mcp unchanged.
 // turva.dev worker v3.319.3 - the hosted Markdown parity check moves from markdown-parity-check 0.2.77 to 0.3.1. One parser that follows the HTML standard now reads the page and its Markdown. Raw HTML in the Markdown is read as a browser parses it, and MARKDOWN_RAW_HTML_SKIPPED is no longer given. A pair that passed before can now fail. For example, a comma that moves from one link text to another no longer hides that the two links changed places. A paragraph with more than 511 inline elements open inside each other now ends the check with an error, because the hosted limit is 512 levels. The text of the pages and versions.mcp stay the same.
 // turva.dev worker v3.319.2 - this release fixes findings of three outside security reads and of a listening test with the screen reader Orca. A refused parity check can bring its form back without the Markdown URL or the CSS selector that was typed. In such a form, every press of Enter in the empty Page URL field now gets an answer. Until now Orca in Chromium was silent from the third press on, because Orca drops a sentence that is the same as the last one it got. The status line now ends the same sentence in a no-break space every other time. If the note of the field is not in its description yet, such a press links it with aria-errormessage, and Orca in Firefox no longer reads the hint and the note twice when the visitor comes back to the field. The llms.txt validator now has the changes of turva-llms-txt-validator 0.10.18, so for some files a check gives a different status than before. The file it fetches and the body of a parity request are now read into one buffer that grows. Many small pieces no longer take memory of their own. A redirect that carries the validator's query is not stored. When a brief is missing, a request for its Markdown now gets the same CORS and CORP headers as a brief that exists. A code span inside an address ends the link. The text of the pages stays the same, with versions.mcp unchanged.
 // turva.dev worker v3.319.1 - the MCP server moves to 1.17.1, so the MCP server card states that version. The server now runs on version 2.6.0 of the MCP server package, and search_pages refuses a search answer that lists more than ten pages or whose first line does not close the echoed query. The text of the pages stays the same, the card is re-signed and versions.mcp is 1.17.1.
@@ -10046,7 +10047,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.319.3",
+    "version": "3.319.4",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10365,7 +10366,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.319.3",
+  "version": "3.319.4",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -16597,13 +16598,16 @@ type BlockContainer =
   | { kind: "list_item"; indent: number; empty: boolean; afterIndented?: 1 | 2 };
 interface ParaLine { idx: number; content: string; bracketOffset: number; }
 type BlockLeaf =
-  | { kind: "paragraph"; id: number; containerDepth: number; lines: ParaLine[]; lazyType7?: number; markerText?: boolean }
+  | { kind: "paragraph"; id: number; containerDepth: number; lines: ParaLine[]; lazyType7?: number; markerText?: boolean; hasText?: boolean }
   | { kind: "fenced"; char: string; len: number; containerDepth: number }
   | { kind: "indented"; id: number; containerDepth: number }
   | { kind: "html"; ends: string[] | null; contKind: number; htmlId: number; containerDepth: number };
 
 // htmlOf, the HTML block numbers of a reading with htmlBlocks, is given to a reading without them. Such a reading takes
-// the lines of an HTML block as Markdown, and what they leave open ends with the block.
+// the lines of an HTML block as Markdown, and what they leave open ends with the block. Only the block numbers of such a
+// reading are used, so it keeps no headings and reads no definitions when a paragraph closes. After a block that left a
+// container or a fence open, it puts the paragraph from before the block back, and copying or parsing all lines of that
+// paragraph every time took memory and time that grew with the length of the paragraph times the number of blocks.
 function createBlockReader(htmlBlocks = false, htmlOf?: Int32Array): { feed: (line: string) => number; finish: () => ParsedBlocks } {
   const inList: boolean[] = [];
   const blocks: number[] = [];
@@ -16689,7 +16693,7 @@ function createBlockReader(htmlBlocks = false, htmlOf?: Int32Array): { feed: (li
     return pos === 0 ? pl : pl.slice(pos);
   };
   const closeLeaf = (): void => {
-    if (leaf && leaf.kind === "paragraph") extractDefs(leaf);
+    if (leaf && leaf.kind === "paragraph") { if (!htmlOf) extractDefs(leaf); }
     else if (leaf && leaf.kind === "indented") indentedCodeDepth = leaf.containerDepth;
     leaf = null;
   };
@@ -17007,10 +17011,13 @@ function createBlockReader(htmlBlocks = false, htmlOf?: Int32Array): { feed: (li
         leaf.containerDepth === 1 && containers[0].kind === "list_item" && containers[0].afterIndented === 2 &&
         cur.col + ind.cols <= 3 && matchAt(INLINE_UNDERLINE, line, p) && line[p] === "=";
       if ((leaf && leaf.kind === "paragraph" && allMatched && matchAt(INLINE_UNDERLINE, line, p)) || afterIndSetextH1) {
-        const remaining = extractDefs(leaf!);
-        if (remaining.length > 0) {
+        // hasText: an earlier underline already found text in this paragraph, which a reading given htmlOf put back.
+        const para = leaf as Extract<BlockLeaf, { kind: "paragraph" }>;
+        const remaining = para.hasText ? [] : extractDefs(para);
+        if (para.hasText || remaining.length > 0) {
+          para.hasText = true;
           const level: 1 | 2 = line[p] === "=" ? 1 : 2;
-          headings.push({
+          if (!htmlOf) headings.push({
             level,
             startLine: remaining[0].idx,
             endLine: remaining[remaining.length - 1].idx,
@@ -17888,8 +17895,19 @@ function h1Title(line: string): string | null {
 // parser reads it with a host. Until 2026-09-27 a pattern accepted anything after the scheme,
 // so https://% and https://example.com:99999/ passed as absolute URLs although no client can
 // open them (Tek-496).
+//
+// A host longer than MAX_HOST_CHARS is not given to the parser: the time it takes to convert a non-ASCII host grows with
+// the square of the length, and a DNS name has at most 253 characters. The parser drops tabs and line breaks, so they are
+// dropped before the host is measured.
+const MAX_HOST_CHARS = 1024;
 function isAbsoluteHttpUrl(t: string): boolean {
   if (!/^https?:\/\//i.test(t)) return false;
+  const s = t.replace(/[\t\n\r]/g, "");
+  let from = s.indexOf(":") + 1;
+  while (s[from] === "/" || s[from] === "\\") from++;
+  let to = from;
+  while (to < s.length && s[to] !== "/" && s[to] !== "\\" && s[to] !== "?" && s[to] !== "#") to++;
+  if (to - Math.max(from, s.lastIndexOf("@", to) + 1) > MAX_HOST_CHARS) return false;
   let u;
   try { u = new URL(t); } catch { return false; }
   return (u.protocol === "http:" || u.protocol === "https:") && u.hostname !== "";
@@ -19357,6 +19375,7 @@ interface LinkRelations { describedby: string | null; markdown: string | null; h
 // resource, so it says nothing about the home page (LV-30, round S3, Tek-546, Erik's decision). An
 // absent or empty anchor leaves the value in use, and so does one that resolves to exactly the home
 // page address. Without a home address to compare with, an anchored value is not used.
+const MAX_ANCHORED_LINKS = 100;
 function describesOtherResource(anchor: string | undefined, homeUrls: readonly string[]): boolean {
   if (anchor === undefined || anchor === "") return false;
   if (homeUrls.length === 0) return true;
@@ -19419,8 +19438,11 @@ function findLinkRelations(html: unknown, linkHeader: unknown, readCut: boolean 
     if (!found.describedby && href && !pointsNowhere(href) && rel.includes("describedby")) found.describedby = href;
     if (!found.markdown && href && !pointsNowhere(href) && rel.includes("alternate") && isMarkdown) found.markdown = href;
   }
+  // Every anchor is resolved against the home page address, and the site chooses the length of both that address and the
+  // header. So an anchor is resolved only for a value that would be used, and only for the first MAX_ANCHORED_LINKS of those.
+  let anchored = 0;
   for (const link of parseLinkHeader(linkHeader)) {
-    if (describesOtherResource(link.params.anchor, homeUrls)) continue;
+
     // The header value is a ByteString, one code unit per byte, so a target that begins with an invisible character written
     // as UTF-8 bytes would pass the invisible-character trim of maskLocation and pointsNowhere undecoded (K3a of the
     // Antigravity run, 2026-12-02). It is read as UTF-8 text first, as a Location value is.
@@ -19428,8 +19450,14 @@ function findLinkRelations(html: unknown, linkHeader: unknown, readCut: boolean 
     const rel = trimChars(asciiLower(link.params.rel || ""), HTTP_WHITESPACE).split(/[\t\n\r ]+/);
     const type = trimChars(asciiLower(link.params.type || ""), HTTP_WHITESPACE);
     const isMarkdownHeader = trimChars(type.split(";")[0], HTTP_WHITESPACE) === "text/markdown";
-    if (!found.describedby && href && !pointsNowhere(href) && rel.includes("describedby")) found.describedby = href;
-    if (!found.markdown && href && !pointsNowhere(href) && rel.includes("alternate") && isMarkdownHeader) found.markdown = href;
+    if (!href || pointsNowhere(href)) continue;
+    const describes = !found.describedby && rel.includes("describedby");
+    const markdown = !found.markdown && rel.includes("alternate") && isMarkdownHeader;
+    if (!describes && !markdown) continue;
+    if (link.params.anchor && ++anchored > MAX_ANCHORED_LINKS) continue;
+    if (describesOtherResource(link.params.anchor, homeUrls)) continue;
+    if (describes) found.describedby = href;
+    if (markdown) found.markdown = href;
   }
   // A head longer than the cap was read in part, so a relation missing from that part is
   // reported as missing from the part read, not from the page (Tek-496).
