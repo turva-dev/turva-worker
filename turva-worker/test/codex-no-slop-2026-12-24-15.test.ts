@@ -85,8 +85,10 @@ test("O02: a visitor who has gone on from a place on the page before the page sc
   const calm = await visit(GUIDE + at);
   assert.deepEqual([calm.at, calm.active, !!calm.$(at)], [at.slice(1), "BODY", true]);
   assert.equal(top((await visit(GUIDE + at, { parsed: (q) => q.scroll(at, LINE) })).$(at)!), 0);
+  // Before the script nothing gives the main part the focus. The body has it, and the browser goes on from the main part at the next Tab
+  // all the same (round 39 K1, measured in Chromium, Firefox and WebKit).
   const skipped = await visit(GUIDE, { parsed: (q) => q.click("a.skip") });
-  assert.deepEqual([skipped.active, skipped.location.hash], ["main", "#main"], "the link to the main part gives it the focus");
+  assert.deepEqual([skipped.active, skipped.location.hash, !!skipped.$("#main")], ["BODY", "#main", true], "the link to the main part");
 });
 
 test("O02: no style that gives a place its room hangs on the id of the place", async () => {

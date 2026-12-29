@@ -7,7 +7,9 @@
 // key presses, which go to the focused field or are lost; text fields, checkboxes and radio groups with their default values; the
 // line breaks and the white space that a browser takes out of the text of a one-line field and of an address field;
 // the toggle event of a details element that opens or closes, which waits until the event that runs has ended; text that a script has
-// made invisible, which keeps its room; a press, which begins with the pointer; a link to a place on the same page;
+// made invisible, which keeps its room; a press, which begins with the pointer, and which gives the focus to the nearest element around it
+// that can have it, or to the body with a caret in the text; the part of the window that an on-screen keyboard leaves while a text field has
+// the focus; a link to a place on the same page;
 // deferred scripts; the fragment jump and autofocus, and the jump that Chromium and WebKit make once more when the page has been read to
 // its end; a step back over such a link, with the state that a script has kept in the entry; a submit that sends the form's own fields to
 // the form's own action, or only moves within the page when that is the address the page has; redirects; which element the window was
@@ -99,14 +101,15 @@ export interface Page {
   text(selector: string): string | null;
   /** Key presses: each goes to the field that has the focus at that moment. */
   type(text: string): void;
-  /** A key that writes nothing, such as Escape. It goes to the element that has the focus. */
-  key(name: string): void;
+  /** A key that writes nothing, such as Escape. It goes to the element that has the focus. The second argument is for what else the event
+   *  tells of the key, such as isComposing. */
+  key(name: string, more?: object): void;
   /** Everything the visitor does here comes before the toggle events of it, as when one key follows another at once. */
   atOnce(act: () => void): void;
   /** The visitor goes to a field and replaces its text. */
   fill(target: string | El, text: string): void;
-  /** A click on anything but a submit button. A checkbox and a radio button change as they do in a browser, and a link to a place on
-   *  the same page moves the window and the focus there. No other link is followed. */
+  /** A click on anything but a submit button, plain text too. A checkbox and a radio button change as they do in a browser, and a link to a
+   *  place on the same page moves the window and the focus there. No other link is followed. */
   click(target: string | El): void;
   /** A step in the history to another place on this page. The window goes there, and the focus stays on the element that has it. */
   step(hash: string): void;
@@ -160,6 +163,10 @@ export interface Visit {
   older?: boolean;
   /** Height of the window, 800 when it is left out. */
   height?: number;
+  /** Height of the on-screen keyboard, which covers the window from below while a text field has the focus. None when it is left out. */
+  keyboard?: number;
+  /** How many times larger the visitor has made the page with two fingers. The part of it that is in view is then as many times smaller. */
+  zoom?: number;
   /** Texts that take more than one line, as large text in a narrow window does: a selector, and the number of lines. */
   rows?: Record<string, number>;
   /** The free space above a place when the window goes to it (scroll-margin-top): a selector, and the pixels. */
@@ -209,9 +216,10 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
   const moveTo = (e: Node, past = 0) => { stands = e; distance = Math.max(0, above(e) + past); };
   const scrollY = () => Math.min(distance, Math.max(0, tall($$("*")) - window.innerHeight));
 
-  const listen = (target: object, type: string, fn: Handler) => {
+  const listen = (target: object, type: string, fn: Handler, how?: { once?: boolean }) => {
     const own = handlers.get(target) || {};
-    (own[type] ||= []).push(fn);
+    let heard = false;
+    (own[type] ||= []).push((event) => { if (heard && how && how.once) return; heard = true; fn(event); });
     handlers.set(target, own);
   };
   /** A details element that has opened or closed gets its toggle event when what runs now has ended, and only one for all of it. */
@@ -314,7 +322,7 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     appendChild(child: Node) { DomUtils.appendChild(this.node, child.node); return child; }
     insertBefore(child: Node, before: any) { if (before && before.node) DomUtils.prepend(before.node, child.node); else DomUtils.appendChild(this.node, child.node); return child; }
     remove() { DomUtils.removeElement(this.node); }
-    addEventListener(type: string, fn: Handler) { listen(this, type, fn); }
+    addEventListener(type: string, fn: Handler, how?: { once?: boolean }) { listen(this, type, fn, how); }
     // With "nearest" the window moves no more than it has to (CSSOM View): not at all for an element that is wholly in it or reaches over
     // both of its edges, and otherwise until the nearer edges of the two meet. The free space around the element counts as a part of it.
     scrollIntoView(how?: { block?: string }) {
@@ -383,11 +391,10 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
     getElementById: (id: string) => wrap(DomUtils.getElementById(id, tree.children, true)),
     querySelector: $, querySelectorAll: $$,
     createElement(name: string) { const e = wrap(parseDocument(`<${name}>`).children[0])!; e.remove(); return e; },
-    addEventListener(type: string, fn: Handler, how?: { once?: boolean }) {
-      let heard = false;
-      listen(document, type, (event) => { if (heard && how && how.once) return; heard = true; fn(event); });
-    }
+    addEventListener(type: string, fn: Handler, how?: { once?: boolean }) { listen(document, type, fn, how); }
   };
+  /** The text that was pressed last, where the caret of the selection stands. */
+  let caret: Node | null = null;
   const location = { href: at.href, pathname: at.pathname, search: at.search, hash: at.hash };
   const history = {
     state: null as unknown,
@@ -419,8 +426,11 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       let end = 0;
       stands = $$("*").find((e) => e.takesRoom && (end += LINE * e.rows) > distance + LINE / 2) || null;
     },
-    getComputedStyle: (e: Node) => ({ lineHeight: LINE + "px", scrollMarginTop: margin(e) + "px" })
+    getComputedStyle: (e: Node) => ({ lineHeight: LINE + "px", scrollMarginTop: margin(e) + "px" }),
+    getSelection: () => ({ anchorNode: caret })
   });
+  const zoom = options.zoom || 1;
+  Object.defineProperty(window, "visualViewport", { get: () => ({ scale: zoom, height: (window.innerHeight - (document.activeElement.matches(TEXT_FIELD) ? options.keyboard || 0 : 0)) / zoom }) });
   for (const name of ["scrollY", "pageYOffset"]) Object.defineProperty(window, name, { get: scrollY });
   Object.defineProperty(document.documentElement, "scrollHeight", { get: () => tall($$("*")) });
   const navigator = { clipboard: { writeText: async (text: string) => { clipboard.push(text); } } };
@@ -476,12 +486,15 @@ export async function visit(path: string, options: Visit = {}): Promise<Page> {
       }
     },
     fill(target, text) { const e = need(target); e.focus(); e.value = text; fire(e, "input"); },
-    key(name) { fire(document.activeElement, "keydown", { key: name }); },
+    key(name, more = {}) { fire(document.activeElement, "keydown", { key: name, ...more }); },
     atOnce,
     click(target) {
       const e = need(target);
       fire(e, "pointerdown");
-      e.focus();
+      fire(e, "mousedown");
+      const takes = e.closest(FOCUSABLE);
+      if (takes) takes.focus(); else document.activeElement.blur();
+      if (takes !== e) caret = e;
       fire(e, "pointerup");
       if (e.type === "checkbox" || e.type === "radio") { e.checked = e.type === "radio" || !e.checked; fire(e, "input"); fire(e, "change"); }
       const stopped = e.click().defaultPrevented;

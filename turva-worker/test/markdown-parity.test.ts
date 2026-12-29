@@ -499,7 +499,7 @@ test("Tek-488: a blog card and its twin row say the same sentence, with the link
   const dated = (md.slice(md.indexOf("\n## Browse all articles\n")).match(/\n- \[/g) || []).length;
   assert.ok(rows.length > 30 && rows.length === dated, "every row of the twin carries its kind and summary: " + rows.length + " of " + dated);
   for (const [, title, path, sep, date, kind, summary] of rows) {
-    const card = '<span class="pt"><a href="' + path + '">' + esc(title) + "</a>" + sep + '</span> <span class="pm"><span class="pd">' + date + '</span>. <span class="pk">' + esc(kind) + '</span>.</span> <span class="ps">' + esc(summary) + "</span></li>";
+    const card = '<span class="pt" role="heading" aria-level="3"><a href="' + path + '">' + esc(title) + "</a>" + sep + '</span> <span class="pm"><span class="pd">' + date + '</span>. <span class="pk">' + esc(kind) + '</span>.</span> <span class="ps">' + esc(summary) + "</span></li>";
     assert.ok(html.includes(card), path);
   }
   assert.ok(html.includes('<ul class="posts" role="list">') && !html.includes('<a class="post"'), "the cards are list items, not links around the whole card");
@@ -525,7 +525,7 @@ test("Tek-488: an offer card reads as its twin row, and a price line keeps the t
   const rows = [...sec.matchAll(/\n- \[([^\]]+)\]\(([^)]+)\)\. ([^.]+)\. /g)];
   assert.equal(rows.length, 6, "six offers: the audit, the active security testing add-on, implementation, ongoing advisory, the MCP server security test and the shared agent operations and MCP server design card (Tek-761, Tek-885)");
   for (const [, name, href, price] of rows) {
-    assert.ok(html.includes('<span class="name"><a href="' + href + '">' + esc(name) + '</a>.</span> <span class="price' + (/^€/.test(price) ? "" : " price-note") + '">' + esc(price) + ".</span></span>"), href);
+    assert.ok(html.includes('<span class="name" role="heading" aria-level="3"><a href="' + href + '">' + esc(name) + '</a>.</span> <span class="price' + (/^€/.test(price) ? "" : " price-note") + '">' + esc(price) + ".</span></span>"), href);
   }
   assert.ok(!html.includes("See the Shopify check") && !html.includes("See the audit"), "the offer name is the link, no second label");
   // Tek-542 (2026-09-28, S-20a/S-20b): the twin's bold price line gained a third sentence,
@@ -585,7 +585,7 @@ test("Tek-761: the service cards keep their delivery sentence, the price units o
   assert.ok(/<span class="offer-when">Delivered [^<]+<\/span>/.test(homeHtml), "home: the audit card renders its Delivered span");
   assert.ok(/<span class="when">Delivered [^<]+<\/span>/.test(svcHtml), "/services: the audit card renders its Delivered span");
   const grid = svcHtml.slice(svcHtml.indexOf('id="choose-a-starting-point"'), svcHtml.indexOf("</ul>", svcHtml.indexOf('id="choose-a-starting-point"')));
-  const cardNames = [...grid.matchAll(/<li class="card ocard"[^>]*><span class="card-top"><span class="name"><a href="[^"]+">([^<]+)<\/a>/g)].map((m) => m[1]);
+  const cardNames = [...grid.matchAll(/<li class="card ocard"[^>]*><span class="card-top"><span class="name" role="heading" aria-level="3"><a href="[^"]+">([^<]+)<\/a>/g)].map((m) => m[1]);
   assert.deepEqual(cardNames, svcRows.map((r) => esc(r.name)), "/services renders exactly the six cards of its twin, in order");
   const svcOrder = [...svcMd.matchAll(/\n## ([^\n]+)\n/g)].map((m) => m[1]);
   const idx = svcRows.map((r) => svcOrder.indexOf(secName(r.name)));
@@ -671,7 +671,7 @@ test("Tek-488: the offers, the work cards and the steps read as the twin's block
   const md = (await served("/", "text/markdown")).body.replace(/\r\n/g, "\n");
   const html = (await served("/", "text/html")).body;
 
-  assert.ok(!html.includes("See the Shopify check") && !html.includes("See the audit") && html.includes('<span class="offer-name"><a href="/agent-readiness-audit">'), "the offer name is the link");
+  assert.ok(!html.includes("See the Shopify check") && !html.includes("See the audit") && html.includes('<span class="offer-name" role="heading" aria-level="3"><a href="/agent-readiness-audit">'), "the offer name is the link");
   for (const t of ["Sample report", "Research", "My own site"]) assert.ok(html.includes('<p><span class="svc-t">' + t + ".</span> "), t);
   assert.ok(!html.includes('class="step-n"') && html.includes("counter(step,decimal-leading-zero)"), "the step number is a CSS counter, not text the twin lacks");
   for (const t of ["Tell me what you need to understand", "Receive the report", "Make and check the changes"]) {

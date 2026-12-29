@@ -366,8 +366,9 @@ test("Tek-1024 Q1: the home score card stacks by the text size and its score and
   assert.ok(css.includes("@media (max-width:43.75em){.hero-grid{grid-template-columns:minmax(0,1fr);"), "the hero stacks at 43.75em");
   assert.ok(!/max-width:700px\)\{\.hero-grid/.test(css), "no px breakpoint for the hero is left");
   const rule = (sel: string) => rulesOf(css).find((r) => r.sel === sel)?.body || "";
-  assert.match(rule(".rcard"), /container-type:inline-size;/, "the card stays a size container");
-  // Tek-1038: the score left the hero card with the scan result, so its scaling rule left the stylesheet too.
+  // Tek-1038: the score left the hero card with the scan result, so its scaling rule left the stylesheet too. It was the only one that asked for
+  // the width of the card, so the card is no size container either (round 39 K8).
+  assert.ok(rule(".rcard") && !css.includes("container-type"), "no size container that no rule asks about");
   assert.equal(rule(".rc-score"), "", "no score rule is left");
   assert.match(rule(".rc-row"), /flex-wrap:wrap;/, "a row wraps its value under its label");
   assert.ok(!css.includes(".rc-src span{white-space:nowrap;}"), "the measured date may wrap");

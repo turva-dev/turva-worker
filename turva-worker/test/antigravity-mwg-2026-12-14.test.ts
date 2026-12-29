@@ -2,8 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { DomUtils, parseDocument } from "htmlparser2";
+import { selectAll } from "css-select";
 import worker from "../src/worker.ts";
+import { LIMITED, visit, type Page } from "../test-support/browser.ts";
 import { unwrapNumbers } from "../test-support/html-text.ts";
+import { CHECK, PARITY, PLAIN, filled, refused } from "../test-support/parity-form.ts";
 
 // Waves 1 and 2 of the Modern Web Guidance read of turva-worker (Antigravity, 2026-12-14; fix plan K1 to K10). Offline,
 // against the module itself. Source checks read src/worker.ts as text and anchor to the condition each correction states,
@@ -222,15 +226,13 @@ test("K8: the navigation comment no longer says the menu is CSS-only and names N
   assert.ok(comment.includes("NAV_JS"), "the comment names the script");
 });
 
-// K9 (B8): the :user-invalid style reuses the colour the page already uses for its error state.
-test("K9: the form inputs have a :user-invalid border in the error colour, and no static aria-invalid=\"false\"", async () => {
+// K9 (B8) gave the form inputs a :user-invalid border in the error colour. Round 39 (P4) took it away again, because it coloured a field that
+// had been left without a word on the page about what was wrong with it. The colour comes with the text of the error (aria-invalid).
+test("K9: no field gets the error colour before the page says what is wrong with it, and none has a static aria-invalid=\"false\"", async () => {
   for (const path of ["/markdown-parity-check", "/llms-txt-validator"]) {
     const html = await (await get(path, { headers: { Accept: "text/html" } })).text();
-    const verr = /\.verr,\.sec \.verr\{color:(#[0-9A-Fa-f]{6})\}/.exec(html);
-    assert.ok(verr, path + ": the error colour is declared");
-    const rule = /\.vform input:user-invalid\{([^}]*)\}/.exec(html);
-    assert.ok(rule, path + ": a :user-invalid rule of its own for the form inputs");
-    assert.ok(rule![1]!.includes("border-color:" + verr![1]), path + ": the border takes the error colour, " + verr![1]);
+    assert.ok(!html.includes("-invalid{") && !html.includes("-invalid:"), path + ": no rule for a state that the browser alone knows");
+    assert.ok(html.includes('.vform input[aria-invalid="true"]{'), path + ": the rule for the error that the page tells of");
     assert.ok(!/aria-invalid="false"/.test(html), path + ": no static aria-invalid=false");
   }
 });
@@ -471,8 +473,267 @@ test("K18: under pointer:coarse the footer rows and links, crumb, feed link, con
   for (const sel of [".tv-foot .ft-row", ".tv-foot .foot-meta a", ".crumb a", ".feed a", ".toc a", ".turva-nav .nv-menu a"]) {
     assert.match(rule(sel), /min-height:44px/, sel + " has a 44 px minimum under pointer:coarse");
   }
-  // The four rule sets that already had it keep it.
+  // Round 39 K4: the brand, a link that is alone in a paragraph of the page text and the link of the home page's report card.
+  for (const sel of [".turva-nav .nv-brand", ".lone a", ".rc-more"]) assert.match(rule(sel), /min-height:44px/, sel + " has a 44 px minimum under pointer:coarse");
+  // The rule sets that already had it keep it.
   for (const sel of [".mail-link", ".card .go", ".kv a.v"]) assert.match(rule(sel), /min-height:44px/, sel + " keeps its rule");
   // The crumb's glyph is generated content, so the rule must not turn the link into a flex container that drops its trailing space.
   assert.ok(!/display:inline-flex/.test(rule(".crumb a")), "the crumb link stays an inline-level box so the glyph keeps its space");
+  // The same goes for a link of the running text, which can hold code or a number that is kept whole.
+  assert.ok(!/flex/.test(rule(".lone a")), "the lone link is no flex container");
+  assert.match(rule(".lone a"), /display:inline-block;/, "an inline box has no minimum height");
+  assert.match(rule(".lone a"), /align-content:center/, "its words stand in the middle of the 44 px");
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Round 39 (2026-12-28) read the site against the whole of the same guidance again. K and P below are the numbers of its fix plan. What a
+// browser does with the focus, with a caret and with a field that it fills again was measured in Chromium, Firefox and WebKit. Every test
+// from here on fails on 3.319.6.
+const VALIDATOR = "/llms-txt-validator";
+type Root = ReturnType<typeof parseDocument>;
+type Tag = Extract<Root["children"][number], { attribs: { [name: string]: string } }>;
+const find = (selector: string, tree: Root) => selectAll(selector, tree.children) as Tag[];
+/** Every page of the sitemap that has an HTML page, as a tree. */
+async function pages() {
+  const read = async (path: string) => (await get(path, { headers: { accept: "text/html" } })).text();
+  const paths = [...(await read("/sitemap.xml")).matchAll(/<loc>https:\/\/turva\.dev([^<]*)<\/loc>/g)].map((m) => m[1] || "/").filter((path) => !path.endsWith(".md"));
+  const all = await Promise.all(paths.map(async (path) => { const html = await read(path); return { path, html, tree: parseDocument(html) }; }));
+  assert.ok(all.length > 90, `${all.length} pages`);
+  return all;
+}
+/** The style rules of a page in their order. "when" is the condition that a rule stands under, or "". */
+const styleRules = (html: string) => [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)]
+  .flatMap(([, css]) => [...css!.matchAll(/(@(?:media|supports)[^{]*)\{((?:[^{}]*\{[^{}]*\})*)\s*\}|([^{}]+)\{([^{}]*)\}/g)])
+  .flatMap(([, when = "", inside, names, set]) => [...(when ? inside! : `${names}{${set}}`).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ when: when.trim(), names: m[1]!.trim().split(/,(?![^(]*\))/), set: m[2]! })));
+
+test("round 39 K1: the main part has the focus from the skip link only until the visitor goes on", async () => {
+  for (const path of ["/services", "/guides/llms-txt", "/blog"]) {
+    const skipped = async () => {
+      const p = await visit(path);
+      p.click("a.skip");
+      p.tick(100);
+      assert.equal(p.active, "main", path);
+      return p;
+    };
+    const left = (p: Page) => [p.active, p.$("#main")!.hasAttribute("tabindex")];
+    // A press on plain text. If main could still have the focus when the browser looks for the element that takes it, main would get it again,
+    // and in Chromium the next Tab would begin at the top of the page.
+    const pressed = await skipped();
+    pressed.click("main h1");
+    assert.deepEqual(left(pressed), ["BODY", false], path + ": a press on plain text");
+    const tabbed = await skipped();
+    tabbed.$("main a[href]")!.focus();
+    assert.deepEqual(left(tabbed), ["A", false], path + ": the next Tab");
+    // The skip link works again after both.
+    for (const p of [pressed, tabbed]) {
+      p.click("a.skip");
+      p.tick(100);
+      assert.equal(p.active, "main", path + ": the skip link once more");
+    }
+    const without = await visit(path);
+    without.click("main h1");
+    assert.deepEqual(left(without), ["BODY", false], path + ": no skip link");
+  }
+  // The browser has put the window in its place already, and a step in the history brings the visitor back to where he was reading.
+  const moves = (await (await get("/nav.js")).text()).split('addEventListener("popstate"')[1]!.split("requestAnimationFrame(settle)")[0]!.match(/\.focus\([^)]*\)/g)!;
+  assert.deepEqual([moves.length >= 4, ...new Set(moves)], [true, ".focus({ preventScroll: true })"], "no focus that the script gives moves the window");
+});
+
+test("round 39 K1: a visitor who has pressed plain text before the page script arrives is not taken to the place in the address", async () => {
+  for (const path of ["/guides/llms-txt", "/services"]) {
+    const place = "#" + (await visit(path)).$$("main h2[id], main section[id]")[2].id;
+    const pressed = await visit(path + place, { parsed: (q) => q.click("main h1") });
+    assert.deepEqual([pressed.active, pressed.at, !!pressed.$(place)], ["BODY", "", true], path + place);
+    assert.equal("#" + (await visit(path + place)).at, place, "without the press the browser goes there");
+  }
+});
+
+test("round 39 K4: a link that is alone in a paragraph of the page text has the class that gives it a high touch target, and no other paragraph has the class", async () => {
+  const found: string[] = [], feeds: string[] = [];
+  for (const { path, tree } of await pages()) for (const p of find("p", tree)) {
+    const inside = p.children.filter((n) => DomUtils.textContent(n).trim() || "attribs" in n);
+    const alone = inside.length > 0 && inside.every((n, i) => (i === 0 ? "attribs" in n && n.name === "a" : n.type === "text" && DomUtils.textContent(n).trim() === "."));
+    const name = p.attribs.class || "";
+    // The back link and the feed link have the height from rules of their own. The author line above an article is small print and has none.
+    if (alone) assert.ok(["lone", "crumb", "feed", "date"].includes(name), `${path}: "${DomUtils.textContent(p)}" has the class "${name}"`);
+    if (name === "lone") { assert.ok(alone, `${path}: ${DomUtils.textContent(p)}`); found.push(path); }
+    if (alone && (inside[0] as Tag).attribs.href === "/blog/feed.xml") feeds.push(path + " " + name);
+  }
+  assert.deepEqual(feeds, ["/blog feed"], "the feed link keeps its small print");
+  // One page for each place where the class is written: the home page, the end of a fold, the lead of a card page and running text.
+  for (const path of ["/", "/services", "/blog", "/agent-readiness-audit"]) assert.ok(found.includes(path), path + ": " + found.join(" "));
+  // With a mouse these links stay as high as their words, and the class does nothing else.
+  for (const path of ["/", "/blog", "/guides/llms-txt"]) {
+    const rules = styleRules(await htmlOf(path)), has = (what: string) => rules.filter((r) => r.names.some((name) => name.includes(what)));
+    assert.deepEqual(has(".lone").map((r) => [r.when, r.names.join(), r.set]), [["@media (pointer:coarse)", ".lone a", "display:inline-block;min-height:44px;align-content:center;"]], path);
+    for (const r of [...has(".nv-brand"), ...has(".rc-more")]) if (/min-height/.test(r.set)) assert.equal(r.when, "@media (pointer:coarse)", path + ": " + r.names.join());
+  }
+});
+
+test("round 39 K6: the blog search does not correct what is typed into it", async () => {
+  const field = (await visit("/blog")).$("#bsearch")!;
+  assert.deepEqual(["spellcheck", "autocorrect", "autocapitalize"].map((name) => field.getAttribute(name)), ["false", "off", "none"]);
+});
+
+test("round 39 K9: the names of the cards are headings, and no page skips a level", async () => {
+  const names = new Map<string, number>();
+  for (const { path, tree } of await pages()) {
+    let before = 0;
+    for (const e of find("h1,h2,h3,h4,h5,h6,[role=heading]", tree)) {
+      const level = Number(e.attribs["aria-level"] || e.name.slice(1));
+      assert.ok(level >= 1 && level <= before + 1, `${path}: level ${level} after ${before}, "${DomUtils.textContent(e).slice(0, 60)}"`);
+      before = level;
+    }
+    for (const e of find(".ocard .name,.offer .offer-name,.post .pt", tree)) {
+      assert.deepEqual([e.attribs.role, e.attribs["aria-level"]], ["heading", "3"], path);
+      names.set(path, (names.get(path) || 0) + 1);
+    }
+  }
+  assert.deepEqual([...names.keys()].sort(), ["/", "/blog", "/services"]);
+  assert.ok(names.get("/") === 6 && names.get("/services") === 6 && names.get("/blog")! > 50, JSON.stringify([...names]));
+});
+
+test("round 39 K10: the title of an answer begins with what the answer is, and the page of the empty form keeps its title", async () => {
+  const title = (p: Page) => p.$("head title")!.textContent;
+  const validator = title(await visit(VALIDATOR)), parity = title(await visit(PARITY));
+  for (const plain of [validator, parity]) assert.ok(plain.length > 20 && !/^(Error|Result)/.test(plain), plain);
+  const asked = async (typed: string, env?: object) => title(await visit(VALIDATOR + "?url=" + encodeURIComponent(typed), { env }));
+  assert.equal(await asked("turva.dev"), "Result: " + validator);
+  // An address of spaces only is an error of the field as well, and it is found later than the others.
+  for (const typed of ["example.com:8080", "localhost", "  "]) assert.equal(await asked(typed), "Error: " + validator, JSON.stringify(typed));
+  assert.equal(await asked("example.com", LIMITED), "Error: " + validator, "over the rate limit");
+  // A file that is not valid and a comparison that fails are results as well.
+  const real = globalThis.fetch;
+  globalThis.fetch = (async () => new Response("A file without a title.\n", { headers: { "content-type": "text/plain" } })) as typeof fetch;
+  try {
+    const invalid = await visit(VALIDATOR + "?url=example.com");
+    assert.deepEqual([invalid.$("#result")!.textContent, title(invalid)], ["Result: not valid", "Result: " + validator]);
+  } finally { globalThis.fetch = real; }
+  const failed = (await (await filled({ url: "https://turva.dev/blog", md: "https://turva.dev/legal.md" })).press(CHECK))!;
+  assert.deepEqual([failed.$("#result")!.textContent, title(failed)], ["Result: Fail", "Result: " + parity]);
+  const checked = async (url: string) => title((await (await filled({ url })).press(CHECK))!);
+  assert.equal(await checked(PLAIN.url), "Result: " + parity);
+  assert.equal(await checked("https://localhost/"), "Error: " + parity, "an error next to the field");
+  assert.equal(title(await refused(PLAIN)), "Error: " + parity, "an error under the heading");
+  assert.equal(title(await visit(PARITY + "?check=1")), parity, "the address of a result, opened without a check");
+});
+
+test("round 39 K11: a search that the browser gives back to the field after the script has run filters the list", async () => {
+  const shown = (p: Page) => p.$$("main ul.posts > li").filter((li) => li.shown).length;
+  const fresh = await visit("/blog");
+  // Chromium fills the field right before pageshow when a step back loads the page again.
+  const back = await visit("/blog", { arrival: "back_forward", placed: (q) => { q.$("#bsearch")!.value = "etag"; } });
+  assert.ok(shown(back) > 0 && shown(back) < shown(fresh), `${shown(back)} of ${shown(fresh)} articles`);
+  assert.deepEqual([back.location.search, back.$("#bsearch")!.value], ["?q=etag", "etag"]);
+  assert.equal(fresh.rewrites, 0, "an empty field leaves the page as it came");
+  // A search that the list has been filtered with already does not run a second time, which would write the count again.
+  const named = await visit("/blog?q=etag", { placed: (q) => { q.$("#bcount")!.textContent = "not written again"; } });
+  assert.deepEqual([shown(named), named.$("#bcount")!.textContent, named.rewrites], [shown(back), "not written again", 0]);
+});
+
+test("round 39 K12: Enter in the blog search filters at once, and the field lets the focus go only when a keyboard covers more than a fifth of the window", async () => {
+  // The window is 800 px high. The bar that a tablet shows over a keyboard of its own is low, and a page that the visitor has made larger
+  // shows a part of itself without any keyboard.
+  for (const [keyboard, zoom, active] of [[0, 1, "bsearch"], [60, 1, "bsearch"], [155, 1, "bsearch"], [0, 2, "bsearch"], [165, 1, "BODY"], [300, 1, "BODY"], [300, 2, "BODY"]] as const) {
+    const p = await visit("/blog", { keyboard, zoom });
+    p.fill("#bsearch", "cloudflare");
+    p.key("e");
+    // The Enter that ends a word of an input method is not a search. WebKit sends it after the word has ended, with the key code 229.
+    p.key("Enter", { isComposing: true });
+    p.key("Enter", { keyCode: 229 });
+    assert.deepEqual([p.location.search, p.active], ["", "bsearch"], "the list waits for the next letter");
+    p.key("Enter", { keyCode: 13 });
+    assert.deepEqual([p.location.search, p.active], ["?q=cloudflare", active], `a keyboard of ${keyboard} px, the page ${zoom} times as large`);
+    const shown = p.$$("main ul.posts > li").filter((li) => li.shown).length;
+    assert.ok(shown > 1);
+    assert.equal(p.text("#bcount"), shown + " articles.");
+    // The search that was waiting for the next letter does not run any more, so the count is not written and read out again.
+    p.$("#bcount")!.textContent = "not written again";
+    p.tick(1000);
+    assert.equal(p.text("#bcount"), "not written again");
+  }
+});
+
+test("round 39 P5: the head row of a table stays in view in the sample report and on no other page", async () => {
+  const kept = (await pages()).filter(({ html }) => /\.tbl thead[^{}]*\{position:sticky;top:-1px;/.test(html)).map(({ path }) => path);
+  assert.deepEqual(kept, ["/samples/audit-report"]);
+  // A row can stay in view only when the box of its table does not scroll, so the two hold under the same condition, in a window that is
+  // wide enough for every table of the report. A link in a cell that takes the focus stops below the row: with text of twice the size,
+  // 4rem left 19 of the 46 links behind it in Chromium and WebKit.
+  const wide = styleRules(await htmlOf(kept[0]!)).filter((r) => /min-width:80em/.test(r.when));
+  assert.deepEqual(wide.map((r) => [r.when, r.names.join()]), [".tbl", ".tbl thead :is(th,td)", ".tbl td a"].map((name) => ["@media screen and (min-width:80em)", name]));
+  assert.equal(wide[0]!.set, "overflow:visible;");
+  assert.match(wide[1]!.set, /background:#[0-9A-Fa-f]{6};/, "the rows do not show through the head row");
+  assert.equal(wide[2]!.set, "scroll-margin-top:6rem;");
+});
+
+test("round 39 K2: in print no element paints its own background over the letters of the line above it", async () => {
+  const print = styleRules(await htmlOf("/")).filter((r) => r.when === "@media print");
+  const set = (name: string) => print.filter((r) => r.names.includes(name)).map((r) => r.set).join(";");
+  assert.match(set("*"), /(?:^|;)background:transparent!important/);
+  for (const page of ["html", "body"]) assert.match(set(page), /background:#fff!important/, page);
+});
+
+test("round 39 K3: the open mobile menu answers to a pointer that can hover, and a touch leaves no mark behind", async () => {
+  const hover = styleRules(await htmlOf("/")).filter((r) => r.names.some((name) => /\.nv-mobile .*:hover$/.test(name)));
+  assert.deepEqual(hover.map((r) => r.names.join()), [".turva-nav .nv-mobile .nv-list a:hover", ".turva-nav .nv-mobile summary:hover"]);
+  for (const r of hover) assert.match(r.when, /\(hover:hover\)/, r.names.join());
+  assert.equal(hover[0]!.set, "text-decoration-line:underline;", "the shorthand would take the thick line of the current page away");
+  assert.match(hover[1]!.set, /^border-color:(#[0-9A-F]{6});color:\1;$/, "the Menu button changes its edge and its words");
+});
+
+test("round 39 K5: the label of an option fills its whole row, under the control too, so a press anywhere on the row reaches the control", async () => {
+  const html = await htmlOf(PARITY), rules = styleRules(html).filter((r) => !r.when);
+  const set = (name: string) => rules.filter((r) => r.names.includes(name)).map((r) => r.set).join(";");
+  const px = (name: string, what: RegExp) => Number((what.exec(set(name)) || [])[1]);
+  const control = px(".pcheck input", /(?:^|;)width:(\d+)px/), label = ".popts .pcheck label";
+  assert.ok(control >= 20);
+  assert.equal(px(label, /margin:0 0 0 -(\d+)px/), control, "the label begins where the control begins");
+  assert.equal(px(label, /padding-left:(\d+)px/), control + 10, "the words begin 10 px after the control");
+  assert.match(set(label), /flex:1;/, "the label ends where the row ends");
+  const edges = (name: string) => set(name).match(/[a-z-]*(?:margin|padding|width)[a-z-]*(?=:)/g);
+  assert.deepEqual([edges(label), edges(".pcheck")], [["margin", "padding-left"], ["margin"]], "and nothing else makes the label or the row narrower");
+  assert.match(set(label), /display:inline-flex;align-items:center;/, "the words stand in the middle of the row");
+  assert.doesNotMatch(set(".pcheck") + set(label), /(?:^|[;-])gap:/, "a gap would open a strip between the control and the label");
+  assert.ok(px(label, /min-height:(\d+)px/) >= 44 && px(label, /min-height:(\d+)px/) === px(".pcheck", /min-height:(\d+)px/));
+  assert.match(set(".pcheck input"), /position:relative/, "the control lies above the label");
+  const rows = find(".popts .pcheck", parseDocument(html));
+  assert.equal(rows.length, 3);
+  for (const row of rows) {
+    const [input, text, ...more] = row.children.filter((n): n is Tag => "attribs" in n);
+    assert.deepEqual([input!.name, text!.name, text!.attribs.for, more.length], ["input", "label", input!.attribs.id, 0]);
+  }
+});
+
+test("round 39 P1: the comparison page says what the browser keeps of the entries, and the script holds to it", async () => {
+  const [html, twin, script] = [await htmlOf(PARITY), await (await get(PARITY + ".md")).text(), await (await get(PARITY + ".js")).text()];
+  for (const text of [stripTags(html).replaceAll("&#39;", "'"), twin]) {
+    assert.match(text, /Your browser keeps your last entries in this tab's session storage, but no address with a query string, fragment or user name\./);
+    assert.match(text, /For ten minutes after sending, the page can fill them in again if a check returns an empty form\. Otherwise it removes them when it next opens\./);
+  }
+  // What the script does with an entry is tested with G02 of codex-no-slop-2026-12-21-7.test.ts. These are the two limits the words name.
+  assert.ok(script.includes("var LAST_MS = 600000;"), "ten minutes");
+  assert.ok(script.includes("return u.username || u.password || u.search || u.hash"), "such an address is not kept");
+});
+
+test("round 39 K7: in forced colors every shape of the brand and the footer takes the text color, and a pressed kind is as wide as before", async () => {
+  const forced = (html: string) => styleRules(html).filter((r) => r.when === "@media (forced-colors:active)");
+  const html = await htmlOf("/"), tree = parseDocument(html);
+  const taken = (what: string) => new Set(forced(html).filter((r) => r.set.includes(what + ":CanvasText")).flatMap((r) => find(r.names.join(), tree)));
+  const line = taken("stroke"), area = taken("fill");
+  // The shapes are the elements without elements inside them. What an element does not say of its paint it has from the elements around it.
+  const shapes = find(".nv-brand svg *,.tv-foot svg *", tree).filter((e) => !e.children.some((n) => "attribs" in n));
+  assert.ok(shapes.length >= 8, `${shapes.length} shapes`);
+  for (const shape of shapes) {
+    const around: Tag[] = [];
+    for (let e: any = shape; e && e.name !== "a"; e = e.parent) around.push(e);
+    const paint = (what: string, none: string) => (around.find((e) => what in e.attribs) || { attribs: { [what]: none } }).attribs[what] !== "none";
+    const drawn = [paint("stroke", "none"), paint("fill", "black")];
+    assert.ok(drawn.includes(true));
+    assert.deepEqual([line, area].map((set) => around.some((e) => set.has(e))), drawn, DomUtils.getOuterHTML(shape));
+  }
+  const blog = styleRules(await htmlOf("/blog"));
+  const width = (set: string) => Number(/border:(\d+)px/.exec(set)![1]) + Number(/padding:0 (\d+)px/.exec(set)![1]);
+  const plain = blog.find((r) => !r.when && r.names.includes(".bkind"))!, pressed = blog.find((r) => /forced-colors/.test(r.when) && r.names.includes('.bkind[aria-pressed="true"]'))!;
+  assert.equal(width(pressed.set), width(plain.set));
 });

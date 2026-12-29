@@ -82,13 +82,16 @@ test("K4: the inline script handles a click on a same-page link, and the CSP has
   }
 });
 
-// K5: the skip link lands on main, which therefore takes focus without a ring.
-test("K5: every main element is programmatically focusable and the focus ring is off for it", async () => {
+// K5: the skip link leads to main, which takes the focus without a ring. Until 3.319.6 main had tabindex="-1" for that all the time, and then a
+// press on plain text gave it the focus too, after which the next Tab in Chromium began again at the top of the page. The page script gives
+// main the attribute only when the visitor goes there, as with the skip link (round 39 K1, the tests at the end of
+// antigravity-mwg-2026-12-14.test.ts).
+test("K5: no main element is served with a tabindex, and the focus ring is off for it", async () => {
   for (const path of ["/", "/services", "/contact", "/legal", "/company", "/blog", "/guides", "/guides/llms-txt", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/tools", "/llms-txt-validator", "/markdown-parity-check", "/badge", "/samples/audit-report", "/agent-readiness-audit", "/no-such-page-k5"]) {
     const html = await text(path);
     const mains = html.match(/<main\b[^>]*>/g) || [];
     assert.ok(mains.length >= 1, path + " has a main");
-    for (const m of mains) assert.match(m, /^<main id="main"(?: class="has-next")? tabindex="-1">$/, path + ": " + m);
+    for (const m of mains) assert.match(m, /^<main id="main"(?: class="has-next")?>$/, path + ": " + m);
     assert.ok(html.includes("main:focus{outline:none}"), path + " removes the outline of a focused main");
   }
 });

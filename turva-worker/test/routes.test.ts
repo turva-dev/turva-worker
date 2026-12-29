@@ -176,13 +176,13 @@ test("the article frame sits outside <main>: back link, frame dates and next ste
   assert.ok(gm.includes("<h1>llms.txt explained</h1>"), "the guide's main holds the article");
   for (const frame of ['class="crumb"', "Sources checked", 'class="next"']) assert.ok(!gm.includes(frame), "not inside the guide's main: " + frame);
   // 2026-11-22 (3.260.6): the guide's page head names the author before the checked date, as the blog byline does.
-  assert.match(guide, /<div class="pagehead" role="region" aria-label="Article details">\n<p class="crumb"><a href="\/guides">all guides<\/a><\/p>\n<p class="date"><a href="\/company">Erik Rekola<\/a> &middot; Sources checked <time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time><\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "back link and checked date in the page head");
+  assert.match(guide, /<div class="pagehead" role="region" aria-label="Article details">\n<p class="crumb"><a href="\/guides">all guides<\/a><\/p>\n<p class="date"><a href="\/company">Erik Rekola<\/a> &middot; Sources checked <time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time><\/p>\n<\/div>\n<main id="main" class="has-next">/, "back link and checked date in the page head");
   assert.match(guide, /<\/main>\n<div class="pagefoot"><aside class="next"><p>/, "the next step follows main");
   const post = await (await get("/blog/html-and-markdown-can-disagree")).text();
   const pm = unwrapNumbers(mainOf(post));
   for (const frame of ['class="crumb"', "Erik Rekola"]) assert.ok(!pm.includes(frame), "not inside the post's main: " + frame);
   assert.match(pm, /<h1>HTML and Markdown can disagree<\/h1>\n<p class="date">2026-09-12<\/p>/, "the twin's bare date line stays under the H1 as the twin has it");
-  assert.match(post, /<div class="pagehead" role="region" aria-label="Article details">\n<p class="crumb"><a href="\/blog">all posts<\/a><\/p>\n<p class="date"><a href="\/company">Erik Rekola<\/a>(?: &middot; updated <time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time>)?<\/p>\n<\/div>\n<main id="main" class="has-next" tabindex="-1">/, "the author is in the page head");
+  assert.match(post, /<div class="pagehead" role="region" aria-label="Article details">\n<p class="crumb"><a href="\/blog">all posts<\/a><\/p>\n<p class="date"><a href="\/company">Erik Rekola<\/a>(?: &middot; updated <time datetime="\d{4}-\d{2}-\d{2}">\d{4}-\d{2}-\d{2}<\/time>)?<\/p>\n<\/div>\n<main id="main" class="has-next">/, "the author is in the page head");
   // Tek-805 (2026-11-11): a post closes with one next step outside main, as a guide does.
   assert.ok(!pm.includes('class="next"'), "not inside the post's main: the next step");
   assert.match(post, /<\/main>\n<div class="pagefoot"><aside class="next"><p>Need this checked on your own site\? <a class="btn-ghost" href="\/agent-readiness-audit">/, "the next step follows the post's main");
@@ -2049,16 +2049,16 @@ test("/blog lists exactly four kinds, every post carries one of them, and only a
   const buttons = [...blog.matchAll(/<button type="button" class="bkind" data-kind="([^"]*)"/g)].map((m) => m[1]);
   assert.deepEqual(buttons, ["", "Research", "Protocol notes", "Build notes", "Lab notes"], "the filter row is All plus the four kinds");
   const kinds = buttons.slice(1);
-  const posts = [...blog.matchAll(/<li class="post" data-kind="([^"]*)" data-search="[^"]*"><span class="pt"><a href="(\/blog\/[a-z0-9-]+)"/g)].map((m) => ({ kind: m[1], path: m[2] }));
+  const posts = [...blog.matchAll(/<li class="post" data-kind="([^"]*)" data-search="[^"]*"><span class="pt" role="heading" aria-level="3"><a href="(\/blog\/[a-z0-9-]+)"/g)].map((m) => ({ kind: m[1], path: m[2] }));
   assert.equal(posts.length, (blog.match(/<li class="post"/g) || []).length, "every card was read");
   assert.ok(posts.length >= 49, "the index lists the posts: " + posts.length);
   for (const post of posts) assert.ok(kinds.includes(post.kind), "the post's kind is one of the four: " + post.path + " has " + JSON.stringify(post.kind));
   for (const kind of kinds) assert.ok(posts.some((post) => post.kind === kind), "no kind is empty: " + kind);
   for (const post of posts) {
     const html = await (await get(post.path)).text();
-    const hasNext = html.includes('<div class="pagefoot">') || html.includes('class="next"') || html.includes('<main id="main" class="has-next" tabindex="-1">');
+    const hasNext = html.includes('<div class="pagefoot">') || html.includes('class="next"') || html.includes('<main id="main" class="has-next">');
     if (post.kind === "Lab notes") assert.ok(!hasNext, "a Lab notes post has no next step: " + post.path);
-    else assert.match(html, /<main id="main" class="has-next" tabindex="-1">[\s\S]*<\/main>\n<div class="pagefoot"><aside class="next"><p>/, "the next step follows the post's main: " + post.path);
+    else assert.match(html, /<main id="main" class="has-next">[\s\S]*<\/main>\n<div class="pagefoot"><aside class="next"><p>/, "the next step follows the post's main: " + post.path);
   }
 });
 

@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.320.0 - fixes from a read of the site against Google's Modern Web Guidance and its own design system. In Chrome, Tab after a press on plain text goes on from that place and no longer from the top of the page, because the main element takes the focus only when the visitor goes to it, as the skip link does. On a touch screen the brand link, a link that is alone in a paragraph of the page text and the link of the home page's report card are 44 pixels high. In the options of /markdown-parity-check the whole row takes a press. The open mobile menu answers to a pointer. The names of the cards on the home page, /services and /blog are headings for a screen reader. The page title of an answer of the two hosted tools begins with Error or Result. The blog search filters at once on Enter and also with a text that the browser gives back to the field, and a phone does not correct what is typed there. The address field of the llms.txt validator no longer gets a red border when it is emptied, because no sentence came with it. In a wide window the head row of a table stays in view in the sample report. Print no longer cuts letters of a heading, and forced colors reach the icons. Permissions-Policy no longer names browsing-topics, which Chrome 159 does not know. /markdown-parity-check says what the browser keeps of the entries, and other sentences there are shorter. The note under the buttons of the home page has a new link text, and the QR code of /contact has a new text alternative. versions.mcp is unchanged.
 // turva.dev worker v3.319.6 - on /markdown-parity-check, Orca read the hint and the error of an empty Page URL field twice when Check parity was pressed in a refused form. This was a form that had come back without that address and also without the Markdown URL or the CSS selector that was typed. The press changed the description of the field right before the focus came to it. The description now stays as it is, and the status line says the error once, 350 ms after the focus has moved. When the visitor leaves the field, the note under it becomes its error message, so Orca also reads it on the way back. The text of the pages stays the same, with versions.mcp unchanged.
 // turva.dev worker v3.319.5 - a screen reader hears the same status sentence again. On /markdown-parity-check, Orca was silent when Copy JSON was pressed a second time in a row, in Firefox and in Chromium. In Chromium the llms.txt validator had the same fault when the address was edited during a check and sent again. The same sentence now ends in a no-break space every other time, and Orca leaves that out of its speech. The note under the JSON report is also written at once and no longer emptied first. The text of the pages stays the same, with versions.mcp unchanged.
 // turva.dev worker v3.319.4 - the llms.txt validator limits its work on unusually built input. It keeps less in memory when a file mixes long paragraphs with many HTML blocks. A link target whose host is longer than 1,024 characters no longer counts as an absolute URL, and a DNS name has at most 253 characters. In the Link header of a home page, at most 100 anchors are compared with the page address. Ordinary files and headers get the same result as before. The text of the pages stays the same, with versions.mcp unchanged.
@@ -227,6 +228,8 @@ const CSP_HTML = [
   "upgrade-insecure-requests"
 ].join("; ");
 
+// Only names that a browser knows: Chromium writes a console warning about every other one on every page. Chrome 159 does not know
+// browsing-topics and warned about it (2026-12-28). public/_headers sends the same line with the static files.
 const PERMISSIONS_POLICY = [
   "accelerometer=()", "autoplay=()",
   "camera=()", "display-capture=()", "encrypted-media=()",
@@ -234,7 +237,7 @@ const PERMISSIONS_POLICY = [
   "microphone=()", "midi=()", "payment=()", "picture-in-picture=()",
   "publickey-credentials-get=()", "screen-wake-lock=()", "sync-xhr=()",
   "usb=()", "web-share=()", "xr-spatial-tracking=()", "bluetooth=()", "hid=()", "serial=()",
-  "idle-detection=()", "browsing-topics=()"
+  "idle-detection=()"
 ].join(", ");
 
 // The agent-API paths, as one regex, so the 429 answer in worker_default and the 405 answer
@@ -5317,9 +5320,9 @@ The two v2 discovery checks read pass or info, and neither fails the build.
 
   "/markdown-parity-check": `# Markdown parity check
 
-Enter the address of a published turva.dev page to compare the main content of its HTML and its Markdown version. The report lists missing, added and changed blocks, numbers and links. It also shows where each sits in the source.
+Enter the address of a published turva.dev page to compare the main content of its HTML and its Markdown version. The report lists missing, added and changed blocks, numbers and links, and where each sits in the source.
 
-This check covers turva.dev only and refuses other sites.
+This check covers turva.dev only.
 
 It does not score the page. A pass does not prove that both versions mean the same.
 
@@ -5327,7 +5330,7 @@ It does not score the page. A pass does not prove that both versions mean the sa
 
 - In a browser: open https://turva.dev/markdown-parity-check, enter the page address and press Check parity.
 - More options: a separate Markdown address, a CSS selector for the HTML content, strict mode and front matter handling.
-- As an agent: send a JSON POST request, described below.
+- As an agent: send the JSON request below.
 
 ## What this version checks
 
@@ -5337,38 +5340,38 @@ To check another site, run the same comparison on your own machine:
 
     npx --yes markdown-parity-check --url https://example.com/page
 
-The hosted page runs a pinned release of the open npm package, named in its report's toolVersion field. npx installs the latest release, which can be newer. The report format is the same.
+The hosted page runs a pinned release of the open npm package, named in its report's toolVersion field. npx installs the latest release, with the same report format.
 
 ## What the check compares
 
 - The HTML content comes from main, article or role="main". Without any of them the page body is used, with a warning. A CSS selector overrides the choice.
 - Headings, paragraphs, list items, tables, code blocks and links are compared block by block.
 - Missing and added blocks are errors. So are differences in text, numbers, tables and links.
-- A table is not compared cell by cell when a cell has a rowspan or colspan above 1 or a rowspan of 0. The same holds for a value that is empty or does not begin with a number. The caption and the links in such a table are still compared. The numbering of a reversed list is not compared. Each skipped comparison is an information finding, and never fails a check.
+- A table is not compared cell by cell when a cell has a rowspan or colspan above 1 or a rowspan of 0. The same holds for a value that is empty or does not begin with a number. The table's caption and links are still compared. The numbering of a reversed list is not compared. Each skipped comparison is an information finding, and never fails a check.
 - A change of order, heading level, case or punctuation is a warning.
-- Front matter at the top of the Markdown is kept and compared by default. Choose strip to remove it.
+- Front matter at the top of the Markdown is kept and compared unless you choose strip.
 - Strict mode counts warnings as failures.
 
 ## What a result tells you
 
 Pass means no rejecting difference was found in the compared blocks. Fail lists the differences. Error means the comparison could not finish, for example on empty main content or a page over a limit.
 
-A missing Markdown version is a failure, never a pass. When the Markdown request returns HTML or an error page, the report says so and compares nothing.
+A missing Markdown version is a failure. When the Markdown request returns HTML or an error page, the report says so and compares nothing.
 
-JavaScript is not run. Content built in the browser is compared as the server sent it.
+JavaScript is not run, so the page is compared as the server sent it.
 
 Every page in the turva.dev sitemap that this check accepts passes with no error and no warning, and a failing page stops the site's release. [My own site is my proof of work](/blog/my-own-site-is-my-proof-of-work) tells how the pages got there.
 
-A check of the example address, turva.dev's tools page, on 11 September 2026 found a Related heading and four links in its Markdown that the HTML left out. It returned five errors. [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree) reads that finding in full. That page passed again on 2 October 2026.
+A check of turva.dev's tools page on 11 September 2026 found a Related heading and four links in its Markdown that the HTML left out. [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree) covers that finding in full. That page passed again on 2 October 2026.
 
 The [website and API audit](/agent-readiness-audit) measures agent readiness with an independent public scanner, published security scans, a manual review and recorded AI answers.
 
 ## Limits
 
-- One page and its Markdown version per check. Nothing else is fetched.
+- One page and its Markdown version per check.
 - HTML up to 512 KiB and Markdown up to 128 KiB.
-- Up to 250 000 block pairs. A larger page ends with an error, never with a partial result.
-- A link target over 8192 characters ends the check with a 422 and no comparison. The error names the length.
+- Up to 250 000 block pairs. A larger page ends with an error, never a partial result.
+- A link target over 8192 characters ends the check with a 422 that names the length.
 - A CSS selector of up to 300 characters. The hosted version answers 422 for invalid selectors, more than one ~, over 6 descendant combinators per comma-separated part, nested functional pseudo-classes or a total cost of more than 24. Each comma-separated part and each branch in :is(), :where(), :not() or :matches() counts 1, each descendant combinator or ~ adds 1, and an alias such as :disabled adds its expansion's cost. Also refused: :has(), :lang(), :selected, :checked, :nth-child(), :nth-last-child(), :nth-of-type(), :nth-last-of-type() and the combinators < and ||.
 - About 10 checks per minute from one IP address at each Cloudflare location. An IPv6 client counts by its /64 prefix.
 
@@ -5388,18 +5391,20 @@ The optional fields are markdownUrl, selector, strict and frontMatter. The respo
 
 - HTTP 200 carries a pass or a fail.
 - 400, 413 and 415 mean the request was malformed. A 400 also answers an address with credentials or the address of a Markdown page.
-- 403 means this version does not check the address: the two tool pages, an address outside the published pages and another site.
+- 403 means this version does not check the address: a tool page, an address outside the published pages or another site.
 - 422 means the address was refused or the comparison could not finish. For example, the host is an IP address or not a public domain, the page redirects to another host or the Markdown URL is on another site.
 - 429 and 503 ask you to try again later. The Retry-After header says when.
 - 500 means the service itself failed.
 
-A 429 from the site-wide limiter and a 500 from an unhandled error can arrive as text/plain, not as a JSON report.
+A 429 from the site-wide limiter and a 500 from an unhandled error can arrive as text/plain, not JSON.
 
 In CI, run the package with --strict. Source and releases are on [GitHub](https://github.com/turva-dev/markdown-parity-check) and the package is on [npm](https://www.npmjs.com/package/markdown-parity-check).
 
 ## What is kept
 
-The service compares the two versions in memory and discards them. It does not store the report or write the address to its logs. The address travels in the request body, not the page URL. Every response to a check carries a no-store header.
+The service compares the two versions in memory and discards them. It does not store the report or log the address, which travels in the request body, not the page URL. Every response to a check carries a no-store header.
+
+Your browser keeps your last entries in this tab's session storage, but no address with a query string, fragment or user name. For ten minutes after sending, the page can fill them in again if a check returns an empty form. Otherwise it removes them when it next opens.
 
 ## Related
 
@@ -6618,7 +6623,7 @@ I'm Erik. I compare what your web page, its structured data and your API say abo
 
 [Request an audit](/contact#website-or-api-audit) [Read a sample audit report](/samples/audit-report)
 
-We work in writing. [Why?](/company#my-background) I send a first reply within one business day by email or Signal. [Scope and pricing](/services).
+We work in writing. [My background](/company#my-background) explains why. I send a first reply within one business day by email or Signal. [Scope and pricing](/services).
 
 Business ID 3600281-7, registered in Finland, based in Tampere and run by Erik Rekola.
 
@@ -7286,7 +7291,7 @@ Email [info@turva.dev](mailto:info@turva.dev). Existing scanner results are welc
 
 Signal works for short questions and encrypts messages end to end. Signal Messenger LLC is in the United States. The [legal terms](/legal#international-transfers) explain that transfer, and email avoids it. Send longer documents by email. You can open Signal directly or scan the QR code, which opens my contact.
 
-[![Signal QR code for the username turva.19. Scan it with a phone to start a Signal chat.](/signal-qr.png)](https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK) @turva.19
+[![Start a Signal chat with turva.19. The QR code opens the same chat on a phone.](/signal-qr.png)](https://signal.me/#eu/2qzayURnxbJ8wl7dmQOd5c3sAF7cW8xvDVUrNiG6Cl7rEsXfkSlIsYOS9FSjJixK) @turva.19
 
 ## Reply time and languages
 
@@ -10049,7 +10054,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.319.6",
+    "version": "3.320.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10368,7 +10373,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.319.6",
+  "version": "3.320.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11162,7 +11167,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-27";
+const SITEMAP_LASTMOD = "2026-12-29";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -12562,7 +12567,7 @@ async function withValidator(request: Request, response: Response) {
 // 200 % "288 788 355 bytes" was wider than its card (Codex round 12 L01).
 // The head, scripts, styles, code blocks, drawings, form text and every tag pass through as they are. A flex container would make the wrapped number an
 // item of its own and drop the space before it, so a link that is one on a touch screen holds its text in a span.
-const PAGE_PART_RE = /<(head|script|style|pre|time|svg|textarea|option)\b[\s\S]*?<\/\1>|<[^>]*>|\b(?:\d{4}-\d{2}-\d{2}\b|\d{7}-\d\b|\d+(?: \d{3})*(?:,\d+)? (?:%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|GHz|MT\/s|°C|mm|cm)(?!\w)|\d{1,3}(?: \d{3})+\b|Level \d\b)/g;
+const PAGE_PART_RE = /<(head|script|style|pre|time|svg|textarea|option)\b[\s\S]*?<\/\1>|<[^>]*>|\b(?:\d{4}-\d{2}-\d{2}\b|\d{7}-\d\b|\d+(?: \d{3})*(?:,\d+)? (?:%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|A|GHz|MT\/s|°C|mm|cm)(?!\w)|\d{1,3}(?: \d{3})+\b|Level \d\b)/g;
 async function keepNumbersWhole(response: Response) {
   if (!response.body || !(response.headers.get("content-type") || "").startsWith("text/html")) return response;
   const html = await response.text();
@@ -12607,7 +12612,7 @@ function serve404(pathname: string, request?: Request | null) {
 ${scriptTag("/nav.js", NAV_JS)}
 <link rel="ard" href="https://turva.dev/.well-known/ard.json" type="application/ai-catalog+json" />`)}
 ${cardPageNav("")}
-<main id="main" tabindex="-1">
+<main id="main">
 <h1>Page not found</h1>
 <p>The page at ${escapeHtml(pathname)} does not exist. It may have moved.</p>
 <p>Try the <a href="/">home page</a>, the <a href="/guides">guides</a> or the <a href="/blog">blog</a>.</p>
@@ -13209,6 +13214,10 @@ function mdSplitBlocks(lines: string[], headings: boolean) {
   return out;
 }
 
+// A link that is alone in a paragraph of the page text, with or without a period after it. The class lone gives such a link 44 px on a
+// touch screen, as the back link and the feed link have. It stays a paragraph and a link.
+const LONE_LINK_RE = /^\[[^\]]+\]\([^)\s]+\)\.?$/;
+
 function markdownToHtml(md: string) {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
   const blocks: (string | { code: string })[] = [];
@@ -13333,7 +13342,7 @@ function markdownToHtml(md: string) {
     } else if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
       html.push(`<p class="date">${trimmed}</p>`);
     } else {
-      html.push(`<p>${renderInline(trimmed)}</p>`);
+      html.push(`<p${LONE_LINK_RE.test(trimmed) ? ' class="lone"' : ""}>${renderInline(trimmed)}</p>`);
     }
   }
   return html.join("\n");
@@ -13383,7 +13392,7 @@ function mdPageStart(path: string, ctaCls?: string, ctaLinks?: string[]) {
   // (mdLeadCta) and rendered after the intro paragraphs.
   const lead: { eyebrow: string; title: string; paras: string[]; cta?: string } = ctaCls ? mdLeadCta(path, ctaCls, ctaLinks!) : mdLead(path);
   // A lead paragraph that is only the feed link keeps the feed style (/blog, Tek-486).
-  const intro = lead.paras.map((p: string, i: number) => `<p${i === 0 ? ' class="intro"' : /^\[RSS feed\]\(\/[^)]+\)$/.test(p) ? ' class="feed"' : ""}>${renderInline(p)}</p>`).join("\n  ");
+  const intro = lead.paras.map((p: string, i: number) => `<p${i === 0 ? ' class="intro"' : /^\[RSS feed\]\(\/[^)]+\)$/.test(p) ? ' class="feed"' : LONE_LINK_RE.test(p) ? ' class="lone"' : ""}>${renderInline(p)}</p>`).join("\n  ");
   return `${lead.eyebrow ? `<p class="eyebrow">${renderInline(lead.eyebrow)}</p>\n  ` : ""}<h1>${renderInline(lead.title)}</h1>
   ${intro}${lead.cta ? "\n  " + lead.cta : ""}`;
 }
@@ -13609,7 +13618,7 @@ function mdFoldSec(path: string, heading: string, id?: string, lblOutside?: bool
     if (!m) throw new Error("mdFoldSec: unreadable subsection in " + path + " " + heading);
     let rest = m[3];
     if (i === parts.length - 1) {
-      const t = rest.match(/\s*(<p><a href="[^"]+">[^<]+<\/a><\/p>)\s*$/);
+      const t = rest.match(/\s*(<p class="lone"><a href="[^"]+">[^<]+<\/a><\/p>)\s*$/);
       if (t) {
         tail = "\n    " + t[1];
         rest = rest.slice(0, t.index);
@@ -13701,8 +13710,10 @@ function mdOfferCards(path: string, heading: string, idFor?: Record<string, stri
     const cardId = (idFor && idFor[href]) ? ` id="${idFor[href]}"` : "";
     // Tek-488: the card reads as the row, "Name. €1,500 per day. Covers. Delivered ... One retest ...", with
     // the link on the name and a stretched link over the card, so the HTML list item and the
-    // Markdown list item carry the same text and the same one link.
-    return `<li class="card ocard"${cardId}><span class="card-top"><span class="name"><a href="${escapeHtml(href)}">${escapeHtml(name)}</a>.</span> <span class="price${/^€/.test(price) ? "" : " price-note"}">${escapeHtml(price)}.</span></span> <span class="cov">${escapeHtml(covers)}</span>${when ? ` <span class="when">${escapeHtml(when)}</span>` : ""}${retest ? ` <span class="when">${escapeHtml(retest)}</span>` : ""}</li>`;
+    // Markdown list item carry the same text and the same one link. The name has the role of a heading, so a screen reader
+    // can go from card to card, as in the questions of mdFaqRows. An h3 would be a heading that the Markdown row does not have.
+    // The cards of the home page and of /blog do the same.
+    return `<li class="card ocard"${cardId}><span class="card-top"><span class="name" role="heading" aria-level="3"><a href="${escapeHtml(href)}">${escapeHtml(name)}</a>.</span> <span class="price${/^€/.test(price) ? "" : " price-note"}">${escapeHtml(price)}.</span></span> <span class="cov">${escapeHtml(covers)}</span>${when ? ` <span class="when">${escapeHtml(when)}</span>` : ""}${retest ? ` <span class="when">${escapeHtml(retest)}</span>` : ""}</li>`;
   }).join("\n      ");
 }
 function mdActionCards(path: string, headings: string[]) {
@@ -14019,7 +14030,7 @@ const FOOTER_CSS = `${READ_CSS}html{background-color:#06100F;}.nb,time{white-spa
 .tv-foot .foot-meta{font-size:1.02rem;color:#9AA3A0;border-top:0.5px solid rgba(255,255,255,0.08);padding-top:1.1rem;}
 .tv-foot .foot-meta a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-block;max-width:100%;}
 .tv-foot .foot-meta a:hover{color:#5DF18F;}
-.turva-nav,.tv-foot{padding-left:max(clamp(24px,5vw,72px),calc(50% - var(--col-half,34rem)));padding-right:max(clamp(24px,5vw,72px),calc(50% - var(--col-half,34rem)));}.turva-nav > ul.nv-menu{flex:1;justify-content:space-between;}.tv-foot .foot-links{justify-content:space-between;}
+.turva-nav,.tv-foot{padding-left:max(clamp(24px,5vw,72px),calc(50% - 34rem));padding-right:max(clamp(24px,5vw,72px),calc(50% - 34rem));}.turva-nav > ul.nv-menu{flex:1;justify-content:space-between;}.tv-foot .foot-links{justify-content:space-between;}
 @media (max-width:360px){.turva-nav,.tv-foot,.turva-nav .nv-mobile .nv-list a{padding-left:20px;padding-right:20px;}}
 a:focus-visible,button:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
 a:not([class]):focus-visible{border-radius:2px;}
@@ -14030,7 +14041,7 @@ h1,h2,h3{text-wrap:balance;}
 p,li{text-wrap:pretty;}
 .skip{position:absolute;left:-999px;top:-999px;overflow:hidden;}
 .skip:focus{position:fixed;left:14px;top:12px;z-index:20;background:#5DF18F;color:#06100F;font-weight:700;padding:.55rem .95rem;border-radius:8px;text-decoration:none;}
-@media print{*{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;outline:none!important;}*::before,*::after{color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-kept,#mpc-more,#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}.answer p.fine:has(>.copy-btn),.answer h3:has(+#mpc-json-for+p.fine+#mpc-json-status+details.popts:not([open])),.answer h3:has(+#mpc-json-for+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])){display:none!important;}.sec .bprint:not([hidden]){display:block;}.vform:has([aria-invalid="true"])+.bprint:not([hidden]){display:block;}#mpc-stale-json{display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}details.popts[open]{border:0!important;padding:0!important;}.btn,.cta-btn{border:1px solid #999!important;}.btn,.btn-ghost,.cta-btn{text-decoration:none!important;}.rc-more,.mail-link{border-bottom:0!important;}h1,h2,h3,.faq .q{break-after:avoid;}.offer,.ocard,.card,.post,.step,.svc,.chk,tr{break-inside:avoid;}details.fold::details-content{content-visibility:visible!important;}}
+@media print{*{background:transparent!important;color:#000!important;border-color:#999!important;box-shadow:none!important;outline:none!important;}html,body{background:#fff!important;}*::before,*::after{color:#000!important;}a{text-decoration:underline;}.turva-nav,.tv-foot,.skip,.crumb,.pagefoot,.vform,.pform,.copy-btn,.bfilter,.bclear,details.popts:not([open]),#mpc-kept,#mpc-more,#mpc-json-status,.popts>summary,details.fold>summary::before{display:none!important;}.answer p.fine:has(>.copy-btn),.answer h3:has(+#mpc-json-for+p.fine+#mpc-json-status+details.popts:not([open])),.answer h3:has(+#mpc-json-for+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+p.fine+#mpc-json-status+details.popts:not([open])),#mpc-json-for:has(+#mpc-stale-json+p.fine+#mpc-json-status+details.popts:not([open])){display:none!important;}.sec .bprint:not([hidden]){display:block;}.vform:has([aria-invalid="true"])+.bprint:not([hidden]){display:block;}#mpc-stale-json{display:none!important;}.tbl{overflow:visible!important;}.tbl table{min-width:0!important;font-size:.8rem;}main th,main td{overflow-wrap:break-word;}main td code,main td a,main th code{overflow-wrap:anywhere;}pre{white-space:pre-wrap!important;overflow:visible!important;max-height:none!important;overflow-wrap:anywhere;}details.popts[open]{border:0!important;padding:0!important;}.btn,.cta-btn{border:1px solid #999!important;}.btn,.btn-ghost,.cta-btn{text-decoration:none!important;}.rc-more,.mail-link{border-bottom:0!important;}h1,h2,h3,.faq .q{break-after:avoid;}.offer,.ocard,.card,.post,.step,.svc,.chk,tr{break-inside:avoid;}details.fold::details-content{content-visibility:visible!important;}}
 @media (prefers-contrast:more){
 .next,.rcard,.offer,table.stack tr,.card,.posts .post,.popts{border-color:#647572;}
 .rc-cmp,.offer-covers+.offer-when,.ocard .cov+.when{border-top-color:#647572;}
@@ -14041,8 +14052,8 @@ p,li{text-wrap:pretty;}
 #vurl::placeholder,#mpc-url::placeholder{color:#A6AFAC;opacity:1;}
 .sec ul.nope li::before{color:#9AA3A0;}
 }
-@media (forced-colors:active){.btn,.cta-btn,.vform button{border:1px solid ButtonText;}}
-@media (pointer:coarse){.tv-foot .ft-row{min-height:44px;}.tv-foot .foot-meta a,.feed a,.toc a,.turva-nav .nv-menu a{display:inline-flex;align-items:center;min-height:44px;}.crumb a{display:inline-block;min-height:44px;line-height:44px;}}`;
+@media (forced-colors:active){.btn,.cta-btn,.vform button{border:1px solid ButtonText;}.tv-foot svg [stroke],.tv-foot svg[stroke]>*,.nv-brand svg [stroke]{stroke:CanvasText;}.tv-foot svg[fill="#5DF18F"]>*{fill:CanvasText;}}
+@media (pointer:coarse){.tv-foot .ft-row{min-height:44px;}.tv-foot .foot-meta a,.feed a,.toc a,.turva-nav .nv-menu a{display:inline-flex;align-items:center;min-height:44px;}.crumb a{display:inline-block;min-height:44px;line-height:44px;}.turva-nav .nv-brand{min-height:44px;}.lone a{display:inline-block;min-height:44px;align-content:center;}}`;
 
 // The card shell and the FAQ rows, one home each. The three .faq copies this
 // replaces were byte-identical and nothing compared them, and guide pages would
@@ -14355,7 +14366,7 @@ a.skip,a.nv-brand{color:#5DF18F;}
 main.has-next{padding-bottom:0;}
 .pagefoot{max-width:68rem;box-sizing:content-box;margin:0 auto;padding:0 clamp(24px,5vw,72px) 3.5rem;}
 .pagefoot *,.pagefoot *::before,.pagefoot *::after{box-sizing:border-box;}
-${TBL_CSS}
+${TBL_CSS}${sample ? "\n" + TBL_HEAD_CSS : ""}
 @media (max-width:360px){main,.pagehead,.pagefoot{padding-left:20px;padding-right:20px;}}
 ${NAV_CORE_CSS}
 ${faqAt === -1 ? "" : SCARD_CSS + "\n" + FAQ_CSS + "\n"}${FOOTER_CSS}
@@ -14382,7 +14393,7 @@ ${navMenuHtml(`    <li><a href="/">home</a></li>
     <li><a href="/contact">contact</a></li>`)}
 </nav>
 </header>
-${pageHead}<main id="main"${next ? ' class="has-next"' : ""} tabindex="-1">
+${pageHead}<main id="main"${next ? ' class="has-next"' : ""}>
 <article>
 ${withSample}
 </article>
@@ -14433,7 +14444,7 @@ function serveHomeHtml(canonicalUrl: string) {
     const [, name, href, price, covers, when, retest] = m;
     // Tek-488 round 3: the card reads as the row, with the link on the offer name and a
     // stretched link over the card, as on /services.
-    return `<li class="offer"><span class="offer-top"><span class="offer-name"><a href="${escapeHtml(href)}">${escapeHtml(name)}</a>.</span> <span class="offer-price${/^€/.test(price) ? "" : " price-note"}">${escapeHtml(price)}.</span></span> <span class="offer-covers">${escapeHtml(covers)}</span>${when ? ` <span class="offer-when">${escapeHtml(when)}</span>` : ""}${retest ? ` <span class="offer-when">${escapeHtml(retest)}</span>` : ""}</li>`;
+    return `<li class="offer"><span class="offer-top"><span class="offer-name" role="heading" aria-level="3"><a href="${escapeHtml(href)}">${escapeHtml(name)}</a>.</span> <span class="offer-price${/^€/.test(price) ? "" : " price-note"}">${escapeHtml(price)}.</span></span> <span class="offer-covers">${escapeHtml(covers)}</span>${when ? ` <span class="offer-when">${escapeHtml(when)}</span>` : ""}${retest ? ` <span class="offer-when">${escapeHtml(retest)}</span>` : ""}</li>`;
   }).join("\n      ");
   // The hero card is the fictional F1 example of the sample report (Tek-1038; until then this site's
   // own scanner result, Tek-1018). Its heading, rows, note and link are read from the twin section.
@@ -14509,7 +14520,7 @@ main{max-width:none;margin:0;padding:0;}
 .svcnote{margin:18px 0 0;font-size:.8125rem;color:#9AA3A0;letter-spacing:.01em;}
 .svcnote a{color:#C9D1CE;border-bottom:1px solid rgba(255,255,255,0.38);}
 .svcnote a:hover{color:#5DF18F;border-color:#5DF18F;text-decoration:none;}
-.rcard{box-sizing:border-box;min-width:0;background:#111F21;border:1px solid #2D3D3D;border-radius:10px;padding:24px;color:#C9D1CE;box-shadow:0 18px 40px rgba(0,0,0,0.28);container-type:inline-size;}
+.rcard{box-sizing:border-box;min-width:0;background:#111F21;border:1px solid #2D3D3D;border-radius:10px;padding:24px;color:#C9D1CE;box-shadow:0 18px 40px rgba(0,0,0,0.28);}
 .rc-top{display:block;margin:0 0 14px;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#9AA3A0;}
 .rcard h2.rc-title{margin:0 0 14px;font-size:1.25rem;line-height:1.25;letter-spacing:-0.01em;font-weight:700;color:#F2F4F3;}
 .rc-cmp{list-style:none;padding:0;margin:0 0 14px;border-top:1px solid #2D3D3D;}
@@ -14522,6 +14533,7 @@ main{max-width:none;margin:0;padding:0;}
 .rc-foot{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:.8125rem;letter-spacing:0;line-height:1.5;color:#C9D1CE;}
 .rc-more{display:inline-block;margin:16px 0 0;font-size:.9rem;font-weight:600;color:#5DF18F;border-bottom:1px solid rgba(93,241,143,0.45);padding:.1rem 0;}
 .rc-more:hover{border-color:#5DF18F;text-decoration:none;}
+@media (pointer:coarse){.rc-more{display:inline-flex;align-items:center;min-height:44px;border-bottom:0;padding:0;text-decoration:underline;text-decoration-color:rgba(93,241,143,0.45);text-underline-offset:.25em;}.rc-more:hover{text-decoration:underline;text-decoration-color:#5DF18F;}}
 .sec.offers{max-width:68rem;margin:0 auto;padding:2.2rem clamp(24px,5vw,72px) 2rem;border-top:0;box-sizing:content-box;}
 .offer-grid{list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px,2vw,24px);margin:.4rem 0 1.4rem;}
 @media (min-width:1000px){.offer-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
@@ -14587,7 +14599,7 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
     <li><a href="/contact">contact</a></li>`)}
 </nav>
 </header>
-<main id="main" tabindex="-1">
+<main id="main">
   <section class="hero">
     <div class="hero-grid">
       <div class="hero-copy">
@@ -14615,7 +14627,7 @@ ${navMenuHtml(`    <li><a href="/" aria-current="page">home</a></li>
       ${offerCards}
     </ul>
     <p class="muted">${offerParas[0]}</p>
-    <p>${offerParas[1]}</p>
+    <p class="lone">${offerParas[1]}</p>
   </section>
   <div class="page">
   <section class="sec">
@@ -14682,7 +14694,7 @@ function serveServicesHtml(canonicalUrl: string) {
   const offers = mdOfferCards("/services", "Choose a starting point");
   const body = `${head}
 ${cardPageNav("/services")}
-<main id="main" tabindex="-1">
+<main id="main">
   ${mdPageStart("/services", "cta", ["btn", "btn-ghost"])}
   <section class="sec" id="choose-a-starting-point"><h2>Choose a starting point</h2>
     <ul class="cards" role="list">
@@ -14716,7 +14728,8 @@ ${footerHtml(undefined, markdownUrlFor(canonicalUrl))}
 // which an element becomes absolute Firefox and WebKit do not keep the reader's place, so what the other scripts wrote above the window
 // moved the text that was read (a check of 3.316.6).
 const NAV_MOBILE_CSS = `.turva-nav .nv-mobile{display:none;}
-@media (max-width:900px){.turva-nav{flex-wrap:wrap;justify-content:space-between;position:relative;gap:12px;padding-block:10px;}.turva-nav > ul.nv-menu{display:none;}.turva-nav .nv-mobile{display:block;flex:0 0 auto;margin-left:auto;}.turva-nav .nv-mobile summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,0.38);border-radius:7px;color:#F2F4F3;font-weight:600;font-size:.875rem;user-select:none;}.turva-nav .nv-mobile summary::-webkit-details-marker{display:none;}.turva-nav .nv-mobile summary::after{content:"+";content:"+" / "";font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;line-height:1;}.turva-nav .nv-mobile[open] summary::after{content:"\\2212";content:"\\2212" / "";}.turva-nav .nv-mobile summary:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}.turva-nav .nv-mobile:not(.nv-js)[open]{flex:1 0 100%;}.turva-nav .nv-mobile:not(.nv-js)[open] summary{display:flex;width:fit-content;margin-left:auto;}.turva-nav .nv-mobile .nv-list{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:0;background:#0A1316;border-bottom:0.5px solid rgba(255,255,255,0.14);padding:6px 0 10px;}.turva-nav .nv-mobile:not([open]) .nv-list,.turva-nav .nv-mobile.nv-js .nv-list{position:absolute;left:0;right:0;top:100%;z-index:10;box-shadow:0 14px 30px rgba(0,0,0,0.35);}.turva-nav .nv-mobile .nv-list li{margin:0;}.turva-nav .nv-mobile .nv-list a{display:block;box-sizing:border-box;min-height:44px;padding:12px clamp(24px,5vw,72px);font-size:1rem;color:#F2F4F3;}.turva-nav .nv-mobile:not(.nv-js) .nv-list a{padding-inline:0;}.turva-nav .nv-mobile .nv-list a[aria-current]{color:#5DF18F;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:#5DF18F;}}`;
+@media (max-width:900px){.turva-nav{flex-wrap:wrap;justify-content:space-between;position:relative;gap:12px;padding-block:10px;}.turva-nav > ul.nv-menu{display:none;}.turva-nav .nv-mobile{display:block;flex:0 0 auto;margin-left:auto;}.turva-nav .nv-mobile summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,0.38);border-radius:7px;color:#F2F4F3;font-weight:600;font-size:.875rem;user-select:none;}.turva-nav .nv-mobile summary::-webkit-details-marker{display:none;}.turva-nav .nv-mobile summary::after{content:"+";content:"+" / "";font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;line-height:1;}.turva-nav .nv-mobile[open] summary::after{content:"\\2212";content:"\\2212" / "";}.turva-nav .nv-mobile summary:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}.turva-nav .nv-mobile:not(.nv-js)[open]{flex:1 0 100%;}.turva-nav .nv-mobile:not(.nv-js)[open] summary{display:flex;width:fit-content;margin-left:auto;}.turva-nav .nv-mobile .nv-list{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:0;background:#0A1316;border-bottom:0.5px solid rgba(255,255,255,0.14);padding:6px 0 10px;}.turva-nav .nv-mobile:not([open]) .nv-list,.turva-nav .nv-mobile.nv-js .nv-list{position:absolute;left:0;right:0;top:100%;z-index:10;box-shadow:0 14px 30px rgba(0,0,0,0.35);}.turva-nav .nv-mobile .nv-list li{margin:0;}.turva-nav .nv-mobile .nv-list a{display:block;box-sizing:border-box;min-height:44px;padding:12px clamp(24px,5vw,72px);font-size:1rem;color:#F2F4F3;}.turva-nav .nv-mobile:not(.nv-js) .nv-list a{padding-inline:0;}.turva-nav .nv-mobile .nv-list a[aria-current]{color:#5DF18F;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:#5DF18F;}}
+@media (max-width:900px) and (hover:hover){.turva-nav .nv-mobile .nv-list a:hover{text-decoration-line:underline;}.turva-nav .nv-mobile summary:hover{border-color:#5DF18F;color:#5DF18F;}}`;
 // Hoisted 2026-09-25 (Tek-475, K5-P1, approved round 19): the .turva-nav skeleton
 // below was written three times, byte-identical, in serveGuideHtml, serveHomeHtml and
 // CARDPAGE_CSS. Defined here, right after NAV_MOBILE_CSS and before CARDPAGE_CSS, for
@@ -14758,6 +14771,13 @@ const TOC_SUB_CSS = `.toc p{margin:0 0 .4rem;font-family:ui-monospace,SFMono-Reg
 .toc ul.toc-g>li.toc-s{grid-column:1/-1;}
 @media (max-width:62.5em){.toc ul.toc-g,.toc ul.toc-g ul{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media (max-width:35em){.toc ul{columns:1;}.toc ul.toc-g,.toc ul.toc-g ul{grid-template-columns:minmax(0,1fr);}}`;
+// The head row of the tables in the sample report stays in view, because three of them are higher than a window of 800 px. Inside a box
+// that scrolls sideways the row would stay with the box and not with the window, so the box does not scroll from 80em up, where every
+// table of the report fits. Only a user style that doubles the root font size made the report wider than a window of that size, because
+// the limit follows the font size of the browser and not that of the page. At 64em the report was wider than the window when the browser's
+// smallest font size was 24 px. The row stands 1 px above the window, because with 0 a line of the text behind it was seen over it. The
+// room above the links keeps one that gets the focus on the way up from staying behind the row (WCAG 2.4.11).
+const TBL_HEAD_CSS = `@media screen and (min-width:80em){.tbl{overflow:visible;}.tbl thead :is(th,td){position:sticky;top:-1px;z-index:1;background:#0A1316;box-shadow:inset 0 -1px 0 rgba(255,255,255,.14);}.tbl td a{scroll-margin-top:6rem;}}`;
 const TBL_CSS = `.tbl{max-width:100%;overflow-x:auto;margin:1.1rem 0;}
 .tbl table{margin:0;min-width:100%;}
 .tbl:focus-visible{outline:2px solid #5DF18F;outline-offset:2px;}
@@ -14886,7 +14906,7 @@ search.bfilter:not([hidden]){display:block;}
 .bkind{min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,0.38);border-radius:999px;background:transparent;color:#C9D1CE;font:600 .875rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;}
 .bkind:hover,.bkind:active{border-color:#5DF18F;color:#F2F4F3;}
 .bkind[aria-pressed="true"]{background:#5DF18F;border-color:#5DF18F;color:#06100F;}
-@media (forced-colors:active){.bkind[aria-pressed="true"]{border:3px solid Highlight;text-decoration:underline;}}
+@media (forced-colors:active){.bkind[aria-pressed="true"]{border:3px solid Highlight;padding:0 14px;text-decoration:underline;}}
 .sec .bcount{font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:.8rem;letter-spacing:.04em;color:#9AA3A0;margin:0 0 .9rem;}
 .bempty,.sec .bempty{color:#F2F4F3;font-size:1.0625rem;margin:0 0 .9rem;}
 .bprint{display:none;}
@@ -14937,15 +14957,12 @@ search.bfilter:not([hidden]){display:block;}
 .popts label{display:block;font-size:.95rem;color:#F2F4F3;font-weight:600;margin:.8rem 0 .35rem;}
 .popts input+p,.popts .verr+p{margin-top:.35rem;}.popts .verr{margin-bottom:0;}
 .popts input[type=url],.popts input[type=text]{display:block;width:100%;box-sizing:border-box;min-height:50px;background:#07110D;border:1px solid #5A6B68;border-radius:7px;padding:10px 14px;color:#F2F4F3;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace;font-size:1rem;}
-.pcheck{display:flex;align-items:center;gap:10px;min-height:44px;margin:.4rem 0;}
-.popts .pcheck label{display:inline;margin:0;font-weight:500;}
-@media (pointer:coarse){.popts .pcheck label{display:inline-flex;align-items:center;min-height:44px;flex:1;}}
-.pcheck input{width:22px;height:22px;min-height:0;padding:0;margin:0;flex:none;accent-color:#5DF18F;}
+.pcheck{display:flex;align-items:center;min-height:44px;margin:.4rem 0;}
+.popts .pcheck label{display:inline-flex;align-items:center;min-height:44px;flex:1;margin:0 0 0 -22px;padding-left:32px;font-weight:500;}
+.pcheck input{position:relative;width:22px;height:22px;min-height:0;padding:0;margin:0;flex:none;accent-color:#5DF18F;}
 .pradio{border:0;padding:0;margin:.6rem 0 0;min-width:0;}
 .pradio legend{font-size:.95rem;color:#F2F4F3;font-weight:600;padding:0;}
 .vform button:focus-visible{outline-offset:3px;}
-.vform input:user-invalid{border-color:#F17F5D;}
-.pform input:user-invalid:not([aria-invalid]){border-color:#5A6B68;}
 .vform input[aria-invalid="true"]{border-color:#F17F5D;scroll-margin-block:3rem min(16rem,50vh);}
 @supports (hanging-punctuation:first){html:has(.vform input[aria-invalid="true"][autofocus]:focus){scroll-padding-block:3em min(16em,50vh);}}
 .vform button[aria-disabled="true"]{opacity:.75;cursor:progress;}
@@ -15257,7 +15274,7 @@ ${BRIEF_CSS}
 <body>
 <a class="skip" href="#main">${language === "fi" ? "Siirry sisältöön" : "Skip to content"}</a>
 ${language === "fi" ? cardPageNav("", "en") : cardPageNav("")}
-<main id="main" tabindex="-1">
+<main id="main">
 ${briefReleaseEscapes(markdownToHtml(briefHoldEscapes(rec.md))).replace(/<pre><code>/g, '<pre tabindex="0"><code>')}
 <p class="date">${alternates}</p>
 <p class="date">${contactLine}</p>
@@ -15318,7 +15335,7 @@ function serveCompanyHtml(canonicalUrl: string) {
   const head = cardPageHead(buildMetaBlock("/company", canonicalUrl), buildGuideJsonLd("/company", canonicalUrl), canonicalUrl);
   const body = `${head}
 ${cardPageNav("/company")}
-<main id="main" tabindex="-1">
+<main id="main">
   ${mdPageStart("/company")}
   ${mdOpenSec("/company", "My background")}
   ${mdOpenSec("/company", "Why I do this work", "why-this-work-matters")}
@@ -15343,7 +15360,7 @@ function serveContactHtml(canonicalUrl: string) {
   // The five cards use the default cards grid: two equal columns from 768px and one column below.
   const body = `${head}
 ${cardPageNav("/contact")}
-<main id="main" tabindex="-1">
+<main id="main">
   ${mdPageStart("/contact")}
   <div class="cards">
       ${mdActionCards("/contact", ["Website or API audit", "Implementation", "Ongoing advisory", "MCP server security test", "Agent operations and MCP server design"])}
@@ -15388,7 +15405,7 @@ function serveLegalHtml(canonicalUrl: string) {
   // to it opens it, and printing opens them all.
   const body = `${head}
 ${cardPageNav("/legal")}
-<main id="main" tabindex="-1">
+<main id="main">
   ${mdPageStart("/legal")}
   ${toc}
   ${sections.join("\n  ")}
@@ -15423,7 +15440,7 @@ function serveAuditHtml(canonicalUrl: string) {
   const startHtml = pageStart.replace(priceRe, (m, price, terms) => `<p class="price-line"><span class="price">${price.replace(/€/g, "&#8364;")}</span> <span class="terms">plus VAT. ${terms}</span></p>`);
   const body = `${head}
 ${cardPageNav("/agent-readiness-audit", "", "/services")}
-<main id="main" tabindex="-1">
+<main id="main">
   ${startHtml}
   ${mdOpenSec("/agent-readiness-audit", "When this helps", "when-this-audit-is-useful")}
   ${mdOpenSec("/agent-readiness-audit", "One example: the price is wrong", "a-finding-that-changes-the-fix-order")}
@@ -15451,7 +15468,7 @@ function serveBadgeHtml(canonicalUrl: string) {
   const head = cardPageHead(buildMetaBlock("/badge", canonicalUrl), buildGuideJsonLd("/badge", canonicalUrl), canonicalUrl);
   const body = `${head}
 ${cardPageNav("/badge", "", "/tools")}
-<main id="main" tabindex="-1">
+<main id="main">
   ${mdPageStart("/badge")}
   ${mdOpenSec("/badge", "Who can use it?", "eligibility")}
   ${mdOpenSec("/badge", "What the badge means", "not-a-certification")}
@@ -15470,7 +15487,7 @@ function serveToolsHtml(canonicalUrl: string) {
   const head = cardPageHead(buildMetaBlock("/tools", canonicalUrl), buildGuideJsonLd("/tools", canonicalUrl), canonicalUrl);
   const body = `${head}
 ${cardPageNav("/tools")}
-<main id="main" tabindex="-1">
+<main id="main">
   ${mdPageStart("/tools")}
   <div class="cards">
       ${mdToolCards("/tools", ["Check an llms.txt file", "Compare HTML and Markdown", "Read turva.dev through MCP", "Use the agent-ready badge"])}
@@ -19526,6 +19543,12 @@ function leftOutNote(sent: string, button: string, clean: (s: string) => string 
     + (hides ? " and hidden part of the address, so enter the whole address again." : ", so check the field and press " + button + " again.");
 }
 
+// A tab shows the start of the title, and a screen reader says the title first when a page opens. So the title of an answer begins with
+// what it is, "Error: " or "Result: ". The page of the empty form keeps its title.
+function answerTitle(metaBlock: string, what: string) {
+  return what ? replaceExactlyOnce(metaBlock, "<title>", `<title>${what}: `) : metaBlock;
+}
+
 async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, env?: Env) {
   const reqUrl = new URL(request.url);
   const typed = reqUrl.searchParams.get("url") || "";
@@ -19624,15 +19647,15 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
     if (limited) headers.set("retry-after", "60");
     return new Response(JSON.stringify(payload, null, 2), { status: limited ? limited.status : payload.error ? 400 : 200, headers });
   }
-  const head = cardPageHead(buildMetaBlock("/llms-txt-validator", canonicalUrl), buildGuideJsonLd("/llms-txt-validator", canonicalUrl) + "\n" + buildValidatorAppJsonLd(canonicalUrl), canonicalUrl, scriptTag("/llms-txt-validator.js", VALIDATOR_JS));
+  // Tek-1009 K13: an address of spaces only is the same typed-address error on this page as an unreadable one,
+  // with the same status the page gives that error; the JSON answer above keeps its own 400 and wording.
+  if (!error && !result && typed !== "" && raw === "") error = "That does not look like a public domain name. Enter a domain like example.com.";
+  const head = cardPageHead(answerTitle(buildMetaBlock("/llms-txt-validator", canonicalUrl), error ? "Error" : result ? "Result" : ""), buildGuideJsonLd("/llms-txt-validator", canonicalUrl) + "\n" + buildValidatorAppJsonLd(canonicalUrl), canonicalUrl, scriptTag("/llms-txt-validator.js", VALIDATOR_JS));
   // The result names each check with its status as a word (colour only accompanies it), and
   // opens with the target and the counts. No total and no percentage on purpose: the twin
   // says why. Error wording is the shared form from the 2026-09-06 page instruction, with
   // the measured reason appended so nothing is hidden.
   const word: Record<string, string> = { pass: "Pass", warn: "Warning", fail: "Fail", info: "Information" };
-  // Tek-1009 K13: an address of spaces only is the same typed-address error on this page as an unreadable one,
-  // with the same status the page gives that error; the JSON answer above keeps its own 400 and wording.
-  if (!error && !result && typed !== "" && raw === "") error = "That does not look like a public domain name. Enter a domain like example.com.";
   // Both errors that blame the typed address, the one that is not a public name and the one that names a port,
   // mark the field invalid and take the address wording. A rate limit or a fetch failure does not.
   const inputRejected = !!error && (error.startsWith("That does not look like") || error.startsWith("That address names a port"));
@@ -19673,7 +19696,7 @@ async function serveLlmsValidatorHtml(request: Request, canonicalUrl: string, en
   const leftOut = shown || !cleanAddress(typed).trim() ? leftOutNote(typed, "Check llms.txt", cleanAddress) : "";
   const body = `${head}
 ${cardPageNav("/llms-txt-validator", "", "/tools")}
-<main id="main" tabindex="-1">
+<main id="main">
   ${toolPageStart("/llms-txt-validator", inputRejected ? null : error)}
   <form class="vform" method="get" action="${formAction}">
     <label for="vurl">Domain or website address to check</label>
@@ -20719,10 +20742,10 @@ function serveParityHtml(canonicalUrl: string, state: ParityState | null) {
   // The address of a result, opened without a check: from a link that someone shared, a bookmark or the address bar.
   const why = state && state.noResult ? "No result is stored at this address. Enter the page address and press Check parity."
     : notice ? parityErrorText(redacted) || "The comparison could not be completed." : null;
-  const head = cardPageHead(buildMetaBlock("/markdown-parity-check", canonicalUrl), buildGuideJsonLd("/markdown-parity-check", canonicalUrl) + "\n" + buildParityAppJsonLd(canonicalUrl), canonicalUrl, scriptTag(PARITY_SCRIPT_PATH, PARITY_JS));
+  const head = cardPageHead(answerTitle(buildMetaBlock("/markdown-parity-check", canonicalUrl), finished ? "Result" : redacted ? "Error" : ""), buildGuideJsonLd("/markdown-parity-check", canonicalUrl) + "\n" + buildParityAppJsonLd(canonicalUrl), canonicalUrl, scriptTag(PARITY_SCRIPT_PATH, PARITY_JS));
   const body = `${head}
 ${cardPageNav("/markdown-parity-check", "", "/tools")}
-<main id="main" tabindex="-1">
+<main id="main">
   ${toolPageStart("/markdown-parity-check", why, notice ? paritySourcesHtml(redacted!, "fine") + `<p class="fine" id="mpc-kept" role="status"></p>` : "", notice ? "mpc-kept" : "", !!(state && state.noResult))}
   ${parityFormHtml(shownState)}
   ${finished ? parityResultHtml(state!.report!, redacted!) : ""}
@@ -21425,7 +21448,7 @@ function serveGuidesHtml(canonicalUrl: string) {
   const head = cardPageHead(buildMetaBlock("/guides", canonicalUrl), buildGuideJsonLd("/guides", canonicalUrl) + "\n" + buildGuidesFaqJsonLd(), canonicalUrl);
   const body = `${head}
 ${cardPageNav("/guides")}
-<main id="main" tabindex="-1">
+<main id="main">
   ${mdPageStart("/guides")}
   ${mdGuideGroupSec("/guides", "Audit, visibility and priorities")}
   ${mdGuideGroupSec("/guides", "Content and crawl access")}
@@ -21458,7 +21481,7 @@ function blogPostLinks() {
     // the link on the title and a stretched link over the card, so the HTML list item and the
     // Markdown list item carry the same text and the same link.
     const sep = /[.?!]$/.test(title) ? "" : ".";
-    return `  <li class="post" data-kind="${escapeHtml(meta.kind || "")}" data-search="${escapeHtml(search)}"><span class="pt"><a href="${path}">${escapeHtml(title)}</a>${sep}</span> <span class="pm"><span class="pd">${meta.date}</span>.${meta.kind ? ` <span class="pk">${escapeHtml(meta.kind)}</span>.` : ""}</span>${meta.description ? ` <span class="ps">${escapeHtml(meta.description)}</span>` : ""}</li>`;
+    return `  <li class="post" data-kind="${escapeHtml(meta.kind || "")}" data-search="${escapeHtml(search)}"><span class="pt" role="heading" aria-level="3"><a href="${path}">${escapeHtml(title)}</a>${sep}</span> <span class="pm"><span class="pd">${meta.date}</span>.${meta.kind ? ` <span class="pk">${escapeHtml(meta.kind)}</span>.` : ""}</span>${meta.description ? ` <span class="ps">${escapeHtml(meta.description)}</span>` : ""}</li>`;
   }).join("\n");
 }
 // The four filters of the blog index, in display order. Every post's kind has to be one of
@@ -21477,7 +21500,7 @@ function blogFilterHtml() {
   // and shows the count, and offers no control that would do nothing.
   return `<search class="bfilter" id="bfilter" hidden>
       <label class="blabel" for="bsearch">Search articles</label>
-      <input id="bsearch" type="search" enterkeyhint="search" placeholder="Search titles and summaries" maxlength="100" spellcheck="false" />
+      <input id="bsearch" type="search" enterkeyhint="search" placeholder="Search titles and summaries" maxlength="100" spellcheck="false" autocorrect="off" autocapitalize="none" />
       <div class="bkinds" role="group" aria-label="Filter by kind">
         ${buttons}
       </div>
@@ -21502,8 +21525,10 @@ const BLOG_FILTER_JS = `(function () {
   var posts = Array.prototype.slice.call(document.querySelectorAll("#all-posts .post"));
   var kind = "";
   var timer = 0;
+  var last = "";
   function apply() {
     var typed = cap(clean(input.value));
+    last = typed;
     var q = typed.toLowerCase();
     // Every word must be in the title or summary, in any order, so "etag cloudflare" finds the
     // post that has both words apart.
@@ -21564,6 +21589,16 @@ const BLOG_FILTER_JS = `(function () {
   });
   // The live count is announced once the visitor pauses, not after every keystroke.
   input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(apply, 300); });
+  // Enter, the Search key of a phone, filters at once. The field lets the focus go, which closes an on-screen keyboard, only when one
+  // covers more than a fifth of the window. Otherwise the focus stays: in WebKit the next Tab after a lost focus begins at the top of the
+  // page, also on a tablet with a keyboard of its own. The Enter that ends a word of an input method is not a search.
+  input.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
+    clearTimeout(timer);
+    apply();
+    var seen = window.visualViewport;
+    if (seen && seen.height * seen.scale < window.innerHeight * 0.8) input.blur();
+  });
   clear.addEventListener("click", function () {
     clearTimeout(timer);
     input.value = "";
@@ -21588,13 +21623,18 @@ const BLOG_FILTER_JS = `(function () {
     return wanted;
   }
   // Tek-1011 K5: a page restored from the back-forward cache is filtered again from what the field and the chosen kind hold
-  // now, so the list and the field cannot disagree. A fresh load is left alone. The field has no autocomplete="off", because
-  // a browser empties such a field on that return (the HTML standard's reactivate steps), and with it the search was lost.
+  // now, so the list and the field cannot disagree. On a return that loads the page again, Chromium gives the field its text back only
+  // right before this event, after the script has run. So a text that the list has not been filtered with yet filters it too, and an
+  // empty field is left alone. The field has no autocomplete="off", because a browser empties such a field on that return (the HTML
+  // standard's reactivate steps), and with it the search was lost.
   // Codex no-slop F01 (2026-12-21): remember() rewrites the entry it stands on, so a step back over a fragment link lands on an
   // entry whose address names another filter than the list shows. popstate reads the address again and filters from it; the
   // apply() it runs finds the address already equal, so remember() writes nothing and no loop starts.
   if (typeof window !== "undefined") {
-    window.addEventListener("pageshow", function (e) { if (e.persisted) { clearTimeout(timer); apply(); } });
+    window.addEventListener("pageshow", function (e) {
+      var now = cap(clean(input.value));
+      if (e.persisted || (now && now !== last)) { clearTimeout(timer); apply(); }
+    });
     window.addEventListener("popstate", function () {
       if (typeof location === "undefined") return;
       clearTimeout(timer);
@@ -21635,8 +21675,8 @@ const BLOG_FILTER_JS = `(function () {
   // A shared address with a search or a kind and no #fragment opens at the list heading, because the first match sits below the first screen.
   // The reader stays in place for any one of four reasons: the page was opened by a reload or a history step, the menu is open, the
   // element that has the focus is one the filter left, or the page is scrolled and the list does not fill the window. The body and main
-  // hold the whole list, so the focus on them does not show where the reader is, and main takes it when plain text is pressed. The menu
-  // is looked for by itself, because a press does not give it the focus in every browser.
+  // hold the whole list, so the focus on them does not show where the reader is: the body has it after a press on plain text, and main
+  // after the skip link. The menu is looked for by itself, because a press does not give it the focus in every browser.
   var menu = document.querySelector ? document.querySelector("details.nv-mobile[open]") : null;
   var stays = returned || !!menu || outside || !!(on && !on.contains(area) && !on.closest("[hidden]"));
   var head = !stays && (q0 || kind) && typeof location !== "undefined" && !location.hash ? document.getElementById("browse-all-articles") : null;
@@ -21778,9 +21818,21 @@ const NAV_JS = `(function () {
             if (document.activeElement !== text && document.activeElement !== document.body) document.activeElement.blur();
             return;
           }
-          // If the browser has given the focus to the element the address names, as it does to main after the skip link, it stays there
-          // and the heading does not get a focus ring.
+          // If the browser has given the focus to the element the address names, it stays there.
           if (document.activeElement === named) return;
+          // The skip link leads to main, and a step in the history can lead there too. Main takes the focus here, without a ring, and can
+          // have it only until the visitor goes on. With a tabindex that stayed, a press on plain text gave main the focus, and in Chromium
+          // the next Tab began again at the top of the page. If the focusout comes because the visitor went to another window, the tabindex
+          // is gone too, and the next Tab still goes on from main (tried with the event sent by a script in Chromium, Firefox and WebKit,
+          // 2026-12-29).
+          if (named.id === "main") {
+            var free = function () { named.removeAttribute("tabindex"); };
+            named.setAttribute("tabindex", "-1");
+            named.focus({ preventScroll: true });
+            named.addEventListener("focusout", free, { once: true });
+            document.addEventListener("mousedown", free, { once: true });
+            return;
+          }
           if (!button) target.setAttribute("tabindex", "-1");
           (button || target).focus({ preventScroll: true });
         };
@@ -21802,11 +21854,12 @@ const NAV_JS = `(function () {
   // by then: the window could go to the place, and what had the focus could lose it, in Chromium a field in the middle of a word too
   // (Codex round 15 O02, and further trials of 3.316.8). So the place is without its id for that moment, and the browser has nowhere to
   // go, when the place has been reached once already (through a link or by the browser itself), the menu is open, something has the focus,
-  // or the start of the place is more than 40 px above the window. Anybody else is taken there. Firefox goes there before the deferred
-  // scripts, so nothing here can hold it back. The address and the history entry are left alone: until 3.316.2 a script took the fragment
-  // out of the entry with replaceState, WebKit then forgot that the entry was the answer to a sent form, and a step back and a step
-  // forward ended on an empty form instead of the next answer (Codex round 12 L04). No style of an answer or of another place may hang on
-  // its id, or the page would change its height for that moment.
+  // there is a caret in the text, as after a press on plain text, which gives the focus to nothing, or the start of the place is more than
+  // 40 px above the window. Anybody else is taken there. Firefox goes there before the deferred scripts, so nothing here can hold it
+  // back. The address and the history entry are left alone: until 3.316.2 a script took the fragment out of the entry with replaceState,
+  // WebKit then forgot that the entry was the answer to a sent form, and a step back and a step forward ended on an empty form instead of
+  // the next answer (Codex round 12 L04). No style of an answer or of another place may hang on its id, or the page would change its
+  // height for that moment.
   document.addEventListener("DOMContentLoaded", function () {
     var id = "";
     try { id = decodeURIComponent(String(location.hash).slice(1)); } catch (x) {}
@@ -21814,7 +21867,8 @@ const NAV_JS = `(function () {
     if (!place) return;
     var on = document.activeElement;
     var led = document.querySelector(":target") === place;
-    if (!led && (!on || on === document.body) && !document.querySelector("details.nv-mobile[open]") && place.getBoundingClientRect().top >= -40) return;
+    var caret = window.getSelection ? window.getSelection() : null;
+    if (!led && (!on || on === document.body) && !(caret && caret.anchorNode) && !document.querySelector("details.nv-mobile[open]") && place.getBoundingClientRect().top >= -40) return;
     place.removeAttribute("id");
     setTimeout(function () {
       place.id = id;
@@ -21885,7 +21939,7 @@ function serveBlogHtml(canonicalUrl: string) {
   const head = cardPageHead(buildMetaBlock("/blog", canonicalUrl), buildGuideJsonLd("/blog", canonicalUrl), canonicalUrl, scriptTag("/blog-filter.js", BLOG_FILTER_JS));
   const body = `${head}
 ${cardPageNav("/blog")}
-<main id="main" tabindex="-1">
+<main id="main">
   ${mdPageStart("/blog")}
   ${mdOpenSec("/blog", "Start with the research", "research")}
   <section class="sec" id="all-posts"><h2 id="browse-all-articles">Browse all articles</h2>

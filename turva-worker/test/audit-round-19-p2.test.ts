@@ -338,7 +338,7 @@ test("K1-P5: scheduled() submits nothing, and never calls fetch at all, when no 
 
 // ---- K1-P6: CSP style-src/font-src drop https:, Permissions-Policy grows by five ----
 
-test("K1-P6: the CSP's style-src and font-src carry no https:, and Permissions-Policy adds bluetooth, hid, serial, idle-detection and browsing-topics", async () => {
+test("K1-P6: the CSP's style-src and font-src carry no https:, and Permissions-Policy adds bluetooth, hid, serial and idle-detection", async () => {
   const res = await get("/");
   const csp = res.headers.get("content-security-policy")!;
   const directives = Object.fromEntries(csp.split("; ").map((d) => {
@@ -348,7 +348,7 @@ test("K1-P6: the CSP's style-src and font-src carry no https:, and Permissions-P
   assert.equal(directives["style-src"], "'self' 'unsafe-inline' data:", csp);
   assert.equal(directives["font-src"], "'self' data:", csp);
   const pp = res.headers.get("permissions-policy")!;
-  assert.ok(pp.endsWith("bluetooth=(), hid=(), serial=(), idle-detection=(), browsing-topics=()"), pp);
+  assert.ok(pp.endsWith("bluetooth=(), hid=(), serial=(), idle-detection=()"), pp);
 });
 
 // Passes on both builds, safety net: today's served pages never loaded a cross-origin
@@ -471,7 +471,7 @@ test("K5-P5: mdOfferCards and mdToolCards wrap their href in escapeHtml() before
   // would change, so the rendered bytes are the same on both builds.
   const services = await (await get("/services")).text();
   // Since Tek-488 round 2 the offer card is a list item and its link sits on the offer name.
-  assert.match(services, /<li class="card ocard"[^>]*><span class="card-top"><span class="name"><a href="\/agent-readiness-audit">/);
+  assert.match(services, /<li class="card ocard"[^>]*><span class="card-top"><span class="name" role="heading" aria-level="3"><a href="\/agent-readiness-audit">/);
   const tools = await (await get("/tools")).text();
   assert.match(tools, /<a class="go" href="\/llms-txt-validator">/);
 });

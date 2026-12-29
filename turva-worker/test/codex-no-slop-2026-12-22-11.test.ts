@@ -687,8 +687,9 @@ test("E-3: the endpoint index names both tools as the pages that a GET answers w
 
 test("P10: the Permissions-Policy header names no feature that Chromium reports as unknown and no browser implements", async () => {
   const policy = (await get("/")).headers.get("permissions-policy")!;
-  for (const gone of ["ambient-light-sensor", "battery", "document-domain"]) assert.ok(!policy.includes(gone), gone);
-  for (const kept of ["camera=()", "geolocation=()", "microphone=()", "payment=()", "browsing-topics=()"]) assert.ok(policy.includes(kept), kept);
+  // Chrome 159 does not know the name browsing-topics and warned about it on every page (round 39 P6).
+  for (const gone of ["ambient-light-sensor", "battery", "document-domain", "browsing-topics"]) assert.ok(!policy.includes(gone), gone);
+  for (const kept of ["camera=()", "geolocation=()", "microphone=()", "payment=()"]) assert.ok(policy.includes(kept), kept);
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -756,7 +757,7 @@ test("B-1: a machine-readable address that does not exist answers a script of an
 });
 
 test("S2: a date, a business ID, a number with spaces in it, a number with its unit and a level never break over two lines", async () => {
-  const number = /\bLevel \d\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{7}-\d\b|\b\d{1,3}( \d{3})+\b|\d (%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|GHz|MT\/s|°C|mm|cm)(?!\w)/;
+  const number = /\bLevel \d\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{7}-\d\b|\b\d{1,3}( \d{3})+\b|\d (%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|A|GHz|MT\/s|°C|mm|cm)(?!\w)/;
   const kept: string[] = [];
   for (const page of [...(await PAGES()), MISSING]) {
     const source = await html(page);
@@ -776,10 +777,10 @@ test("S2: a date, a business ID, a number with spaces in it, a number with its u
     }
   }
   assert.ok(kept.length > 700, "the pages carry many of them: " + kept.length);
-  for (const text of kept) assert.match(text, /^(Level \d|\d{4}-\d{2}-\d{2}|\d{7}-\d|\d+( \d{3})*(,\d+)? (%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|GHz|MT\/s|°C|mm|cm)|\d{1,3}( \d{3})+)$/, "nothing else is wrapped");
+  for (const text of kept) assert.match(text, /^(Level \d|\d{4}-\d{2}-\d{2}|\d{7}-\d|\d+( \d{3})*(,\d+)? (%|EUR|USDC?|[kKMGT]i?B|h|min|ms|W|V|A|GHz|MT\/s|°C|mm|cm)|\d{1,3}( \d{3})+)$/, "nothing else is wrapped");
   // The card with this site's own result showed "Level" at the end of one line and "5," at the start of the next.
   assert.match(await html("/"), /at 100\/100, <span class="nb">Level \d<\/span>, Agent-Native/);
-  for (const text of ["Level 0", "Level 5", "256 KiB", "11,6 GiB", "16 TB", "62 °C", "250 W", "66 min", "43 h", "1,12 V", "8000 MT/s"]) assert.ok(kept.includes(text), text);
+  for (const text of ["Level 0", "Level 5", "256 KiB", "11,6 GiB", "16 TB", "62 °C", "250 W", "66 min", "43 h", "1,12 V", "137,5 A", "8000 MT/s"]) assert.ok(kept.includes(text), text);
 });
 
 // The rules of a page's style sheet, media blocks opened, in order.
@@ -830,7 +831,8 @@ test("S6: a two-column table of names and values drops the labels on a narrow sc
 test("F-1: the parity form does not colour a half-typed address before it says what is wrong with it", async () => {
   const all = rules(await html(PARITY));
   const border = (sel: string) => /border(?:-color)?:(?:1px solid )?(#[0-9A-F]{6})/i.exec(all.find((r) => r.sel === sel)!.body)![1];
-  assert.equal(border(".pform input:user-invalid:not([aria-invalid])"), border(".vform input"));
+  // Until 3.319.6 a rule for :user-invalid coloured the field, and this form had a second rule that took the colour away again.
+  assert.deepEqual(all.filter((r) => r.sel.includes(":user-invalid")), []);
   assert.notEqual(border('.vform input[aria-invalid="true"]'), border(".vform input"));
 });
 

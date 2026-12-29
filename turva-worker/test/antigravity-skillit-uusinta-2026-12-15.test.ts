@@ -118,7 +118,7 @@ test("K4: changing the strict box or a front matter choice after a submit frees 
 });
 
 // K5 (R7/n5): a page restored from the back-forward cache comes back with the search field emptied by the browser and the
-// list still filtered; the filter runs again on pageshow when persisted is true, and a fresh load is left alone.
+// list still filtered; the filter runs again on pageshow when persisted is true, and a fresh load with an empty field is left alone.
 test("K5: the blog filter runs again when the page returns from the back-forward cache", async () => {
   const js = await (await get("/blog-filter.js")).text();
   const mk = (search: string) => ({ hidden: false, getAttribute: (n: string) => (n === "data-search" ? search : "Research"), getBoundingClientRect: () => ({ top: 400, bottom: 460 }) });
@@ -136,7 +136,7 @@ test("K5: the blog filter runs again when the page returns from the back-forward
   els.bsearch.value = "";
   assert.equal(typeof win.on.pageshow, "function", "a pageshow listener");
   win.on.pageshow({ persisted: false });
-  assert.deepEqual(posts.map((p) => !p.hidden), [true, false, false], "a fresh load does nothing");
+  assert.deepEqual(posts.map((p) => !p.hidden), [true, false, false], "a fresh load with an empty field does nothing");
   const before = cleared;
   win.on.pageshow({ persisted: true });
   assert.deepEqual(posts.map((p) => !p.hidden), [true, true, true], "every post shows again");
@@ -144,8 +144,7 @@ test("K5: the blog filter runs again when the page returns from the back-forward
   assert.ok(cleared > before, "a pending timer is cleared first");
 });
 
-// K6 (R4/n3): a field the server marked aria-invalid gets the error border too, in a rule of its own, because a browser
-// that does not know :user-invalid would drop a shared selector list.
+// K6 (R4/n3): a field the server marked aria-invalid gets the error border. Until 3.319.6 a rule for :user-invalid stood beside it (round 39 P4).
 test("K6: an aria-invalid input has the error border on both tool pages, in its own rule", async () => {
   for (const p of ["/llms-txt-validator", "/markdown-parity-check"]) {
     const h = await html(p);
@@ -154,8 +153,6 @@ test("K6: an aria-invalid input has the error border on both tool pages, in its 
     const r = rules(h, '.vform input[aria-invalid="true"]');
     assert.equal(r.length, 1, p + ": one rule for the server's invalid state");
     assert.ok(r[0]!.includes("border-color:" + verr![1]), p + ": the error colour");
-    assert.ok(h.includes(".vform input:user-invalid{border-color:#F17F5D;}"), p + ": the :user-invalid rule is unchanged");
-    assert.ok(!/:user-invalid,|,\.vform input\[aria-invalid/.test(h), p + ": the two selectors are not one list");
   }
 });
 
@@ -248,9 +245,10 @@ test("J4: the report card's link underline takes the accent-line-45 tone, 3:1 or
   const h = await html("/");
   // Tek-1024 Q2: the print sheet drops this border so a printed link has one underline; that rule is not the screen rule.
   const r = rules(h, ".rc-more").filter((x) => !x.includes("!important"));
-  assert.equal(r.length, 1);
-  assert.equal(rules(h, ".rc-more").length, 2, "the screen rule and the print rule");
+  assert.equal(r.length, 2, "the base rule and the coarse pointer rule");
+  assert.equal(rules(h, ".rc-more").length, 3, "the two screen rules and the print rule");
   assert.ok(r[0]!.includes("border-bottom:1px solid rgba(93,241,143,0.45)"), r[0]);
+  assert.ok(r[1]!.includes("text-decoration-color:rgba(93,241,143,0.45)"), "the coarse pointer underline: " + r[1]);
   assert.ok(rules(h, ".rcard")[0]!.includes("background:#111F21"), "the card background the ratio is read against");
   assert.ok(contrast([93, 241, 143, 0.45], [17, 31, 33]) >= 3, "3:1 on #111F21");
   assert.ok(contrast([93, 241, 143, 0.4], [17, 31, 33]) < 3, "negative control: the old 0.4 tone is under 3:1");

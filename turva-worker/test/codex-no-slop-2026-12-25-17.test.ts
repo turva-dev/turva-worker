@@ -165,6 +165,7 @@ test("AG5: the parity form names the characters that do not show once, and does 
 test("AG7: the finding of 11 September 2026 is told as the past that it is", async () => {
   for (const accept of ["text/html", "text/markdown"]) {
     const text = visibleText(await (await get(PARITY, accept)).text());
-    assert.match(text, /on 11 September 2026 found a Related heading and four links in its Markdown that the HTML left out\. It returned five errors\./, accept);
+    // The number of the errors stands in the post that the next sentence names (round 39, 2026-12-29).
+    assert.match(text, /on 11 September 2026 found a Related heading and four links in its Markdown that the HTML left out\./, accept);
   }
 });
