@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.321.0 - the search tool that the pages give to a browser's own agent finds a page when every word of the query is in its title, and a hyphen in the query reads as a space, so website audit and llms txt find pages. In every tool that reads a page, a call that the agent cancels ends its request too, where the browser passes the cancellation on. The schema of the search says that limit is 20 when it is left out. The Content-Security-Policy has the new hash of the one inline script. No page text changed. versions.mcp is unchanged.
 // turva.dev worker v3.320.0 - fixes from a read of the site against Google's Modern Web Guidance and its own design system. In Chrome, Tab after a press on plain text goes on from that place and no longer from the top of the page, because the main element takes the focus only when the visitor goes to it, as the skip link does. On a touch screen the brand link, a link that is alone in a paragraph of the page text and the link of the home page's report card are 44 pixels high. In the options of /markdown-parity-check the whole row takes a press. The open mobile menu answers to a pointer. The names of the cards on the home page, /services and /blog are headings for a screen reader. The page title of an answer of the two hosted tools begins with Error or Result. The blog search filters at once on Enter and also with a text that the browser gives back to the field, and a phone does not correct what is typed there. The address field of the llms.txt validator no longer gets a red border when it is emptied, because no sentence came with it. In a wide window the head row of a table stays in view in the sample report. Print no longer cuts letters of a heading, and forced colors reach the icons. Permissions-Policy no longer names browsing-topics, which Chrome 159 does not know. /markdown-parity-check says what the browser keeps of the entries, and other sentences there are shorter. The note under the buttons of the home page has a new link text, and the QR code of /contact has a new text alternative. versions.mcp is unchanged.
 // turva.dev worker v3.319.6 - on /markdown-parity-check, Orca read the hint and the error of an empty Page URL field twice when Check parity was pressed in a refused form. This was a form that had come back without that address and also without the Markdown URL or the CSS selector that was typed. The press changed the description of the field right before the focus came to it. The description now stays as it is, and the status line says the error once, 350 ms after the focus has moved. When the visitor leaves the field, the note under it becomes its error message, so Orca also reads it on the way back. The text of the pages stays the same, with versions.mcp unchanged.
 // turva.dev worker v3.319.5 - a screen reader hears the same status sentence again. On /markdown-parity-check, Orca was silent when Copy JSON was pressed a second time in a row, in Firefox and in Chromium. In Chromium the llms.txt validator had the same fault when the address was edited during a check and sent again. The same sentence now ends in a no-break space every other time, and Orca leaves that out of its speech. The note under the JSON report is also written at once and no longer emptied first. The text of the pages stays the same, with versions.mcp unchanged.
@@ -215,7 +216,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-dE0XnkwtQuYkt3Eb5WkCRXgpnx8B+9CgueneCit6VUU='",
+  "script-src 'self' 'sha256-XBMQwfRxB6WvTZIKrs8RoS+AePta0mi6fZOsDJLxRDs='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -10054,7 +10055,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.320.0",
+    "version": "3.321.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10373,7 +10374,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.320.0",
+  "version": "3.321.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10942,10 +10943,12 @@ const WEBMCP_SCRIPT = `<script>
  function byteLength(s) {
   try { return new TextEncoder().encode(s).length; } catch (e) { return String(s).length; }
  }
- async function readOwn(path, accept) {
+ async function readOwn(path, accept, stop) {
   var r;
   var opts = { headers: { Accept: accept }, mode: 'same-origin', redirect: 'error' };
   if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') opts.signal = AbortSignal.timeout(10000);
+  // The caller's own signal ends the read as well, where the browser gives one and can join the two.
+  if (stop && opts.signal && typeof AbortSignal.any === 'function' && stop instanceof AbortSignal) opts.signal = AbortSignal.any([stop, opts.signal]);
   try {
    r = await fetch(path, opts);
   } catch (e) { return { error: 'NETWORK_ERROR' }; }
@@ -10977,11 +10980,11 @@ const WEBMCP_SCRIPT = `<script>
  description: 'Return the services offered by turva.dev (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) as the full services page in markdown, together with fixed prices in EUR for the three priced services and the fixed €499 correction add-on sold only with the audit it follows. The active security testing add-on to the audit is quoted on request.',
  inputSchema: { type: 'object', properties: {} },
  outputSchema: { type: 'object', properties: { markdown: { type: 'string' }, pricing: { type: 'object', properties: { currency: { type: 'string' }, vatIncluded: { type: 'boolean' }, audit: { type: 'object' }, advisory: { type: 'object', properties: { price: { type: 'number' }, unit: { type: 'string' }, minimumCommitmentMonths: { type: 'number' }, firstMonthOptOut: { type: 'string' } }, required: ['price', 'unit', 'minimumCommitmentMonths', 'firstMonthOptOut'] }, implementation: { type: 'object' } }, required: ['currency', 'vatIncluded', 'audit', 'advisory', 'implementation'] }, bundledImplementation: { type: 'array', items: { type: 'object' } }, quotedAddOns: { type: 'array', items: { type: 'object' } }, error: { type: 'string' }, status: { type: 'number' } }, required: ['pricing'] },
- execute: async function() {
+ execute: async function(args, client) {
  var pricing = { currency: 'EUR', vatIncluded: false, audit: { price: 4300, unit: 'fixed' }, advisory: { price: 3000, unit: 'month', minimumCommitmentMonths: 3, firstMonthOptOut: 'The retainer can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged.' }, implementation: { price: 1500, unit: 'day' } };
  var bundled = [{ name: 'Correction add-on', price: 499, currency: 'EUR', unit: 'fixed', requires: 'audit', soldSeparately: false, purchaseWindow: 'Bought together with the audit or its report, or after the report and before implementation starts.' }];
  var quoted = [{ name: 'Active security testing', price: 'on request', requires: 'audit', soldSeparately: false, url: 'https://turva.dev/services#active-security-testing' }];
- var got = await readOwn('/services', 'text/markdown');
+ var got = await readOwn('/services', 'text/markdown', client && client.signal);
  if (got.error) return { error: got.error, status: got.status, pricing: pricing, bundledImplementation: bundled, quotedAddOns: quoted };
  return { markdown: got.text, pricing: pricing, bundledImplementation: bundled, quotedAddOns: quoted };
  }
@@ -11000,14 +11003,15 @@ const WEBMCP_SCRIPT = `<script>
  name: 'search_content',
  annotations: { readOnlyHint: true },
  description: 'Search the turva.dev page index for guides, blog posts and pages whose title matches a query, and return each match as a title with the page URL, the markdown URL of the same page and the path that get_page accepts. A match with no markdown twin, such as the site search itself, carries the same URL in both fields. Read-only, and it reads the published llms.txt index rather than a separate search service.',
- inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to look for, such as llms.txt, MCP or audit.' }, limit: { type: 'integer', description: 'Maximum number of results, 1 to 50. Defaults to 20.' } }, required: ['query'] },
+ inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Words to look for, such as llms.txt, MCP or audit.' }, limit: { type: 'integer', default: 20, description: 'Maximum number of results, 1 to 50.' } }, required: ['query'] },
  outputSchema: { type: 'object', properties: { query: { type: 'string' }, count: { type: 'number' }, results: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, url: { type: 'string' }, markdownUrl: { type: 'string' }, path: { type: 'string' } }, required: ['title', 'url', 'markdownUrl', 'path'] } }, error: { type: 'string' } }, required: ['query', 'count', 'results'] },
- execute: async function(args) {
- var raw = args && args.query ? String(args.query) : '';
- var q = raw.toLowerCase();
- if (!q) return { query: raw, count: 0, results: [], error: 'query is required' };
+ execute: async function(args, client) {
+ var raw = args && args.query ? String(args.query).trim() : '';
+ // Every word of the query has to be in the title. A hyphen in the query reads as a space, so what it joins are two words.
+ var words = raw.toLowerCase().split(/[ -]+/).filter(Boolean);
+ if (!words.length) return { query: raw, count: 0, results: [], error: 'query is required' };
  var max = args && args.limit ? Math.max(1, Math.min(50, Number(args.limit) || 20)) : 20;
- var got = await readOwn('/llms.txt', 'text/plain');
+ var got = await readOwn('/llms.txt', 'text/plain', client && client.signal);
  if (got.error) return { query: raw, count: 0, results: [], error: got.error };
  var lines = got.text.split(NL);
  // The Agent endpoints section of llms.txt lists machine documents and endpoints, and get_page answers most of them with
@@ -11040,7 +11044,8 @@ const WEBMCP_SCRIPT = `<script>
   var segm = tgt.slice(tgt.lastIndexOf('/') + 1);
   var dotp = segm.lastIndexOf('.');
   if (dotp >= 0 && segm.slice(dotp).toLowerCase() !== '.md') continue;
-  if (line.slice(t0, t1).toLowerCase().indexOf(q) === -1) continue;
+  var title = line.slice(t0, t1).toLowerCase();
+  if (!words.every(function (w) { return title.indexOf(w) !== -1; })) continue;
   // The .md of a page is its markdown twin and is dropped. A .md file that is no page twin (auth.md) keeps its name,
   // because get_page answers 404 for the name without it.
   var ownMd = tgt.toLowerCase() === '/auth.md';
@@ -11064,10 +11069,10 @@ const WEBMCP_SCRIPT = `<script>
  description: 'Return the markdown twin of one page on turva.dev, as served for Accept: text/markdown. It carries the main content of the page. The frame around it, such as the Sources checked day of a guide, is only in the HTML. Takes a path on this site, for example /guides/llms-txt or /agent-readiness-audit. Read-only. The path is resolved against this site and anything that resolves to another origin is refused, so the tool cannot be pointed elsewhere.',
  inputSchema: { type: 'object', properties: { path: { type: 'string', description: 'A path on turva.dev beginning with a slash, for example /services. Use search_content to find one.' } }, required: ['path'] },
  outputSchema: { type: 'object', properties: { path: { type: 'string' }, markdown: { type: 'string' }, bytes: { type: 'number' }, error: { type: 'string' }, status: { type: 'number' } }, required: ['path'] },
- execute: async function(args) {
+ execute: async function(args, client) {
  var p = ownPath(args && args.path);
  if (!p) return { path: String((args && args.path) || ''), error: 'path must be a path on turva.dev beginning with a single slash' };
- var got = await readOwn(p, 'text/markdown');
+ var got = await readOwn(p, 'text/markdown', client && client.signal);
  if (got.error) return { path: p, error: got.error, status: got.status };
  return { path: p, markdown: got.text, bytes: byteLength(got.text) };
  }

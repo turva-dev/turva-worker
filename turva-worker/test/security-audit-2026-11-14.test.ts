@@ -902,12 +902,14 @@ async function inlineScriptProblems(html: string, page: string): Promise<string[
     const calls = text.match(/(?<![.\w])fetch\s*\(/g) || [];
     // The page's one script reads the site's own pages: a single fetch whose destination goes through the own-path check
     // and which is made with mode same-origin. Since 2026-12-14 the options sit in one variable, so a timeout signal can be
-    // added behind a feature check: the variable is declared once with exactly the old options, handed to the one fetch,
-    // and its only other use is the timeout signal (three mentions in all).
-    const fetchLocked = /var opts = \{ headers: \{ Accept: accept \}, mode: 'same-origin', redirect: 'error' \};/.test(text)
-      && /fetch\(path, opts\)/.test(text)
-      && /opts\.signal = AbortSignal\.timeout\(10000\);/.test(text)
-      && (text.match(/\bopts\b/g) || []).length === 3;
+    // added behind a feature check: the variable is declared once with exactly the old options and handed to the one fetch.
+    // Its only other uses are the timeout signal and, since round 39 (P2), the line that joins the caller's own signal to it.
+    const signals = ["opts.signal = AbortSignal.timeout(10000);", "if (stop && opts.signal && typeof AbortSignal.any === 'function' && stop instanceof AbortSignal) opts.signal = AbortSignal.any([stop, opts.signal]);"];
+    const rest = signals.reduce((t, line) => t.replace(line, ""), text);
+    const fetchLocked = /var opts = \{ headers: \{ Accept: accept \}, mode: 'same-origin', redirect: 'error' \};/.test(rest)
+      && /fetch\(path, opts\)/.test(rest)
+      && text.includes(signals[0])
+      && (rest.match(/\bopts\b/g) || []).length === 2;
     if (calls.length !== 1 || !fetchLocked) bad.push("inline script has " + calls.length + " fetch calls or one that is not same-origin");
   }
   return bad;

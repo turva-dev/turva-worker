@@ -250,7 +250,7 @@ async function webmcpScript() {
 }
 async function webmcpTools(fetchImpl: (...a: unknown[]) => unknown, abortSignal: unknown) {
   const script = await webmcpScript();
-  let tools: Array<{ name: string; execute: (a: object) => Promise<any> }> = [];
+  let tools: Array<{ name: string; execute: (a: object, client?: object) => Promise<any> }> = [];
   const ctx = {
     navigator: { modelContext: { provideContext: (o: { tools: typeof tools }) => { tools = o.tools; } } },
     document: { readyState: "complete", addEventListener() {}, getElementById() { return null; }, querySelectorAll() { return []; } },
@@ -307,8 +307,82 @@ test("K10: the script keeps exactly one fetch call, the same options and a featu
   assert.ok(script.includes("var opts = { headers: { Accept: accept }, mode: 'same-origin', redirect: 'error' };"));
   assert.ok(script.includes("r = await fetch(path, opts);"));
   assert.ok(script.includes("if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') opts.signal = AbortSignal.timeout(10000);"));
-  assert.equal((script.match(/\bopts\.\w+\s*=/g) || []).length, 1, "the options object is changed only by the signal line");
+  // Round 39 P2: the signal of the caller is joined to the timeout, which stays.
+  assert.ok(script.includes("if (stop && opts.signal && typeof AbortSignal.any === 'function' && stop instanceof AbortSignal) opts.signal = AbortSignal.any([stop, opts.signal]);"));
+  assert.equal((script.match(/\bopts\.\w+\s*=/g) || []).length, 2, "the options object is changed only by the two signal lines");
   assert.ok(!/[\\`]|\$\{/.test(script), "no backslash, backtick or substitution in the body");
+});
+
+test("round 39 P2: a caller that gives up ends the read, and only a real signal is joined to the timeout", async () => {
+  const reads = [["get_page", { path: "/services" }], ["get_services", {}], ["search_content", { query: "audit" }]] as const;
+  let seen: any;
+  const stalled = (_path: unknown, opts: any) => new Promise((_res, rej) => { seen = opts.signal; seen.addEventListener("abort", () => rej(seen.reason)); });
+  const tool = await webmcpTools(stalled as never, AbortSignal);
+  for (const [name, args] of reads) {
+    const caller = new AbortController();
+    const pending = tool(name).execute(args, { signal: caller.signal });
+    assert.ok(seen instanceof AbortSignal && seen !== caller.signal && !seen.aborted, name);
+    caller.abort();
+    assert.ok(seen.aborted, name + ": the read has ended");
+    assert.equal((await pending).error, "NETWORK_ERROR", name);
+  }
+  // A browser that gives no client, or a client whose signal is something else, keeps the timeout alone.
+  const joined: unknown[] = [];
+  class Signal { static timeout() { return "the timeout"; } static any(both: unknown[]) { joined.push(both); return "both"; } }
+  const given: unknown[] = [];
+  const page = async (_path: unknown, opts: any) => { given.push(opts.signal); return { ok: true, status: 200, headers: { get: () => "text/markdown; charset=utf-8" }, text: async () => "# Services" }; };
+  const plain = await webmcpTools(page as never, Signal);
+  for (const client of [undefined, null, {}, { signal: null }, { signal: {} }, { signal: "stop" }]) await plain("get_page").execute({ path: "/services" }, client as never);
+  assert.deepEqual([given, joined], [Array(6).fill("the timeout"), []]);
+  await plain("get_page").execute({ path: "/services" }, { signal: new Signal() });
+  assert.deepEqual([given.at(-1), joined.length], ["both", 1]);
+});
+
+test("round 39 P2: the search gives the titles that have every word of the query, in the order of the index, and a hyphen reads as a space", async () => {
+  const index = await (await get("/llms.txt")).text();
+  const read = async () => ({ ok: true, status: 200, headers: { get: () => "text/plain; charset=utf-8" }, text: async () => index });
+  const search = (await webmcpTools(read as never, AbortSignal))("search_content");
+  const titles = async (query: string) => { const r = await search.execute({ query, limit: 50 }); assert.equal(r.error, undefined, query); return Array.from(r.results as { title: string }[], (x) => x.title); };
+  // What the search has to give, read from the index here: its rows above the agent endpoints, without the feed and the two signature files.
+  const rows = Array.from(index.split("## Agent endpoints")[0].matchAll(/^- \[([^\]]+)\]\((?!\S+\.(?:xml|json)\))/gm), (m) => m[1]);
+  const having = (...words: string[]) => rows.filter((title) => words.every((word) => title.toLowerCase().includes(word))).slice(0, 50);
+  // Each word of each title, and each two words that stand side by side in one.
+  for (const title of rows) {
+    const words = title.toLowerCase().split(/[ -]+/);
+    for (const [i, word] of words.entries()) {
+      assert.deepEqual(await titles(word), having(word), word);
+      if (i) assert.deepEqual(await titles(words[i - 1] + " " + word), having(words[i - 1], word), words[i - 1] + " " + word);
+    }
+  }
+  // The same words in another order, in capitals, and with and without the hyphen.
+  for (const query of ["agent-readiness audit", "agent readiness audit", "audit agent readiness", "  Agent-Readiness   AUDIT "]) assert.deepEqual(await titles(query), having("agent", "readiness", "audit"), query);
+  // Buyers' own words that found nothing before.
+  for (const query of ["website audit", "llms txt", "sample report"]) {
+    const found = await titles(query);
+    assert.ok(found.length > 0, query);
+    assert.deepEqual(found, having(...query.split(" ")), query);
+  }
+  assert.deepEqual(await titles("audit zebra"), [], "a word that no title has");
+  for (const nothing of ["", "   ", "-", " - - "]) {
+    const r = await search.execute({ query: nothing });
+    assert.deepEqual([r.query, r.count, r.results.length, r.error], [nothing.trim(), 0, 0, "query is required"], JSON.stringify(nothing));
+  }
+});
+
+test("round 39 P2: the search gives the first 20 rows by default and at most 50, and says the query back trimmed", async () => {
+  // The numbers run in another order than the rows do, so the first rows of the index are not the first ones by title or by address. The one
+  // title that equals the query stands in the middle and stays there.
+  const nth = (i: number) => String((i * 37 + 11) % 60).padStart(2, "0");
+  const name = (i: number) => (i === 30 ? "Page" : "Page " + nth(i));
+  const index = Array.from({ length: 60 }, (_x, i) => "- [" + name(i) + "](https://turva.dev/blog/p" + nth(i) + ".md): text").join("\n");
+  const read = async () => ({ ok: true, status: 200, headers: { get: () => "text/plain; charset=utf-8" }, text: async () => index });
+  const search = (await webmcpTools(read as never, AbortSignal))("search_content");
+  const limit = (search as unknown as { inputSchema: { properties: { limit: { default: number; description: string } } } }).inputSchema.properties.limit;
+  assert.deepEqual([limit.default, limit.description], [20, "Maximum number of results, 1 to 50."]);
+  for (const [given, rows] of [[undefined, limit.default], [0, limit.default], ["many", limit.default], [1, 1], [-5, 1], [50, 50], [1000, 50]] as const) {
+    const r = await search.execute({ query: " Page ", limit: given });
+    assert.deepEqual([r.query, r.count, Array.from(r.results as { title: string }[], (x) => x.title).join()], ["Page", rows, Array.from({ length: rows }, (_x, i) => name(i)).join()], String(given));
+  }
 });
 
 // Waves 3 and 4 of the same read (fix plan K11 to K19 and P1). Source checks read the stylesheet text and anchor to the
