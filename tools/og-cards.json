@@ -389,6 +389,12 @@
     "subhead": "A check that asks whether these five are present is not a check of the set.",
     "white": "My gate could not see"
   },
+  "og-my-gate-outlived-the-bug.jpg": {
+    "green": "a bug that was already fixed",
+    "kicker": "Blog",
+    "subhead": "It blocked 308 commands, and the test for the bug was a command it blocked too.",
+    "white": "My busiest gate kept blocking"
+  },
   "og-my-own-site-is-my-proof-of-work.jpg": {
     "green": "my proof of work",
     "kicker": "Blog",

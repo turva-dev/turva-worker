@@ -210,8 +210,9 @@ test("S-1: a post in view stays in place when the filter takes the post above it
   for (const i of places) {
     let post: El | null = null;
     let before = 0;
-    // The menu is open, so the page does not go to the heading of the list.
-    const p = await visit("/blog?kind=" + encodeURIComponent(KIND), { parsed: (q) => { q.$(MENU)!.open = true; post = posts(q)[i]; q.scroll(posts(q)[i - 1]); before = post.getBoundingClientRect().top; } });
+    // The menu is open, so the page does not go to the heading of the list. The page keeps a place only when the first post begins
+    // above the window, so the window goes one pixel into that post when it is the one right above.
+    const p = await visit("/blog?kind=" + encodeURIComponent(KIND), { parsed: (q) => { q.$(MENU)!.open = true; post = posts(q)[i]; q.scroll(posts(q)[i - 1], i === 1 ? 1 : 0); before = post.getBoundingClientRect().top; } });
     const after = post!.getBoundingClientRect().top;
     assert.ok(p.$(MENU)!.open);
     // Near the end of the page the window cannot go as far down as before, and the post is then lower in it.

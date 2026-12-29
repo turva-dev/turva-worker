@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.322.0 - New blog post /blog/my-gate-outlived-the-bug (Lab notes) on a workaround that outlived the Claude Code fault it was built for, with its OG card, index row, sitemap row, llms.txt line and FAQ; versions.mcp unchanged.
 // turva.dev worker v3.321.0 - the search tool that the pages give to a browser's own agent finds a page when every word of the query is in its title, and a hyphen in the query reads as a space, so website audit and llms txt find pages. In every tool that reads a page, a call that the agent cancels ends its request too, where the browser passes the cancellation on. The schema of the search says that limit is 20 when it is left out. The Content-Security-Policy has the new hash of the one inline script. No page text changed. versions.mcp is unchanged.
 // turva.dev worker v3.320.0 - fixes from a read of the site against Google's Modern Web Guidance and its own design system. In Chrome, Tab after a press on plain text goes on from that place and no longer from the top of the page, because the main element takes the focus only when the visitor goes to it, as the skip link does. On a touch screen the brand link, a link that is alone in a paragraph of the page text and the link of the home page's report card are 44 pixels high. In the options of /markdown-parity-check the whole row takes a press. The open mobile menu answers to a pointer. The names of the cards on the home page, /services and /blog are headings for a screen reader. The page title of an answer of the two hosted tools begins with Error or Result. The blog search filters at once on Enter and also with a text that the browser gives back to the field, and a phone does not correct what is typed there. The address field of the llms.txt validator no longer gets a red border when it is emptied, because no sentence came with it. In a wide window the head row of a table stays in view in the sample report. Print no longer cuts letters of a heading, and forced colors reach the icons. Permissions-Policy no longer names browsing-topics, which Chrome 159 does not know. /markdown-parity-check says what the browser keeps of the entries, and other sentences there are shorter. The note under the buttons of the home page has a new link text, and the QR code of /contact has a new text alternative. versions.mcp is unchanged.
 // turva.dev worker v3.319.6 - on /markdown-parity-check, Orca read the hint and the error of an empty Page URL field twice when Check parity was pressed in a refused form. This was a form that had come back without that address and also without the Markdown URL or the CSS selector that was typed. The press changed the description of the field right before the focus came to it. The description now stays as it is, and the status line says the error once, 350 ms after the focus has moved. When the visitor leaves the field, the note under it becomes its error message, so Orca also reads it on the way back. The text of the pages stays the same, with versions.mcp unchanged.
@@ -371,6 +372,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 
 ## Blog
 - [Blog](https://turva.dev/blog.md): Dated studies and technical notes on website agent-readiness, AI answers and implementation. Each study states its method and its limits.
+- [My busiest gate kept blocking a bug that was already fixed](https://turva.dev/blog/my-gate-outlived-the-bug.md): One of my gates blocked 308 commands over a Claude Code bug that, according to the changelog, was already gone. The gate got in the way of the test for the bug.
 - [Zero findings one day, six real ones the next](https://turva.dev/blog/zero-findings-one-day-six-the-next.md): An AI penetration tester running on DeepSeek reported nine findings in the four repos where a source scanner had found none a day earlier. Six were real.
 - [What a source scanner skipped in my repos](https://turva.dev/blog/what-a-source-scanner-skipped-in-my-repos.md): OpenHack skipped my main source file and every .mts file. With them in, it reported 0 findings, and three hardenings from triaging its risks shipped anyway.
 - [My validator signs Web Bot Auth the Cloudflare way](https://turva.dev/blog/web-bot-auth-the-cloudflare-way.md): The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.
@@ -622,6 +624,106 @@ Corrected 2026-09-28. The engagement principles said no tracking, no analytics, 
 `;
 
 const PAGE_MARKDOWN = {
+  "/blog/my-gate-outlived-the-bug": `# My busiest gate kept blocking a bug that was already fixed
+
+2026-12-29
+
+Between 10 and 29 December one of my Claude Code gates blocked 308 commands because of a bug in Claude Code on Windows that, according to the changelog, was already gone from every version I was running. The gate also stood in the way of the test that would have shown it. I would rather the gate blocked than let something through by accident.
+
+If you have written a hook, a rule or a line in a prompt to get around a fault in your coding agent, yours can do the same. The agent updates itself and the workaround stays. My sessions ran eight different versions of Claude Code in those 20 days. Write down what would prove the workaround unnecessary, and let something run that check when the version changes.
+
+## What the gate was for
+
+A gate here is a hook, a small program that Claude Code runs before a tool call and that can refuse the call. In September the Bash tool of Claude Code on Windows turned two backslashes into one before bash saw the command. Agents often write files with a heredoc, a block of text inside the command, and a quoted heredoc is supposed to arrive exactly as written. With this fault a Windows path or a regular expression could reach the disk changed.
+
+The trap was written down on 12 September. By 17 September it stood in my rules file, in three skills and in the message of another gate, and one session still fell into it three times that day. So it became a gate. In [a month of gate logs I published in November](/blog/everyone-has-the-same-models) it had more rows than any other gate, 605 of 2 963.
+
+## When it stopped being needed
+
+| Date | What happened |
+|---|---|
+| 17 September | I decide to add the gate. In the test two backslashes arrive as one and four as two. |
+| 8 December | Claude Code 2.1.340 comes out. Its changelog says: "Changed how Bash commands treat backslashes, to match Git Bash". |
+| 9 December | The changelog of 2.1.341 tells anyone whose hook doubles backslashes to remove that hook. Mine blocks them instead. |
+| 10 December | My sessions run 2.1.341, and the gate goes on blocking. |
+| 28 December | I ask a session for ways to make my workflow smoother. It counts two weeks of gate logs and reads the changelog. |
+| 29 December | A new version of the gate lets the test through. Two backslashes arrive as two and four as four. |
+
+The change was public from the first day, and the changelog even asked readers to check their skills and instructions for doubled backslashes. Nothing in my setup read the changelog.
+
+I asked for a smoother workflow on 28 December because it had come up before and I knew something was wrong. The [2x usage over the holidays](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion) only made the decision to ask easier. Then again, I have been away from the computer more than I thought I would be.
+
+## Why the log did not show it
+
+Every block left a row in the log, and a row looked like a gate doing its job. The gate's own tests were green too. They checked that the gate stops a doubled backslash in a heredoc, which it did. None of them checked whether that was still a reason to stop anything.
+
+The way to see whether a pair of backslashes survives in a heredoc is to run a heredoc that has one, and that is exactly what the gate blocked. On 28 December the session could show that the pair survived inside single quotes. For the heredoc it had to change the gate first.
+
+## What the gate does now
+
+I had agreed to remove the gate if the pair survived. The session that built the change kept it and made it measure instead, for two reasons. The heredoc could not be tested until the gate let the test through, and a later version can bring the fault back. It now works like this:
+
+- On a Claude Code version that it has no answer for, it blocks as before and names one test command.
+- That exact command is let through. It prints the bytes of its own text.
+- If the backslashes arrive whole, the answer is stored for that version and quoted heredocs pass.
+- An unquoted heredoc with two backslashes in a row is still blocked, because there bash itself reads them as one.
+
+You can run the same kind of test in Claude Code on Windows:
+
+    od -An -v -tx1 <<'EOF'
+    \\\\ \\\\\\\\
+    EOF
+
+On 2.1.358 it prints \`5c 5c 20 5c 5c 5c 5c 0a\`. A backslash is \`5c\`, so two arrived as two and four as four.
+
+My weekly check also reads the changelog now. It quotes what was changed, added or removed in the last eight days for hooks, Windows, Bash or PowerShell. It leaves out most bug fixes.
+
+## What to write down next to a workaround
+
+When a hook or a rule exists because of a fault in someone else's program, these belong beside it from the first day:
+
+- The fault as a command that anyone can run again.
+- The version where you saw it.
+- The result that means the workaround can go.
+- What runs the command when the version changes.
+
+In September I had the test and its result. My notes do not say which version of Claude Code it was run on, and nothing said when the gate could go or what would check it.
+
+Some of my other gates ask me for permission instead of blocking, and the count of two weeks of logs covered them too. One of them protects a file from changes. It had 76 questions in the log, and 69 of those were about commands that did not name the file at all. That gate now asks about fewer commands. I will probably start fixing faults like these every week myself from now on. It is considerably easier to concentrate on permission prompts when you know there is a real reason and not the same annoying fault.
+
+## Method and limits
+
+The 308 blocks are from 10 to 29 December 2026, UTC. The gate log and the session transcripts give the same number for each day. All 308 were quoted heredocs, which the new gate lets through on a version it has measured.
+
+Of the eight versions that my sessions ran, I have measured the heredoc itself only on 2.1.358, which accounts for 109 of the 308 blocks. For the other seven versions I rely on the changelog. It calls this a change to match Git Bash. I call it a fix because the backslashes now arrive as they were written.
+
+I did not measure what the blocks cost. A blocked agent has to find another way to do the same thing, and I have no figure for the time or the tokens. All of this is from one Windows 11 machine.
+
+## Frequently asked
+
+**Does Claude Code on Windows still turn two backslashes into one?**
+
+Not in my test on version 2.1.358, where two backslashes in a quoted heredoc arrived as two and four as four. The changelog says the behavior changed in version 2.1.340, published on 8 December 2026.
+
+**Should I remove a hook that doubles backslashes for Claude Code?**
+
+The changelog of version 2.1.341 says to remove it. It says such a hook has not been needed since 2.1.340 and can make an rm command delete the wrong files.
+
+**How do I know when a workaround is no longer needed?**
+
+Keep the fault as a command you can run again, and run it when the version changes. If the workaround blocks that command, let that one exact command through.
+
+**Why keep the gate if the fault is gone?**
+
+A later version can bring the fault back. The gate asks for the test when it has no stored answer for the version it runs on, and lets quoted heredocs pass if the backslashes arrive whole.
+
+## Related
+
+- [The checks that pass for the wrong reason](/blog/checks-that-pass-for-the-wrong-reason)
+- [My gate could not see a sixth](/blog/my-gate-could-not-see-a-sixth)
+- [Thirteen review rounds and one rollback](/blog/thirteen-review-rounds-and-one-rollback)
+`,
+
   "/blog/zero-findings-one-day-six-the-next": `# Zero findings one day, six real ones the next
 
 2026-12-22
@@ -5513,8 +5615,9 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 
 ## Browse all articles
 
-58 articles.
+59 articles.
 
+- [My busiest gate kept blocking a bug that was already fixed](/blog/my-gate-outlived-the-bug). 2026-12-29. Lab notes. One of my gates blocked 308 commands over a Claude Code bug that, according to the changelog, was already gone. The gate got in the way of the test for the bug.
 - [Zero findings one day, six real ones the next](/blog/zero-findings-one-day-six-the-next). 2026-12-22. Build notes. An AI penetration tester running on DeepSeek reported nine findings in the four repos where a source scanner had found none a day earlier. Six were real.
 - [What a source scanner skipped in my repos](/blog/what-a-source-scanner-skipped-in-my-repos). 2026-12-20. Build notes. OpenHack skipped my main source file and every .mts file. With them in, it reported 0 findings, and three hardenings from triaging its risks shipped anyway.
 - [My validator signs Web Bot Auth the Cloudflare way](/blog/web-bot-auth-the-cloudflare-way). 2026-12-13. Build notes. The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.
@@ -10055,7 +10158,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.321.0",
+    "version": "3.322.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10198,7 +10301,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1kSH0cND4Zu2oSHRea3-T8OZSVgIqV6T2UaKzX4c5gSREaNwmwVnMu8iUQANbic2q716arkSQmN9mDgNO5uWAg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"WFpbfoACs442wdGQKjY6k3SfeLJ08WQ9Jb4NirjZvD5xXsT88IKlaM-dWa3sF1CPUuqqgmLDcRSTwEnTJU47CA\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1kSH0cND4Zu2oSHRea3-T8OZSVgIqV6T2UaKzX4c5gSREaNwmwVnMu8iUQANbic2q716arkSQmN9mDgNO5uWAg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"c3h3ybQBrMiWs3-89_Y7vEMdXqu5UQZEB7IwNY3u-TrGNM_DJEtvozHlAzTVQ25XS0oJEM5yiI8Z-vuuXtvnBg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10374,7 +10477,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.321.0",
+  "version": "3.322.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11212,6 +11315,7 @@ const SITEMAP_ENTRIES = [
   ["/guides/letting-agents-act-on-data", "monthly", "0.7"],
   ["/guides/ai-agent-use-cases", "monthly", "0.7"],
   ["/blog", "weekly", "0.7"],
+  ["/blog/my-gate-outlived-the-bug", "monthly", "0.6"],
   ["/blog/zero-findings-one-day-six-the-next", "monthly", "0.6"],
   ["/blog/what-a-source-scanner-skipped-in-my-repos", "monthly", "0.6"],
   ["/blog/web-bot-auth-the-cloudflare-way", "monthly", "0.6"],
@@ -11552,7 +11656,7 @@ function getBlogFeedXml() {
   return _blogFeedCache;
 }
 
-const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/zero-findings-one-day-six-the-next", "/blog/what-a-source-scanner-skipped-in-my-repos", "/blog/web-bot-auth-the-cloudflare-way", "/blog/microsofts-flagged-cves", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
+const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/my-gate-outlived-the-bug", "/blog/zero-findings-one-day-six-the-next", "/blog/what-a-source-scanner-skipped-in-my-repos", "/blog/web-bot-auth-the-cloudflare-way", "/blog/microsofts-flagged-cves", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
 
 function getCanonicalForPath(pathname: string) {
   if (CANONICAL_PATHS.has(pathname)) {
@@ -11562,6 +11666,15 @@ function getCanonicalForPath(pathname: string) {
 }
 
 const META_BY_PATH = {
+  "/blog/my-gate-outlived-the-bug": {
+    title: "My busiest gate kept blocking a bug that was already fixed · turva.dev",
+    titleTag: "My gate kept blocking a bug already fixed · turva.dev",
+    description: "One of my gates blocked 308 commands over a Claude Code bug that, according to the changelog, was already gone. The gate got in the way of the test for the bug.",
+    date: "2026-12-29",
+    kind: "Lab notes",
+    image: "/og-my-gate-outlived-the-bug.jpg",
+    imageAlt: "turva.dev blog card: My busiest gate kept blocking a bug that was already fixed. It blocked 308 commands, and the test for the bug was a command it blocked too.",
+  },
   "/blog/zero-findings-one-day-six-the-next": {
     title: "Zero findings one day, six real ones the next · turva.dev",
     description: "An AI penetration tester running on DeepSeek reported nine findings in the four repos where a source scanner had found none a day earlier. Six were real.",
@@ -13853,6 +13966,7 @@ ${json}
 // (the homepage and /guides do not go through here), against the twins that carry a
 // Frequently asked section. A page in the twins and in neither list fails the run.
 const GUIDE_PAGE_FAQ = {
+  "/blog/my-gate-outlived-the-bug": mdFaqBlocks("/blog/my-gate-outlived-the-bug", "Frequently asked").pairs,
   "/blog/zero-findings-one-day-six-the-next": mdFaqBlocks("/blog/zero-findings-one-day-six-the-next", "Frequently asked").pairs,
   "/blog/what-a-source-scanner-skipped-in-my-repos": mdFaqBlocks("/blog/what-a-source-scanner-skipped-in-my-repos", "Frequently asked").pairs,
   "/blog/web-bot-auth-the-cloudflare-way": mdFaqBlocks("/blog/web-bot-auth-the-cloudflare-way", "Frequently asked").pairs,
