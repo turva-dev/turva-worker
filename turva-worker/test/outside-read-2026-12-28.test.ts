@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/worker.ts";
 import { OPEN } from "../test-support/browser.ts";
+import { unwrapNumbers } from "../test-support/html-text.ts";
 
 // Outside read of 2026-12-28, checked 2026-12-29. Each test reads the surfaces that carried its claim, because an earlier fix of one sentence
 // had left the same claim standing elsewhere. Every test here fails on 3.322.0.
@@ -106,7 +107,7 @@ test("a correction note after the last answer stays out of the FAQ data of the p
     const faq = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]!).filter((t) => t.includes("FAQPage"));
     assert.ok(faq.length > 0, path);
     assert.doesNotMatch(faq.join(""), /Corrected 20\d\d|Updated 20\d\d/, path);
-    // The renderer keeps a date on one line with a span of its own, so the text is read without the tags.
-    assert.match(html.replace(/<[^>]+>/g, ""), /Corrected 2026-12-\d\d\./, path);
+    // The renderer keeps a date on one line with a span of its own, so the text is read without that span.
+    assert.match(unwrapNumbers(html), /Corrected 2026-12-\d\d\./, path);
   }
 });

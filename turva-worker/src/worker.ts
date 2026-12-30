@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.322.2 - the home page no longer opens with the owner's first name, and its Business ID line ends at Tampere. No other page text changed. versions.mcp is unchanged.
 // turva.dev worker v3.322.1 - corrections in seven blog posts, the legal page and the sample report, and corrections or added sources in twelve guides, after the claims of the pages were checked against their sources. The 24 guides carry 2026-12-29 as the day of that check. The x402 manifest, its three service challenges and the payment notes of /openapi.json say that the prices exclude VAT. In the hosted llms.txt validator the links check says what relative links resolve against also when the file has a link with an empty name, or one that is neither relative nor a valid http or https URL, and every status stays the same. MCP server card 1.17.2.
 // turva.dev worker v3.322.0 - New blog post /blog/my-gate-outlived-the-bug (Lab notes) on a workaround that outlived the Claude Code fault it was built for, with its OG card, index row, sitemap row, llms.txt line and FAQ; versions.mcp unchanged.
 // turva.dev worker v3.321.0 - the search tool that the pages give to a browser's own agent finds a page when every word of the query is in its title, and a hyphen in the query reads as a space, so website audit and llms txt find pages. In every tool that reads a page, a call that the agent cancels ends its request too, where the browser passes the cancellation on. The schema of the search says that limit is 20 when it is left out. The Content-Security-Policy has the new hash of the one inline script. No page text changed. versions.mcp is unchanged.
@@ -6740,13 +6741,13 @@ Corrected 2026-12-30. Two passages said that AP2 v0.2 has no Agent Card extensio
 
 # Know what AI assistants can find out about your product
 
-I'm Erik. I compare what your web page, its structured data and your API say about the same product. An AI assistant may read any of the three and get a different answer from each. I also record what selected assistants say about your product. You get a written report of what I found and what to fix first, with a way to check each change.
+I compare what your web page, its structured data and your API say about the same product. An AI assistant may read any of the three and get a different answer from each. I also record what selected assistants say about your product. You get a written report of what I found and what to fix first, with a way to check each change.
 
 [Request an audit](/contact#website-or-api-audit) [Read a sample audit report](/samples/audit-report)
 
 We work in writing. [My background](/company#my-background) explains why. I send a first reply within one business day by email or Signal. [Scope and pricing](/services).
 
-Business ID 3600281-7, registered in Finland, based in Tampere and run by Erik Rekola.
+Business ID 3600281-7, registered in Finland, based in Tampere.
 
 Fictional example from the sample report
 
@@ -10178,7 +10179,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.322.1",
+    "version": "3.322.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10497,7 +10498,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.322.1",
+  "version": "3.322.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
