@@ -93,7 +93,7 @@ test("A22: the example button says that it resets the options", async () => {
   assert.match(page, /<button[^>]*id="mpc-example"[^>]*>Fill in an example and reset options<\/button>/);
 });
 
-test("A20: a refused address focuses the field with its reason beside it, and a service error keeps the result section", async () => {
+test("A20: a refused address focuses the field with its reason beside it", async () => {
   const bad = await (await get("/llms-txt-validator?url=not_a_domain")).text();
   assert.ok(!bad.includes('id="result"'));
   // Tek-1043 AA1: the reason follows the button, and the field is tied to it by aria-describedby.

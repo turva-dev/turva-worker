@@ -85,13 +85,14 @@ test("K5: the three descriptions name the fixed 499 euro correction add-on sold 
   assert.ok(src.slice(a, src.indexOf("name: 'get_company'", a)).includes(phrase), "WebMCP get_services description");
 });
 
-test("K14: the x402 guide body names the 8 December 2026 copy and no stale sources-checked date", async () => {
+test("K14: the x402 guide body names the copy as last read and no stale sources-checked date", async () => {
   const md = await text("/guides/x402-agent-payments.md");
   // Audit round 33 K1 (2026-12-09): paymentauth.org reissued the copy at the same address, now
   // dated 8 December 2026 with expiry 11 June 2027, and the guide follows the copy.
   // 2026-12-16: the guide's sources were checked again that day, so the sentence comparing the copy
   // with the old sources-checked date 2026-12-02 was removed.
-  assert.match(md, /names the same revision with 8 December 2026 and 11 June 2027/);
+  // 2026-12-29: the copy now shows 29 December 2026 with expiry 2 July 2027, so the guide names that read.
+  assert.match(md, /named the same revision with 29 December 2026 and 2 July 2027 when read on 29 December 2026\./);
   assert.doesNotMatch(md, /later than the sources-checked date/);
   assert.ok(md.includes('"Payment" HTTP Authentication Scheme'), "the section is the Payment scheme section");
   assert.ok(!md.includes("—") && !md.includes("–"), "no dash characters");

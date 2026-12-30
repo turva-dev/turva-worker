@@ -65,9 +65,31 @@ test("v2.1: a hostless link with a scheme still warns, with or without a Base UR
   const text = "# Site\n\n> summary\n\n## Docs\n\n" + A + "- [Rel](guide.md): y\n- [Bad](https://): z\n";
   const l = await check(text, "links");
   assert.equal(l.status, "warn");
-  assert.equal(l.detail, "3 links, 1 relative and 1 that is not a valid http or https URL. Absolute URLs travel better when the file is read out of context");
+  assert.equal(l.detail, "3 links, 1 relative and 1 that is not a valid http or https URL. Absolute URLs travel better when the file is read out of context. The relative links resolve against the address the file was fetched from and break when the file is read from disk or a mirror. A Base URL line keeps them working");
   const l2 = await check(text.replace("## Docs", "Base URL: https://example.com/\n\n## Docs"), "links");
   assert.equal(l2.status, "warn");
+});
+
+test("U/n14: a nameless link or one with another scheme does not displace the note on what relative links resolve against", async () => {
+  const FETCHED = /\. The relative links resolve against the address the file was fetched from and break when the file is read from disk or a mirror\. A Base URL line keeps them working$/;
+  const BASE = /\. The relative links resolve against the Base URL line$/;
+  const head = "# Site\n\n> summary\n\n";
+  for (const [label, entries] of [
+    ["a nameless link", A + "- [Rel](guide.md): y\n- [](https://example.com/b)\n"],
+    ["a nameless relative link", A + "- [](guide.md)\n"],
+    ["a mailto link", A + "- [Rel](guide.md): y\n- [Mail](mailto:info@example.com): z\n"],
+  ] as const) {
+    const fetched = await check(head + "## Docs\n\n" + entries, "links");
+    assert.equal(fetched.status, "warn", label);
+    assert.match(fetched.detail, FETCHED, label);
+    const based = await check(head + "Base URL: https://example.com/\n\n## Docs\n\n" + entries, "links");
+    assert.equal(based.status, "warn", label);
+    assert.match(based.detail, BASE, label);
+  }
+  // Control: a file without a relative link says nothing about them.
+  for (const entry of ["- [](https://example.com/b)\n", "- [Mail](mailto:info@example.com): z\n"]) {
+    assert.doesNotMatch((await check(head + "## Docs\n\n" + A + entry, "links")).detail, /relative links/, entry);
+  }
 });
 
 test("v2.1: an H3 or deeper heading in the top section is no longer out of place", async () => {

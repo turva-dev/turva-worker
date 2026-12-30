@@ -87,8 +87,9 @@ test("K5 and K8: the measurement guide names the scanner's expected types, and t
   assert.match(data, /a retransmitted packet can leave the agent working from late or stale input/);
 });
 
-test("checked: every guide carries the source-check date 2026-12-16", () => {
+// The date moves with each full read of the guides against their sources: 2026-12-16, then 2026-12-29.
+test("checked: every guide carries the source-check date 2026-12-29", () => {
   const dates = [...src.matchAll(/^    checked: "(\d{4}-\d{2}-\d{2})",$/gm)].map((m) => m[1]);
   assert.equal(dates.length, 24, "24 guides");
-  for (const d of dates) assert.equal(d, "2026-12-16");
+  for (const d of dates) assert.equal(d, "2026-12-29");
 });

@@ -158,10 +158,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-27: card 1.16.1 (turva-mcp 1.16.1, site 3.318.9, Tek-1095: the legal mirror says that Claude fills in the report of an MCP server security test by default; version-only bump of the card, length unchanged at 5896, digest moved).
 // 2026-12-27 (Tek-1095, MCP 1.17.0, audit round 38 P3): the card lists no tools any more (length 5896 to 3964).
 // 2026-12-27: card 1.17.1 (turva-mcp 1.17.1, site 3.319.1, Tek-1098: the MCP server package moves to 2.6.0; version-only bump of the card, length unchanged at 3964, digest moved).
+// 2026-12-30: card 1.17.2 (turva-mcp 1.17.2, site 3.322.1, outside read of 2026-12-28: character counts, get_page's description and the legal mirror; version-only bump of the card, length unchanged at 3964, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 3964);
-  assert.equal(await sha256Hex(b), "0298fad721215ee1d35857abce3f0342608aa2c233ea0dc428d296c6a0fbaeab");
+  assert.equal(await sha256Hex(b), "d1af0ff56240d4931ec0598553bc72d0354d76c9bbeb6f35add674c841a322be");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -321,7 +322,9 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-12-27 (site 3.318.9, Tek-1095 K1 and K11): F6 publishes the MCP server card at the server's own address and lists it in the AI Catalog without
 // a tool list, the WebMCP line names no interface, and F2 and the retest use the words of the validator and of the product record, so the digest moved
 // and the revised date is the release day.
-const SAMPLE_REPORT_PIN = { digest: "dd0be747a68595e07495c051373f43a89b3ef2705236605418202e99726d8b48", revised: "27 December 2026" };
+// 2026-12-30 (site 3.322.1, outside read of 2026-12-28): the decisions table gives one deadline for D2 to D4 when turva.dev makes the fixes, and the
+// manual review quotes the question of its list as it was asked, so the digest moved and the revised date is the release day.
+const SAMPLE_REPORT_PIN = { digest: "1c8e48525137fbda0b560c5b9a507c3dfc8517b7708eb0285863165d38907cc4", revised: "30 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");
