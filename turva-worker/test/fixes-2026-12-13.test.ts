@@ -187,7 +187,7 @@ test("K15, second read: every full statement of the audit deliverable carries th
 test("K8: the validator page states the comparison of the web tool and the command in one form, in the twin and the HTML", async () => {
   for (const t of await both("/llms-txt-validator")) {
     assert.match(t, /For the same responses, a completed validation's --json output matches the web tool's JSON in target, summary and checks, except for www\.turva\.dev, where the command reports https:\/\/www\.turva\.dev\/llms\.txt\./);
-    assert.match(t, /The same responses means the same llms\.txt bytes, status and Content-Type, home page status, HTML head, Link header and each redirect's Location\. Each read stops at its limit in both runs or neither\./);
+    assert.match(t, /The same responses means the same llms\.txt bytes, status and Content-Type, home page status and Content-Type, HTML head, Link header and each redirect's Location\. Each read stops at its limit in both runs or neither\./);
     assert.doesNotMatch(t, /the address you typed/);
     assert.doesNotMatch(t, /bytes up to the read limit/);
   }

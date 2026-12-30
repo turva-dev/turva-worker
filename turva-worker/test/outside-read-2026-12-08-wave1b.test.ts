@@ -41,10 +41,14 @@ test("SL13: the behaviour is unchanged, so the limit follows the cleaned value",
 test("SL14: the lower limit is stated in UTF-16 code units in the error, the OpenAPI text and the doc", async () => {
   const res = await get("/.well-known/search?q=a");
   assert.equal(res.status, 400);
-  assert.match(await res.text(), /A search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units, where a character outside the Basic Multilingual Plane counts as two\./);
-  assert.match((await searchQ()).description, /A search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units\./);
-  assert.match(endpointsDoc, /without a word of at least two UTF-16 code units once the characters that are not letters or digits are cut from its ends, where a character outside the Basic Multilingual Plane counts as two/);
+  assert.match(await res.text(), /A search word is a run between spaces, with the characters that are not letters or numbers cut from both ends, and it has at least two UTF-16 code units, where a character outside the Basic Multilingual Plane counts as two\./);
+  assert.match((await searchQ()).description, /A search word is a run between spaces, with the characters that are not letters or numbers cut from both ends, and it has at least two UTF-16 code units\./);
+  assert.match(endpointsDoc, /without a word of at least two UTF-16 code units once the characters that are not letters or numbers are cut from its ends, where a character outside the Basic Multilingual Plane counts as two/);
   assert.equal((await get("/.well-known/search?q=" + encodeURIComponent("\u{1D49C}"))).status, 200, "one astral letter is two code units and still passes");
+  // Numbers and not only the digits 0 to 9, and a character that is neither is cut (the outside read of 2026-12-30, K10).
+  for (const [q, status] of [["\u00bd\u00bd", 200], ["\u2167\u2167", 200], ["m\u00b2", 200], ["(ab)", 200], ["c#", 400], ["#c", 400], ["??", 400]] as const) {
+    assert.equal((await get("/.well-known/search?q=" + encodeURIComponent(q))).status, status, q);
+  }
 });
 
 // 2026-12-27 (round 38 K14): the number has no thousands separator, because the site writes a comma only for decimals.

@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.322.3 - the legal page says where it describes the copies that can outlast the thirty days, and the validator page names the Content-Type of the home page among the conditions of a matching result. The search tool that the pages give to a browser's own agent reads a tab, a line break or a no-break space as a space between words. The OpenAPI text and the 400 page of the site search say numbers where they said digits, as the code has it. The Content-Security-Policy has the new hash of the one inline script. MCP server card 1.17.3.
 // turva.dev worker v3.322.2 - the home page no longer opens with the owner's first name, and its Business ID line ends at Tampere. No other page text changed. versions.mcp is unchanged.
 // turva.dev worker v3.322.1 - corrections in seven blog posts, the legal page and the sample report, and corrections or added sources in twelve guides, after the claims of the pages were checked against their sources. The 24 guides carry 2026-12-29 as the day of that check. The x402 manifest, its three service challenges and the payment notes of /openapi.json say that the prices exclude VAT. In the hosted llms.txt validator the links check says what relative links resolve against also when the file has a link with an empty name, or one that is neither relative nor a valid http or https URL, and every status stays the same. MCP server card 1.17.2.
 // turva.dev worker v3.322.0 - New blog post /blog/my-gate-outlived-the-bug (Lab notes) on a workaround that outlived the Claude Code fault it was built for, with its OG card, index row, sitemap row, llms.txt line and FAQ; versions.mcp unchanged.
@@ -219,7 +220,7 @@ max_age: 604800
 // audio or video (2026-12-07).
 const CSP_HTML = [
   "default-src 'self'",
-  "script-src 'self' 'sha256-XBMQwfRxB6WvTZIKrs8RoS+AePta0mi6fZOsDJLxRDs='",
+  "script-src 'self' 'sha256-gvOq5QDwepO+nbjhzwVmTIr635zhIuXqd5lZfD5pTmk='",
   "style-src 'self' 'unsafe-inline' data:",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
@@ -5419,7 +5420,7 @@ For JSON, request:
     GET https://turva.dev/llms-txt-validator?url=example.com
     Accept: application/json
 
-For CI, the open npm package turva-llms-txt-validator provides the llms-txt-validate command. For the same responses, a completed validation's --json output matches the web tool's JSON in target, summary and checks, except for www.turva.dev, where the command reports https://www.turva.dev/llms.txt. The same responses means the same llms.txt bytes, status and Content-Type, home page status, HTML head, Link header and each redirect's Location. Each read stops at its limit in both runs or neither. Errors differ:
+For CI, the open npm package turva-llms-txt-validator provides the llms-txt-validate command. For the same responses, a completed validation's --json output matches the web tool's JSON in target, summary and checks, except for www.turva.dev, where the command reports https://www.turva.dev/llms.txt. The same responses means the same llms.txt bytes, status and Content-Type, home page status and Content-Type, HTML head, Link header and each redirect's Location. Each read stops at its limit in both runs or neither. Errors differ:
 
 - For an invalid domain or a fetch failure, the command returns the error, the masked target and a code when there is one.
 - For an unknown option or a missing or extra target, the command returns the error only.
@@ -7606,7 +7607,7 @@ An audit uses only public information, unless the client names a test account in
 
 Send material for an engagement by email, not over Signal or LinkedIn. If some arrives there anyway, it is moved to the client's folder and turva.dev's copy of the message is deleted.
 
-Client material, including findings, evidence and test credentials, is stored only on systems needed for the work. Unless the law requires retention, it is deleted from them within thirty days of the engagement closing. The engagement closes on the day the last deliverable, any re-scan or retest included, is delivered. When no re-scan or retest is requested, or a requested one lapses or is not carried out, it closes 90 days after the last deliverable was delivered.
+Client material, including findings, evidence and test credentials, is stored only on systems needed for the work. Unless the law requires retention, it is deleted from them within thirty days of the engagement closing. Some copies can outlast that, as described below for backups and in the sections AI tools and Where the work runs. The engagement closes on the day the last deliverable, any re-scan or retest included, is delivered. When no re-scan or retest is requested, or a requested one lapses or is not carried out, it closes 90 days after the last deliverable was delivered.
 
 For example, when the last deliverable arrives on 1 March and no re-scan or retest is requested, the engagement closes on 30 May. The material is then deleted from the working systems by 29 June, and has left every backup by 19 October.
 
@@ -10179,7 +10180,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.322.2",
+    "version": "3.322.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10271,7 +10272,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/llms-full.txt": { "get": { "summary": "Full concatenated content", "operationId": "getLlmsFullTxt", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/auth.md": { "get": { "summary": "Agent registration metadata", "operationId": "getAuthMd", "responses": { "200": { "description": "ok", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
     "/sitemap.xml": { "get": { "summary": "Sitemap", "operationId": "getSitemap", "responses": { "200": { "description": "ok", "content": { "application/xml": { "schema": { "type": "string" } } } } } } },
-    "/.well-known/search": { "get": { "summary": "Search over turva.dev's own pages (Search for Agents), results as Markdown. Cloudflare AI Search answers first, and the site's own keyword search answers when AI Search does not", "operationId": "searchSite", "parameters": [{ "name": "q", "in": "query", "required": true, "description": "The search words, at most 200 UTF-16 code units, which is 200 characters for text in the Basic Multilingual Plane and fewer for characters outside it. The limit applies to the cleaned value, with control characters replaced by a space, invisible characters removed, runs of whitespace collapsed to one space and the ends trimmed. The schema maxLength of 200 approximates that limit on the raw value, so a padded query over 200 raw characters can still be accepted. A search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units. In the keyword search, only the first 10 distinct search words of a query count.", "schema": { "type": "string", "maxLength": 200 } }, { "name": "limit", "in": "query", "required": false, "description": "How many results to return, 1 to 50, default 10", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } }], "responses": { "200": { "description": "A Markdown list of matching pages, best first, under the heading Search results for the query", "content": { "text/markdown": { "schema": { "type": "string" } } } }, "400": { "description": "q is missing, too long or has no searchable word", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
+    "/.well-known/search": { "get": { "summary": "Search over turva.dev's own pages (Search for Agents), results as Markdown. Cloudflare AI Search answers first, and the site's own keyword search answers when AI Search does not", "operationId": "searchSite", "parameters": [{ "name": "q", "in": "query", "required": true, "description": "The search words, at most 200 UTF-16 code units, which is 200 characters for text in the Basic Multilingual Plane and fewer for characters outside it. The limit applies to the cleaned value, with control characters replaced by a space, invisible characters removed, runs of whitespace collapsed to one space and the ends trimmed. The schema maxLength of 200 approximates that limit on the raw value, so a padded query over 200 raw characters can still be accepted. A search word is a run between spaces, with the characters that are not letters or numbers cut from both ends, and it has at least two UTF-16 code units. In the keyword search, only the first 10 distinct search words of a query count.", "schema": { "type": "string", "maxLength": 200 } }, { "name": "limit", "in": "query", "required": false, "description": "How many results to return, 1 to 50, default 10", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } }], "responses": { "200": { "description": "A Markdown list of matching pages, best first, under the heading Search results for the query", "content": { "text/markdown": { "schema": { "type": "string" } } } }, "400": { "description": "q is missing, too long or has no searchable word", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
     "/.well-known/ai.txt": { "get": { "summary": "AI policy", "operationId": "getAiPolicy", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/.well-known/mcp/server-card.json": { "get": { "summary": "MCP Server Card", "operationId": "getMcpCard", "responses": { "200": { "description": "ok", "content": { "application/mcp-server-card+json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/agent-skills/index.json": { "get": { "summary": "Agent Skills index", "operationId": "getSkillsIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -10322,7 +10323,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"k65MZkw0F_c3kLb3B1jExDc7mWktnJZPER3-0fQghVh7rlQjLZzCZj1cJowXD4PSTrlMVCzzndepTgHo8Pc-Dg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"c3h3ybQBrMiWs3-89_Y7vEMdXqu5UQZEB7IwNY3u-TrGNM_DJEtvozHlAzTVQ25XS0oJEM5yiI8Z-vuuXtvnBg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"nyH3iFb2iu5mrPSbgKJtYROwiiyPFqCCyyPTuUknPQGh8JCvkxZ3pfVk2KxEUGtXRn8rZW3m0tfI29Hsl96lBA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"c3h3ybQBrMiWs3-89_Y7vEMdXqu5UQZEB7IwNY3u-TrGNM_DJEtvozHlAzTVQ25XS0oJEM5yiI8Z-vuuXtvnBg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10340,7 +10341,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.17.2",
+  "version": "1.17.3",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10349,7 +10350,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.17.2",
+    "version": "1.17.3",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index, the site search and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10498,7 +10499,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.322.2",
+  "version": "3.322.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11131,8 +11132,8 @@ const WEBMCP_SCRIPT = `<script>
  outputSchema: { type: 'object', properties: { query: { type: 'string' }, count: { type: 'number' }, results: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, url: { type: 'string' }, markdownUrl: { type: 'string' }, path: { type: 'string' } }, required: ['title', 'url', 'markdownUrl', 'path'] } }, error: { type: 'string' } }, required: ['query', 'count', 'results'] },
  execute: async function(args, client) {
  var raw = args && args.query ? String(args.query).trim() : '';
- // Every word of the query has to be in the title. A hyphen in the query reads as a space, so what it joins are two words.
- var words = raw.toLowerCase().split(/[ -]+/).filter(Boolean);
+ // Every word of the query has to be in the title. Every character that trim cuts separates words, and a hyphen does too.
+ var words = Array.from(raw.toLowerCase(), function (c) { return c.trim() ? c : ' '; }).join('').split(/[ -]+/).filter(Boolean);
  if (!words.length) return { query: raw, count: 0, results: [], error: 'query is required' };
  var max = args && args.limit ? Math.max(1, Math.min(50, Number(args.limit) || 20)) : 20;
  var got = await readOwn('/llms.txt', 'text/plain', client && client.signal);
@@ -11606,7 +11607,7 @@ async function serveSiteSearch(url: URL, env?: Env) {
   if (q === "") return searchResponse("# Search query missing\n\nThe q parameter is empty or absent.\n\n" + usage, 400);
   if (q.length > SEARCH_MAX_QUERY) return searchResponse("# Search query too long\n\nThe q parameter is longer than " + SEARCH_MAX_QUERY + " UTF-16 code units.\n\n" + usage, 400);
   const terms = searchTerms(q);
-  if (terms.length === 0) return searchResponse("# Search query has no searchable word\n\nA search word is a run between spaces, with the characters that are not letters or digits cut from both ends, and it has at least two UTF-16 code units, where a character outside the Basic Multilingual Plane counts as two.\n\n" + usage, 400);
+  if (terms.length === 0) return searchResponse("# Search query has no searchable word\n\nA search word is a run between spaces, with the characters that are not letters or numbers cut from both ends, and it has at least two UTF-16 code units, where a character outside the Basic Multilingual Plane counts as two.\n\n" + usage, 400);
   const rawLimit = parseInt(url.searchParams.get("limit") || "", 10);
   const limit = isNaN(rawLimit) ? SEARCH_DEFAULT_LIMIT : Math.min(SEARCH_MAX_LIMIT, Math.max(1, rawLimit));
   const aiHits = await aiSearchHits(env, q);
@@ -18120,7 +18121,7 @@ function baseUrlValue(line: string): string | null {
 //   and "=" (matching the earlier reading and commonmark.js 0.31.2 where micromark 4.0.3 disagrees on Class 6
 //   NBSP/form-feed/vertical-tab whitespace), while unquoted values accept non-ASCII whitespace
 //   (such as "<span id=\u00a0>" where both references agree) and reject bare ASCII whitespace.
-//   Deliberate attribute-name (Unicode letter/digit/"_") and "/" separator rules (F5, 2026-12-05)
+//   Deliberate attribute-name (Unicode letter/number/"_") and "/" separator rules (F5, 2026-12-05)
 //   stay unchanged. Failed attribute boundaries are memoized in one Uint8Array.
 const HTML_TAG_OPEN_AT = /<[a-zA-Z][a-zA-Z0-9-]*/uy;
 const HTML_TAG_END = /\s*\/?>/uy;

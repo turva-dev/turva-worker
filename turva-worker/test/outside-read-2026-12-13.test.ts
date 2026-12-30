@@ -119,7 +119,7 @@ test("K6: llms.txt and auth.md keep the task-by-task access sentence and point t
 // ---- K7: the validator page names the redirect Location among the same responses ----
 
 test("K7: the validator page lists each redirect's Location among the same responses and keeps the status and the head", async () => {
-  const want = "The same responses means the same llms.txt bytes, status and Content-Type, home page status, HTML head, Link header and each redirect's Location. Each read stops at its limit in both runs or neither.";
+  const want = "The same responses means the same llms.txt bytes, status and Content-Type, home page status and Content-Type, HTML head, Link header and each redirect's Location. Each read stops at its limit in both runs or neither.";
   for (const t of await both("/llms-txt-validator")) {
     assert.ok(t.includes(want));
     assert.doesNotMatch(t, /Link header and followed redirect/);

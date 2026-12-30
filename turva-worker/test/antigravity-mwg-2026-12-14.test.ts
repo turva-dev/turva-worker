@@ -50,7 +50,7 @@ test("K1: the rem values give the pixels the px values gave with a 16 px root fo
 });
 
 // K2 (A11): the two monospace stacks that lacked Cascadia Mono and Consolas.
-test("K2: every font-family that names ui-monospace carries the same full stack, the brief's two included", async () => {
+test("K2: every font-family that names ui-monospace carries the same full stack, the brief's one included", async () => {
   const stack = 'ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",Consolas,monospace';
   const all = [...SRC.matchAll(/font-family:[^;}]*ui-monospace[^;}]*/g)].map((m) => m[0]);
   // Tek-1020 (2026-12-17) took the stack off the brief's main p.date, so one fewer than the 40 of 2026-12-14.
@@ -231,7 +231,7 @@ test("K8: the navigation comment no longer says the menu is CSS-only and names N
 test("K9: no field gets the error colour before the page says what is wrong with it, and none has a static aria-invalid=\"false\"", async () => {
   for (const path of ["/markdown-parity-check", "/llms-txt-validator"]) {
     const html = await (await get(path, { headers: { Accept: "text/html" } })).text();
-    assert.ok(!html.includes("-invalid{") && !html.includes("-invalid:"), path + ": no rule for a state that the browser alone knows");
+    assert.ok(!html.includes("-invalid{") && !html.includes("-invalid:") && !/:invalid\b/.test(html), path + ": no rule for a state that the browser alone knows");
     assert.ok(html.includes('.vform input[aria-invalid="true"]{'), path + ": the rule for the error that the page tells of");
     assert.ok(!/aria-invalid="false"/.test(html), path + ": no static aria-invalid=false");
   }
@@ -362,6 +362,10 @@ test("round 39 P2: the search gives the titles that have every word of the query
     assert.ok(found.length > 0, query);
     assert.deepEqual(found, having(...query.split(" ")), query);
   }
+  // White space of any kind between the words, such as the no-break space that a copied text can carry, gives what a space gives.
+  assert.ok(having("agent", "readiness").length > 1);
+  assert.deepEqual(await titles("agent readiness"), having("agent", "readiness"));
+  for (const gap of ["\u00a0", "\t", "\n", "\u202f"]) assert.deepEqual(await titles("agent" + gap + "readiness"), having("agent", "readiness"), JSON.stringify(gap));
   assert.deepEqual(await titles("audit zebra"), [], "a word that no title has");
   for (const nothing of ["", "   ", "-", " - - "]) {
     const r = await search.execute({ query: nothing });
@@ -535,14 +539,18 @@ test("P1: the fold summary is a flex row and the sign is an ordinary flex item a
 
 // K18 (A35): the touch-target rules reach the footer, the crumb, the feed link, the contents links and the wide navigation.
 test("K18: under pointer:coarse the footer rows and links, crumb, feed link, contents links and desktop menu links reach 44 px", async () => {
-  const blocks = [...SRC.matchAll(/@media \(pointer:coarse\)\{([^\n]*)\}[\n`]/g)].map((m) => m[1]!);
+  // Each block ends at its own brace, also when another block stands on the same line.
+  const blocks = [...SRC.matchAll(/@media \(pointer:coarse\)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].map((m) => m[1]!);
+  // Two rules with the same selector are a cascade, which this reading does not compute, so each selector has exactly one.
   const rule = (sel: string) => {
+    const found: string[] = [];
     for (const b of blocks) {
       for (const m of b.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
-        if (m[1]!.split(",").map((s) => s.trim()).includes(sel)) return m[2]!;
+        if (m[1]!.split(",").map((s) => s.trim()).includes(sel)) found.push(m[2]!);
       }
     }
-    return "";
+    assert.equal(found.length, 1, sel + " has one rule under pointer:coarse");
+    return found[0]!;
   };
   for (const sel of [".tv-foot .ft-row", ".tv-foot .foot-meta a", ".crumb a", ".feed a", ".toc a", ".turva-nav .nv-menu a"]) {
     assert.match(rule(sel), /min-height:44px/, sel + " has a 44 px minimum under pointer:coarse");
@@ -708,7 +716,7 @@ test("round 39 K11: a search that the browser gives back to the field after the 
 test("round 39 K12: Enter in the blog search filters at once, and the field lets the focus go only when a keyboard covers more than a fifth of the window", async () => {
   // The window is 800 px high. The bar that a tablet shows over a keyboard of its own is low, and a page that the visitor has made larger
   // shows a part of itself without any keyboard.
-  for (const [keyboard, zoom, active] of [[0, 1, "bsearch"], [60, 1, "bsearch"], [155, 1, "bsearch"], [0, 2, "bsearch"], [165, 1, "BODY"], [300, 1, "BODY"], [300, 2, "BODY"]] as const) {
+  for (const [keyboard, zoom, active] of [[0, 1, "bsearch"], [60, 1, "bsearch"], [155, 1, "bsearch"], [160, 1, "bsearch"], [0, 2, "bsearch"], [165, 1, "BODY"], [300, 1, "BODY"], [300, 2, "BODY"]] as const) {
     const p = await visit("/blog", { keyboard, zoom });
     p.fill("#bsearch", "cloudflare");
     p.key("e");
@@ -718,9 +726,14 @@ test("round 39 K12: Enter in the blog search filters at once, and the field lets
     assert.deepEqual([p.location.search, p.active], ["", "bsearch"], "the list waits for the next letter");
     p.key("Enter", { keyCode: 13 });
     assert.deepEqual([p.location.search, p.active], ["?q=cloudflare", active], `a keyboard of ${keyboard} px, the page ${zoom} times as large`);
-    const shown = p.$$("main ul.posts > li").filter((li) => li.shown).length;
-    assert.ok(shown > 1);
-    assert.equal(p.text("#bcount"), shown + " articles.");
+    const all = p.$$("main ul.posts > li");
+    const titles = (rows: typeof all) => rows.map((li) => li.querySelector(".pt")!.textContent);
+    const shown = titles(all.filter((li) => li.shown));
+    // What the list has to show, read here from the titles and summaries of the articles.
+    const wanted = titles(all.filter((li) => (li.querySelector(".pt")!.textContent + " " + (li.querySelector(".ps")?.textContent || "")).toLowerCase().includes("cloudflare")));
+    assert.ok(wanted.length > 1 && wanted.length < all.length, `${wanted.length} of ${all.length} articles have the word`);
+    assert.deepEqual(shown, wanted, "the list shows the articles that have the word and no other");
+    assert.equal(p.text("#bcount"), shown.length + " articles.");
     // The search that was waiting for the next letter does not run any more, so the count is not written and read out again.
     p.$("#bcount")!.textContent = "not written again";
     p.tick(1000);
