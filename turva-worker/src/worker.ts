@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.322.4 - the company page opens with what is checked, its heading has the owner's first name alone and its first paragraph has no name, and the services page and the audit page no longer give the owner's name in their opening. No other page text changed. versions.mcp is unchanged.
 // turva.dev worker v3.322.3 - the legal page says where it describes the copies that can outlast the thirty days, and the validator page names the Content-Type of the home page among the conditions of a matching result. The search tool that the pages give to a browser's own agent reads a tab, a line break or a no-break space as a space between words. The OpenAPI text and the 400 page of the site search say numbers where they said digits, as the code has it. The Content-Security-Policy has the new hash of the one inline script. MCP server card 1.17.3.
 // turva.dev worker v3.322.2 - the home page no longer opens with the owner's first name, and its Business ID line ends at Tampere. No other page text changed. versions.mcp is unchanged.
 // turva.dev worker v3.322.1 - corrections in seven blog posts, the legal page and the sample report, and corrections or added sources in twelve guides, after the claims of the pages were checked against their sources. The 24 guides carry 2026-12-29 as the day of that check. The x402 manifest, its three service challenges and the payment notes of /openapi.json say that the prices exclude VAT. In the hosted llms.txt validator the links check says what relative links resolve against also when the file has a link with an empty name, or one that is neither relative nor a valid http or https URL, and every status stays the same. MCP server card 1.17.2.
@@ -6879,7 +6880,7 @@ document.
 
 Start with the question you need answered. I can audit a website or API and help implement the findings, or support your team over time.
 
-I'm Erik Rekola, and I run turva.dev as an independent consultant in Tampere, Finland, Business ID 3600281-7. You work directly with me, in writing. I send a first reply within one business day by email or Signal. All prices exclude VAT.
+I run turva.dev as an independent consultant in Tampere, Finland, Business ID 3600281-7. You work directly with me, in writing. I send a first reply within one business day by email or Signal. All prices exclude VAT.
 
 [Read a sample audit report](/samples/audit-report)
 
@@ -7186,7 +7187,7 @@ The goal of the audit is that AI agents can use your website and find your compa
 
 €4,300 plus VAT. Delivered within two weeks of the agreed written kickoff. Fixed scope. Price valid until 2027-06-30.
 
-I'm [Erik Rekola](/company), and you work directly with me, in writing.
+You [work directly with me](/company), in writing.
 
 We agree the work in writing before it starts. The audit uses public information by default and does not require production credentials. A test account is used only when you name it in writing and the written scope states what it allows. Your email reply that confirms the written scope is the order.
 
@@ -7308,9 +7309,9 @@ We work in writing, with no calls or meetings.
 All prices exclude VAT. The [VAT rules](/services#vat) are on the services page.
 `,
 
-  "/company": `# Work directly with Erik Rekola
+  "/company": `# Work directly with Erik
 
-I'm Erik Rekola, and I run turva.dev as an independent consultant in Tampere, Finland. I check websites and APIs to see what AI agents can access and where the information needs attention.
+I check what AI agents can read on your website and in your API, and where that information is missing or contradicts itself. I am an independent consultant in Tampere, Finland.
 
 You work directly with me, from agreeing the scope to reading the findings and deciding what to do next. I do not use subcontractors. The [legal page](/legal#providers) lists the service providers that client material and correspondence can reach.
 
@@ -10180,7 +10181,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.322.3",
+    "version": "3.322.4",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10499,7 +10500,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.322.3",
+  "version": "3.322.4",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"

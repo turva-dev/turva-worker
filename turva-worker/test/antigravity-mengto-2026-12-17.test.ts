@@ -120,7 +120,11 @@ test("Tek-1020 text: operator, retention and transfer links, author, deep links,
   assert.match(contact, /Operator:?<\/(?:span|strong|b)>[\s\S]{0,80}Erik Rekola/, "Business details names the operator");
   assert.ok(contact.includes('href="/legal#email"') && contact.includes('href="/legal#international-transfers"'));
   const audit = await (await get("/agent-readiness-audit")).text();
-  assert.ok(audit.includes('<a href="/company">Erik Rekola</a>'), "the audit page names who does the work");
+  // 3.322.4: the owner asked for the name to leave the opening of the page. The link to the page that names the operator stays.
+  assert.ok(audit.includes('You <a href="/company">work directly with me</a>, in writing.'), "the audit page links to who does the work");
+  assert.ok(!audit.includes("I'm <a href=\"/company\">Erik Rekola</a>") && !audit.includes("I&#39;m <a href=\"/company\">Erik Rekola</a>"), "the opening gives no name");
+  const company = await (await get("/company")).text();
+  assert.match(company, /Operator:?<\/(?:span|strong|b)>[\s\S]{0,80}Erik Rekola/, "the linked page names the operator");
 
   const services = await (await get("/services")).text();
 
