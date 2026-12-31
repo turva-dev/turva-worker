@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.322.7 - the ACP manifest now gives /openapi.json as the address of its documentation, because that document describes the ACP routes. Until now it gave /services, which does not mention ACP. /auth.md now says that all prices exclude VAT. The services page now says that the virtual machine for client work is kept apart from the rest of the workstation, as the legal page already did. No other page text changed. versions.mcp is unchanged.
 // turva.dev worker v3.322.6 - the AP2 manifest says that a machine cannot pay here, as the MPP manifest already did. The legal page says in the section on outreach records how long Anthropic keeps the sessions of the Claude app in which the outreach is prepared. MCP server card 1.17.5.
 // turva.dev worker v3.322.5 - the Markdown answer of a page names its .md address in Content-Location, and the Markdown and JSON forms of a brief name their own addresses there. The legal page now says also in the section on outreach records that a deleted repository can be restored for 90 days, and its privacy date is 2026-12-31. The guide to Agentic Resource Discovery says that the MCP Server Card media type stands in both catalogs, and the OpenAPI text names representativeQueries as their only difference. The structured data of the llms.txt validator no longer says that it is based on the npm package, because the package follows the hosted validator. The email buttons of /services and /agent-readiness-audit no longer have the owner's name. MCP server card 1.17.4.
 // turva.dev worker v3.322.4 - the company page opens with what is checked, its heading has the owner's first name alone and its first paragraph has no name, and the services page and the audit page no longer give the owner's name in their opening. No other page text changed. versions.mcp is unchanged.
@@ -615,7 +616,7 @@ scanner's recipe were read on 2026-12-25.
 
 - Async-only. No calls, no calendar links.
 - First reply in writing within one business day by email or Signal, with no set reply time on LinkedIn. A full answer follows within the time each service states.
-- Existing production passwords are not requested. Correction add-ons and implementation need delegated access agreed in writing in advance: deployment access or DNS access when a fix requires it. The €499 correction add-on lists its own access conditions in its service description.
+- Existing production passwords are not requested. Correction add-ons and implementation need delegated access agreed in writing in advance: deployment access or DNS access when a fix requires it. The €499 correction add-on lists its own access conditions in its service description. All prices exclude VAT.
 - No analytics cookies, tracking pixels or third-party scripts on this site, as the legal page describes. Cloudflare, the host, still keeps standard traffic logs.
 
 ## Related discovery
@@ -7156,7 +7157,7 @@ Four kinds of copy follow their own rules. Accounting vouchers are kept for six 
 
 **Do you use AI tools?**
 
-Yes. The provider of the AI tool in use processes the files needed for a task. In an audit the tools read what your site and API serve publicly, and a test account is used only when you name it in writing. The tools work in a folder of your own inside a virtual machine kept apart from my workstation. Claude does the work apart from the testing in security work, which runs with DeepSeek V4.1 Flash. If you ask, DeepSeek V4.1 Flash processes all your material instead. Material you want excluded is named in the NDA and kept out. A security test that needs it tests that part by hand or leaves it out of scope.
+Yes. The provider of the AI tool in use processes the files needed for a task. In an audit the tools read what your site and API serve publicly, and a test account is used only when you name it in writing. The tools work in a folder of your own inside a virtual machine kept apart from the rest of my workstation. Claude does the work apart from the testing in security work, which runs with DeepSeek V4.1 Flash. If you ask, DeepSeek V4.1 Flash processes all your material instead. Material you want excluded is named in the NDA and kept out. A security test that needs it tests that part by hand or leaves it out of scope.
 
 **Which AI model handles the security work?**
 
@@ -10187,7 +10188,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.322.6",
+    "version": "3.322.7",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10488,7 +10489,7 @@ const ACP_MANIFEST = JSON.stringify({
     "name": "acp",
     "version": "2026-01-16",
     "supported_versions": ["2026-01-16"],
-    "documentation_url": "https://turva.dev/services"
+    "documentation_url": "https://turva.dev/openapi.json"
   },
   "api_base_url": "https://turva.dev/api/acp",
   "transports": ["rest"],
@@ -10507,7 +10508,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.322.6",
+  "version": "3.322.7",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"

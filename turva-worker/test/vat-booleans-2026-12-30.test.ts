@@ -9,22 +9,75 @@ import worker from "../src/worker.ts";
 // the OpenAPI document that has no parameter in the path and answers in JSON, the home page, the MCP server card at both of its addresses, the
 // JSON-LD of each page in the sitemap, the A2A answer about the services, the WebMCP get_services and a new ACP session. Their number is
 // pinned for each of these, so a field that goes away or appears there fails as well as one that turns. The sentences are read from the
-// source. Since 2026-12-31 the amounts are read too: the price inside each offer's priceSpecification, the tax and the totals of an ACP
-// session, and each percentage in a sentence about VAT or before "for Finnish customers". Any other sentence that states the tax without the word VAT is outside both readings.
+// source and compared with a pinned list, so a new or changed sentence on the tax fails until the list has it. The comment of
+// vatSentences says what gets past the reading. Since 2026-12-31 the amounts are read too: the price inside each offer's
+// priceSpecification, and the tax and the totals of an ACP session.
 const get = (path: string, init: RequestInit = {}) => worker.fetch(new Request("https://turva.dev" + path, init), {});
 const post = (path: string, body: object) => get(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 const KEY = /^(vatIncluded|vat_included|valueAddedTaxIncluded)$/;
 
-/** The sentences of a source that hold the word VAT: each line but a line comment, cut at sentence ends, escaped newlines, double quotes and tags. */
+/** Every distinct piece of a source that speaks of the tax: each line but a line comment, inline tags taken out, cut at sentence ends,
+ * escaped newlines, double quotes and the other tags. A piece speaks of the tax when it has the word in any letter case, a figure with a
+ * % sign beside "Finnish" or "rate", or a figure with the word percent beside both. Two things get past it: a sentence with none of
+ * these, and one whose cut leaves only approved pieces, as the quotes do in: Prices include "VAT". */
 function vatSentences(src: string): string[] {
-  return src.split(/\r?\n/).filter((line) => !/^\s*\/\//.test(line))
-    .flatMap((line) => line.split(/(?<=[.!?])(?<!(?:incl|excl|inc)\.)\s+|\\n|"|<[^>]*>/i)).filter((s) => /\bVAT\b/.test(s));
+  const pieces = src.split(/\r?\n/).filter((line) => !/^\s*\/\//.test(line))
+    .flatMap((line) => line.replace(/<\/?(?:a|strong|em|b|i|span|code|abbr|sup|sub|small|nobr|mark)(?=[\s/>])[^>]*>/gi, "")
+      .split(/(?<=[.!?])(?<!(?:incl|excl|inc)\.)\s+|\\n|"|<[^>]*>/i))
+    .map((s) => s.trim())
+    .filter((s) => /\b(?:vat|tax|taxes|alv)\b|arvonlis/i.test(s) || (/\d\s?%/.test(s) && /\b(?:Finnish|rate)\b/i.test(s)) || (/\d\s?per\s?cent\b/i.test(s) && /\bFinnish\b/i.test(s) && /\brate\b/i.test(s)));
+  return [...new Set(pieces)].sort();
 }
-/** What keeps VAT out of a price ("plus VAT", "exclude 25,5% VAT", "VAT not included"), and VAT IDs and company names in Inc., which are no price. In "4,300, inc. VAT" the word is no company name. */
-const LEFT_OUT = /(?:\b(?:exclud\w*|excl\.|ex|plus|without|before|no|subject\s+to)|\+)\s+(?:(?:the|any|Finnish|\d+(?:[.,]\d+)?\s?%)\s+)*VAT\b|\bVAT\s+is\s+(?:added|excluded)\b|(?:\bnot|n['’]t|\bnever)\s+includ\w*|, Inc\.(?!\s*(?:(?:the|any|Finnish|\d+(?:[.,]\d+)?\s?%)\s+)*VAT)|\bVAT ID\b/gi;
-/** An include-word at most eight words before VAT, "included", "inclusive" or "incl" at most eight words after it, or "with" at most three words before it. */
-const TAKEN_IN = /\b(?:includ\w*|inclusive|incl|inc)\b\W*(?:\S+\s+){0,8}\(?VAT\b|\bVAT\b\W*(?:\S+\s+){0,8}(?:included|inclusive|incl)\b|\bwith\s+(?:\S+\s+){0,3}VAT\b/i;
-const saysIncluded = (sentence: string) => TAKEN_IN.test(sentence.replace(LEFT_OUT, ""));
+// Every sentence of the source on the tax, as approved. A new or changed one fails here until it is added to this list on purpose. Three
+// rows start with a Stripe payment link, so a new link needs a new row too.
+const VAT_SENTENCES: string[] = [
+  "## Pricing (EUR, VAT not included)",
+  "## Services (fixed prices in EUR for the audit, advisory and implementation, VAT not included.",
+  "## VAT",
+  "(€[\\d,]+) plus VAT\\.",
+  ")} plus VAT.",
+  "- **VAT ID:** FI36002817",
+  "- VAT ID: FI36002817",
+  "0,42 EUR / kpl, ilman alv:tä, toimitusaika 6 viikkoa",
+  "25,5% for Finnish customers, reverse charge for business customers in another EU member state with a valid VAT ID, no Finnish VAT for customers outside the EU, because the place of supply is outside Finland.",
+  "25,5% for Finnish customers, reverse charge for business customers in another EU member state with a valid VAT ID, no Finnish VAT for customers outside the EU.",
+  "All prices exclude VAT.",
+  "Before kickoff, I confirm the amount, currency, VAT treatment, payment milestones and any third-party costs in the written quote.",
+  "Before kickoff, I confirm the amount, currency, VAT treatment, payment milestones and third-party costs in the written quote.",
+  "Customers outside the EU pay no Finnish VAT, because the place of supply is outside Finland.",
+  "For Finnish customers, VAT is 25,5%.",
+  "For monthly advisory, that fee is the fees paid in the twelve months before the claim, excluding VAT.",
+  "Liability is limited to the fee for the engagement excluding VAT, including any add-on bought with it, as one aggregate limit for the whole engagement.",
+  "Listed prices exclude VAT and are valid until 2027-06-30.",
+  "Looking up a Business ID there, a foreign register ID in that country's open register or a VAT ID in the EU's VIES service sends that ID to the public register or service.",
+  "Payment terms are in the [engagement terms](/legal#payment), and the VAT rules are on the [services page](/services#vat).",
+  "Prices exclude VAT and are valid until 2027-06-30.",
+  "Prices exclude VAT.",
+  "Pricing (EUR, VAT not included): Audit €4,300 (fixed, within two weeks of the agreed written kickoff), Advisory €3,000/month (three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged), Implementation €1,500/day (scoped per task).",
+  "Reverse charge applies to business customers in another EU member state with a valid VAT ID.",
+  "The EUR list prices exclude VAT, and so do the converted amounts.",
+  "The Finnish Patent and Registration Office is responsible for its technical maintenance and development, and that Office and the Tax Administration can make entries in it.",
+  "The JSON-LD Offer price is the number the page shows, in EUR, VAT excluded as the page states, and the API's prices.price is the same number in minor units, with currency_code EUR and currency_minor_unit 2.",
+  "The [VAT rules](/services#vat) are on the services page.",
+  "The audit has a fixed price of €4,300 plus VAT and covers up to two targets named in the written scope.",
+  "The three fixed offerings have a card checkout link each, prices ex VAT.",
+  "The visible page shows 0,42 EUR per piece, excl. VAT, and a lead time of six weeks.",
+  "Total (excl. VAT)",
+  "VAT",
+  "VAT (added on invoice)",
+  "VAT is added on the invoice rather than by the link, so an EU business buying under reverse charge sends its VAT ID with the scope.",
+  "VAT-registered, VAT ID FI36002817.",
+  "https://buy.stripe.com/6oUaEX81C0dBfRSbwf5EY02 The price excludes VAT.",
+  "https://buy.stripe.com/7sYcN5eq04tRfRSeIr5EY01 The price excludes VAT.",
+  "https://buy.stripe.com/bJe5kD5Tu0dBcFG9o75EY03 The price excludes VAT.",
+  "tax",
+  "turva.dev's own VAT ID is FI36002817.",
+  "turva.dev: Agent-readiness audit (fixed scope, within two weeks of the agreed written kickoff, price excludes VAT)",
+  "turva.dev: Implementation day (scoped per task, price excludes VAT)",
+  "turva.dev: Ongoing advisory (monthly, price excludes VAT, min 3 months, can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged)",
+  "| Response excerpt | Visible: 0,42 EUR / kpl, ilman alv:tä, toimitusaika 6 viikkoa.",
+  "€4,300 plus VAT."
+];
 /** Every VAT field of a parsed answer, with its place. */
 function vatFields(value: unknown, place = "$", out: [string, unknown][] = []): [string, unknown][] {
   if (value && typeof value === "object") {
@@ -83,18 +136,9 @@ test("VAT: the JSON-LD of every page in the sitemap says that the prices exclude
   assert.deepEqual(priced, { "/": 4, "/services": 4, "/agent-readiness-audit": 1 }, "each offer with a VAT field gives its price twice, and the two are the same");
 });
 
-test("VAT: no sentence of the source says that a price includes VAT", () => {
+test("VAT: the sentences of the source on the tax are the approved ones", () => {
   const src = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
-  const found = (list: string[]) => list.filter((s) => vatSentences(s).some(saysIncluded));
-  const wrong = ["Prices include VAT.", "Fees including VAT.", "VAT included.", "incl. VAT", "inc VAT", "Including 25,5% VAT.", "incl. 25.5 % Finnish VAT", "includes the VAT", "VAT-inclusive", "VAT of 25,5% is included.",
-    "Prices include Finnish 25,5% VAT.", "(VAT 25,5% included)", "with 25,5% VAT", "Prices include travel and VAT.", "VAT at the Finnish rate of 25,5% is included.", "€4,300 plus support including VAT.", "€4,300, inc. VAT.", "Prices are in EUR, inc. 25,5% VAT.", "€4,300, inc. Finnish VAT.", "€4,300, inc. the 25,5% VAT."];
-  const right = ["VAT not included.", "Prices do not include VAT.", "with a valid VAT ID", "excluding VAT, including any add-on bought with it", "€4,300 plus VAT, including one re-scan.",
-    "The audit is €4,300 plus VAT and includes one re-scan.", "Card payments go through Stripe, Inc. and prices exclude VAT.", "Prices exclude 25,5% VAT, with one re-scan included.", "The price includes one re-scan, and VAT is added on the invoice.",
-    "€4,300 + VAT, one re-scan included.", "Prices are subject to VAT, and one re-scan is included.", "Our prices don't include VAT.", "Prices never include VAT."];
-  assert.deepEqual(found(wrong), wrong, "the reading finds each form that puts VAT into the price");
-  assert.deepEqual(found(right), [], "and leaves the sentences that keep it out");
-  assert.deepEqual(vatSentences(src).filter(saysIncluded), []);
-  assert.ok(src.match(/\bexclud\w+ VAT\b|\bVAT not included\b/g)!.length > 10, "the source says that prices exclude VAT");
+  assert.deepEqual(vatSentences(src), VAT_SENTENCES);
 });
 
 test("VAT: the A2A answer about the services says that every price excludes VAT", async () => {
@@ -137,11 +181,4 @@ test("VAT: an ACP checkout session adds VAT on the invoice and totals without it
     assert.deepEqual(text("tax"), ["VAT (added on invoice)"], id);
     assert.deepEqual(text("total"), ["Total (excl. VAT)"], id);
   }
-});
-
-test("VAT: every percentage in a sentence about VAT is 25,5", () => {
-  const src = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
-  const rates = [...vatSentences(src).flatMap((s) => [...s.matchAll(/(\d+(?:[.,]\d+)?)\s?(?:%|per ?cent\b)/g)]), ...src.matchAll(/(\d+(?:[.,]\d+)?)\s?% for Finnish customers/g)].map((m) => m[1]);
-  assert.ok(rates.length >= 5, "the source writes the rate (saw " + rates.length + ")");
-  assert.deepEqual([...new Set(rates)], ["25,5"]);
 });
