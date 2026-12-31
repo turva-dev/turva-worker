@@ -1757,7 +1757,7 @@ test("Tek-1064: the services page, the services skill and llms.txt say that the 
   const skill = await (await get("/.well-known/agent-skills/services/SKILL.md")).text();
   assert.match(skill, /One MCP server that requires authentication, .* A server without authentication is quoted separately\./);
   const llms = await (await get("/llms.txt")).text();
-  assert.match(llms, /\n- MCP server security test: price agreed for the engagement \(one MCP server that requires authentication, .*, available without an audit\)\n/);
+  assert.match(llms, /\n- MCP server security test: price agreed for the engagement \(one MCP server that requires authentication, with protocol version 2026-07-28 or 2025-11-25, .*, available without an audit\)\n/);
   assert.match(llms, / The MCP server security test can be bought without an audit and covers one MCP server that requires authentication\. /);
   for (const s of [services, contact]) {
     const draft = /mailto:info@turva\.dev\?([^)]+)/.exec(s);
@@ -1897,8 +1897,11 @@ test("Tek-1085: agent_auth uses the auth.md v0.6.0 names in both OAuth documents
   // The whole documents and the text of /auth.md are read, not the block alone.
   for (const doc of [JSON.stringify(as), JSON.stringify(prm), auth]) assert.doesNotMatch(doc, /register_uri|claim_uri|revocation_uri|verified_email|credential_types_supported/, "a v0.1.0 name is back");
   assert.doesNotMatch(part("Supported identity types"), /verified email/, "the v0.1.0 type is back in the text");
-  // Nothing here receives identity events and no token is issued, so neither endpoint is declared.
-  for (const doc of [as, prm, block]) for (const k of ["events_endpoint", "events_supported", "revocation_endpoint"]) assert.ok(!(k in doc), k + " is declared");
+  // Nothing here receives identity events, so no events endpoint is declared. Poppy 1.0 requires a revocation endpoint
+  // in the server metadata, and only there (Tek-1129).
+  for (const doc of [as, prm, block]) for (const k of ["events_endpoint", "events_supported"]) assert.ok(!(k in doc), k + " is declared");
+  for (const doc of [prm, block]) assert.ok(!("revocation_endpoint" in doc), "revocation_endpoint is declared outside the server metadata");
+  assert.equal(as.revocation_endpoint, "https://turva.dev/oauth/revoke");
   assert.match(block.credentials_note, /optional api_key, issued by email on request/);
   // The Discovery section tells an agent which fields to read, and each of them exists in the block.
   const named = (part("Discovery").replace(/\s+/g, " ").match(/read the agent_auth block: (.+?)\.(?: |$)(?=There)/) || [])[1] || "";

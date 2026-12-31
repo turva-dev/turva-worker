@@ -65,8 +65,8 @@ test("C3 L1: the TDMRep date in the text and the version its source link opens a
 
 test("S/n1, S/n2: the sample report gives one deadline for D2 to D4 when turva.dev does the work, and quotes the question it asked", async () => {
   const report = await markdown("/samples/audit-report");
-  assert.match(report, /When turva\.dev makes the fixes, the company confirms D2, D3 and D4 in writing before the work starts\. In all other cases the last column gives the deadline\./);
-  assert.match(report, /what the company arranges in writing before the work starts:[\s\S]{0,900}- The three decisions D2, D3 and D4,/);
+  assert.match(report, /When turva\.dev makes the fixes, the company confirms D2 and D4 in writing before the work starts, and D3 before F3 goes live\. In all other cases the last column gives the deadline\./);
+  assert.match(report, /what the company arranges in writing before the work starts:[\s\S]{0,900}- The two decisions D2 and D4,/);
   const asked = "What does Northwind Fasteners sell and where is the company located";
   assert.equal(report.split(asked).length - 1, 3, "the question stands in the same words at all three places");
   assert.doesNotMatch(report, /"What does Northwind Fasteners sell"/);
@@ -92,7 +92,7 @@ test("guides: sentences that the source read of 2026-12-29 corrected are gone an
   const linked: [string, string][] = [
     ["get-cited-by-ai-assistants", "https://developers.google.com/search/docs/appearance/structured-data/organization"],
     ["seo-vs-agent-readiness", "https://support.google.com/webmasters/answer/7440203?hl=en"],
-    ["agent-readiness-audit", "https://personalagentprotocol.org/docs/0.1/spec.md"],
+    ["agent-readiness-audit", "https://personalagentprotocol.org/docs/1.0/spec.md"],
     ["agent-readiness-audit", "https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/"],
     ["agent-authentication", "https://workos.com/auth-md"],
     ["agent-authentication", "https://github.com/workos/auth.md/blob/main/CHANGELOG.md"],

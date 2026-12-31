@@ -105,7 +105,7 @@ test("K5: the ai-catalog.json answer names that file first, then ard.json and th
   // 2026-12-21 (audit round 37 K1): ARD v1.0 (Release, 17 December 2026) replaced the v0.91 draft, so the answer names v1.0.
   assert.match(first, /^At \/\.well-known\/ai-catalog\.json\. ARD v1\.0, released on 17 December 2026, also accepts \/\.well-known\/ard\.json/);
   assert.ok(first.indexOf("ai-catalog.json") < first.indexOf("ard.json"));
-  assert.match(first, /Serving both, as turva\.dev does, also reaches a client that reads only one of them\.$/);
+  assert.match(first, /Serving both, as turva\.dev does, also reaches a client that reads only one\.$/);
   assert.doesNotMatch(md, /Under ARD v0\.91 at \/\.well-known\/ard\.json/);
   const text = await htmlText("/guides/agentic-resource-discovery");
   assert.match(text, /At \/\.well-known\/ai-catalog\.json\. ARD v1\.0, released on 17 December 2026/);

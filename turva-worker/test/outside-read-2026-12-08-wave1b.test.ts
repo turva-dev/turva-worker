@@ -58,10 +58,11 @@ test("SL15: the OpenAPI token description names the 16384 byte cap and the unrea
   assert.match(d, /read up to 16384 bytes/);
   assert.match(d, /including a body over 16384 bytes or a body that cannot be read/);
   const post = (body: string) => get("/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body });
-  assert.equal(((await (await post("grant_type=refresh_token")).json()) as { error: string }).error, "unsupported_grant_type");
+  // 2026-12-31 (Tek-1129): a refresh is answered with invalid_grant, because this server never issued a refresh token.
+  assert.equal(((await (await post("grant_type=refresh_token")).json()) as { error: string }).error, "invalid_grant");
   const exact = "grant_type=refresh_token&pad=" + "x".repeat(16384 - "grant_type=refresh_token&pad=".length);
   assert.equal(exact.length, 16384);
-  assert.equal(((await (await post(exact)).json()) as { error: string }).error, "unsupported_grant_type", "16384 bytes is still read");
+  assert.equal(((await (await post(exact)).json()) as { error: string }).error, "invalid_grant", "16384 bytes is still read");
   assert.equal(((await (await post(exact + "x")).json()) as { error: string }).error, "invalid_request", "16385 bytes is over the cap");
   // 2026-12-12 (deep read S28): a body that cannot be read keeps invalid_request and does not become a 500.
   const broken = new ReadableStream<Uint8Array>({ pull(controller) { controller.error(new Error("boom")); } });

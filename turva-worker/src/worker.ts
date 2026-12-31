@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.323.0 - /.well-known/poppy.json follows version 1.0 of the Personal Agent Protocol and says that personal agents browse signed out. The two answers that version still asks for are here: the new address /oauth/revoke answers 200 without a body, and a refresh request at /oauth/token gets invalid_grant. No token is issued. The services page, the audit page and one guide say who does the review in an audit. The sample report follows the scanner's current recipes and no longer gives advice that could stop a certificate renewal. The legal page names the legal basis for questions that do not lead to an engagement. Dated corrections in the blog posts. MCP server card 1.17.8.
 // turva.dev worker v3.322.9 - the legal page says that earlier versions of client files can remain in backups, restore points and session records, and neither it nor the services page says any more that only backups hold them. The VAT line of an ACP checkout session says that VAT is added where it applies. /auth.md no longer promises to describe corrections of metadata, and the validator page says when the summary check gives a warning. MCP server card 1.17.7.
 // turva.dev worker v3.322.8 - the legal page and the services page say that the restore point of a later overlapping engagement is removed within thirty days of that engagement closing. The sample report says when its retest lapses, the structured data for the implementation day names the building of an MCP server, not all work on one, as a separate engagement, and /auth.md links to the services page. MCP server card 1.17.6.
 // turva.dev worker v3.322.7 - the ACP manifest now gives /openapi.json as the address of its documentation, because that document describes the ACP routes. Until now it gave /services, which does not mention ACP. /auth.md now says that all prices exclude VAT. The services page now says that the virtual machine for client work is kept apart from the rest of the workstation, as the legal page already did. No other page text changed. versions.mcp is unchanged.
@@ -254,7 +255,7 @@ const PERMISSIONS_POLICY = [
 // The agent-API paths, as one regex, so the 429 answer in worker_default and the 405 answer
 // in serve405 describe the same surface the same way. /llms-txt-validator is the one path with
 // two policies and is decided by the accepted request (see the 429 branch).
-const AGENT_API_PATH_RE = /^\/(api|v1|x402|openapi\.json|llms(-full)?\.txt|\.well-known|agent\/auth|auth\.md|robots\.txt|sitemap\.xml|security\.txt|pgp-key(-v6)?\.asc|ai\.txt|api-catalog|blog\/feed\.xml|oauth\/(authorize|token)|favicon\.(ico|svg)|site\.webmanifest|[0-9a-f]{32}\.txt)(\/|$)/;
+const AGENT_API_PATH_RE = /^\/(api|v1|x402|openapi\.json|llms(-full)?\.txt|\.well-known|agent\/auth|auth\.md|robots\.txt|sitemap\.xml|security\.txt|pgp-key(-v6)?\.asc|ai\.txt|api-catalog|blog\/feed\.xml|oauth\/(authorize|token|revoke)|favicon\.(ico|svg)|site\.webmanifest|[0-9a-f]{32}\.txt)(\/|$)/;
 
 function applySecurityHeaders(headers: Headers, kind: string) {
   headers.delete("nel");
@@ -321,7 +322,7 @@ const LLMS_TXT = `# turva.dev
 - Advisory: €3,000 / month (monthly retainer, three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged)
 - Implementation: €1,500 / day (scoped per task)
 - Correction add-on: €499 (fixed, sold only with the audit, bought together with it or its report, or after the report and before implementation starts, only when the required access is arranged in advance)
-- MCP server security test: price agreed for the engagement (one MCP server that requires authentication, tested from the outside under a signed authorization, available without an audit)
+- MCP server security test: price agreed for the engagement (one MCP server that requires authentication, with protocol version 2026-07-28 or 2025-11-25, tested from the outside under a signed authorization, available without an audit)
 - Agent operations: price agreed for the engagement (written limits for an agent a company already runs)
 - MCP server design: price agreed for the engagement (an MCP interface to product data, read-only by default)
 
@@ -582,12 +583,17 @@ Measured on this domain 2026-12-25.
 
 - GET and POST to the registration, claim and revocation endpoints
   answer 200 with application/json describing the email pathway.
+  They are the addresses under https://turva.dev/agent/auth.
 - HEAD answers as GET does, without a body.
 - OPTIONS answers 204.
 - Any other method answers 405 with the header
   Allow: GET, HEAD, POST, OPTIONS.
 - GET, HEAD and POST to https://turva.dev/oauth/authorize and
   https://turva.dev/oauth/token answer 400, never 401.
+
+Added on 2026-12-31, after that reading: POST to
+https://turva.dev/oauth/revoke answers 200 without a body.
+GET and HEAD answer 400.
 
 ## Relation to the auth.md protocol
 
@@ -610,9 +616,19 @@ has a few fields of its own. A POST to identity_endpoint or
 claim_endpoint here returns the email pathway as JSON, without an
 identity_assertion, a claim_token or a user_code. The block has no
 events_endpoint, because nothing here receives identity events. The
-metadata has no revocation_endpoint, because no token is issued. The
-revocation address above is the email pathway. The protocol and the
+revocation address, /agent/auth/revoke, is the email pathway. The protocol and the
 scanner's recipe were read on 2026-12-25.
+
+## Relation to the Personal Agent Protocol
+
+https://turva.dev/.well-known/poppy.json follows version 1.0 of the
+Personal Agent Protocol, also called Poppy. It says that personal
+agents browse this site signed out and that no sign-in is offered.
+The protocol still requires two more entries in the authorization server
+metadata: a revocation_endpoint and the refresh_token grant. No token
+is issued here. A refresh request therefore always gets the error
+invalid_grant, and a revocation request always gets 200 and changes
+nothing.
 
 ## Engagement principles
 
@@ -1927,7 +1943,7 @@ No. A mirror survives one drive failing, and a deleted file leaves both drives a
 
 Five incidents from my records since August, and none of them forced me to start over.
 
-- 24 August. The Proton Drive client died silently for about 39 hours, and nothing in my workspace showed it. A morning check then tested that the client ran and had written a fresh log, until I stopped the sync on 10 November.
+- 24 August. The Proton Drive client died silently for about 39 hours, and nothing in my workspace showed it. A morning check then tested that the client ran and had written a fresh log. I stopped the sync on 10 November, and the check stayed green until I replaced it on 14 November.
 - 17 September. A second cloud sync service I ran then started with an empty sync state and rolled 1 380 files back to their July versions. I recovered them from the renamed files that the client left on my local disk, so no backup layer was used. I removed that service a week later.
 - 30 September. I reinstalled Windows and restored my workspace from a Proton file copy made before my first sign-in to the new Windows. Proton had not downloaded its online-only files, so the work folder came back as empty folders, and I refilled it from Proton. Whatever I wrote that day before the reinstall is lost. My secrets vault would not decrypt under the new Windows profile, and the private keys came back from encrypted copies kept elsewhere. I did not restore anything from the nightly clone, and no image was on a schedule yet.
 - 15 October. I deleted my first two images on the NAS by accident. No snapshot existed yet and the share had no recycle bin, so both are gone for good. I set up snapshots the same day.
@@ -1972,6 +1988,8 @@ Updated 2026-11-17. The sentence on the Macrium logs said there was an image on 
 Corrected 2026-12-21. The entry for 30 September said "I did not read the nightly disk", which left open what was not done. The restore that day came from the Proton copy, so the sentence now says I did not restore anything from the nightly clone.
 
 Updated 2026-12-27. The entry for 18 and 19 October said that a morning check goes red when the newest clone or image is older than 30 hours. I removed that check on 4 December, and the entry now says so.
+
+Corrected 2026-12-31. The entry for 24 August said that the morning check on the Proton client ran until I stopped the sync on 10 November. The check ran on and stayed green until 14 November, and the entry now says so.
 
 ## Related
 
@@ -2487,7 +2505,7 @@ A passing model holds for its small constants and for the code it was run agains
 
 In the full run of 22 October every one of the 1 002 mutations was caught by the test named for it while the controls stayed green. Two earlier full runs each left two mutations uncaught, as the table shows. The figures do not show that the tests cover every behavior. In the reviews 118 of 189 claims ended as confirmed and 71 as refined, after the verifier, the opposing reader and my own read. That is not a count of correct claims, because in the test of 28 October the first-stage verifiers confirmed 8 of the 25 edited claims whose changed fact was false, and four rounds of outside reading are a narrow sample.
 
-Many fix choices were made by a session on its own recommendation. In round 3 the chain made 31 such choices, in round 4 about 43, and the first four fix sessions after the audit made 17. The audit found none implemented wrongly. I confirmed the 31 and the 43 in one blanket answer on 19 October without deciding them one by one, and the 17 since then are the sessions' own recommendations.
+Many fix choices were made by a session on its own recommendation. In round 3 the chain made 31 such choices, in round 4 about 43, and the first four fix sessions after the audit made 17. The audit found none of the 31 and the 43 implemented wrongly. I confirmed the 31 and the 43 in one blanket answer on 19 October without deciding them one by one, and the 17 since then are the sessions' own recommendations.
 
 I made the counts in this post from my decision log, the review and audit reports, the mutation run files, the subagents' usage readings and the result files of the pair test and its rescoring.
 
@@ -2516,6 +2534,8 @@ Updated 2026-11-29. This post called itself the fourth and last part and said th
 Updated 2026-12-22. The text above counts seven models as still drifted and says that I had not chosen what to do with them. On 31 October 2026 all seven got the status historical, after each current code path they ran had also been run in a valid model. The text above is left as it was written.
 
 Corrected 2026-12-30. The paragraph on what the mutation figures show said that every mutation was caught. That holds for the full run of 22 October. The runs of 12 to 13 October and 19 October caught 786 of 788 and 896 of 898, so the paragraph now names the run.
+
+Corrected 2026-12-31. A sentence said the audit found none of the fix choices implemented wrongly. The audit read the 31 and the 43, and the 17 came after it, so the sentence now names the two groups that the audit read.
 
 ## Related
 
@@ -2904,13 +2924,15 @@ It breaks the code under test one small change at a time and runs the tests afte
 
 **Why did a mutation run take 16 hours?**
 
-I did not find the cause. The run started on the evening of 10 October, an hour before the fix session began, and I stopped it after about 16 hours, while the tools' suite in part 1 had taken 2 hours 37 minutes. A mutation now runs only the test meant to catch it, and a full run with 12 parts takes about 9 minutes.
+I did not find the cause. The run started on the evening of 10 October, an hour before the fix session began, and I stopped it after about 16 hours, while the tools' suite in part 1 had taken 2 hours 37 minutes. A mutation now runs only the test meant to catch it, and on 12 October a full run with 12 parts took about 9 minutes.
 
 Corrected 2026-10-31. Two sentences compared the plugin's 16-hour run with 2 hours 37 minutes from part 1 as if both were the same suite. The part 1 figure was the run of the tools' mutations, and both sentences now name it.
 
 Corrected 2026-11-02. A sentence said a mutation no test notices points to a weak test. It can also be an equivalent mutant, a change that alters no behavior, and the sentence now says so.
 
 Updated 2026-11-17. The section "What did the mutation runs cost?" says I start mutation runs by hand. That changed on 22 October, when I created a scheduled task that starts a full run every Sunday night, as [TLA+ in numbers](/blog/tla-plus-in-numbers) describes.
+
+Updated 2026-12-31. The answer on the 16-hour run gave the time of a full run without its date. It now says that the 9 minutes are from 12 October.
 
 ## Related
 
@@ -3011,7 +3033,9 @@ Yes. The first model found a run in which my conflict copy cleaner deleted the n
 
 **How many fix rounds has the work taken?**
 
-It has taken 21 logged fix rounds between 28 September and 9 October. Two more sessions are open, and seven planned rounds wait for my decisions.
+It has taken 21 logged fix rounds between 28 September and 9 October. When I wrote this, two more sessions were open and seven planned rounds waited for my decisions.
+
+Updated 2026-12-31. The answer above now dates its open sessions and planned rounds to the day I wrote it. The next part, [Thirteen review rounds and one rollback](/blog/thirteen-review-rounds-and-one-rollback), tells what followed.
 
 ## Related
 
@@ -3150,7 +3174,7 @@ Corrected 2026-12-04. Four sentences were imprecise. The 4080 SUPER figures come
 
 2026-10-06
 
-Brave is the only browser I use. Until late October my agent had its own Brave install, so it did not use mine. Both ran with the V8 optimizer off by default and Brave's own ad blocker on, and mine still does. I also use Forgetful Browsing, and I sign in with a passkey or a YubiKey wherever a site accepts one. This post says what each setting covers, what the sources behind it measured and where the setup rubs.
+Brave is the only browser I use. Until late October my agent had its own Brave install, so it did not use mine, and it has one again. Both ran with the V8 optimizer off by default and Brave's own ad blocker on, and mine still does. I also use Forgetful Browsing, and I sign in with a passkey or a YubiKey wherever a site accepts one. This post says what each setting covers, what the sources behind it measured and where the setup rubs.
 
 Updated 2026-10-26. After [the security news of 17 to 24 October](/blog/keeping-my-lab-and-client-work-apart) I removed my agent's own Brave install, for now. I have not yet decided what the agent will use in the end. The settings below are the ones my own Brave still runs.
 
@@ -3159,6 +3183,8 @@ Corrected 2026-10-31. The title and the card still say my agent and I both run B
 Corrected 2026-11-02. A sentence said a browser runs JavaScript from every page it opens. Not every page has a script, so it no longer says every.
 
 Corrected 2026-12-04. Two sentences were too firm. The one on Chromium's optimizer setting said it had worked as described since [a fix in February 2024](https://issues.chromium.org/issues/325974501). A later change brought the bug back and [a Chromium commit of 16 September 2024](https://chromium.googlesource.com/chromium/src/+/36c70929e3b600e616056db5c9593cea78157377) fixed it again, and the FAQ now names both fixes. The sentence on hardening said a hardened browser does nothing against a password typed into a fake page, and it now says that browsers can warn about known phishing sites.
+
+Updated 2026-12-31. My agent has a Brave install of its own again. The settings below are still the ones my own Brave runs.
 
 ## Why turn off the JavaScript optimizer?
 
@@ -3448,7 +3474,7 @@ Most of them sit on the floor. Between 28 June and 3 September 2026 I measured [
 
 I work with AI agents every day. Claude Code writes the changes behind those 544 commits under rules I wrote: a session reads the rules, makes the change, runs the gates and hands me the result to review. I know what they can do because I watch it release after release.
 
-Then I look at the 567 sites. An agent that reads most of them gets little of what the scanner looks for above Level 1, on the days I measured. When I describe the distance between what agents already do and what those sites give them, people do not believe me. That is the hardest part of this work for me. It is also why most numbers in this post are ones you can check yourself: the commits are on GitHub, the parity check runs on my site for anyone and the scanner is public. The Cloudflare traffic figures are the exception, because they come from my own dashboard.
+Then I look at the 567 sites. An agent that reads most of them gets little of what the scanner looks for above Level 1, on the days I measured. When I describe the distance between what agents already do and what those sites give them, people do not believe me. That is the hardest part of this work for me. It is also why several numbers in this post are ones you can check yourself: the commits in my public repositories are on GitHub, the parity check runs on my site for anyone and the scanner is public. Some you cannot check. Many of the 544 commits are in private repositories, and the Cloudflare traffic figures come from my own dashboard. The counts from the 567 sites come from my own measurements of companies I do not name.
 
 ## Frequently asked
 
@@ -3481,6 +3507,8 @@ Corrected 2026-12-04. Two sentences said more than the sources support. One said
 Corrected 2026-12-14. A sentence said: "The published OpenPGP key carries a post-quantum ML-DSA-65 key next to the Ed25519 one". The key published at /pgp-key.asc and in Web Key Directory is Ed25519 with a Curve25519 subkey. The post-quantum pair is in a second, version 6 key, as [the contact page](/contact) describes, so the sentence now names that key.
 
 Corrected 2026-12-27. The second working rule said that a tool update goes in on the day it is out. Dependabot checks the packages of my public code repositories once a week, and a few packages are held back on purpose, each named in the Dependabot file of the repository that uses it, such as [this site's Dependabot file](https://github.com/turva-dev/turva-worker/blob/main/.github/dependabot.yml). The rule no longer names a day.
+
+Corrected 2026-12-31. A sentence called the Cloudflare traffic figures the exception among the numbers you can check yourself. The counts from the 567 sites cannot be checked either, because I do not name the companies, and many of the 544 commits are in private repositories. The text now names all three. No number changed.
 
 ## Related
 
@@ -3526,7 +3554,7 @@ Every session trusts what it reads. An out of date fact steers the next session 
 
 Every session that changes something ends with a documentation round, and each kind of information has one home file. A hook stops a session once at the end if it changed work files and wrote nothing down. Closed facts move to the archive so that the index lists only what is still live, and the session log is rotated into an archive file when it grows.
 
-Audits check what the documents in the workspace say against the files and code they describe. The latest one used 178 agents and produced 220 findings, and one or two further agents tried to refute each finding.
+Audits check what the documents in the workspace say against the files and code they describe. The latest one before this post used 178 agents and recorded 220 items, 132 of them checks that came back clean. One or two further agents tried to refute each of the other 88, and 72 of those held.
 
 A sync tool once put 1 380 files back to an older state, 52 of them in the memory folder with the index among them. The next session would have read old facts as current ones. A script restored all 1 380 the same evening. Every project in the folder stands on this upkeep, and I count it as part of the work itself.
 
@@ -3599,6 +3627,8 @@ Corrected 2026-09-27. One sentence said a new session gets everything the earlie
 Updated 2026-11-10. Two sentences named a Proton backup as the offsite copy. I stopped using it for that on 10 November, and both now say an encrypted cloud backup.
 
 Corrected 2026-12-04. Three sentences said a Claude Code session remembers nothing or forgets everything. [Claude Code's documentation](https://code.claude.com/docs/en/memory) says each new session starts with a fresh context window, without the conversation history from earlier sessions, and that Claude can persist learnings across sessions through auto memory. The three sentences now say that a session starts without yesterday's conversation.
+
+Corrected 2026-12-31. A sentence said the latest audit "produced 220 findings" and that further agents tried to refute each one. Of the 220 items, 132 came back clean and nobody tried to refute those, so the sentence now gives the split. The audit it describes is the latest one before this post.
 
 ## Related
 
@@ -3963,26 +3993,26 @@ Updated 2026-12-25. I read both documents again. On 4 December the [scanner's re
 
 A 210-site follow-up cohort produced 201 comparable readings. Four changed level. The observations do not establish an effect from the unsolicited briefs.
 
-Every brief I send, a short written reading of one company's website that goes out unasked, carries the same promise. Thirty days later I run the same scanner on the same site again and send back what changed, whether or not anyone answered. Between 19 August and 3 September that promise came due for 210 sites. Each due date is counted from the day that site's brief was sent, not from its first measurement. Measurement and sending are separate steps with their own lag: first measurements for this cohort began 18 July, and sending followed once each site had been checked and written up, not on the day it was measured, which is why the two date ranges do not line up day for day. This is the first time the rescans are read as one set.
+Most of the audit briefs I have sent to possible buyers since 18 July 2026 carry the same promise. The brief is a short written reading of one company's website that goes out unasked. Thirty days later I run the same scanner on the same site again and send back what changed, whether or not anyone answered. Between 19 August and 3 September that promise came due for 210 sites. Each due date is counted from the day that site's brief was sent, not from its first measurement. Measurement and sending are separate steps with their own lag: first measurements for this cohort began 18 July, and sending followed once each site had been checked and written up, which is why the two date ranges do not line up day for day. This is the first time the rescans are read as one set.
 
 ## What was measured
 
-The scanner is isitagentready.com, which grades a site from Level 0 to Level 5, run against the same host with the same default profile as the first time, twice per site, and a pair that disagrees is run again until the reading settles or is recorded as unstable. A site counts as moved when its level changed. A check that started passing while the level held is recorded in the file but not counted here, because the level is what the recipient was told in July and what the rescan message reports.
+The scanner is isitagentready.com, which grades a site from Level 0 to Level 5, run against the same host with the same default profile as the first time, twice per site, and a pair that disagrees is run again until the reading settles or is recorded as unstable. A site counts as moved when its level changed. A check that started passing while the level held is recorded in the file but not counted here, because the level is what the brief told the recipient and what the rescan message reports.
 
 - 210 sites where the promise came due. 201 gave a reading that can be compared with the first one. The other nine, including two that were not rescanned at all, are broken down below.
-- Nine could not be compared. Two hosts answered the scanner with 403 and one answered 500, and two of those three had done the same in July, so they never had a first reading either. Four runs did not settle into a reading, one of them because a single header check stalled four times out of four. Two were not rescanned at all, because the record had no address to send the result to.
-- 197 of the 201 read the same level as in July. Three moved up and one moved down, 2,0 percent.
+- Nine could not be compared. Two hosts answered the scanner with 403 and one answered 500, and two of those three had done the same at the first measurement, so they never had a first reading either. Four runs did not settle into a reading, one of them because a single header check stalled four times out of four. Two were not rescanned at all, because the record had no address to send the result to.
+- 197 of the 201 read the same level as in the first measurement. Three moved up and one moved down, 2,0 percent.
 - Seven of the 210 had replied to the brief by the time of this count, 3,3 percent.
 
 ## The four that moved
 
-Three went up. A site whose sitemap answered 404 in July answers 200 now, and reads Level 1 instead of Level 0. A site whose robots.txt redirected to itself and whose sitemap returned 500 has both working, Level 0 to Level 1. A site that now declares Content Signals in its robots.txt reads Level 2 instead of Level 1. One went down: its sitemap answered in July and answers 404 now, Level 1 to Level 0, confirmed with a request outside the scanner so that a scanner artifact is ruled out.
+Three went up. A site whose sitemap answered 404 at the first measurement answers 200 now, and reads Level 1 instead of Level 0. A site whose robots.txt redirected to itself and whose sitemap returned 500 has both working, Level 0 to Level 1. A site that now declares Content Signals in its robots.txt reads Level 2 instead of Level 1. One went down: its sitemap answered at the first measurement and answers 404 now, Level 1 to Level 0, confirmed with a request outside the scanner so that a scanner artifact is ruled out.
 
 None of the three that moved up had replied to the brief. So the brief cannot claim them, and I am not going to. I did not measure what moved them. Ordinary maintenance, a CMS update or a plugin that started generating a sitemap, is one plausible explanation, and the limit is worth writing down because a rescan series is the exact place where a consultant is tempted to count every improvement as an effect.
 
 ## The scanner moved too
 
-During the series the scanner added a check named ard to its API group. The twelve sites measured in the first days of September were read against a larger check set than in July without their sites changing. A rescan therefore compares the denominator first and the passes second, and the message the recipient gets names the checks rather than a percentage, because a percentage over a moving denominator says nothing.
+During the series the scanner added a check named ard to its API group. Most of the rescans, at least those from 20 August on, read a larger check set than the first measurement did, whether or not the site had changed. A rescan therefore compares the denominator first and the passes second, and the message the recipient gets names the checks rather than a percentage, because a percentage over a moving denominator says nothing.
 
 ## What this says and what it does not
 
@@ -3996,7 +4026,7 @@ What the series does show is narrower and still useful. The promise has been kep
 
 **What does the 30 day rescan promise mean?**
 
-Every brief turva.dev sends says that the same scanner will be run on the same site thirty days later and the result sent back, whether or not the recipient answered. The rescan message names the checks that changed rather than a percentage, because the scanner's check set can change in between.
+Most audit briefs turva.dev has sent to possible buyers since 18 July 2026 say that the same scanner will be run on the same site thirty days later and the result sent back, whether or not the recipient answered. The rescan message names the checks that changed rather than a percentage, because the scanner's check set can change in between.
 
 **Did the briefs change anything in thirty days?**
 
@@ -4019,6 +4049,8 @@ Corrected 2026-09-28. Two sentences let two unrelated date ranges read as the sa
 Corrected 2026-09-28. A sentence stated as fact that one unsolicited email rarely gets a fix scheduled inside a month. That was not measured, and the sentence now names it as my own guess.
 
 Corrected 2026-12-04. One sentence said a sitemap that disappears in an update takes the level with it. The post did not measure what caused the one drop, so the words in an update are removed. No number changed.
+
+Corrected 2026-12-31. Two sentences said every brief carries the promise. Some briefs left it out, among them nearly all of those sent before 18 July and those to possible partners, so both now say most and name the date. Other sentences put the first measurements, and the level a recipient was told, in July. Some of these sites were measured and written to in early August, so the text now names the first measurement and the brief. The section on the scanner said that twelve sites were read against the larger check set. That held for most of the rescans, and it now says so. The opening also said that no brief went out on the day its site was measured. Many did, so those words are removed. No count in the results changed.
 
 ## Related
 
@@ -4043,7 +4075,7 @@ The split is not even across assistants. Gemini gave the organizational reading 
 
 ## The words are the problem, not the assistants
 
-Two Finnish questions in the set name the website outright or avoid the word agenttivalmius. All seven answers to those two read the question as being about the website. The assistants have no trouble with the concept once the question carries it. What drifts is the bare term, and it drifts toward the organizational meaning. The likely reason is what the assistants have read, because that meaning appears in far more published text, but this run does not measure that, and the control set is seven answers, so read it as the direction and not the proof.
+Two other Finnish questions ask about the same thing in words that point at a website. One asks who in Finland audits whether AI agents can read a company's website, the other what agent-ready means for a website. All seven answers to those two read the question as being about the website. The assistants have no trouble with the concept once the question carries it. What drifts is the bare term, and it drifts toward the organizational meaning. The likely reason is what the assistants have read, because that meaning appears in far more published text, but this run does not measure that, and the control set is seven answers, so read it as the direction and not the proof.
 
 That shows in who gets named. Thirty-five of the 41 answers named at least one provider, 112 different names between them and almost none repeated. Both kinds of answer named a long tail of small consultancies and scanners with agent readiness in the brand, most of them once. The organizational answers also named large consultancies, and the Finnish questions a few Finnish agencies. Across all 193 answers this site was named in 27, and 23 of those carried a link to it. The two counts describe different things, a mention and a mention with a link, and neither is a share of any market.
 
@@ -4058,6 +4090,8 @@ Corrected 2026-10-31. The paragraph above says the FAQ on the services page and 
 Updated 2026-11-11. The FAQs on the home page and on the services page state again that the audit reads the website and its APIs, not an organization's readiness to adopt agents.
 
 Updated 2026-11-22. The FAQs on the home page and on the services page and the llms.txt summary now say in two sentences that an agent-readiness audit reads what a website and its APIs make available and records what selected AI assistants answer about the product, and that the audit does not assess an organization's readiness to adopt agents.
+
+Updated 2026-12-31. The same fifty questions were asked again on 10 October 2026, of ChatGPT only, and on 22 November 2026 with a different setup. Neither run can be compared with the counts above, so this post does not report them as a change. The paragraph on the two Finnish questions now says what each of them asks.
 
 ## Frequently asked
 
@@ -4089,7 +4123,7 @@ Corrected 2026-09-04. The version served for the first seven hours said Perplexi
 
 Of 567 selected company websites, 485 read Level 1 of 5, 85,5 percent. The sample is a prospecting list, and the scanner's check set changed during the study.
 
-In July I wrote up sixteen Finnish B2B sites. Since then the same measurement has run over every company I have written to, and the sample is now 567 company sites, measured between 28 June and 3 September 2026. The scanner is the same one, isitagentready.com, which grades a site from Level 0 to Level 5. The sample is still my own prospecting list and not a random draw, so read it as a large snapshot rather than a census.
+In July I wrote up sixteen Finnish B2B sites. Since then I have run the same measurement on the companies I write to, and the sample is now 567 company sites, measured between 28 June and 3 September 2026. The scanner is the same one, isitagentready.com, which grades a site from Level 0 to Level 5. The sample is still my own prospecting list and not a random draw, so read it as a large snapshot rather than a census.
 
 ## Key figures
 
@@ -4111,7 +4145,7 @@ Of the 567 sites, 485 read Level 1 of 5. I read Level 1 as the floor a default C
 
 The Finnish subset is 407 sites, and 352 of them, 86,5 percent, read Level 1. The 160 sites from outside Finland read 83,1 percent at Level 1 and 14,4 percent at Level 0. Those two shares are 3,4 percentage points apart and both subsets land on Level 1, so the floor is not a Finnish trait.
 
-The scanner added one check to its set during these ten weeks, Agentic Resource Discovery, which reads /.well-known/ai-catalog.json, so the two ends of the period are not measured on an identical instrument. The level scale did not change. On the one site I measured on both sides of the change, the passing checks and the level stayed the same. The thirty-day rescans I promise each company are a separate series and are not in these figures.
+The scanner added one check to its set during these ten weeks, Agentic Resource Discovery, which reads /.well-known/ai-catalog.json, so the two ends of the period are not measured on an identical instrument. The level scale did not change. The thirty-day rescans measured many of these sites on both sides of the change. They are a separate series, described in [the follow-up](/blog/thirty-days-after-the-brief), and are not in these figures.
 
 ## What the Level 0 notes say
 
@@ -4121,7 +4155,7 @@ Of the 485 Level 1 sites, 439 have such a note, and those notes are more varied.
 
 ## Why the level is the useful number
 
-A level from an independent scanner is a claim someone else can verify. Run the same scanner on the same site and you get the same reading, or a newer one that shows what changed, except for the handful of readings this site's own later series found unstable and recorded as such rather than as a level. That is the only reason I publish my own score, and it is why every company I wrote to got the level on the day of writing and an offer to read it again thirty days later.
+A level from an independent scanner is a claim someone else can verify. Run the same scanner on the same site and you get the same reading, or a newer one that shows what changed, except for the handful of readings this site's own later series found unstable and recorded as such rather than as a level. That is the only reason I publish my own score, and it is why my audit briefs name the company's level on the day of writing. Since 18 July 2026 most of them have also offered to read it again thirty days later.
 
 In this sample, four levels separate the typical site from a Level 5 site, and the gap is mostly mechanical: serve markdown next to HTML, expose the discovery files and answer on the endpoints they declare. The scanner's default run scores neither structured data nor an llms.txt. That is web development with a checklist, and it can start before anyone writes an AI strategy.
 
@@ -4168,6 +4202,8 @@ Corrected 2026-12-04. The paragraph on what separates a typical site from a Leve
 Corrected 2026-12-11. The 4 December correction said the default run had 24 checks without naming where. That count comes from the scanner's scan_site tool, while the scanner's web page sends 22 of the 24 by default. The sentence now names the tool. No number changed.
 
 Corrected 2026-12-13. The paragraph on the Level 0 notes opened by saying I wrote down a finding for each site. The counts in that paragraph and the next one show that 68 of the 74 Level 0 sites and 439 of the 485 Level 1 sites have a note, so the sentence now says most sites. No number changed.
+
+Corrected 2026-12-31. A sentence said I had measured one site on both sides of the scanner's change. The thirty-day rescans measured many of these sites, so the sentence now says that. Another sentence said every company I wrote to got a level and the offer of a second reading. Some briefs held no such offer, nearly all of those sent before 18 July among them, so it now says most and names the date. The opening no longer says every company either. No number in this post changed.
 
 ## Related
 
@@ -4229,7 +4265,7 @@ Both halves are receipts. They are receipts about different questions.
 
 ## What this is worth today
 
-The specification is a developer preview. Version 0.2 is current and the draft says its fields and conformance requirements may change before v1.0. The download figure in the announcement is a PyPI download count, not a count of installs or deployments, and the announcement names no source for it, so it is not evidence of adoption. Treat all of that as a snapshot of this month, exactly as you should treat any number I publish about my own site.
+The specification is a developer preview. Version 0.2 is current and the draft says its fields and conformance requirements may change before v1.0. The announcement says TRACE recorded nearly 135 000 PyPI downloads within 10 weeks of its introduction in June 2026. That is a count of downloads, not of installs or deployments, and the announcement names no source for it, so it is not evidence of adoption. Treat all of that as a snapshot of this month, exactly as you should treat any number I publish about my own site.
 
 The part that is already useful is the vocabulary. If you run agents against production data, the question to ask a vendor is not whether they support TRACE. Ask which level their records reach, whether their verification checks revocation and what happens to the answer when the network is down. Those three questions are answerable today and they do not depend on the specification reaching v1.0.
 
@@ -4252,6 +4288,8 @@ Corrected 2026-12-04. Several sentences described TRACE more broadly than the pr
 Updated 2026-12-04. The [trace-spec repository](https://github.com/agentrust-io/trace-spec) also holds an experimental SEV-SNP platform collateral appraisal, a prototype module that checks TCB floors, revocation and product line ([commit ac3602a](https://github.com/agentrust-io/trace-spec/commit/ac3602a)). The [limitations page](https://trace.agentrust-io.com/LIMITATIONS/) still says a conformant TRACE claim has no field for platform state, so the paragraph above stands as written.
 
 Corrected 2026-12-30. The correction of 2 November said that the sentence on the download figure now says that [the announcement](https://www.linuxfoundation.org/press/linux-foundation-welcomes-trace-to-advance-verifiable-runtime-evidence-for-ai-workloads) names no source for it. The sentence did not say so, but it does now.
+
+Updated 2026-12-31. The sentence on the download figure did not give the figure. It now quotes the nearly 135 000 PyPI downloads within 10 weeks that [the announcement](https://www.linuxfoundation.org/press/linux-foundation-welcomes-trace-to-advance-verifiable-runtime-evidence-for-ai-workloads) gives.
 
 ## Related
 
@@ -4415,7 +4453,7 @@ It also does not prove the week was worth it. That depends on whether the next a
 
 **What does a line by line audit find that a scanner does not?**
 
-Three things no gate could see, because each value was plausible alone. One measurement written as 458 pixels in one document and 514 in another. An allow list pinned to an old package version, so an install script stayed blocked. A grid track that refused to shrink.
+Three faults that had gone unnoticed. One measurement was written as 458 pixels in one document and 514 in another, and no gate could see it because both numbers were plausible. An allow list was pinned to an old package version, so an install script stayed blocked. A grid track refused to shrink.
 
 **Do automated gates remove the need to read the code?**
 
@@ -4432,6 +4470,8 @@ Corrected 2026-11-02. A sentence said the auto in a one-fraction track resolves 
 Updated 2026-11-12. Two questions were removed from the Frequently asked list because the post answers both in its body: "How long does a file by file audit of a workspace take?" and "Does a file by file audit prove the workspace is correct?" No figure in the post changed.
 
 Corrected 2026-11-13. The answer on gates in the Frequently asked list said "Seven gates run as editor hooks" and gave its other counts without a date. It now says they are as of 16 August 2026, the date of this post. No number changed.
+
+Corrected 2026-12-31. The first answer in the Frequently asked list said that no gate could see any of the three faults because each value was plausible alone. That reason holds for the two pixel figures only, and the answer now says so.
 
 ## Related
 
@@ -5037,7 +5077,7 @@ Because the file is no longer only yours. A coding agent reads your files and ru
 
 **Why does a git push keep asking for authentication on Windows?**
 
-Windows Credential Manager limits the secret-data field of each credential to 2560 bytes and some forges, Bitbucket Cloud among them, issue OAuth tokens that can exceed that. The write fails while fetch still works, so nothing looks wrong until every command re-authenticates. Git Credential Manager's Bitbucket provider splits a large token across entries, but its GitLab provider and generic store write one entry, so a token over the limit can still fail there.
+One possible cause on a forge other than GitHub is the size of the token. The wincred storage helper, which git-credential-oauth can be paired with, writes to Windows Credential Manager, which limits the secret-data field of each credential to 2560 bytes, and some forges, Bitbucket Cloud among them, issue OAuth tokens that can exceed that. The write fails while fetch still works, so nothing looks wrong until every command re-authenticates. Git Credential Manager's Bitbucket provider splits a large token across entries, but its GitLab provider and generic store write one entry, so a token over the limit can still fail there.
 
 Corrected 2026-10-02. Two sentences claimed more than their sources. The Linux sentence said the Secret Service encrypts the value and only your account can decrypt it. It now says: "On Linux libsecret through the Secret Service, whose backend usually encrypts the value at rest. The specification leaves access control to the implementation, so check what your keyring does when the machine is locked and which applications it lets read the value." The credential manager sentence said splitting a large token across entries is how Git Credential Manager handles it for self-hosted forges. At commit 9c3b25d, only the Bitbucket provider splits. It now says: "Git Credential Manager's Bitbucket provider splits a large token across entries. At Git Credential Manager commit 9c3b25d, its GitLab provider and the generic store path write the token as one entry, so the Windows size limit still applies there. If a self-hosted forge keeps opening a browser prompt on push, a token over the limit is one possible cause." The summary and the frequently asked answer on storage still stated the Linux guarantee without that limit, and both now carry it.
 
@@ -5052,6 +5092,8 @@ Corrected 2026-11-06. A sentence said "I build this into my own setup because I 
 Corrected 2026-11-28. Two sentences said Windows Credential Manager caps a single entry at 2560 bytes. The limit applies to the secret-data field of each credential, CredentialBlob, so both now say that.
 
 Corrected 2026-12-04. Several sentences claimed more than their sources. The vault paragraph said a backup or a stray copy exposes nothing. [Microsoft's DPAPI documentation](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) says typically only a user with the same logon credential as the one who encrypted the data can decrypt it, so the paragraph now says a copy typically opens only for someone signed in with your credentials, usually on the same computer. The sentence on the OS primitive called it audited and the same mechanism your credential manager already trusts. This post does not source that, so the sentence now says only that Git Credential Manager's DPAPI store on Windows uses the same primitive. The git credentials paragraph said the token lives in the OS store and never lands in a file, and it now says that is Git Credential Manager's default on Windows and macOS. Two sentences said some forges issue OAuth tokens well past the Windows limit. They now name Bitbucket Cloud, whose large tokens [Git Credential Manager's release notes](https://github.com/git-ecosystem/git-credential-manager/releases/tag/v3.0.0) say it splits across entries, and say such tokens can exceed the limit.
+
+Corrected 2026-12-31. The answer on repeated authentication gave the token limit as if it were the only cause and did not name the store that hits it. It now calls the limit one possible cause and names git-credential-oauth with the wincred store.
 
 ## Related
 
@@ -5072,9 +5114,9 @@ Over the past weeks I ran an independent agent-readiness scanner over sixteen Fi
 - Almost all sites landed at isitagentready Level 1 of 5, a couple at Level 0, one at Level 2, none higher.
 - The three most common gaps: HTML-only pages with heavy token overhead, missing structured data and no action or capability layer.
 - Largest token saving reported: about 16500 tokens of HTML against an estimated 1400 tokens of markdown on one site, a 91 percent saving.
-- The two sites that published a real llms.txt sat at the top of the range.
+- Two of the sites had published a real llms.txt.
 
-Note added July 17: one reading of the llms.txt point is circular, since the scanner scores llms.txt directly, so publishing one raises the score by construction. The observation stands as a description of the measured range, not as a causal claim about readiness.
+Note added July 17: one reading of the llms.txt point is circular, since the scanner scores llms.txt directly, so publishing one raises the score by construction. The observation stands as a description of the measured range, not as a causal claim about readiness. On 2026-12-31 that observation was withdrawn too, as the correction below says.
 
 Updated 2026-11-01. The scanner, isitagentready.com, does not score llms.txt today, so the circular reading above does not apply to its current checks.
 
@@ -5096,7 +5138,7 @@ The third and most consistent gap was the action and capability layer. No markdo
 
 AI agents are becoming a discovery and transaction channel. When an agent reads a site and cannot parse or act on it, the business risks being left out of the answer, which is a different problem from ranking lower. This scan read the sites. It did not record any assistant's answer or any search ranking. What it shows is that the sites in this sample are behind on being legible and actionable to the agents that increasingly read on a person's behalf.
 
-The encouraging part is that the fixes are mostly known and mechanical. Serve markdown alongside HTML, add structured data, publish an llms.txt, expose the discovery manifests. Two of the sixteen had already started and published a real llms.txt, and both sat at the top of the range.
+The encouraging part is that the fixes are mostly known and mechanical. Serve markdown alongside HTML, add structured data, publish an llms.txt, expose the discovery manifests. Two of the sixteen had already started and published a real llms.txt.
 
 For the larger sample, a later post ran the same scanner across [567 company sites](/blog/website-agent-readiness-567-sites).
 
@@ -5113,6 +5155,8 @@ Corrected 2026-11-21. A sentence said the real llms.txt was exactly why two site
 Corrected 2026-11-29. A sentence said a person can use these sites without trouble, which the scan did not test. It now says only that they answered the scanner's requests. No number changed.
 
 Corrected 2026-12-04. One sentence said reading the heavy page is slow and lossy. The scan measured neither, so the sentence now says only that reading it costs more tokens than the markdown version would. No number changed.
+
+Corrected 2026-12-31. Two passages said that the two sites with a real llms.txt "sat at the top of the range". Only one of the sixteen read Level 2, so the levels in this post do not show that. Both passages now say only that the two sites had published the file, and the 17 July note's observation about the range is withdrawn. No number changed.
 
 ## Related
 
@@ -5215,7 +5259,7 @@ Corrected 2026-11-11. The closing line offered an audit that reads agent-facing 
 
 A July measurement compared the token counts of the homepage's HTML and Markdown representations. The result describes that page and measurement date.
 
-In late June this site published [a post on what an agent pays to read a page](/blog/cheaper-pages-for-agents), and the measurement in it said the homepage as markdown cost roughly a third of the HTML form. The most recent scan, as of 4 July 2026, reports the same homepage at 10 320 tokens as HTML and 1723 as markdown. That is a sixth of the cost, an 83% saving, and nothing in the meantime was done to improve the number. The post tracks what each form costs to read in tokens, not what any agent's operator actually paid.
+In late June this site published [a post on what an agent pays to read a page](/blog/cheaper-pages-for-agents), and the measurement in it said the homepage as markdown cost roughly a third of the HTML form. The scan of 26 June in fact read 1649 tokens as markdown and 9363 as HTML, about a sixth of the cost and an 82% saving. The most recent scan, as of 4 July 2026, reports the same homepage at 10 320 tokens as HTML and 1723 as markdown. That is still about a sixth of the cost, an 83% saving, and nothing in the meantime was done to improve the number. The post tracks what each form costs to read in tokens, not what any agent's operator actually paid.
 
 ## Where the weight came from
 
@@ -5229,7 +5273,7 @@ The HTML form of a page carries everything a site accumulates: navigation, styli
 
 ## Read the number yourself
 
-The token split is measured, not typed in by hand. It comes from scanning both forms of the page, and this site logged the pair after every deploy at the time. The June post carried the measurement of its day and this one carries the measurement of 4 July. If the pattern holds, a later post will quote a wider gap still, because the human surface keeps accumulating and the text does not.
+The token split is measured, not typed in by hand. It comes from scanning both forms of the page, and this site logged the pair after every deploy at the time. The June post now carries the measurement of 26 June and this one carries the measurement of 4 July. If the pattern holds, a later post will quote a wider gap still, because the human surface keeps accumulating and the text does not.
 
 Corrected 2026-10-31. The sentence above said this site logs the pair after every deploy. The pair came from a scanner the site stopped using on 21 July 2026, and nothing has logged it since.
 
@@ -5246,6 +5290,8 @@ Corrected 2026-10-02. One sentence said the site had gained seven blog posts sin
 Corrected 2026-11-11. The closing line offered an audit that measures what agents pay to read a site. The audit page names no token cost measurement, so the line now offers what the audit checks.
 
 Corrected 2026-12-04. Two sentences in the section on the two surfaces were too absolute. One said every agent pays for the whole accumulation on every visit. A provider's prompt caching bills a reused prefix at a reduced rate, as [OpenAI's prompt caching guide](https://platform.openai.com/docs/guides/prompt-caching) describes, so it now says the cost is in tokens, less that discount. The other said the markdown form carries the words and the links and nothing else. Markdown can also carry images, code and raw HTML, so it now says little else. No number changed.
+
+Corrected 2026-12-31. The opening compared the July figures with "roughly a third", the figure of the June post. The scan of 26 June read 1649 tokens as markdown and 9363 as HTML, which is about a sixth, and the opening now says so. Against that scan the markdown form had grown by 74 tokens on 4 July, so the title holds for the days from 1 to 4 July that the next section compares.
 
 ## Related
 
@@ -5416,9 +5462,9 @@ The hosted validator signs its requests with Web Bot Auth. While its signing key
 
 Requests carry the User-Agent turva-llms-txt-validator (+https://turva.dev/llms-txt-validator). The limits are approximate and counted per Cloudflare location. There, one IP address (an IPv6 client counts by its /64 prefix) can run about 10 validations per minute. Together, visitors can validate one site about 30 times per minute.
 
-Cloudflare's [HTTP headers documentation](https://developers.cloudflare.com/fundamentals/reference/http-headers/) says that when the checked site is not on Cloudflare, the Worker controls the CF-Connecting-IP and X-Real-IP headers. The validator sets both to the fixed address 2a06:98c0:3600::103, which the documentation names for a Worker's requests to another zone. Cloudflare adds a CF-Worker header with the zone name, turva.dev.
+When the checked site is not on Cloudflare, the Worker can set CF-Connecting-IP, and X-Real-IP is stripped by default, as Cloudflare's [HTTP headers documentation](https://developers.cloudflare.com/fundamentals/reference/http-headers/) says. The validator sets both to the fixed address 2a06:98c0:3600::103, which the documentation names for a Worker's requests to another zone. Cloudflare adds a CF-Worker header with the zone name, turva.dev.
 
-On 22 October 2026 turva.dev measured the two requests the validator made to one test site outside Cloudflare, as that site recorded them. Both carried the fixed address in CF-Connecting-IP. Neither carried X-Real-IP or X-Forwarded-For, and no header held the tester's IP address. That is one measurement of two requests to one site, and the header code is public.
+On 22 October 2026 turva.dev measured the two requests the validator made to one test site outside Cloudflare, as that site recorded them. Both carried the fixed address in CF-Connecting-IP. Neither carried X-Real-IP or X-Forwarded-For, and no header held the tester's IP address. That is one measurement of one site, and the header code is public.
 
 ## Use it from an agent or CI
 
@@ -5634,7 +5680,7 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 ## Start with the research
 
 - [Website agent-readiness across 567 company sites](/blog/website-agent-readiness-567-sites): 485 of 567 selected company sites read Level 1 of 5 on one scanner. The sample is a prospecting list, and the changing check set is recorded as a limit.
-- [What four AI assistants call an agent-readiness audit](/blog/what-ai-assistants-call-an-agent-readiness-audit): of 41 answers to the bare term, 18 described an organization's readiness and 13 a website's, under one day's conditions.
+- [What four AI assistants call an agent-readiness audit](/blog/what-ai-assistants-call-an-agent-readiness-audit): of 41 answers to the bare term agent readiness, 18 described an organization's readiness and 13 a website's, under one day's conditions.
 - [Thirty-day follow-up: 201 comparable site readings](/blog/thirty-days-after-the-brief): a 210-site cohort, 201 comparable readings, four changed level and no effect from the briefs established.
 
 ## Browse all articles
@@ -5856,7 +5902,7 @@ Most advice about agent token cost is aimed at the people building agents. Cache
 
 The mechanism is content negotiation. The site keeps serving its normal HTML to browsers, and when an agent asks for the markdown form of a page it gets the same content with the markup stripped out. Nothing is hidden and nothing is duplicated. One URL answers in the format the client asked for.
 
-On turva.dev the homepage as markdown costs roughly a third of the HTML, a couple of thousand tokens against several thousand. An llms.txt sits alongside it as a map of the whole site, so an agent can read the structure in one request instead of crawling it page by page.
+On turva.dev the homepage as markdown cost about a sixth of the HTML in the scan of 26 June 2026, 1649 tokens against 9363. An llms.txt sits alongside it as a map of the whole site, so an agent can read the structure in one request instead of crawling it page by page.
 
 ## What it buys you
 
@@ -5882,7 +5928,7 @@ When an agent reads the raw markup, navigation, styling, scripts and structured 
 
 **How much cheaper is a markdown version of a page?**
 
-On this site the homepage as markdown costs roughly a third of the HTML, a couple of thousand tokens against several thousand. An llms.txt sits alongside it, so an agent can read the structure of the site in one request instead of crawling it page by page.
+On this site the homepage as markdown cost about a sixth of the HTML in the scan of 26 June 2026, 1649 tokens against 9363. An llms.txt sits alongside it, so an agent can read the structure of the site in one request instead of crawling it page by page.
 
 **Does serving markdown mean duplicating the site?**
 
@@ -5901,6 +5947,8 @@ Corrected 2026-11-11. The closing line offered an audit of how cheaply agents ca
 Corrected 2026-12-04. A sentence said every agent pays for a heavy page's weight on every visit. [OpenAI's prompt caching guide](https://platform.openai.com/docs/guides/prompt-caching) says a reused prompt prefix is billed at a reduced cached-input rate, so the sentence now says the cost is in tokens, less any such discount.
 
 Corrected 2026-12-20. A sentence said the scanner checks for an llms.txt as well as markdown content negotiation and that both changes raise the score. The update of 2026-11-01 already says the scanner does not score llms.txt today, so the sentence now names only markdown content negotiation.
+
+Corrected 2026-12-31. Two sentences said the homepage as markdown costs "roughly a third of the HTML, a couple of thousand tokens against several thousand". The scan of 26 June read 1649 tokens as markdown and 9363 as HTML, about a sixth, and both sentences now give those figures.
 
 ## Related
 
@@ -6111,11 +6159,11 @@ Illustrative report date: 8 September 2026, which is the delivery date in the en
 
 ## The main findings
 
-The site passes 2 of 21 scored checks and reads Level 1 of 5 on the sample's scanner run. It has robots.txt and a sitemap, but several discovery files and a Markdown version are missing.
+The site passes 3 of 21 scored checks and reads Level 1 of 5 on the sample's scanner run. It has robots.txt and a sitemap, but several discovery files and a Markdown version are missing.
 
 The first priority is a problem the scanner does not score. All 138 product pages publish a structured price of 0.00, and all of them say InStock, which the API's stock state contradicts for part of the catalog. The API also withholds prices while marking products as purchasable. One fictional AI answer in the sample calls the catalog free.
 
-There are nine findings. F2, F3, F5 and F6 address five scored checks. F7 enables DNSSEC and holds the sixth, dnsAid, until the company has an agent registry for the DNS record to point at. F1 and F4 correct information outside those checks. F8 records the company's decision not to offer agent checkout this year, with the fix it would take and the reason it waits. F9 addresses an old address repeated in AI answers.
+There are nine findings. F2, F3, F5 and F6 address four scored checks that fail. F7 enables DNSSEC and holds the fifth, dnsAid, until the company has an agent registry for the DNS record to point at. F1 and F4 correct information outside those checks. F8 records the company's decision not to offer agent checkout this year, with the fix it would take and the reason it waits. F9 addresses an old address repeated in AI answers.
 
 Estimated edge work is about eleven hours for F1 to F7, or eleven and a half hours including F9. Source corrections take about four hours for F1 to F7, or five hours including F9. The tables below keep the two kinds of correction apart and name who makes each. These are estimates for the sample, not a quote or a promised readiness level. The level moves with the check set the scanner runs on the day, and 22 checks were in the set on 2026-09-03.
 
@@ -6157,13 +6205,13 @@ Estimated edge work is about eleven hours for F1 to F7, or eleven and a half hou
 
 ## Decisions for the company
 
-The company needs to make five decisions. Each row shows which work depends on it, and none of them blocks the others. When turva.dev makes the fixes, the company confirms D2, D3 and D4 in writing before the work starts. In all other cases the last column gives the deadline.
+The company needs to make five decisions. Each row shows which work depends on it, and none of them blocks the others. When turva.dev makes the fixes, the company confirms D2 and D4 in writing before the work starts, and D3 before F3 goes live. In all other cases the last column gives the deadline.
 
 | Decision | Options | Effect | Needed by |
 | --- | --- | --- | --- |
 | D1. Who implements the fix list | The company's team from this report, or turva.dev for the fixed price on the services page | Decides who makes the edge and the source corrections in the table below, and who owns the acceptance run in the section What each party delivers | Before the work starts |
 | D2. The AI crawler preference for F5 | Allow named crawlers, disallow them, or allow search and ai-input and refuse ai-train | Decides the content of robots.txt. The report records no preference of its own | Before F5 is written |
-| D3. The text of llms.txt for F3 | Approve the draft as written, or edit it | The file is the company's own description of itself and goes live only after the company has read it | Before F3 goes live |
+| D3. The text of llms.txt for F3 | Approve the text of the file, or edit it | The file is the company's own description of itself and goes live only after the company has read it | Before F3 goes live |
 | D4. The four discontinued products and the six price-on-request products, F1 | Keep them published with the right availability, or unpublish them | Decides whether 10 of 138 products stay in the catalog an agent reads, and so the product count that the F1 acceptance run and the F4 sitemap check expect | Before the F1 acceptance run and the F4 sitemap check |
 | D5. Agent checkout, F8 | No agent checkout this year, as agreed at the kickoff, or a separate scoped engagement when that changes | The five commerce checks stay red on purpose until this decision changes. The report makes no recommendation on the strength of a scanner point | Whenever the company wants |
 
@@ -6178,7 +6226,7 @@ Fix the problems affecting buyers first. The table separates a correction made a
 | 3 | [F2](#f2-offer-markdown-alongside-html) markdown next to HTML | markdownNegotiation | Edge worker with the acceptance list in [F2](#f2-offer-markdown-alongside-html) | None | 4 | 0 |
 | 4 | [F3](#f3-publish-llms-txt-and-link-to-it-in-response-headers) llms.txt, Link header, security.txt | linkHeaders | Serve llms.txt and /.well-known/security.txt, and add the describedby and alternate Link relations | Read and approve the llms.txt text, D3. A company decision, not implementation work | 1,5 | 0,5 |
 | 5 | [F4](#f4-add-the-product-catalog-to-the-sitemap) sitemap content | None, manual | Serve a sitemap index over a product sitemap generated from the API and a content sitemap, the CMS sitemap without the two template pages | Four plugin settings: three so the origin sitemap is right on its own, and the Sitemap line in robots.txt | 0,5 | 0,5 |
-| 6 | [F5](#f5-state-the-company-s-ai-crawler-preferences-in-robots-txt) robots.txt | robotsTxtAiRules, contentSignals | Serve the file | Decide the preference, D2. A company decision, not implementation work | 0,5 | 0 |
+| 6 | [F5](#f5-state-the-company-s-ai-crawler-preferences-in-robots-txt) robots.txt | contentSignals | Serve the file | Decide the preference, D2. A company decision, not implementation work | 0,5 | 0 |
 | 7 | [F6](#f6-make-the-existing-rest-api-discoverable) api-catalog and real 404s | apiCatalog | Serve the linkset and the 404s | None | 0,5 | 0 |
 | 8 | [F7](#f7-enable-dnssec-now-and-hold-the-dns-discovery-record) DNSSEC, the DNS-AID record waits | None in this round. dnsAid waits for an agent registry | None. DNS is not served by the edge | Enable DNSSEC in the DNS zone and at the registrar. The _index._agents record waits until the company publishes an agent registry for it to point at | 0 | 0,5 |
 | 9 | [F8](#f8-keep-agent-checkout-undeclared-until-it-is-supported) commerce | None in this round, on purpose | None in this round. [F8](#f8-keep-agent-checkout-undeclared-until-it-is-supported) gives the fix for when D5 changes | Decision D5 | 0 | 0 |
@@ -6191,7 +6239,7 @@ An edge correction and a source correction are different pieces of work, and bot
 
 ### What turva.dev delivers
 
-When the company chooses the fixed price route under D1, turva.dev makes every implementation correction in the table above, in both columns, and sends the F9 request to the directory. The decisions D2, D3, D4 and D5 stay the company's, and the directory's listing stays the directory's.
+When the company chooses the fixed price route under D1, turva.dev makes every implementation correction in the table above, in both columns, and sends the F9 request to the directory. It asks for written approval before any production change. At the agreed deadline it delivers the changes with test results, deployment and rollback instructions and a list of any unresolved external dependencies. The decisions D2, D3, D4 and D5 stay the company's, and the directory's listing stays the directory's.
 
 At the edge, in one worker in front of the origin:
 
@@ -6221,13 +6269,14 @@ The fixed price covers the whole list, and every row of it is reachable only thr
 - Administrator access to the catalog CMS and its plugin settings, which the F1 mapping, the F1 API price visibility and the F4 sitemap settings all need.
 - DNS zone access and registrar access for F7, because enabling DNSSEC means signing the zone and publishing its DS record at the registrar, and the two can sit with different providers.
 - Access to the media library or the server path for the F9 PDF.
-- The three decisions D2, D3 and D4, because F5, F3, the F1 acceptance run and the F4 sitemap check each wait on one of them.
+- The two decisions D2 and D4, because F5, the F1 acceptance run and the F4 sitemap check each wait on one of them. D3 follows when the text of llms.txt is ready.
 - The exact URLs of the two template pages that F4 takes out of the sitemap.
 - The current address for the F9 Organization node, confirmed in writing.
+- A named deployment approver, an agreed completion deadline and permission to run the acceptance tests.
 
 If any of that access cannot be arranged, the add-on is not sold, as the services page states, and the report still carries the instruction for every row of the fix list so that the company and its agency can do the work themselves.
 
-The confirmed product record that F1 is checked against also comes from the company, whoever makes the corrections: its own list of products and variants with the price, currency, price basis and availability it stands behind.
+The confirmed product record that F1 is checked against also comes from the company, whoever makes the corrections: its own list of products and variants with the price, currency, price basis, availability and lead time it stands behind.
 
 ### Why the source rows are on the list
 
@@ -6276,9 +6325,9 @@ These are the sample's invented readings from 2026-09-03. PASS and FAIL are the 
 | Discoverability | sitemap | PASS | /sitemap.xml exists and parses, 14 URLs. | F4, a manual finding, the check stays green | Green with none of the 138 products in it. The check reads the file, not the catalog |
 | Discoverability | linkHeaders | FAIL | No Link header on any response. | [F3](#f3-publish-llms-txt-and-link-to-it-in-response-headers) | Cheap, and it is how a page points at its own markdown twin and at llms.txt |
 | Discoverability | dnsAid | FAIL | No _index._agents record under the domain, DNSSEC not enabled. | [F7](#f7-enable-dnssec-now-and-hold-the-dns-discovery-record) enables DNSSEC, the record waits | Needs the company's DNS and an agent registry for the record to point at. Northwind publishes none, so the check stays red after this round |
-| Content | markdownNegotiation | FAIL | Accept: text/markdown returns text/html, 217 kB on the home page. | [F2](#f2-offer-markdown-alongside-html) | A buyer's assistant reads the catalog and the delivery terms, and today each page weighs between 188 kB and 340 kB of markup |
-| Bot access control | robotsTxtAiRules | FAIL | No AI crawler named in robots.txt. | [F5](#f5-state-the-company-s-ai-crawler-preferences-in-robots-txt) | A stated preference the company has not stated. Decision D2 |
-| Bot access control | contentSignals | FAIL | No Content-Signal line in robots.txt. | [F5](#f5-state-the-company-s-ai-crawler-preferences-in-robots-txt) | Same file, same decision |
+| Content | markdownNegotiation | FAIL | Accept: text/markdown returns text/html, 217 kB on the home page. | [F2](#f2-offer-markdown-alongside-html) | A buyer's assistant reads the catalog and the delivery terms, and today the three pages that were read weigh between 188 kB and 340 kB of markup |
+| Bot access control | robotsTxtAiRules | PASS | One wildcard group with rules, which the check accepts. No AI crawler named. | F5 names the crawlers the company chooses and the check stays green | Green because the wildcard rules apply to every crawler, not because the company has stated a preference. Decision D2 |
+| Bot access control | contentSignals | FAIL | No Content-Signal line in robots.txt. | [F5](#f5-state-the-company-s-ai-crawler-preferences-in-robots-txt) | The company has not stated how its content may be used. Same file, same decision |
 | Bot access control | webBotAuth | INFO | No Web Bot Auth directory. Informational, not scored. | None | The company operates no bots that would sign requests |
 | API, Auth, MCP & A2A Discovery | apiCatalog | FAIL | /.well-known/api-catalog returns the HTML 404 page. | [F6](#f6-make-the-existing-rest-api-discoverable) | The catalog API already exists. Naming it is the cheapest route to an agent reading prices as data |
 | API, Auth, MCP & A2A Discovery | oauthDiscovery | FAIL | No /.well-known/oauth-authorization-server or openid-configuration. | [F6](#f6-make-the-existing-rest-api-discoverable) gives the fix and why it waits | No agent needs to log in here. Stays red at no cost |
@@ -6295,18 +6344,18 @@ These are the sample's invented readings from 2026-09-03. PASS and FAIL are the 
 | Commerce | acp | FAIL | No ACP discovery document. | Stays red on purpose, [F8](#f8-keep-agent-checkout-undeclared-until-it-is-supported) | Same |
 | Commerce | ap2 | FAIL | No AP2 declaration. | Stays red on purpose, [F8](#f8-keep-agent-checkout-undeclared-until-it-is-supported) | Same |
 
-Category totals: Discoverability 2 of 4, Content 0 of 1, Bot access control 0 of 2, API, Auth, MCP & A2A Discovery 0 of 9, Commerce 0 of 5. Overall 2 of 21 scored checks, Level 1 of 5. These totals follow the scoring the scanner used on 2026-09-03, which counted the commerce category and the a2aAgentCard and ap2 checks. The scanner's page no longer scores them in the default run, and the sample keeps the figures of that day, its retest predictions included.
+Category totals: Discoverability 2 of 4, Content 0 of 1, Bot access control 1 of 2, API, Auth, MCP & A2A Discovery 0 of 9, Commerce 0 of 5. Overall 3 of 21 scored checks, Level 1 of 5. These totals follow the scoring the scanner used on 2026-09-03, which counted the commerce category and the a2aAgentCard, ap2, oauthDiscovery, oauthProtectedResource and authMd checks. The scanner's page no longer scores them in the default run, and the sample keeps the figures of that day, its retest predictions included.
 
 After F2, F3, F5 and F6: Discoverability 3 of 4, Content 1 of 1, Bot access control 2 of 2, API, Auth, MCP & A2A Discovery 1 of 9, Commerce 0 of 5. Overall 7 of 21, and the report does not translate that into a level, because the level on the retest day depends on the check set the scanner runs that day.
 
 ## Findings from the manual review
 
-All readings are invented. The surfaces the scanner does not score, read by hand on 2026-09-03 and 2026-09-04.
+All readings are invented. The surfaces the scanner does not score, read in the manual review on 2026-09-03 and 2026-09-04.
 
 | Surface | Reading | Finding |
 | --- | --- | --- |
 | First response as a bot | Every page returns its full HTML on the first response. No script shell, no prerender. | No finding. The content is there, it is only expensive to read. |
-| JSON-LD, product pages | Product node on all 138 pages: price 0.00, priceCurrency EUR, availability InStock. The 19 products with variants publish one node for the whole product and nothing per variant. The 12 products priced per box of 100 carry no unit. | [F1](#f1-product-prices-and-availability-disagree-across-the-page-structured-data-and-api) |
+| JSON-LD, product pages | Every JSON-LD block on the pages that were read parses in full. Product node on all 138 pages: price 0.00, priceCurrency EUR, availability InStock. The 19 products with variants publish one node for the whole product and nothing per variant. The 12 products priced per box of 100 carry no unit. | [F1](#f1-product-prices-and-availability-disagree-across-the-page-structured-data-and-api) |
 | JSON-LD, home and category pages | Organization node with name and logo, no address, no taxID, no sameAs. WebSite node present. No BreadcrumbList. | [F9](#f9-correct-the-published-address) adds the address. The rest is recorded, no fix in this round. Completeness, not correctness. |
 | Head metadata and Open Graph | Title and description present on all seven pages read. og:image missing on the five product pages. | Recorded, no fix in this round. The missing image changes how a shared link looks and changes no fact on the page. |
 | HTTP response headers | Content-Type correct. No Link, no RateLimit-Policy, no security headers except HSTS. | [F3](#f3-publish-llms-txt-and-link-to-it-in-response-headers) adds the Link relations. Security headers are in the internet.nl reading below. |
@@ -6368,20 +6417,20 @@ Fictional example: all readings below are invented.
 
 **What to change.** Publish the same price, currency and availability for every product and every variant in the catalog on the visible page, in the JSON-LD and in the API, and the same price basis on the visible page and in the JSON-LD. The Store API has no field for a price basis, so this fix cannot put one there, and the price basis rule below records that as a remaining limit. Four rules, and the acceptance test reads them back.
 
-- Price and currency. The JSON-LD Offer price is the number the page shows, in EUR, VAT excluded as the page states, and the API's prices.price is the same number in minor units, with currency_code EUR and currency_minor_unit 2. Prices are not rounded on one surface and not on another.
-- Price basis. A product sold by the box names the box of 100 next to its price on the visible page and carries a UnitPriceSpecification with referenceQuantity 100 in JSON-LD, so neither surface can be read as a per-piece price. The Store API has no field for a price basis, and this fix adds none. Its prices.price is the price of the box the product is sold in, and nothing in the API response says so. An agent that reads only the API therefore still cannot tell a box price from a piece price for these 12 products. That is a remaining limit of this fix, and the report does not count it as corrected. The confirmed product record lets the acceptance run check the basis on the page and in the JSON-LD, but the record is the company's own document and publishes nothing to an agent that reads the API.
+- Price and currency. The JSON-LD Offer price is the number the page shows, in EUR, VAT excluded as the page states, and the API's prices.price is the same number in minor units, with currency_code EUR and currency_minor_unit 2. Prices are not rounded on one surface and not on another. The Offer also carries a UnitPriceSpecification with valueAddedTaxIncluded false, and the acceptance run reads it. No field in the API response says whether its price includes VAT, and that is a remaining limit of this fix.
+- Price basis. A product sold by the box names the box of 100 next to its price on the visible page and carries a UnitPriceSpecification with referenceQuantity 100 in JSON-LD, so neither surface can be read as a per-piece price. The Store API has no field for a price basis, and this fix adds none. Its prices.price is the price of the box the product is sold in, and nothing in the API response says so. An agent that reads only the API therefore still cannot tell a box price from a piece price for these 12 products. That is a second remaining limit, and the report does not count it as corrected. The confirmed product record lets the acceptance run check the basis on the page and in the JSON-LD, but the record is the company's own document and publishes nothing to an agent that reads the API.
 - Availability from the stock state, not from the lead time text. In the Store API the stock state is two fields. BackOrder when is_on_backorder is true, OutOfStock when is_in_stock is false, InStock when is_in_stock is true and is_on_backorder is false. The schema notes that is_on_backorder also reads false when backorder notifications are turned off, so a product the confirmed record lists on backorder and the API shows only as in stock is a row to resolve, not a pass. PreOrder is not used: no product in this catalog has a release date, and a lead time on an existing product is a BackOrder with a deliveryLeadTime of six weeks, not a pre-order. In schema.org, deliveryLeadTime is the delay from receiving the order to the goods leaving the warehouse, and the six weeks is that delay: the time until a backordered box ships, not the time until it arrives. The lead time is coded as a QuantitativeValue with value 6 and unitCode WEE, so an agent reads a number and a unit rather than a phrase. The lead time is published in that field and in the page text, and it does not decide the availability value on its own.
 - Variants. The 19 variable products publish one offer per variant, 61 in all, with the variant's own price and stock state, matching the variation list the page shows. The Store API leaves variations out of its default listing, and the parent's variations array carries only each variant's id and attributes, so the 61 variant rows are read from /wp-json/wc/store/v1/products?type=variation, where each variant has its own prices, is_in_stock and is_on_backorder.
 
-Exceptions, listed so that the acceptance test does not read them as failures. Six products are priced on request: the page says so, and they carry no price in JSON-LD or in the API, only an availability from their stock state. After the fix the API marks them is_purchasable false. Four products are discontinued and still published: they carry availability Discontinued and no price, and after the fix the API marks them is_purchasable false as well. The Store API has no discontinued state, so the confirmed product record names the four. Neither group is then presented as purchasable on any of the three surfaces. Decision D4 says whether any of the ten stays published, and the acceptance run reads the published ones against these rules and the unpublished ones against the removal list. The exception is from the price rules, not from the run.
+Exceptions, listed so that the acceptance test does not read them as failures. Six products are priced on request: the page says so, and they carry no price in JSON-LD, only an availability from their stock state. After the fix the API marks them is_purchasable false. Four products are discontinued and still published: they carry availability Discontinued and no price, and after the fix the API marks them is_purchasable false as well. The Store API returns 0 for a product with no price, so the acceptance run reads a price of 0 together with is_purchasable false as no price. The Store API has no discontinued state, so the confirmed product record names the four. Neither group is then presented as purchasable on any of the three surfaces. Decision D4 says whether any of the ten stays published, and the acceptance run reads the published ones against these rules and the unpublished ones against the removal list. The exception is from the price rules, not from the run.
 
 **Who does it and estimated effort.** Two corrections, and the report keeps them apart. At the source, the catalog plugin's structured data mapping and the setting that hides prices from the API for anonymous readers: about two and a half hours in the CMS and its plugin. At the edge, the JSON-LD is corrected on the way through, on every product page, from the price, unit, variant and stock elements the page itself renders, so the served node is right from the day the worker goes live: about three hours, plus one hour for the whole-catalog acceptance script, which the company keeps as a file when turva.dev does the fixes. Both are on the fix list, and D1 decides who makes them. The edge cannot correct the API, because the API's empty price is the origin withholding data and there is nothing on the way through to correct it from, so the API rows are fixed in the origin's own setting whoever holds it. The acceptance below says which rows are read on which surface.
 
 **How to check the fix.** A script the company keeps, delivered with the fix work when turva.dev does the fixes, and run against the live site. Every expected count comes from the product list decision D4 settles, not from a fixed number. The catalog holds 138 products on 2026-09-03, with 170 price rows, 109 priced simple products and 61 variants, and 180 availability rows, the same 170 rows plus the six price-on-request products and the four discontinued ones, which carry an availability and no price. Those are the counts if all ten exception products stay published, and each unpublished product takes its own rows out of them. The script prints the list it derived the counts from.
 
-It then checks that the API total of the default listing, the variant count at type=variation, the sitemap product count and the number of product pages agree with that list, and follows every published product URL. It compares four columns row by row: the visible page, the JSON-LD, the API and the confirmed product record. The record is the company's own list of products and variants with the price, currency, price basis and availability it confirms in writing, and the other three are read against it, because three surfaces can agree with each other on the same wrong price. The API column is read on price in minor units, currency, availability and is_purchasable. The price basis is read on the page, in the JSON-LD and in the record. The API column carries no price basis because the API has no field for it, and an empty basis there is the remaining limit the price basis rule names, not a failed row. Nothing is skipped in silence: a product on neither the published list nor the agreed removal list fails the run, and so does a product the API lists twice or a page of the listing that does not come back.
+It then checks that the API total of the default listing, the variant count at type=variation, the sitemap product count and the number of product pages agree with that list, and follows every published product URL. It compares four columns row by row: the visible page, the JSON-LD, the API and the confirmed product record. The record is the company's own list of products and variants with the price, currency, price basis, availability and lead time it confirms in writing, and the other three are read against it, because three surfaces can agree with each other on the same wrong price. The API column is read on price in minor units, currency, availability and is_purchasable. The price basis is read on the page, in the JSON-LD and in the record. The API column carries no price basis because the API has no field for it, and an empty basis there is the remaining limit the price basis rule names, not a failed row. Nothing is skipped in silence: a product on neither the published list nor the agreed removal list fails the run, and so does a product the API lists twice or a page of the listing that does not come back.
 
-The fix is accepted when four things hold. Every price row and every availability row of the published catalog agrees on the three surfaces and with the confirmed product record on every value each surface carries, and the price basis of every row agrees on the page, in the JSON-LD and with the record. Each published price-on-request product carries no price, the availability its stock state gives and is_purchasable false. Each published discontinued product reads is_purchasable false on the API and Discontinued on the page and in the JSON-LD, with no price. Every product on the removal list is gone from the page, the sitemap and the API. Any row that still differs is listed with its product URL and the surface it differs on, not hidden inside a total. The finding closes at the retest, when the four columns agree on every value each of them carries. The retest report repeats the remaining limit, that the API publishes no price basis, so a closed F1 is not read as an API that states one. The company's product owner, who signs the confirmed product record, owns that remaining limit and decides in writing whether to accept it or take it to the plugin's vendor, and the retest report records the decision. Appendix A, chain 1, shows one row of this test end to end.
+The fix is accepted when four things hold. Every price row and every availability row of the published catalog agrees on the three surfaces and with the confirmed product record on every value each surface carries, and the price basis of every row and the lead time of every backordered row agree on the page, in the JSON-LD and with the record. Each published price-on-request product carries no price, read on the API as the exception above says, the availability its stock state gives and is_purchasable false. Each published discontinued product reads is_purchasable false on the API and Discontinued on the page and in the JSON-LD, with no price. Every product on the removal list is gone from the page, the sitemap and the API. Any row that still differs is listed with its product URL and the surface it differs on, not hidden inside a total. The finding closes at the retest, when the four columns agree on every value each of them carries. The retest report repeats the two remaining limits, that the API publishes no price basis and does not say whether its price includes VAT, so a closed F1 is not read as an API that states either. The company's product owner, who signs the confirmed product record, owns both limits and decides in writing whether to accept them or take them to the plugin's vendor, and the retest report records the decision. Appendix A, chain 1, shows one row of this test end to end.
 
 **Guide.** [JSON-LD and structured data for AI clients](/guides/json-ld-structured-data).
 
@@ -6401,7 +6450,7 @@ Fictional example.
 
 **How to check the fix.** Every line is checked on the home page, on /products/ and on three product pages, one of them a variable product, and the list is delivered filled in.
 
-- Content negotiation. A request with Accept: text/markdown returns Content-Type: text/markdown and a body that starts with the page title as a heading. A request with Accept: text/html, or with no Accept header, returns the origin's HTML page carrying the corrections this report agrees to and nothing else, which on a product page means the F1 JSON-LD and the F9 Organization address and every other byte as the origin served it. The markdown conversion changes no part of the HTML response. A request that lists both with a higher q on text/html gets HTML.
+- Content negotiation. A request with Accept: text/markdown returns Content-Type: text/markdown; charset=utf-8 and a body that starts with the page title as a heading. A request with Accept: text/html, or with no Accept header, returns the origin's HTML page carrying the corrections this report agrees to and nothing else, which on a product page means the F1 JSON-LD and the F9 Organization address and every other byte as the origin served it. The markdown conversion changes no part of the HTML response. A request that lists both with a higher q on text/html gets HTML.
 - Separate caches. Every response the worker negotiates or converts carries Vary: Accept, so no cache serves the markdown form to a browser or the HTML form to an agent that asked for markdown. The routes named in the Scope line below are outside this, because the worker adds nothing to them. Checked by requesting the two forms in both orders from a cold cache.
 - Freshness. A price changed at the origin appears in the markdown form within ten minutes. The worker meets that by revalidating against the origin on every request, which is faster than the limit, or by caching the markdown for at most ten minutes. Checked with a controlled change: the price is changed at the origin at a recorded time, and both forms of the page are read at the recorded change time plus ten minutes, with the read time recorded. A fresh Markdown form at that read passes and a stale one fails. One comparison at a single moment does not measure a delay, so it does not settle this line.
 - Canonicals. The .md twin carries Link: rel="canonical" pointing at the HTML page, and the HTML page carries rel="alternate" type="text/markdown" pointing at the twin, so the HTML page is the declared preferred URL and the twin its alternate.
@@ -6452,17 +6501,17 @@ Fictional example.
 
 Fictional example.
 
-**Category and scanner effect.** Bot access control. Scored checks robotsTxtAiRules and contentSignals.
+**Category and scanner effect.** Bot access control. Scored check contentSignals. The robotsTxtAiRules check passes already and stays green.
 
 **What was found.** /robots.txt on 2026-09-03 is the CMS default: User-agent: *, Disallow: /wp-admin/, Allow: /wp-admin/admin-ajax.php. No AI crawler is named and no Content-Signal line exists.
 
-**Why it matters.** Two scored checks. Observed: the file names no AI crawler and carries no Content-Signal line. That does not leave AI crawlers without a rule. Under section 2.2.1 of RFC 9309, a crawler that finds no group matching its own name obeys the User-agent: * group, so today an AI crawler that follows the standard may fetch everything outside /wp-admin/ plus /wp-admin/admin-ajax.php, the same as any other crawler. What the file does not state is a choice the company made about AI crawlers in particular, or how it wants its content used once it has been fetched. Possible and not observed: a crawler that does not follow the standard ignores the file whatever it says. Two category answers on 2026-09-04 cited a distributor's price list page, and the report records that as an observation only: nothing in the run shows that robots.txt had anything to do with the choice.
+**Why it matters.** One scored check, contentSignals. The robotsTxtAiRules check already passes on the wildcard group. Observed: the file names no AI crawler and carries no Content-Signal line. That does not leave AI crawlers without a rule. Under section 2.2.1 of RFC 9309, a crawler that finds no group matching its own name obeys the User-agent: * group, so today an AI crawler that follows the standard may fetch everything outside /wp-admin/ plus /wp-admin/admin-ajax.php, the same as any other crawler. What the file does not state is a choice the company made about AI crawlers in particular, or how it wants its content used once it has been fetched. Possible and not observed: a crawler that does not follow the standard ignores the file whatever it says. Two category answers on 2026-09-04 cited a distributor's price list page, and the report records that as an observation only: nothing in the run shows that robots.txt had anything to do with the choice.
 
-**What to change.** Keep the User-agent: * group, because it is the rule for every crawler that has no group of its own, AI crawlers included. Add a named group for each AI crawler the company wants to allow or refuse by name under decision D2. A named group is how the company states a policy for one crawler that is more specific than the wildcard group, and a named AI crawler is what robotsTxtAiRules looks for. A crawler that finds its own group obeys that group and ignores the wildcard one, so the wildcard rules do not carry over to it. Each named group therefore repeats the path rules the company still wants for that crawler, here Disallow: /wp-admin/ and Allow: /wp-admin/admin-ajax.php, and a named group written without them leaves /wp-admin/ open to that crawler. Then add one Content-Signal line that states search yes, ai-input yes, ai-train no, or whichever preference the company holds under D2. That line says how the company wants its content used once it has been fetched. The path rules are a separate matter: they say only what a crawler that follows the standard may fetch. Neither one is access control. Both are preferences a crawler follows or ignores, and the file says so in a comment next to the Content-Signal line. The company decides the preference, the report only records what the file says today.
+**What to change.** Keep the User-agent: * group, because it is the rule for every crawler that has no group of its own, AI crawlers included. Add a named group for each AI crawler the company wants to allow or refuse by name under decision D2. A named group is how the company states a policy for one crawler that is more specific than the wildcard group. A crawler that finds its own group obeys that group and ignores the wildcard one, so the wildcard rules do not carry over to it. Each named group therefore repeats the path rules the company still wants for that crawler, here Disallow: /wp-admin/ and Allow: /wp-admin/admin-ajax.php, and a named group written without them leaves /wp-admin/ open to that crawler. Then add a Content-Signal line to the wildcard group and to each named group, because a crawler that reads its own group may not take the line from the wildcard group. Each line states search yes, ai-input yes, ai-train no, or whichever preference the company holds under D2. That line says how the company wants its content used once it has been fetched. The path rules are a separate matter: they say only what a crawler that follows the standard may fetch. Neither one is access control. Both are preferences a crawler follows or ignores, and the file says so in a comment next to the Content-Signal line. The company decides the preference, the report only records what the file says today.
 
 **Who does it and estimated effort.** The company decides, the edge worker serves the file. About half an hour once the preference is decided.
 
-**How to check the fix.** robotsTxtAiRules and contentSignals read PASS on the next full scan. The file is then read by hand against decision D2. The wildcard group still carries Disallow: /wp-admin/ and Allow: /wp-admin/admin-ajax.php. The named groups are the crawlers the company chose, and each one carries the path rules the company kept for that crawler, so no named crawler reaches /wp-admin/ because a line was left out. The comment next to the Content-Signal line is in place. In the same file, the Sitemap line that names the sitemap index belongs to F4 and is checked there.
+**How to check the fix.** robotsTxtAiRules and contentSignals read PASS on the next full scan. The file is then read by hand against decision D2. The wildcard group still carries Disallow: /wp-admin/ and Allow: /wp-admin/admin-ajax.php. The named groups are the crawlers the company chose, and each one carries the path rules the company kept for that crawler, so no named crawler reaches /wp-admin/ because a line was left out. Each named group carries the Content-Signal line as well. The comment next to the Content-Signal line is in place. In the same file, the Sitemap line that names the sitemap index belongs to F4 and is checked there.
 
 **Guide.** [Sitemaps, robots.txt and agents](/guides/sitemaps-and-robots-for-agents).
 
@@ -6476,7 +6525,7 @@ Fictional example.
 
 **Why it matters.** One scored check now, and the cheapest step in the category. Observed: the API answers and nothing announces it, and every well-known probe gets a 200 with an HTML body. Possible and not observed: an agent that finds the API reads the catalog as data instead of scraping HTML, which is only worth anything once F1 has made the data right.
 
-**What to change.** Publish /.well-known/api-catalog, one JSON linkset that names the /wp-json/ base URL and its description, with the content type application/linkset+json. Return a real 404 with a plain text body for every path under /.well-known/ that the edge does not serve, which here is every path except this linkset and the security.txt that F3 publishes in the same directory. A path published on purpose keeps answering with its own content and its own content type. If the company wants its API described in OpenAPI too, the implementer that decision D1 names publishes an OpenAPI document for the Store API routes the catalog uses and adds it to the linkset as a second service-desc, and the retest reads it against live responses. It is not part of this finding's minimum, because apiCatalog passes on the REST index alone.
+**What to change.** Publish /.well-known/api-catalog, one JSON linkset that names the /wp-json/ base URL and its description, with the content type application/linkset+json. A HEAD request to the same address gets a response with a Link header carrying rel="api-catalog". Return a real 404 with a plain text body for every other path under /.well-known/ that the origin answers with its not-found page. The edge publishes two paths there, this linkset and the security.txt of F3. A path the origin serves as a real file, such as an ACME HTTP-01 challenge under /.well-known/acme-challenge/, passes through untouched. A path published on purpose keeps answering with its own content and its own content type. If the company wants its API described in OpenAPI too, the implementer that decision D1 names publishes an OpenAPI document for the Store API routes the catalog uses and adds it to the linkset as a second service-desc, and the retest reads it against live responses. It is not part of this finding's minimum, because apiCatalog passes on the REST index alone.
 
 The other eight checks in the category each have a fix for the day the company runs what the check looks for, and each publishes only what the company really runs. oauthDiscovery and oauthProtectedResource: when an agent has to sign in to an API the company runs, publish the authorization server metadata at /.well-known/oauth-authorization-server and the protected resource metadata at /.well-known/oauth-protected-resource, both naming that server and its real scopes. authMd: on the same day, publish /auth.md, which tells an agent how to ask for access and where. mcpServerCard and ard: when the company runs an MCP server, publish its server card, preferably at the server's own address followed by /server-card, and list the card in an AI Catalog at /.well-known/ai-catalog.json, which the ard check reads. The card names the server and its address and lists no tools, because a client gets those from the server itself. a2aAgentCard and agentSkills: when the company runs an agent that other agents call, publish /.well-known/agent-card.json and /.well-known/agent-skills/index.json for that agent and the skills it really has. webMcp: when a page offers an action an agent should take in the browser, register that action as a WebMCP tool on the page that offers it. Each new path under /.well-known/ joins the list of published paths that the 404 rule checks against. None of the eight has hours in this round.
 
@@ -6484,7 +6533,7 @@ The other eight checks in the category each have a fix for the day the company r
 
 **Who does it and estimated effort.** turva.dev or the company's developer, at the edge. About half an hour.
 
-**How to check the fix.** apiCatalog reads PASS on the next full scan. The category reads 1 of 9, and the retest report says which eight are left and why they wait. GET /.well-known/api-catalog returns 200 with application/linkset+json, and the whole linkset is read: one entry anchored at the /wp-json/ base URL with a service-desc link, and the linked URL is fetched and answers 200 with the REST index. GET /.well-known/security.txt passes the F3 check. GET /.well-known/nothing returns 404 with a short plain text body. Every path the edge publishes under /.well-known/ is requested in the same run, so that the 404 rule is measured against the list of published paths and not against one invented address alone.
+**How to check the fix.** apiCatalog reads PASS on the next full scan. The category reads 1 of 9, and the retest report says which eight are left and why they wait. GET /.well-known/api-catalog returns 200 with application/linkset+json, and a HEAD request to it gets a response with a Link header carrying rel="api-catalog". The whole linkset is read: one entry anchored at the /wp-json/ base URL with a service-desc link, and the linked URL is fetched and answers 200 with the REST index. GET /.well-known/security.txt passes the F3 check. GET /.well-known/nothing returns 404 with a short plain text body. Every path the edge publishes under /.well-known/ is requested in the same run, so that the 404 rule is measured against the list of published paths and not against one invented address alone.
 
 **Guide.** [The /.well-known directory for agent discovery](/guides/well-known-for-agents).
 
@@ -6538,7 +6587,7 @@ Fictional example.
 
 **Why it matters.** No scanner points. Observed: two wrong answers in twelve. Possible and not observed: a buyer's assistant sends a visitor or a delivery to the wrong address.
 
-**What to change.** Three parts. Add a PostalAddress with the current address to the Organization node on every page F2 converts, which the edge does from the text the company confirms. Remove the 2022 PDF or replace it with the current price list at the same URL, because the file is the company's own and its cover carries the old address. Ask the directory to correct its listing, and record the request with any answer it gets. The first two are corrections on the fix list. The third is a request to an outside party, sent by the implementer that decision D1 names, and the listing itself stays that party's to change.
+**What to change.** Three parts. Add a PostalAddress with the current address to the Organization node on every page F2 converts, which the edge does from the text the company confirms. Remove the 2022 PDF or replace it with the current price list at the same URL, because the file is the company's own and its cover carries the old address. If the file is removed, its address answers with a real 404, which on this site has to be set at the origin or at the edge, because the theme answers a missing page with 200. Ask the directory to correct its listing, and record the request with any answer it gets. The first two are corrections on the fix list. The third is a request to an outside party, sent by the implementer that decision D1 names, and the listing itself stays that party's to change.
 
 **Who does it and estimated effort.** About half an hour at the edge and about an hour at the source, the request to the directory included. Both are on the fix list. The directory's answer is not, and no one here promises it.
 
@@ -6576,7 +6625,7 @@ Chain 1, F1, one row of the whole-catalog test.
 | Response excerpt | "prices": {"price": "", "currency_code": "EUR", "currency_minor_unit": 2}, "is_purchasable": true, "is_in_stock": true, "is_on_backorder": true |
 | Observation | Three surfaces, three answers: 0,42 EUR with a six week lead time, 0,00 EUR in stock and no price at all but purchasable |
 | Change | JSON-LD from the page's own price and stock elements at the edge. Plugin mapping and API price visibility at the source. Availability from is_on_backorder true, so BackOrder with deliveryLeadTime 6 weeks |
-| Acceptance reading | JSON-LD \`"price": "0.42"\`, \`"availability": "https://schema.org/BackOrder"\`, \`"deliveryLeadTime"\` as a QuantitativeValue, value 6 and unitCode WEE. API \`"price": "42"\`, \`"is_on_backorder": true\`. The confirmed product record gives 0,42 EUR per piece, on backorder with a six week lead time, so the row is ALIGNED on all three surfaces and with the record, and the whole-catalog run's total line reads 170 of 170 price rows and 180 of 180 availability rows aligned, which are the counts of a catalog where decision D4 kept all ten exception products published. The API column reads right here because the source row of F1 was corrected as well, which is what the fix list covers. The origin's own JSON-LD for the page, read by the method agreed with the company, carries the same node, so the source correction is shown on the origin and not only at the edge |
+| Acceptance reading | JSON-LD \`"price": "0.42"\`, \`"valueAddedTaxIncluded": false\`, \`"availability": "https://schema.org/BackOrder"\`, \`"deliveryLeadTime"\` as a QuantitativeValue, value 6 and unitCode WEE. API \`"price": "42"\`, \`"is_on_backorder": true\`. The confirmed product record gives 0,42 EUR per piece, on backorder with a six week lead time, so the row is ALIGNED on all three surfaces and with the record, and the whole-catalog run's total line reads 170 of 170 price rows and 180 of 180 availability rows aligned, which are the counts of a catalog where decision D4 kept all ten exception products published. The API column reads right here because the source row of F1 was corrected as well, which is what the fix list covers. The origin's own JSON-LD for the page, read by the method agreed with the company, carries the same node, so the source correction is shown on the origin and not only at the edge |
 
 When turva.dev does the fixes, it delivers the acceptance script from F1 as a file the company keeps. On every route turva.dev also runs its own copy of the script at the retest. Its output for the same product at the retest:
 
@@ -6595,7 +6644,7 @@ Chain 2, F2, markdown negotiation on the home page.
 | Response excerpt | HTTP 200, Content-Type: text/html, Content-Length 217088, no Vary header, no Link header, body starts with the HTML doctype |
 | Observation | The origin ignores the Accept header. 217 kB of markup for a page whose markdown form is 9 kB |
 | Change | Edge worker converts the rendered HTML on the way through and serves it at the same address and at /index.md, with the acceptance list in F2 |
-| Acceptance reading | HTTP 200, Content-Type: text/markdown, Vary: Accept, Link: rel="canonical" to the HTML page, body starts with the page title as a heading, 9 216 bytes. The same request to /cart/ passes through as HTML untouched. markdownNegotiation PASS on the retest scan |
+| Acceptance reading | HTTP 200, Content-Type: text/markdown; charset=utf-8, Vary: Accept, Link: rel="canonical" to the HTML page, body starts with the page title as a heading, 9 216 bytes. The same request to /cart/ passes through as HTML untouched. markdownNegotiation PASS on the retest scan |
 
 Chain 3, F6, the soft 404 under /.well-known/.
 
@@ -6604,7 +6653,7 @@ Chain 3, F6, the soft 404 under /.well-known/.
 | Request | GET /.well-known/api-catalog on the host northwind-fasteners.example with Accept: application/linkset+json, 2026-09-03 |
 | Response excerpt | HTTP 200, Content-Type: text/html, body is the theme's page titled Sivua ei löytynyt |
 | Observation | A probe for a manifest gets a 200 and an HTML page. Every path under /.well-known/ answers the same way, so nothing under it can be trusted by status alone |
-| Change | Serve the linkset at /.well-known/api-catalog with application/linkset+json, and return a real 404 with a plain text body for every other path under /.well-known/ that the edge does not serve |
+| Change | Serve the linkset at /.well-known/api-catalog with application/linkset+json, and return a real 404 with a plain text body for every other path under /.well-known/ that the origin answers with its not-found page |
 | Acceptance reading | /.well-known/api-catalog: HTTP 200, application/linkset+json, the whole linkset, one entry anchored at /wp-json/ with one link with rel service-desc to /wp-json/, which answers 200 with the REST index. /.well-known/nothing: HTTP 404, text/plain. apiCatalog PASS on the retest scan, category 1 of 9 |
 
 ## Appendix B. Questions and test conditions
@@ -6641,7 +6690,7 @@ The delivered report carries every one of the 60 answers as a row of this form. 
 
 ## About this sample
 
-Every figure on this page is invented. The check names, the categories and the statuses are the scanner's real vocabulary as read on 2026-09-23, the draft name in F7 is the real IETF draft and the four assistants in appendix B are the four the published measurement used, so that the sample shows how a real report reads. The site, the readings, the assistants' answers, the addresses and the security scores are fiction. A real report carries the raw scanner output, the request and response logs, the list of every page read for metadata and headers, and the 60 AI answers with the assistant named on each. The retest report carries the output of the whole-catalog script, which turva.dev runs from its own copy on every route, and the script itself is a file delivered with the fix work when turva.dev does the fixes, as F1 says. The sample covers one target. A real audit covers up to two named in the written scope.
+Every figure on this page is invented. The check names, the categories and the statuses are the scanner's real vocabulary as read on 2026-09-23, the draft name in F7 is the real IETF draft current on 2026-09-03, since replaced by draft-mozleywilliams-dawn-dnsaid, and the four assistants in appendix B are the four the published measurement used, so that the sample shows how a real report reads. The site, the readings, the assistants' answers, the addresses and the security scores are fiction. A real report carries the raw scanner output, the request and response logs, the list of every page read for metadata and headers, and the 60 AI answers with the assistant named on each. The retest report carries the output of the whole-catalog script, which turva.dev runs from its own copy on every route, and the script itself is a file delivered with the fix work when turva.dev does the fixes, as F1 says. The sample covers one target. A real audit covers up to two named in the written scope.
 
 The audit is described on the [services page](/services). To start one, email [info@turva.dev](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A) with the site or API URL and what the audit should answer.
 `,
@@ -6903,7 +6952,7 @@ I run turva.dev as an independent consultant in Tampere, Finland, Business ID 36
 
 **€4,300. Two weeks. Fixed scope. Price valid until 2027-06-30.**
 
-A technical scan, a manual review of your website and API surfaces, and a recorded question set put to selected AI assistants. I read and approve the finished report before it is sent, without reproducing each finding by hand.
+A technical scan, a manual review of your website and API surfaces, and a recorded question set put to selected AI assistants. By default Claude does the review first, and I go through all of it before the report is sent, without reproducing each finding by hand.
 
 The audit covers up to two targets named in the written scope, at one fixed price. Each hostname is one target: a site and its API count as two on different hostnames and one on the same. The written scope sets the number of follow-up questions and any page limit. Work beyond them is quoted at the day rate. Dates in a written scope move by the business days spent waiting for your approval or access. Access counts as arranged when the account named in writing for that access works.
 
@@ -6950,11 +6999,11 @@ The scope names which of these you buy. The test targets the limits you set, not
 
 **€1,500. Per day, scoped separately. €499 to implement an audit's complete fix list. Prices valid until 2027-06-30.**
 
-I make your existing website readable by AI agents. The work follows the fix list of an audit, or it is scoped separately in days.
+I make your existing website readable by AI agents, following an audit's fix list or a separate day-based scope.
 
-Your team can implement the report. If you want me to do it, the €499 correction add-on covers the complete fix list from the audit, whatever the number of corrections. It is sold only with the audit or its report, or after the report and before implementation starts, and it applies when the required access is arranged in advance.
+Your team can implement the report. If you want me to do it, the €499 correction add-on covers the complete fix list from the audit, whatever its length. It is sold only with the audit or its report, or after the report and before implementation starts, and it applies when the required access is arranged in advance.
 
-I need an edge runtime in front of your origin, deployment access and any other access the listed fixes require, such as DNS. If that access cannot be arranged, the add-on is not sold, and your team still receives the correction instructions. I estimate about two days to implement the fixes an audit identifies, based on the sample report. That is not a fixed quote or a limit on the add-on.
+I need an edge runtime in front of your origin, deployment access and any other access the listed fixes require, such as DNS. If that access cannot be arranged, the add-on is not sold, and your team still receives the correction instructions. I estimate about two days to implement the fixes an audit identifies, based on the sample report. That is not a quote or a limit on the add-on.
 
 ### Separately scoped implementation days
 
@@ -7032,7 +7081,7 @@ Before the test you fill in a tool table with one row for each tool. The row say
 
 The test has three parts, all inside the agreed window. The first is a scripted walkthrough that uses no AI model. It takes every allowed tool through the same list of 18 checks. Each check on each tool is one cell of a coverage matrix, so a server with 25 tools has 450 cells. A cell records a result, or the reason a check does not apply or was not run. The server must support protocol version 2026-07-28 or 2025-11-25, and a check that applies to both runs on each.
 
-The second part is a DeepSeek V4.1 Flash run. It judges the walkthrough results that have no fixed expected answer and tests what a script cannot decide, such as who can write content that ends up in another account's tool result. The third part repeats each finding and goes through the checks left as not run. Both runs follow the model rules of [active security testing](/services#active-security-testing), and web traffic goes through Burp Suite Professional within the authorization's rate limits.
+The second part is a DeepSeek V4.1 Flash run. It judges the walkthrough results that have no fixed expected answer and tests what a script cannot decide, such as who can write content that ends up in another account's tool result. The third part is a second run that repeats each finding and goes through the checks left as not run. Both runs follow the model rules of [active security testing](/services#active-security-testing), and web traffic goes through Burp Suite Professional within the authorization's rate limits.
 
 The report follows a fixed template from turva.dev that holds no client material. By default Claude fills it in and checks it against the test's records. I read and approve it before it is sent, without reproducing findings by hand. The check list rests on a comparison with version 2026-07-28 of the MCP specification, made on 2026-11-19. The report does not state that a server meets the specification.
 
@@ -7187,7 +7236,7 @@ For Finnish customers, VAT is 25,5%. Reverse charge applies to business customer
 
   "/agent-readiness-audit": `# Website and API agent-readiness audit
 
-The audit is a fixed-scope review of your website and API. I check what they make available, whether the published facts agree and what selected AI assistants answer about your product. The report gives you the findings and a correction plan, and one re-scan is included. I read the finished report and approve it before it is sent. I do not reproduce each finding by hand.
+The audit is a fixed-scope review of your website and API. I check what they make available, whether the published facts agree and what selected AI assistants answer about your product. The report gives you the findings and a correction plan, and one re-scan is included. By default Claude does the review first, and I go through all of it before the report is sent. I approve the finished report and do not reproduce each finding by hand.
 
 The goal of the audit is that AI agents can use your website and find your company's services.
 
@@ -7554,7 +7603,7 @@ The site does not use analytics cookies, tracking pixels or third-party scripts.
 
 turva.dev is the controller of the personal data it collects for its own business: correspondence, invoicing and the outreach records described below. The lawful basis is the contract for engagement data and a legal obligation for accounting records.
 
-Outreach, traffic spike analysis and the server logs that keep the site running and secure rest on legitimate interest. So do the site's rate limit, processing a client's own contact persons and operating the llms.txt validator, which fetches and checks the documents the user names. Vulnerability reports and agent registration requests arrive by email and also rest on legitimate interest, in keeping the site secure and in answering the sender. They are kept for 24 months from the latest message and removed sooner on request.
+Outreach, traffic spike analysis and the server logs that keep the site running and secure rest on legitimate interest. So do the site's rate limit, processing a client's own contact persons, answering questions that lead to no engagement and operating the llms.txt validator. Vulnerability reports and agent registration requests arrive by email and also rest on legitimate interest, in keeping the site secure and in answering the sender. They are kept for 24 months from the latest message and removed sooner on request.
 
 For personal data that reaches a report from public sources, Article 14 of the GDPR governs the information given to the person concerned. The report masks names and personal contact details found in public results and shows only the role.
 
@@ -7574,7 +7623,7 @@ Analyses saved before 25 September 2026 also held addresses, which were removed 
 
 Cloudflare's own processing follows its [privacy policy](https://www.cloudflare.com/privacypolicy/).
 
-The llms.txt validator fetches up to two documents from the site you name, with new requests that leave out your request's headers. Cloudflare's [HTTP headers documentation](https://developers.cloudflare.com/fundamentals/reference/http-headers/) says that when that site is not on Cloudflare, the Worker controls the CF-Connecting-IP and X-Real-IP headers. The validator sets both to the fixed address 2a06:98c0:3600::103, which that documentation names for a Worker's requests to another Cloudflare zone.
+The llms.txt validator fetches up to two documents from the site you name, with new requests that leave out your request's headers. When that site is not on Cloudflare, the Worker can set CF-Connecting-IP, and X-Real-IP is stripped by default, as Cloudflare's [HTTP headers documentation](https://developers.cloudflare.com/fundamentals/reference/http-headers/) says. The validator sets both to the fixed address 2a06:98c0:3600::103, which that documentation names for a Worker's requests to another Cloudflare zone.
 
 On 22 October 2026 turva.dev measured the validator's two requests to one test site outside Cloudflare, as that site recorded them. Both carried the fixed address in CF-Connecting-IP. Neither carried X-Real-IP or X-Forwarded-For, and no header held the tester's IP address. The connection came from a Cloudflare address.
 
@@ -7970,9 +8019,9 @@ The audit checks the parts an agent reaches first.
 
 Discoverability covers robots.txt, the sitemap, the response headers and the DNS records that let an agent find resources without parsing HTML. Content accessibility covers markdown content negotiation and Search for Agents. It asks whether the site can return a clean text page, which can cost an agent fewer tokens than the HTML. The audit tests llms.txt directly. [This site's homepage](/blog/cheaper-pages-revisited) measured 1 723 tokens as markdown and 10 320 as HTML on 4 July 2026. The saving on another page depends on that page.
 
-Bot access control covers the AI-bot rules, the content signals and the [bot-authentication directory](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/). The rules and signals state the site's preferences, which a crawler follows or ignores. The directory publishes the public keys a site uses to verify a bot's signed requests, and verification grants no access.
+Bot access control covers the AI-bot rules, the content signals and the [bot-authentication directory](https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/). The rules and signals state the site's preferences, which a crawler follows or ignores. The directory publishes the public keys of a site's own bots, so that sites receiving their signed requests can verify them, and verification grants no access.
 
-API, auth, MCP and skill discovery covers an API catalog, OAuth discovery and protected resource metadata, an auth.md file, an MCP server card, agent skills, WebMCP and an ARD manifest. The discovery file of the [Personal Agent Protocol](https://personalagentprotocol.org/docs/0.1/spec.md), also called Poppy, is in scope too. With these an agent can find what the site offers and how it asks agents to authenticate.
+API, auth, MCP and skill discovery covers an API catalog, OAuth discovery and protected resource metadata, an auth.md file, an MCP server card, agent skills, WebMCP and an ARD manifest. The discovery file of the [Personal Agent Protocol](https://personalagentprotocol.org/docs/1.0/spec.md), also called Poppy, is in scope too. With these an agent can find what the site offers and how it asks agents to authenticate.
 
 Commerce covers payment surfaces such as x402 and structured pricing, which matter only when the site sells through agents. The scanner's page shows it for information and does not count it.
 
@@ -8277,9 +8326,9 @@ A minimal agents.json entry names an action, such as checking an order status, a
 
 The [OpenAPI specification index](https://spec.openapis.org/oas/) lists version 3.2.1 first, and that version is dated 10 September 2026. In the Operation Object, \`operationId\` must be unique among all operations in the API and is case-sensitive, and tools may use it to identify an operation. The \`summary\` field is a short summary of what the operation does, and the \`description\` field is a verbose explanation of its behavior, in which CommonMark may be used.
 
-For GPT Actions, which are the API calls a custom GPT can make, OpenAI's [getting-started page](https://developers.openai.com/api/docs/actions/getting-started) says ChatGPT uses the schema names and descriptions to understand which API action should be called and which parameter should be used. The [production page](https://developers.openai.com/api/docs/actions/production) lists limits that are subject to change: 300 characters for each endpoint description or summary and 700 characters for each parameter description. It also says descriptions should not prescribe specific triggers.
+For GPT Actions, the API calls a custom GPT can make until it is retired, OpenAI's [getting-started page](https://developers.openai.com/api/docs/actions/getting-started) says ChatGPT uses the schema names and descriptions to understand which API action and parameter to use. The [production page](https://developers.openai.com/api/docs/actions/production) lists limits that are subject to change: 300 characters for each endpoint description or summary and 700 characters for each parameter description. It also says descriptions should not prescribe specific triggers.
 
-OpenAI's [retirement FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq) gives 11 December 2026 at 18:00 UTC as the standard retirement time for custom GPTs. After an account's or workspace's retirement date, its custom GPTs are no longer available. FedRAMP workspaces and affected Enterprise workspaces with a qualifying, approved deferral have 28 February 2027. The FAQ says custom actions do not transfer automatically and that rebuilding the connection may require a custom MCP server.
+OpenAI's [retirement FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq) gives 11 December 2026 at 18:00 UTC as the standard retirement time for custom GPTs. After an account's or workspace's retirement date, its custom GPTs are no longer available. FedRAMP workspaces have until 28 February 2027, and a workspace with an approved deferral follows the date in its own notice. The FAQ says custom actions do not transfer automatically and that rebuilding the connection may require a custom MCP server.
 
 For function calling, OpenAI's [guide](https://developers.openai.com/api/docs/guides/function-calling) asks for the purpose of each function and parameter, and notes that function definitions are billed as input tokens. Anthropic's [tool definition guide](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) suggests at least 3 to 4 sentences for each tool description.
 
@@ -8747,7 +8796,7 @@ Not in Google Search, as far as Google has said. ARD is a discovery layer for AI
 
 **Where does an ai-catalog.json live?**
 
-At /.well-known/ai-catalog.json. ARD v1.0, released on 17 December 2026, also accepts /.well-known/ard.json, announced with a link rel="ard" in the page head, and says a consumer must fetch both paths and honor both relations. A first-time publisher should use ai-catalog.json, which is also the path the isitagentready.com scanner checks. Serving both, as turva.dev does, also reaches a client that reads only one of them.
+At /.well-known/ai-catalog.json. ARD v1.0, released on 17 December 2026, also accepts /.well-known/ard.json, announced with a link rel="ard" in the page head, and says a consumer must fetch both paths and honor both relations. A first-time publisher should use ai-catalog.json, which the isitagentready.com scanner's recipe requires. The scanner reads ard.json too. Serving both, as turva.dev does, also reaches a client that reads only one.
 
 Updated 2026-12-21. The guide described ARD v0.91, a draft with the status Proposal. It now names v1.0 of the [ARD specification](https://github.com/ards-project/ard-spec/blob/main/spec/ard.md), dated 17 December 2026 with the status Release. The rules it quotes on paths, link relations, entries and representativeQueries are unchanged.
 
@@ -8848,7 +8897,7 @@ Each scored check passes or fails on the day it ran, against the site version li
 
 ## What a manual review adds
 
-A person reads the surfaces a scanner does not score. One is whether an example in a guide still matches the current API. Another is whether a claim on one page contradicts a date or a number on another. A third is whether a page's markdown twin has drifted from the HTML it should mirror, or a manifest is internally inconsistent. This is slower, but a reviewer can judge what a fixed check cannot.
+The review reads the surfaces a scanner does not score. One is whether an example in a guide still matches the current API. Another is whether a claim on one page contradicts a date or a number on another. A third is whether a page's markdown twin has drifted from the HTML it should mirror, or a manifest is internally inconsistent. This is slower, but a reviewer can judge what a fixed check cannot.
 
 ## What an observed AI answer shows
 
@@ -8929,7 +8978,7 @@ A site can keep its interactive build for people and serve prerendered or Markdo
 
 ## Content parity
 
-Whichever form a client is served, the content in that response must match what a person sees on the rendered page. In a turva audit, a scan checks that the response is served, and a person compares its content with the rendered page in the manual review.
+Whichever form a client is served, its content must match what a person sees on the rendered page. In a turva audit, a scan checks that the response is served, and the manual review compares it with the page. By default Claude does the review first, and I go through all of it before the report is sent.
 
 A prerendered response that leaves out sections, or a Markdown twin that drifts from the live page, fails that comparison even if the response itself loads instantly. Content parity is a maintenance commitment, not a one-time build step.
 
@@ -10132,9 +10181,10 @@ const MCP_REGISTRY_AUTH = "v=MCPv1; k=ed25519; p=ObG30Um8l6QhTDd7Xztiekz8e575d6H
 const AGENT_AUTH_BLOCK = {
   skill: "https://turva.dev/auth.md",
   documentation_uri: "https://turva.dev/auth.md",
-  // The field names of auth.md v0.6.0 (Tek-1085). Its events_endpoint and the top-level revocation_endpoint
-  // of RFC 7009 are left out on purpose: no code here receives a security event or revokes a token, and
-  // /agent/auth/revoke is an email pathway that auth.md describes. The credential types of v0.1.0 are gone
+  // The field names of auth.md v0.6.0 (Tek-1085). Its events_endpoint is left out on purpose: no code here
+  // receives a security event. The revocation_endpoint of RFC 7009 is not a field of this block but of the
+  // server metadata below, where Poppy 1.0 requires it (Tek-1129), and /agent/auth/revoke is an email
+  // pathway that auth.md describes. The credential types of v0.1.0 are gone
   // from the protocol, so credentials_note is where the block names the api_key.
   identity_endpoint: "https://turva.dev/agent/auth/register",
   claim_endpoint: "https://turva.dev/agent/auth/claim",
@@ -10178,7 +10228,7 @@ const API_CATALOG = JSON.stringify({
       { "href": "https://turva.dev/.well-known/x402", "type": "application/json", "title": "x402 manifest" },
       { "href": "https://turva.dev/.well-known/mpp", "type": "application/json", "title": "MPP discovery" },
       { "href": "https://turva.dev/.well-known/ucp", "type": "application/json", "title": "UCP profile" },
-      { "href": "https://turva.dev/.well-known/poppy.json", "type": "application/json", "title": "Poppy discovery document (Personal Agent Protocol 0.1, website only)" },
+      { "href": "https://turva.dev/.well-known/poppy.json", "type": "application/json", "title": "Poppy discovery document (Personal Agent Protocol 1.0, website only, no sign-in)" },
       { "href": "https://turva.dev/.well-known/jwks.json", "type": "application/json", "title": "Signing keys (JWKS)" },
       { "href": "https://turva.dev/.well-known/signatures.json", "type": "application/json", "title": "Manifest signatures" }
     ],
@@ -10191,7 +10241,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.322.9",
+    "version": "3.323.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10278,7 +10328,8 @@ const OPENAPI_SPEC = JSON.stringify({
     "/agent/auth/claim": { "get": { "summary": "Agent claim instructions", "operationId": "getAgentAuthClaim", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "Agent claim instructions", "operationId": "postAgentAuthClaim", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/agent/auth/revoke": { "get": { "summary": "Agent revocation instructions", "operationId": "getAgentAuthRevoke", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "Agent revocation instructions", "operationId": "postAgentAuthRevoke", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/oauth/authorize": { "get": { "summary": "OAuth authorization endpoint, closed: a spec-valid access_denied error pointing to the agent auth flow", "operationId": "getOauthAuthorize", "responses": { "400": { "description": "access_denied, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth authorization endpoint, closed", "operationId": "postOauthAuthorize", "responses": { "400": { "description": "access_denied, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/oauth/token": { "get": { "summary": "OAuth token endpoint, closed: a spec-valid invalid_request error pointing to the agent auth flow", "operationId": "getOauthToken", "responses": { "400": { "description": "invalid_request, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth token endpoint, closed", "operationId": "postOauthToken", "requestBody": { "required": false, "content": { "application/x-www-form-urlencoded": { "schema": { "type": "object", "properties": { "grant_type": { "type": "string", "description": "Read only to choose the error code. A value other than authorization_code answers unsupported_grant_type. The value authorization_code, or no value, answers invalid_request. No token is issued." } } } } } }, "responses": { "400": { "description": "unsupported_grant_type when the form body, read up to 16384 bytes, names a grant_type other than authorization_code, and invalid_request otherwise, including a body over 16384 bytes or a body that cannot be read, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/oauth/token": { "get": { "summary": "OAuth token endpoint, closed: a spec-valid invalid_request error pointing to the agent auth flow", "operationId": "getOauthToken", "responses": { "400": { "description": "invalid_request, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth token endpoint, closed", "operationId": "postOauthToken", "requestBody": { "required": false, "content": { "application/x-www-form-urlencoded": { "schema": { "type": "object", "properties": { "grant_type": { "type": "string", "description": "Read only to choose the error code. The value refresh_token answers invalid_grant. The value authorization_code, or no value, answers invalid_request. Any other value answers unsupported_grant_type. No token is issued." } } } } } }, "responses": { "400": { "description": "invalid_grant when the form body, read up to 16384 bytes, names the grant_type refresh_token, unsupported_grant_type when it names a grant_type other than refresh_token and authorization_code, and invalid_request otherwise, including a body over 16384 bytes or a body that cannot be read, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/oauth/revoke": { "get": { "summary": "OAuth revocation endpoint, POST only: a GET answers invalid_request", "operationId": "getOauthRevoke", "responses": { "400": { "description": "invalid_request, see /auth.md", "content": { "application/json": { "schema": { "type": "object" } } } } } }, "post": { "summary": "OAuth revocation endpoint (RFC 7009). No token is issued here, so every request is confirmed and nothing changes", "operationId": "postOauthRevoke", "responses": { "200": { "description": "Confirmed without a body. The request body is not read, see /auth.md" } } } },
     "/llms.txt": { "get": { "summary": "LLM summary", "operationId": "getLlmsTxt", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/llms-full.txt": { "get": { "summary": "Full concatenated content", "operationId": "getLlmsFullTxt", "responses": { "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } } } } },
     "/auth.md": { "get": { "summary": "Agent registration metadata", "operationId": "getAuthMd", "responses": { "200": { "description": "ok", "content": { "text/markdown": { "schema": { "type": "string" } } } } } } },
@@ -10300,7 +10351,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/.well-known/oauth-authorization-server": { "get": { "summary": "OAuth Authorization Server Metadata", "operationId": "getOauthDiscovery", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/oauth-protected-resource": { "get": { "summary": "OAuth Protected Resource Metadata", "operationId": "getOauthProtectedResource", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/ap2": { "get": { "summary": "AP2 manifest", "operationId": "getAp2", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/.well-known/poppy.json": { "get": { "summary": "Poppy discovery document (Personal Agent Protocol 0.1, website only)", "operationId": "getPoppy", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/.well-known/poppy.json": { "get": { "summary": "Poppy discovery document (Personal Agent Protocol 1.0, website only, no sign-in)", "operationId": "getPoppy", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/acp": { "get": { "summary": "ACP manifest", "operationId": "getAcp", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/x402": { "get": { "summary": "x402 discovery manifest", "operationId": "getX402", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/mpp": { "get": { "summary": "MPP discovery", "operationId": "getMpp", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -10324,7 +10375,7 @@ const AGENT_JSON = JSON.stringify({
   "name_for_human": "turva.dev",
   "name_for_model": "turva_dev",
   "description_for_human": "Agent-readiness audits and advisory for product teams.",
-  "description_for_model": "turva.dev provides agent-readiness audits and advisory for product teams. An independent scanner measures the site or API, a manual review reads what the scanner does not score and a written report names the prioritized fixes. The follow-up checks each implemented fix with the relevant scanner or a direct test. Async-only engagement. Pricing (EUR, VAT not included): Audit €4,300 (fixed, within two weeks of the agreed written kickoff), Advisory €3,000/month (three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged), Implementation €1,500/day (scoped per task). The audit covers up to two targets named in the written scope, at one fixed price. Pages support Accept: text/markdown.",
+  "description_for_model": "turva.dev provides agent-readiness audits and advisory for product teams. An independent scanner measures the site or API, a manual review reads what the scanner does not score and a written report names the prioritized fixes. The included re-scan checks the scored fixes made by the day the client chooses, and a direct test checks the rest. Async-only engagement. Pricing (EUR, VAT not included): Audit €4,300 (fixed, within two weeks of the agreed written kickoff), Advisory €3,000/month (three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged), Implementation €1,500/day (scoped per task). The audit covers up to two targets named in the written scope, at one fixed price. Pages support Accept: text/markdown.",
   "contact_email": "info@turva.dev",
   "legal_info_url": "https://turva.dev/legal",
   "logo_url": "https://turva.dev/logo.png",
@@ -10334,7 +10385,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"VuIBKljVE4MVVQxJKlfNtkOzJmW34IxjatWQnoQjNtPEwKucCnwrq8kXJKV2-1ZVHpL26pKK_2YkrsSK2duVAw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"c3h3ybQBrMiWs3-89_Y7vEMdXqu5UQZEB7IwNY3u-TrGNM_DJEtvozHlAzTVQ25XS0oJEM5yiI8Z-vuuXtvnBg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Mi9ikpdwnjUvgAGQs7OPKmlFnDmRSzWzRwOkaj7CLWt6k7Za6Yu2XmdRfhjX8Inu5gELyu3YifMBTK7vUgE0AQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1-s7p2yA63YVTAfHOvNbx3sycCe0GcSVhqgJ5I_e1O2fYtNp6fU1_07DHd0B64XPOAXtuxxjE86EgXHYFznhAg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10352,7 +10403,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.17.7",
+  "version": "1.17.8",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10361,7 +10412,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.17.7",
+    "version": "1.17.8",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index, the site search and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10414,13 +10465,14 @@ const OAUTH_DISCOVERY = JSON.stringify({
   "issuer": "https://turva.dev",
   "authorization_endpoint": "https://turva.dev/oauth/authorize",
   "token_endpoint": "https://turva.dev/oauth/token",
+  "revocation_endpoint": "https://turva.dev/oauth/revoke",
   "service_documentation": "https://turva.dev/auth.md",
   "op_policy_uri": "https://turva.dev/legal",
   "op_tos_uri": "https://turva.dev/legal",
   "ui_locales_supported": ["en"],
   "scopes_supported": ["read:services", "read:principles", "read:scan-evidence"],
   "response_types_supported": ["code"],
-  "grant_types_supported": ["authorization_code"],
+  "grant_types_supported": ["authorization_code", "refresh_token"],
   "token_endpoint_auth_methods_supported": ["client_secret_basic", "none"],
   "code_challenge_methods_supported": ["S256"],
   "protected_resources": ["https://turva.dev"],
@@ -10439,12 +10491,15 @@ const OAUTH_PROTECTED_RESOURCE = JSON.stringify({
   "agent_auth": AGENT_AUTH_BLOCK
 }, null, 2);
 
-// Poppy discovery (Tek-926). The Personal Agent Protocol 0.1 document in its website-only form: protocol_version,
-// organization and an empty web object. The spec requires every listed API to accept Poppy Session tokens and an
-// OAuth issuer for apis or agent. turva handles no Poppy Session tokens and its OAuth metadata has only closed endpoints and no poppy_domains, so those fields stay out.
+// Poppy discovery (Tek-926, Tek-1129). The Personal Agent Protocol 1.0 document in its website-only form. The protected
+// resource metadata names https://turva.dev as the issuer, so section 3.2 of the spec has auth.disabled say that personal
+// agents are offered no sign-in, and requires revocation_endpoint and the refresh_token grant in the server metadata. A
+// company that never issued a refresh token answers every refresh with invalid_grant and every revocation with success.
+// turva handles no Poppy Session tokens, so apis and agent stay out.
 const POPPY_MANIFEST = JSON.stringify({
-  "protocol_version": "0.1",
+  "protocol_version": "1.0",
   "organization": { "name": "turva.dev", "domain": "turva.dev" },
+  "auth": { "disabled": true },
   "web": {}
 }, null, 2);
 
@@ -10511,7 +10566,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.322.9",
+  "version": "3.323.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -10974,7 +11029,7 @@ Use this skill to learn which services turva.dev offers, and which of them carry
 - **Audit.** €4,300. Fixed scope for up to two targets named in the written scope, at one fixed price, delivered within two weeks of the agreed written kickoff. An independent scanner, a record of what selected AI assistants answer about the site and which sources they name, manual review, written report with prioritized fix list.
 - **Advisory.** €3,000 / month. Monthly retainer, three-month minimum, which can be ended by email during the first month if the client is not satisfied with it, so that only the first month is charged. After the minimum the retainer runs month to month, and either party can end it by email before the next month starts. Async-only. Ongoing review and score tracking: a monthly re-scan with the same scanner and profile, and a monthly repeat of the AI question set across the same assistants. Written review of shipped work within one business day. A first answer to questions within three working hours between 09:00 and 17:00 Finnish time on business days. Reviews and questions have no monthly limit.
 - **Implementation.** €1,500 / day. Scoped per task. Edge workers, well-known manifests, JSON-LD. A separately scoped day does not include DNS changes, tool declarations inside your application, agent payment flows or building the MCP server itself. These need their own scope.
-- **MCP server security test.** On request. One MCP server that requires authentication, tested from the outside with two test accounts: a scripted walkthrough of every tool that its tool table allows to be run, and two test runs with DeepSeek V4.1 Flash. A server without authentication is quoted separately. The test can be bought without an audit and starts only after a signed written authorization and a check that the client controls the target. A test does not certify that a server is safe.
+- **MCP server security test.** On request. One MCP server that requires authentication, with protocol version 2026-07-28 or 2025-11-25, tested from the outside with two test accounts: a scripted walkthrough of every tool that its tool table allows to be run, and two test runs with DeepSeek V4.1 Flash. A server without authentication is quoted separately. The test can be bought without an audit and starts only after a signed written authorization and a check that the client controls the target. A test does not certify that a server is safe.
 - **Agent operations.** On request. The data an agent acts on, and the decision envelope of permissions and thresholds that bounds what it is allowed to do. This covers the controls around an agent, not building the agent itself or certifying that it is safe.
 - **MCP server design.** On request. Read-only discovery tools over Streamable HTTP, plus building the server. Authentication and an audit trail are added where the data and misuse risks call for them. Submission to one agreed MCP registry is included. Writes are scoped separately.
 
@@ -11813,7 +11868,7 @@ const META_BY_PATH = {
     title: "I can't start over, so I back up every night · turva.dev",
     description: "A nightly disk clone, encrypted images on a mirrored NAS and off-site copies, what has failed so far and what I have not yet restored.",
     date: "2026-11-04",
-    modified: "2026-12-27",
+    modified: "2026-12-31",
     kind: "Lab notes",
     image: "/og-why-i-back-up-every-night.jpg",
     imageAlt: "turva.dev blog card: I can't start over, so I back up every night. A nightly clone, encrypted NAS images and what has failed so far.",
@@ -11849,7 +11904,7 @@ const META_BY_PATH = {
     title: "TLA+ on my own tools, in numbers · turva.dev",
     description: "Four outside reviews raised 189 claims and none was refuted, which says little, and a full mutation run caught 1 002 of 1 002 in 64 minutes.",
     date: "2026-10-22",
-    modified: "2026-12-30",
+    modified: "2026-12-31",
     kind: "Lab notes",
     image: "/og-tla-plus-in-numbers.jpg",
     imageAlt: "turva.dev blog card: TLA+ on my own tools, in numbers. Four outside reviews raised 189 claims, and a full run caught all 1 002 mutations.",
@@ -11887,7 +11942,7 @@ const META_BY_PATH = {
     title: "Thirteen review rounds and one rollback · turva.dev",
     description: "Eight review rounds kept breaking one gate fix until I undid it, and the mutation runs put me on a forced break.",
     date: "2026-10-12",
-    modified: "2026-11-17",
+    modified: "2026-12-31",
     kind: "Lab notes",
     image: "/og-thirteen-review-rounds-and-one-rollback.jpg",
     imageAlt: "turva.dev blog card: Thirteen review rounds and one rollback. Eight rounds broke one gate fix, so I undid it.",
@@ -11896,6 +11951,7 @@ const META_BY_PATH = {
     title: "Twelve days of TLA+ on my own tools · turva.dev",
     description: "What TLA+ found in my own tools in twelve days, what outside reviews confirmed and the 21 fix rounds so far.",
     date: "2026-10-09",
+    modified: "2026-12-31",
     kind: "Lab notes",
     image: "/og-twelve-days-of-tla-plus.jpg",
     imageAlt: "turva.dev blog card: Twelve days of TLA+ on my own tools. What the models found, what outside reviews confirmed and the 21 fix rounds so far.",
@@ -11913,7 +11969,7 @@ const META_BY_PATH = {
     title: "The browser my agent and I both run · turva.dev",
     description: "Why my agent and I both ran Brave with the V8 optimizer off by default, and why I add Forgetful Browsing and passkeys, with the sources and the limits.",
     date: "2026-10-06",
-    modified: "2026-12-04",
+    modified: "2026-12-31",
     kind: "Lab notes",
     image: "/og-browser-my-agent-and-i-run.jpg",
     imageAlt: "turva.dev blog card: The browser my agent and I both run. V8 optimizer off, Forgetful Browsing and a security key, with the sources.",
@@ -11940,7 +11996,7 @@ const META_BY_PATH = {
     title: "My own site is my proof of work · turva.dev",
     description: "Why my site shipped 54 minor versions in three weeks, what gets fixed the same day and what it cost when a change broke my own parity check.",
     date: "2026-09-26",
-    modified: "2026-12-27",
+    modified: "2026-12-31",
     kind: "Build notes",
     image: "/og-my-own-site-is-my-proof-of-work.jpg",
     imageAlt: "turva.dev blog card: My own site is my proof of work. What gets fixed the same day, and what it cost when a change broke my own tools.",
@@ -11949,7 +12005,7 @@ const META_BY_PATH = {
     title: "What agent memory in local files gets me · turva.dev",
     description: "Plain local files let each Claude Code session look up what the earlier sessions recorded. A count of that memory, and why it now reads like a private language.",
     date: "2026-09-25",
-    modified: "2026-12-04",
+    modified: "2026-12-31",
     kind: "Lab notes",
     image: "/og-local-agent-memory.jpg",
     imageAlt: "turva.dev blog card: What agent memory in local files gets me. Plain local files let each Claude Code session look up what the earlier sessions recorded.",
@@ -11997,7 +12053,7 @@ const META_BY_PATH = {
     description: "A 210-site follow-up cohort produced 201 comparable readings. Four changed level. The observations do not establish an effect from the unsolicited briefs.",
     date: "2026-09-03",
     kind: "Research",
-    modified: "2026-12-04",
+    modified: "2026-12-31",
     image: "/og-thirty-days-after-the-brief.jpg",
     imageAlt: "turva.dev blog card: Thirty days after the brief, four of 201 sites moved. 197 unchanged, three up, one down, and none of the three that improved had replied.",
   },
@@ -12006,7 +12062,7 @@ const META_BY_PATH = {
     description: "Of 41 answers to the bare term agent readiness, 18 described an organization's readiness and 13 a website's. Four assistants answered on one day.",
     date: "2026-09-03",
     kind: "Research",
-    modified: "2026-11-22",
+    modified: "2026-12-31",
     image: "/og-what-ai-assistants-call-an-agent-readiness-audit.jpg",
     imageAlt: "turva.dev blog card: Two services share one name, and assistants often pick the other. Fifty buyer questions to four AI assistants: 18 of 41 open answers read the organization, 13 the website.",
   },
@@ -12016,7 +12072,7 @@ const META_BY_PATH = {
     description: "Of 567 selected company websites, 485 read Level 1 of 5, 85,5 percent. The sample is a prospecting list, and the scanner's check set changed during the study.",
     date: "2026-09-03",
     kind: "Research",
-    modified: "2026-12-13",
+    modified: "2026-12-31",
     image: "/og-website-agent-readiness-567-sites.jpg",
     imageAlt: "turva.dev blog card: Website agent readiness, measured on 567 company sites. 85,5 percent of the selected sites read Level 1 of 5, and the floor is the same in Finland and elsewhere.",
   },
@@ -12025,7 +12081,7 @@ const META_BY_PATH = {
     titleTag: "TRACE runtime attestation and its limits · turva.dev",
     description: "This article examines what a TRACE Trust Record attests to, and why runtime evidence does not itself establish the right permissions or correct decisions.",
     date: "2026-08-30",
-    modified: "2026-12-30",
+    modified: "2026-12-31",
     kind: "Protocol notes",
     image: "/og-trace-runtime-attestation.jpg",
     imageAlt: "turva.dev blog card: TRACE signs how an agent ran, not what it was allowed to reach. Three trust levels, and the one below hardware proves nothing against a privileged operator.",
@@ -12044,7 +12100,7 @@ const META_BY_PATH = {
     title: "I thought it was a small job · turva.dev",
     description: "A seven-day review of the author's own workspace found 367 issues across nine packages. The article records the effort, findings and limits of that work.",
     date: "2026-08-16",
-    modified: "2026-11-13",
+    modified: "2026-12-31",
     kind: "Build notes",
     image: "/og-i-thought-it-was-a-small-job.jpg",
     imageAlt: "turva.dev blog card: I thought it was a small job. Seven days, 367 findings across 2 307 text files, nothing billable.",
@@ -12118,7 +12174,7 @@ const META_BY_PATH = {
     title: "Reducing secret exposure in coding-agent workflows · turva.dev",
     description: "Ways to reduce secret exposure when coding agents work with a repository, including credential storage and the permissions around runtime access.",
     date: "2026-07-12",
-    modified: "2026-12-04",
+    modified: "2026-12-31",
     kind: "Lab notes",
     image: "/og-agent-secret-hygiene.jpg",
     imageAlt: "turva.dev blog card: Coding agents run with your shell. Keep secrets out of plaintext. Git auth through a credential manager, everything else in an OS-encrypted vault."
@@ -12129,7 +12185,7 @@ const META_BY_PATH = {
     description: "Almost all of sixteen selected Finnish B2B sites read Level 1 of 5, and none read above Level 2. A historical sample, followed by the 567-site study.",
     date: "2026-07-07",
     kind: "Research",
-    modified: "2026-12-04",
+    modified: "2026-12-31",
     image: "/og-agent-readiness-finnish-b2b.jpg",
     imageAlt: "turva.dev blog card: I scanned sixteen Finnish B2B sites. Almost every one landed at Level 1 of 5, and the same three gaps showed up almost everywhere."
   },
@@ -12155,7 +12211,7 @@ const META_BY_PATH = {
     title: "The page grew, the agent token count did not · turva.dev",
     description: "A July measurement compared the token counts of the homepage's HTML and Markdown representations. The result describes that page and measurement date.",
     date: "2026-07-04",
-    modified: "2026-12-04",
+    modified: "2026-12-31",
     kind: "Build notes",
     image: "/og-cheaper-pages-revisited.jpg",
     imageAlt: "turva.dev blog card: The page grew, the agent token count did not. An 83% token saving that widened on its own."
@@ -12240,7 +12296,7 @@ const META_BY_PATH = {
     title: "What an agent pays to read your site · turva.dev",
     description: "This article examines the publisher's influence on the content a text-based client receives, using a dated HTML-versus-Markdown comparison.",
     date: "2026-06-26",
-    modified: "2026-12-20",
+    modified: "2026-12-31",
     kind: "Build notes",
     image: "/og-cheaper-pages-for-agents.jpg",
     imageAlt: "turva.dev blog card: What an agent pays to read your site. An HTML-only page is expensive in tokens. Markdown content negotiation cuts the cost."
@@ -16160,8 +16216,9 @@ function locationAsUtf8(raw: string): string {
   }
 }
 // Tek-680: the visitor's address must not reach the checked site. Cloudflare's HTTP headers
-// documentation (updated 2026-10-09) says a Worker controls CF-Connecting-IP and x-real-ip on a
-// subrequest to a site outside Cloudflare, and its Transform Rules page says a value set on a
+// documentation (read 2026-12-31) says a Worker can set or overwrite CF-Connecting-IP on a
+// subrequest to a site outside Cloudflare and that x-real-ip is stripped before delivery by default.
+// Its Transform Rules page says a value set on a
 // fetch() subrequest must be a valid IP address. Both headers are therefore set to the address
 // that documentation names for a Worker's subrequest to another Cloudflare zone. Measured on
 // 2026-10-22 against one test site outside Cloudflare: both requests carried this address in
@@ -22370,9 +22427,10 @@ function serveOauthClosed(kind: string) {
   // behind a token. These endpoints therefore answer with a spec-valid error
   // that points to the out-of-band agent-auth flow, instead of a 404, so the
   // discovery document never advertises a path that does not respond.
-  // A token request whose form body names a grant type other than authorization_code, the only one the
-  // metadata lists, gets unsupported_grant_type as RFC 6749 section 5.2 names it (outside read 2026-12-07, N2).
-  const error = kind === "authorize" ? "access_denied" : kind === "token-unsupported-grant" ? "unsupported_grant_type" : "invalid_request";
+  // The metadata lists two grant types. No refresh token has been issued, so refresh_token gets invalid_grant
+  // (Tek-1129), and a grant type the metadata does not list gets unsupported_grant_type, as RFC 6749
+  // section 5.2 names both (outside read 2026-12-07, N2).
+  const error = kind === "authorize" ? "access_denied" : kind === "token-refresh" ? "invalid_grant" : kind === "token-unsupported-grant" ? "unsupported_grant_type" : "invalid_request";
   const body = JSON.stringify({
     error: error,
     error_description: "turva.dev does not run an interactive OAuth login or issue tokens automatically. Agent access is arranged out of band. Register at https://turva.dev/agent/auth/register, read https://turva.dev/auth.md, or contact info@turva.dev.",
@@ -22390,6 +22448,15 @@ function serveOauthClosed(kind: string) {
   appendAgentLinks(headers);
   applySecurityHeaders(headers, "agent-api");
   return new Response(body, { status: 400, headers });
+}
+
+// RFC 7009 section 2.2: a revocation request for an unknown token answers 200, and the client ignores the body.
+// No token has ever been issued here, so every token is unknown. The request body is not read and nothing is stored.
+function serveOauthRevoked() {
+  const headers = new Headers({ "cache-control": "no-store", "access-control-allow-origin": "*" });
+  appendAgentLinks(headers);
+  applySecurityHeaders(headers, "agent-api");
+  return new Response(null, { status: 200, headers });
 }
 
 function serve402(pathname: string, route: { label: string; description: string; amountUsdcMicro: string; amountEurCents: number }) {
@@ -22626,12 +22693,12 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
   // site's own scripts, which a page loads without a preflight, an address that any site may read with GET gives the same permission
   // in its preflight, its 405 and its 429. A test reads the addresses that pathLower is compared with, the IndexNow key, the markdown
   // twins and the two files on openpgpkey.turva.dev.
-  const preflightPath = pathLower === "/x402" || pathLower === "/x402/" || pathLower === "/api" || pathLower.startsWith("/api/") || pathLower.startsWith("/agent/auth/") || pathLower === "/oauth/authorize" || pathLower === "/oauth/token" || pathLower === "/openapi.json" || pathLower === "/llms.txt" || pathLower === "/llms-full.txt" || pathLower === "/auth.md" || pathLower === "/robots.txt" || pathLower === "/sitemap.xml" || pathLower === "/markdown-parity-check" || pathLower === "/security.txt" || pathLower === "/ai.txt" || pathLower === "/api-catalog" || pathLower === "/blog/feed.xml" || pathLower === "/pgp-key.asc" || pathLower === "/pgp-key-v6.asc" || pathLower === "/favicon.ico" || pathLower === "/favicon.svg" || pathLower === "/site.webmanifest" || pathname === "/" + INDEXNOW_KEY + ".txt" || pathLower === "/llms-txt-validator" || pathLower === "/index.md" || pathLower === "/services.md" || isMarkdownTwinPath(pathLower) || (pathLower.startsWith("/.well-known/") && !fediPath);
+  const preflightPath = pathLower === "/x402" || pathLower === "/x402/" || pathLower === "/api" || pathLower.startsWith("/api/") || pathLower.startsWith("/agent/auth/") || pathLower === "/oauth/authorize" || pathLower === "/oauth/token" || pathLower === "/oauth/revoke" || pathLower === "/openapi.json" || pathLower === "/llms.txt" || pathLower === "/llms-full.txt" || pathLower === "/auth.md" || pathLower === "/robots.txt" || pathLower === "/sitemap.xml" || pathLower === "/markdown-parity-check" || pathLower === "/security.txt" || pathLower === "/ai.txt" || pathLower === "/api-catalog" || pathLower === "/blog/feed.xml" || pathLower === "/pgp-key.asc" || pathLower === "/pgp-key-v6.asc" || pathLower === "/favicon.ico" || pathLower === "/favicon.svg" || pathLower === "/site.webmanifest" || pathname === "/" + INDEXNOW_KEY + ".txt" || pathLower === "/llms-txt-validator" || pathLower === "/index.md" || pathLower === "/services.md" || isMarkdownTwinPath(pathLower) || (pathLower.startsWith("/.well-known/") && !fediPath);
   // METHOD GATE, round 16 (S1-1 to S1-4, C1-2, C5-20, C7-2, measured 2026-09-03). GET and
   // OPTIONS are allowed everywhere; HEAD arrives here as GET (worker_default). POST is
   // allowed only where a handler or the OpenAPI document knows it: the A2A transport, the
   // x402 challenge roots and payable routes, the agent-auth instruction documents, the
-  // two OAuth endpoints and the parity check. The ACP checkout family keeps its own per-path 405 logic. Every
+  // three OAuth endpoints and the parity check. The ACP checkout family keeps its own per-path 405 logic. Every
   // other method on every other path answers 405 with an Allow header instead of the GET
   // body, and the preflight advertises the same set it will honour.
   const acpFamily = pathLower === "/api/acp/checkout_sessions" || pathLower.startsWith("/api/acp/checkout_sessions/");
@@ -22639,7 +22706,7 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
   const postAllowed = pathLower === "/v1/message:send" || pathLower === "/v1/message:send/" || (a2aTask !== null && a2aTask.cancel)
     || pathLower === "/api" || pathLower === "/api/" || pathLower === "/x402" || pathLower === "/x402/"
     || !!X402_ROUTES[pathLower as keyof typeof X402_ROUTES] || !!X402_ROUTES[pathLower.replace(/\/$/, "") as keyof typeof X402_ROUTES]
-    || pathLower.startsWith("/agent/auth/") || pathLower === "/oauth/authorize" || pathLower === "/oauth/token"
+    || pathLower.startsWith("/agent/auth/") || pathLower === "/oauth/authorize" || pathLower === "/oauth/token" || pathLower === "/oauth/revoke"
     || pathname === "/markdown-parity-check";
   // The A2A send and cancel routes answer GET with their own 405 and Allow: POST, OPTIONS,
   // so the gate's 405 for another method names the same set instead of GET and HEAD
@@ -22707,6 +22774,7 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
   if (pathLower === "/oauth/token") {
     // The form body is read capped. A body that is over the cap, unreadable or without grant_type keeps
     // invalid_request, and so does grant_type=authorization_code, which is listed but needs a code no one holds.
+    // grant_type=refresh_token gets invalid_grant, because no refresh token has been issued (Tek-1129).
     let grantType = "";
     if (request.method === "POST") {
       try {
@@ -22716,7 +22784,10 @@ async function routeRequest(request: Request, env: Env): Promise<Response> {
         grantType = "";
       }
     }
-    return serveOauthClosed(grantType && grantType !== "authorization_code" ? "token-unsupported-grant" : "token");
+    return serveOauthClosed(grantType === "refresh_token" ? "token-refresh" : grantType && grantType !== "authorization_code" ? "token-unsupported-grant" : "token");
+  }
+  if (pathLower === "/oauth/revoke") {
+    return request.method === "POST" ? serveOauthRevoked() : serveOauthClosed("revoke");
   }
 
   if (X402_ROUTES[pathLower as keyof typeof X402_ROUTES]) {

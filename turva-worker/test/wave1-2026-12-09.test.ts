@@ -17,7 +17,7 @@ test("K1: every FAIL cell of the sample scanner table links to a finding anchor 
   const md = await text("/samples/audit-report.md");
   const sec = md.slice(md.indexOf("## Technical scan results"), md.indexOf("## Findings from the manual review"));
   const fails = sec.split("\n").filter((l) => l.startsWith("| ") && l.split(" | ")[2] === "FAIL");
-  assert.equal(fails.length, 19, "FAIL rows");
+  assert.equal(fails.length, 18, "FAIL rows"); // 2026-12-31 (Tek-1129): robotsTxtAiRules reads PASS
   const html = await text("/samples/audit-report");
   for (const row of fails) {
     const fix = row.split(" | ")[4];

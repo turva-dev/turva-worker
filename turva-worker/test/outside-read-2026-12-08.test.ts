@@ -46,7 +46,8 @@ function scanRows(md: string): { check: string; reading: string; fix: string }[]
 test("SL1 (a): every FAIL row points at a finding whose fix names that check", async () => {
   const md = await sample();
   const rows = scanRows(md).filter((r) => r.reading === "FAIL");
-  assert.equal(rows.length, 19, "FAIL rows read");
+  // 2026-12-31 (Tek-1129): robotsTxtAiRules reads PASS on the wildcard group, so one FAIL row less.
+  assert.equal(rows.length, 18, "FAIL rows read");
   for (const r of rows) {
     const refs = [...r.fix.matchAll(/\bF(\d)\b/g)].map((m) => Number(m[1]));
     assert.ok(refs.length > 0, `${r.check}: the Fix cell names a finding`);
@@ -198,7 +199,7 @@ test("SL10: the sample dates its scoring", async () => {
   const md = await sample();
   const sec = md.slice(md.indexOf("Category totals:"), md.indexOf("After F2, F3, F5 and F6"));
   assert.match(sec, /2026-09-03/);
-  assert.match(sec, /a2aAgentCard and ap2/);
+  assert.match(sec, /a2aAgentCard, ap2, oauthDiscovery, oauthProtectedResource and authMd checks/);
   assert.match(sec, /no longer/);
 });
 

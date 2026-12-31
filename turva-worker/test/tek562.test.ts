@@ -164,10 +164,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-31: card 1.17.5 (turva-mcp 1.17.5, site 3.322.6, Tek-1122, outside read of 2026-12-31: the legal mirror of get_contact; version-only bump of the card, length unchanged at 3964, digest moved).
 // 2026-12-31: card 1.17.6 (turva-mcp 1.17.6, site 3.322.8, Tek-1125, fourth outside read of 2026-12-31: the legal mirror and three field descriptions; version-only bump of the card, length unchanged at 3964, digest moved).
 // 2026-12-31: card 1.17.7 (turva-mcp 1.17.7, site 3.322.9, Tek-1128, fifth outside read of 2026-12-31: the legal mirror and one field description; version-only bump of the card, length unchanged at 3964, digest moved).
+// 2026-12-31: card 1.17.8 (turva-mcp 1.17.8, site 3.323.0, Tek-1129: the services data name the limits the services page already gave, and the legal mirror; version-only bump of the card, length unchanged at 3964, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 3964);
-  assert.equal(await sha256Hex(b), "a4bdda2cd67f7ce8f209ec75b86554c45a80385568d23f31aa48192f9db501c9");
+  assert.equal(await sha256Hex(b), "91c7f08492d69cde9c57d64b3b43b5ad1cb64c9c8db5425ce618703b717d4caf");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -330,7 +331,9 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // 2026-12-30 (site 3.322.1, outside read of 2026-12-28): the decisions table gives one deadline for D2 to D4 when turva.dev makes the fixes, and the
 // manual review quotes the question of its list as it was asked, so the digest moved and the revised date is the release day.
 // 2026-12-31 (site 3.322.8, Tek-1125): After the report says when the retest lapses, so the digest moved and the revised date is the release day.
-const SAMPLE_REPORT_PIN = { digest: "887091044c9eccdc48ba1cec54a4aa9b1b7eba5f5ffd52ed94683b177185d448", revised: "31 December 2026" };
+// 2026-12-31 (site 3.323.0, Tek-1129): robotsTxtAiRules passes on a wildcard group as the scanner's recipe says, the fixes name the delivery time, the
+// certificate path under /.well-known/ and the HEAD request, and Implementation names the delivery and the approval, so the digest moved.
+const SAMPLE_REPORT_PIN = { digest: "9a6478c1a3641947e69a7d2bf49d32693b50be37f94453a4c6ef67782be4360d", revised: "31 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");
@@ -366,7 +369,7 @@ test("page text: services reply promise, validator implementation sentence, lega
   assert.ok(legal.includes("**Terms last updated:** 2026-12-22"));
   const audit = await (await get("/samples/audit-report.md")).text();
   await assertRevisionDateBoundToContent(audit);
-  assert.ok(audit.includes("today each page weighs between 188 kB and 340 kB of markup"));
+  assert.ok(audit.includes("today the three pages that were read weigh between 188 kB and 340 kB of markup"));
   assert.ok(!audit.includes("more than 200 kB"));
   const parity = await (await get("/markdown-parity-check.md")).text();
   assert.ok(parity.includes("That page passed again on 2 October 2026."));
