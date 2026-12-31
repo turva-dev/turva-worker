@@ -15,7 +15,8 @@ GHSA-4qv8-2p9j-2685, GHSA-f72v-6w45-q472 and GHSA-xjj6-f33q-929c, all fixed in
 
 An `overrides` entry forced `ws` to `^8.23.0` from 2026-12-02. It cleared
 GHSA-37g9-w4hg-h9qr in `ws` 8.21.0, which `miniflare` pulls in through wrangler.
-The advisory covers 8.0.0 to 8.22.2 and was in the development tree only.
+In the 8.x line the advisory covers 8.0.0 to 8.22.2. `ws` was in the
+development tree only.
 Wrangler 4.171.1 brought in `miniflare` 5.20261203.0-beta, which declares `ws`
 at exactly 8.23.1, so the entry was removed on 2026-12-07.
 

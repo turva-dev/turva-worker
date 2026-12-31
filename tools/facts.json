@@ -3,8 +3,8 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.322.5",
-    "mcp": "1.17.4"
+    "site": "3.322.6",
+    "mcp": "1.17.5"
   },
   "mtaSts": {
     "txtId": "20260910202321",
@@ -19,7 +19,7 @@
     "implementation": 1500,
     "currency": "EUR"
   },
-  "_eurUsdcComment": "Added 2026-09-06. The USDC amount of the three x402 offers is derived from the euro price at this rate. The rate used to be baked into the finished number only: no served surface and no code comment named it, and its date lived in a private decision log. It is here now, and verify.mts recomputes every X402_MANIFEST amount from these two fields, so the rate has one copy and the gate is its reader. measuredAt is the day the rate was read. The 2026-12-22 rate is the mid price of Kraken's USDC/EUR ticker (0.93435 EUR) turned over, and Coinbase's USDC-EUR ticker read the same minute showed the same bid and ask. It does not move by itself, and the offer's own price note states the rate and its date.",
+  "_eurUsdcComment": "Added 2026-09-06. The USDC amount of the three x402 offers is derived from the euro price at this rate. The rate used to be baked into the finished number only: no served surface and no code comment named it, and its date lived in a private decision log. It is here now, and verify.mts recomputes every X402_MANIFEST amount from these two fields, so the rate has one copy and the gate is its reader. measuredAt is the day the rate was read. The 2026-12-22 rate is the mid price of Kraken's USDC/EUR ticker (0.93435 EUR) turned over, and Coinbase's USDC-EUR ticker read the same minute showed the same bid and ask. It does not move by itself, and the priceNote of the /.well-known/x402 manifest states the rate and its date. The 402 answers carry no price note.",
   "eurUsdc": {
     "rate": 1.0703,
     "measuredAt": "2026-12-22"

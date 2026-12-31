@@ -10,11 +10,21 @@ import worker from "../src/worker.ts";
 // JSON-LD of each page in the sitemap, the A2A answer about the services, the WebMCP get_services and a new ACP session. Their number is
 // pinned for each of these, so a field that goes away or appears there fails as well as one that turns. The sentences are read from the
 // source. Since 2026-12-31 the amounts are read too: the price inside each offer's priceSpecification, the tax and the totals of an ACP
-// session, and the Finnish VAT rate in each place that writes it.
+// session, and each percentage in a sentence about VAT or before "for Finnish customers". Any other sentence that states the tax without the word VAT is outside both readings.
 const get = (path: string, init: RequestInit = {}) => worker.fetch(new Request("https://turva.dev" + path, init), {});
 const post = (path: string, body: object) => get(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 const KEY = /^(vatIncluded|vat_included|valueAddedTaxIncluded)$/;
 
+/** The sentences of a source that hold the word VAT: each line but a line comment, cut at sentence ends, escaped newlines, double quotes and tags. */
+function vatSentences(src: string): string[] {
+  return src.split(/\r?\n/).filter((line) => !/^\s*\/\//.test(line))
+    .flatMap((line) => line.split(/(?<=[.!?])(?<!(?:incl|excl|inc)\.)\s+|\\n|"|<[^>]*>/i)).filter((s) => /\bVAT\b/.test(s));
+}
+/** What keeps VAT out of a price ("plus VAT", "exclude 25,5% VAT", "VAT not included"), and VAT IDs and company names in Inc., which are no price. In "4,300, inc. VAT" the word is no company name. */
+const LEFT_OUT = /(?:\b(?:exclud\w*|excl\.|ex|plus|without|before|no|subject\s+to)|\+)\s+(?:(?:the|any|Finnish|\d+(?:[.,]\d+)?\s?%)\s+)*VAT\b|\bVAT\s+is\s+(?:added|excluded)\b|(?:\bnot|n['’]t|\bnever)\s+includ\w*|, Inc\.(?!\s*(?:(?:the|any|Finnish|\d+(?:[.,]\d+)?\s?%)\s+)*VAT)|\bVAT ID\b/gi;
+/** An include-word at most eight words before VAT, "included", "inclusive" or "incl" at most eight words after it, or "with" at most three words before it. */
+const TAKEN_IN = /\b(?:includ\w*|inclusive|incl|inc)\b\W*(?:\S+\s+){0,8}\(?VAT\b|\bVAT\b\W*(?:\S+\s+){0,8}(?:included|inclusive|incl)\b|\bwith\s+(?:\S+\s+){0,3}VAT\b/i;
+const saysIncluded = (sentence: string) => TAKEN_IN.test(sentence.replace(LEFT_OUT, ""));
 /** Every VAT field of a parsed answer, with its place. */
 function vatFields(value: unknown, place = "$", out: [string, unknown][] = []): [string, unknown][] {
   if (value && typeof value === "object") {
@@ -75,10 +85,15 @@ test("VAT: the JSON-LD of every page in the sitemap says that the prices exclude
 
 test("VAT: no sentence of the source says that a price includes VAT", () => {
   const src = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
-  const includes = /\b(?:includ\w+|incl?\.?)\s+(?:the\s+)?(?:\d+(?:[.,]\d+)?\s?%\s+)?(?:Finnish\s+)?VAT\b|\bVAT[\s-]+(?:of\s+\d+(?:[.,]\d+)?\s?%\s+)?(?:is\s+|are\s+)?(?:included|inclusive)\b/gi;
-  assert.deepEqual("Prices include VAT. Fees including VAT, VAT included, incl. VAT, inc VAT.".match(includes), ["include VAT", "including VAT", "VAT included", "incl. VAT", "inc VAT"], "the pattern finds each form");
-  assert.deepEqual("Including 25,5% VAT, incl. 25.5 % Finnish VAT, includes the VAT, VAT-inclusive, VAT of 25,5% is included.".match(includes), ["Including 25,5% VAT", "incl. 25.5 % Finnish VAT", "includes the VAT", "VAT-inclusive", "VAT of 25,5% is included"], "the pattern finds each form that names the rate or the country");
-  assert.deepEqual(src.match(includes) || [], []);
+  const found = (list: string[]) => list.filter((s) => vatSentences(s).some(saysIncluded));
+  const wrong = ["Prices include VAT.", "Fees including VAT.", "VAT included.", "incl. VAT", "inc VAT", "Including 25,5% VAT.", "incl. 25.5 % Finnish VAT", "includes the VAT", "VAT-inclusive", "VAT of 25,5% is included.",
+    "Prices include Finnish 25,5% VAT.", "(VAT 25,5% included)", "with 25,5% VAT", "Prices include travel and VAT.", "VAT at the Finnish rate of 25,5% is included.", "€4,300 plus support including VAT.", "€4,300, inc. VAT.", "Prices are in EUR, inc. 25,5% VAT.", "€4,300, inc. Finnish VAT.", "€4,300, inc. the 25,5% VAT."];
+  const right = ["VAT not included.", "Prices do not include VAT.", "with a valid VAT ID", "excluding VAT, including any add-on bought with it", "€4,300 plus VAT, including one re-scan.",
+    "The audit is €4,300 plus VAT and includes one re-scan.", "Card payments go through Stripe, Inc. and prices exclude VAT.", "Prices exclude 25,5% VAT, with one re-scan included.", "The price includes one re-scan, and VAT is added on the invoice.",
+    "€4,300 + VAT, one re-scan included.", "Prices are subject to VAT, and one re-scan is included.", "Our prices don't include VAT.", "Prices never include VAT."];
+  assert.deepEqual(found(wrong), wrong, "the reading finds each form that puts VAT into the price");
+  assert.deepEqual(found(right), [], "and leaves the sentences that keep it out");
+  assert.deepEqual(vatSentences(src).filter(saysIncluded), []);
   assert.ok(src.match(/\bexclud\w+ VAT\b|\bVAT not included\b/g)!.length > 10, "the source says that prices exclude VAT");
 });
 
@@ -124,9 +139,9 @@ test("VAT: an ACP checkout session adds VAT on the invoice and totals without it
   }
 });
 
-test("VAT: every place that writes the Finnish rate writes 25,5%", () => {
+test("VAT: every percentage in a sentence about VAT is 25,5", () => {
   const src = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
-  const rates = [...src.matchAll(/\bVAT is (\d+(?:[.,]\d+)?)\s?%|(\d+(?:[.,]\d+)?)\s?% for Finnish customers/g)].map((m) => m[1] ?? m[2]);
+  const rates = [...vatSentences(src).flatMap((s) => [...s.matchAll(/(\d+(?:[.,]\d+)?)\s?(?:%|per ?cent\b)/g)]), ...src.matchAll(/(\d+(?:[.,]\d+)?)\s?% for Finnish customers/g)].map((m) => m[1]);
   assert.ok(rates.length >= 5, "the source writes the rate (saw " + rates.length + ")");
   assert.deepEqual([...new Set(rates)], ["25,5"]);
 });

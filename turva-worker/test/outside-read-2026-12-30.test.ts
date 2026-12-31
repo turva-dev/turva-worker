@@ -36,6 +36,27 @@ test("K2: each section of the legal page that deletes the old repository says th
   }
 });
 
+// The outside read of 2026-12-31 (Tek-1122). K2: the outreach section names the sessions of the Claude app as a place of the contact's
+// details, so it says how long Anthropic keeps them. The exceptions stand in the same paragraph, or 30 days would read as a limit without any.
+test("the legal page says how long Anthropic keeps the sessions of the outreach, with the exceptions in the same paragraph", async () => {
+  const md = await text("/legal.md", "text/markdown");
+  const paragraphs = md.slice(md.indexOf("\n### Outreach records\n"), md.indexOf("\n### AI tools\n")).split("\n\n");
+  const at = paragraphs.findIndex((p) => p.includes("Model training is turned off in the account used for this"));
+  const kept = paragraphs[at + 1]!;
+  assert.match(kept, /^Within the Claude app, turva\.dev does this work in Claude Code\. For an account with model training turned off, /);
+  for (const part of ["(https://code.claude.com/docs/en/data-usage)", "a retention period of 30 days", "(https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data)",
+    "a deleted conversation leaves Anthropic's back-end storage systems within 30 days",
+    "If Anthropic's systems flag a chat or session as violating its Usage Policy, inputs and outputs are kept for up to two years, and their trust and safety classification scores for up to seven years.", "Feedback sent to Anthropic is kept for five years", "de-identified data can be kept longer", "as required by law, to resolve disputes or as necessary to combat violations"]) assert.ok(kept.includes(part), part);
+});
+
+// K1: both manifests list the x402 rail, and no route of the site settles a payment.
+test("the AP2 and MPP manifests list the same rails and both say that no machine can pay here", async () => {
+  const read = async (path: string) => JSON.parse(await text(path, "application/json"));
+  const ap2 = await read("/.well-known/ap2"), mpp = (await read("/.well-known/mpp")).payment_discovery;
+  assert.deepEqual(ap2.supported_rails, mpp.supported_rails);
+  assert.deepEqual([ap2.machine_payable, mpp.machine_payable], [false, false]);
+});
+
 test("K3: ard.json and ai-catalog.json differ in representativeQueries alone, and the texts about them say so", async () => {
   const catalog = async (path: string) => JSON.parse(await text(path, "application/json"));
   const ard = await catalog("/.well-known/ard.json"), ai = await catalog("/.well-known/ai-catalog.json");

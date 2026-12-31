@@ -231,7 +231,7 @@ test("K8: the navigation comment no longer says the menu is CSS-only and names N
 test("K9: no field gets the error colour before the page says what is wrong with it, and none has a static aria-invalid=\"false\"", async () => {
   for (const path of ["/markdown-parity-check", "/llms-txt-validator"]) {
     const html = await (await get(path, { headers: { Accept: "text/html" } })).text();
-    assert.ok(!/:[a-z-]*valid(?![\w-])/.test(html), path + ": no rule for a state that the browser alone knows");
+    assert.ok(!/:[a-z-]*valid(?![\w-])/i.test(html), path + ": no rule for a state that the browser alone knows");
     assert.ok(html.includes('.vform input[aria-invalid="true"]{'), path + ": the rule for the error that the page tells of");
     assert.ok(!/aria-invalid="false"/.test(html), path + ": no static aria-invalid=false");
   }
