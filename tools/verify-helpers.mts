@@ -513,8 +513,8 @@ export function ownPath(value: unknown, origin = 'https://turva.dev'): string | 
   return typeof value === 'string' && value.startsWith('/') ? ownUrl(origin + value, origin) : null;
 }
 
-// Why a third-party link check does not fetch an address: only https on the default port, to a public name, with no credentials.
-// The name is not resolved, so a public name that points at a private address still passes.
+// Why a third-party link check does not fetch an address: only https on the default port, with no credentials, to a name outside the
+// local and private endings listed below. The name is not resolved, so a public name that points at a private address still passes.
 export function linkHopProblem(address: string): string | null {
   if (!URL.canParse(address)) return 'not an address';
   const u = new URL(address);

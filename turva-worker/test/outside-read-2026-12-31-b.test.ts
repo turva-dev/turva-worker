@@ -18,6 +18,7 @@ function objects(value: unknown, wanted: (o: Record<string, unknown>) => boolean
 // K1: discovery cards for an MCP server that already runs belong to the day, so only the building of the server is a separate engagement.
 test("the implementation offer leaves out the building of an MCP server, as the services page does", async () => {
   assert.match(await text("/services.md"), /building the MCP server itself/);
+  assert.match(await text("/.well-known/agent-skills/services/SKILL.md"), /building the MCP server itself/);
   for (const path of ["/", "/services"]) {
     const offers = objects(jsonLd(await text(path, "text/html")), (o) => o["@type"] === "Offer" && o.name === "Implementation");
     assert.equal(offers.length, 1, path);
@@ -51,6 +52,7 @@ test("/legal and /services give the same time for the removal of an overlapping 
 test("/auth.md gives the address of the services page, and the address answers", async () => {
   const address = (await text("/auth.md")).match(/^- Services: (https:\/\/turva\.dev\/\S+)$/m)?.[1];
   assert.ok(address, "no line for the services page");
+  assert.match(address, /^https:\/\/turva\.dev\/services(\.md)?$/);
   const answer = await get(address);
   assert.equal(answer.status, 200);
   assert.match(await answer.text(), /correction add-on/i);

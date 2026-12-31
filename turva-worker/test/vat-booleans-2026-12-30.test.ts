@@ -64,7 +64,7 @@ const VAT_SENTENCES: string[] = [
   "The visible page shows 0,42 EUR per piece, excl. VAT, and a lead time of six weeks.",
   "Total (excl. VAT)",
   "VAT",
-  "VAT (added on invoice)",
+  "VAT (added on invoice where it applies)",
   "VAT is added on the invoice rather than by the link, so an EU business buying under reverse charge sends its VAT ID with the scope.",
   "VAT-registered, VAT ID FI36002817.",
   "https://buy.stripe.com/6oUaEX81C0dBfRSbwf5EY02 The price excludes VAT.",
@@ -178,7 +178,7 @@ test("VAT: an ACP checkout session adds VAT on the invoice and totals without it
     assert.deepEqual([amounts("items_base_amount"), amounts("subtotal"), amounts("tax"), amounts("total")], [[price], [price], [0], [price]], id);
     assert.deepEqual(session.line_items.map((li) => [li.base_amount, li.subtotal, li.tax, li.total]), [[price, price, 0, price]], id);
     const text = (type: string) => totals.filter((t) => t.type === type).map((t) => t.display_text);
-    assert.deepEqual(text("tax"), ["VAT (added on invoice)"], id);
+    assert.deepEqual(text("tax"), ["VAT (added on invoice where it applies)"], id);
     assert.deepEqual(text("total"), ["Total (excl. VAT)"], id);
   }
 });

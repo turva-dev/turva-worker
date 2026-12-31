@@ -3,8 +3,8 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.322.8",
-    "mcp": "1.17.6"
+    "site": "3.322.9",
+    "mcp": "1.17.7"
   },
   "mtaSts": {
     "txtId": "20260910202321",
@@ -87,7 +87,7 @@
     "gravatar": "https://gravatar.com/erekola",
     "github": "https://github.com/turva-dev"
   },
-  "_identityRefsComment": "Separate from channels on purpose, and the split was found by the gate rather than designed: the first version of the sameAs check assumed every sameAs entry is a contact channel, and it immediately failed on these two. They are identity references, not places to reach a person. There are TWO Wikidata items on purpose and they are not a typo for each other: Q140276251 is turva.dev the organization and Q140276321 is Erik Rekola the person, verified on Wikidata 2026-08-16. An independent review read the pair as drift, which is exactly why both are declared here by name. sameAs is the union of the two lists, and keeping them apart is what lets the gate say which kind of entry an addition is.",
+  "_identityRefsComment": "Separate from channels on purpose, and the split was found by the gate rather than designed: the first version of the sameAs check assumed every sameAs entry is a contact channel, and it immediately failed on the business registry and Wikidata entries. They are identity references, not places to reach a person. There are TWO Wikidata items on purpose and they are not a typo for each other: Q140276251 is turva.dev the organization and Q140276321 is Erik Rekola the person, verified on Wikidata 2026-08-16. An independent review read the pair as drift, which is exactly why both are declared here by name. sameAs is the union of the two lists, and keeping them apart is what lets the gate say which kind of entry an addition is.",
   "identityRefs": {
     "businessRegistry": "https://tietopalvelu.ytj.fi/yritys/3600281-7",
     "wikidataOrganization": "https://www.wikidata.org/wiki/Q140276251",

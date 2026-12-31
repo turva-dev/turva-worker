@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.322.9 - the legal page says that earlier versions of client files can remain in backups, restore points and session records, and neither it nor the services page says any more that only backups hold them. The VAT line of an ACP checkout session says that VAT is added where it applies. /auth.md no longer promises to describe corrections of metadata, and the validator page says when the summary check gives a warning. MCP server card 1.17.7.
 // turva.dev worker v3.322.8 - the legal page and the services page say that the restore point of a later overlapping engagement is removed within thirty days of that engagement closing. The sample report says when its retest lapses, the structured data for the implementation day names the building of an MCP server, not all work on one, as a separate engagement, and /auth.md links to the services page. MCP server card 1.17.6.
 // turva.dev worker v3.322.7 - the ACP manifest now gives /openapi.json as the address of its documentation, because that document describes the ACP routes. Until now it gave /services, which does not mention ACP. /auth.md now says that all prices exclude VAT. The services page now says that the virtual machine for client work is kept apart from the rest of the workstation, as the legal page already did. No other page text changed. versions.mcp is unchanged.
 // turva.dev worker v3.322.6 - the AP2 manifest says that a machine cannot pay here, as the MPP manifest already did. The legal page says in the section on outreach records how long Anthropic keeps the sessions of the Claude app in which the outreach is prepared. MCP server card 1.17.5.
@@ -483,8 +484,8 @@ No endpoint requires a credential and there are no user accounts.
 The only credential this domain issues is an optional api_key,
 provided out-of-band on request. It attributes correspondence and
 grants no additional access. This document describes how an
-operator can register an agent identity, request metadata
-corrections and revoke prior correspondence.
+operator can register an agent identity and revoke prior
+correspondence.
 
 Both roles live on one host. The resource server is
 https://turva.dev and the authorization server is
@@ -5382,7 +5383,7 @@ Eight checks examine the file. The [package README](https://github.com/turva-dev
 - It exists at /llms.txt and returns HTTP 200.
 - It is plain text, not an HTML error page. A body that starts with \`<!doctype\`, \`<html\`, \`<head\` or \`<body\` after any leading white space counts as an HTML page, in any letter case and also when the name goes on, as in \`<header>\`.
 - It starts with an H1 title.
-- It includes the recommended blockquote summary directly after the title. One that comes later but before the first H2 gets the same warning with its line number.
+- It includes the recommended blockquote summary directly after the title. If the summary is missing, or comes later but before the first H2, the check warns.
 - H2 headings group the content. A second H1 turns this check into a warning. H3 or deeper headings before the first H2 do not, because llms.txt v2.1 allows them.
 - Markdown links parse. A relative link passes, as llms.txt v2.1 allows. It resolves against a Base URL line before the first H2, or else against the fetched address, and the result says so. A Base URL line that is not an absolute http or https address gets a warning. So does a link with a scheme whose address is not a valid http or https URL. A list line under an H2 that looks like a link entry but is not a Markdown link gets a warning, such as one with an unclosed destination. So does one that opens with an en dash, an em dash or a bullet, then a space or tab and \`[\`. A task box gets neither warning.
 - The file is small enough to read cheaply. A file over 50 KiB gets a warning, and one over 256 KiB is read truncated. In the package, --strict makes a warning fail the run.
@@ -7155,7 +7156,7 @@ Client material is kept only on systems needed for the work and deleted within t
 
 **Which copies can outlast the thirty days?**
 
-Four kinds of copy follow their own rules. Accounting vouchers are kept for six years from the end of the year in which the financial year ended. AI model providers retain data under their own terms. A backup copy stays until its rotation replaces it, and earlier versions of files exist only inside backups. Deleted client material has left every backup within 16 weeks of its deletion at most. If two engagements overlap in the virtual machine, the later one's restore point also holds the earlier client's folder. That copy is removed within thirty days of the later engagement closing, and its backups are gone within 16 weeks of that removal.
+Four kinds of copy follow their own rules. Accounting vouchers are kept for six years from the end of the year in which the financial year ended. AI model providers retain data under their own terms. A backup copy stays until its rotation replaces it, earlier versions of files included. Deleted client material has left every backup within 16 weeks of its deletion at most. If two engagements overlap in the virtual machine, the later one's restore point also holds the earlier client's folder. That copy is removed within thirty days of the later engagement closing, and its backups are gone within 16 weeks of that removal.
 
 **Do you use AI tools?**
 
@@ -7623,7 +7624,7 @@ The file backups on turva.dev's own network storage keep earlier versions of a f
 
 One encrypted disk kept off site holds only turva.dev's own keys and passwords, never client material, and is not part of this rotation. Every other backup, including the earlier file versions it holds, is removed within 16 weeks. A backup is restored only to recover material that was lost or damaged during the engagement, and never for any other purpose. Deleted client material has left every backup within 16 weeks of its deletion.
 
-Client material is not committed to the private GitHub repository that keeps the version history of turva.dev's own notes. Earlier versions of client files exist only inside the backups.
+Client material is not committed to the private GitHub repository that holds turva.dev's own notes. Earlier versions of client files can remain in backups, restore points and session records.
 
 ### Public-site briefs
 
@@ -10190,7 +10191,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.322.8",
+    "version": "3.322.9",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10333,7 +10334,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"ydXCx0_NA8bEIuKHj4l4j-E6NP733o_AA6haJr-zwqJ3dadsSz_OMkzGhK7y_IjDjwKW9tyWQnrz7Fh-VHKACQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"c3h3ybQBrMiWs3-89_Y7vEMdXqu5UQZEB7IwNY3u-TrGNM_DJEtvozHlAzTVQ25XS0oJEM5yiI8Z-vuuXtvnBg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"VuIBKljVE4MVVQxJKlfNtkOzJmW34IxjatWQnoQjNtPEwKucCnwrq8kXJKV2-1ZVHpL26pKK_2YkrsSK2duVAw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"c3h3ybQBrMiWs3-89_Y7vEMdXqu5UQZEB7IwNY3u-TrGNM_DJEtvozHlAzTVQ25XS0oJEM5yiI8Z-vuuXtvnBg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10351,7 +10352,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.17.6",
+  "version": "1.17.7",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10360,7 +10361,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.17.6",
+    "version": "1.17.7",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index, the site search and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10510,7 +10511,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.322.8",
+  "version": "3.322.9",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -22170,7 +22171,7 @@ function buildAcpCheckoutSession(serviceId: string, sessionId: string) {
     "totals": [
       { "type": "items_base_amount", "display_text": "Item(s) total", "amount": svc.amount },
       { "type": "subtotal", "display_text": "Subtotal", "amount": svc.amount },
-      { "type": "tax", "display_text": "VAT (added on invoice)", "amount": 0 },
+      { "type": "tax", "display_text": "VAT (added on invoice where it applies)", "amount": 0 },
       { "type": "total", "display_text": "Total (excl. VAT)", "amount": svc.amount }
     ],
     "messages": [{
