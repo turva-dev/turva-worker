@@ -22,7 +22,10 @@ function pieces(bytes: Uint8Array, size: number, wipe = false) {
       if (at >= bytes.length) { c.close(); return; }
       empty = !empty;
       if (!empty) { c.enqueue(new Uint8Array(0)); return; }
-      last = bytes.slice(at, at + size);
+      // A view that does not start at its buffer's first byte, as a piece from the network can be.
+      const part = bytes.subarray(at, at + size);
+      last = new Uint8Array(part.length + 3).subarray(3);
+      last.set(part);
       c.enqueue(last);
       at += size;
     },

@@ -39,5 +39,5 @@ test("K7: the overlap paragraph ties the restore point to the 16-week backup rul
 
 test("K7: /services ties the overlap restore point to the 16-week backup rule", async () => {
   const md = await text("/services.md");
-  assert.match(md, /the earlier client's folder also stays in the later one's restore point until that engagement closes, and the folder's backups are removed within 16 weeks of the day that copy is removed\./);
+  assert.match(md, /the later one's restore point also holds the earlier client's folder\. That copy is removed within thirty days of the later engagement closing, and its backups are gone within 16 weeks of that removal\./);
 });

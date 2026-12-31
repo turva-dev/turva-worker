@@ -162,10 +162,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-30: card 1.17.3 (turva-mcp 1.17.3, site 3.322.3, outside read of 2026-12-30: the word rule of search_pages and the legal mirror; version-only bump of the card, length unchanged at 3964, digest moved).
 // 2026-12-31: card 1.17.4 (turva-mcp 1.17.4, site 3.322.5, Tek-1120, outside read of 2026-12-30: the legal mirror and three field descriptions of get_contact; version-only bump of the card, length unchanged at 3964, digest moved).
 // 2026-12-31: card 1.17.5 (turva-mcp 1.17.5, site 3.322.6, Tek-1122, outside read of 2026-12-31: the legal mirror of get_contact; version-only bump of the card, length unchanged at 3964, digest moved).
+// 2026-12-31: card 1.17.6 (turva-mcp 1.17.6, site 3.322.8, Tek-1125, fourth outside read of 2026-12-31: the legal mirror and three field descriptions; version-only bump of the card, length unchanged at 3964, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 3964);
-  assert.equal(await sha256Hex(b), "a76108173da3cebee10c3aa6b48a2383935456d437897680e0ae9551fa787750");
+  assert.equal(await sha256Hex(b), "67f85d2a515587190451c42de616050ce8c212b4f69fe49b94ec9201823af4c2");
 });
 
 // ---------------------------------------------------------------- PGP v6 key
@@ -327,7 +328,8 @@ const REVISED_RE = /(This page itself was last revised on )([^.]+)(\.)/g;
 // and the revised date is the release day.
 // 2026-12-30 (site 3.322.1, outside read of 2026-12-28): the decisions table gives one deadline for D2 to D4 when turva.dev makes the fixes, and the
 // manual review quotes the question of its list as it was asked, so the digest moved and the revised date is the release day.
-const SAMPLE_REPORT_PIN = { digest: "1c8e48525137fbda0b560c5b9a507c3dfc8517b7708eb0285863165d38907cc4", revised: "30 December 2026" };
+// 2026-12-31 (site 3.322.8, Tek-1125): After the report says when the retest lapses, so the digest moved and the revised date is the release day.
+const SAMPLE_REPORT_PIN = { digest: "887091044c9eccdc48ba1cec54a4aa9b1b7eba5f5ffd52ed94683b177185d448", revised: "31 December 2026" };
 async function assertRevisionDateBoundToContent(page: string, pin: { digest: string; revised: string } = SAMPLE_REPORT_PIN) {
   const found = [...page.matchAll(REVISED_RE)];
   assert.equal(found.length, 1, "the sentence 'This page itself was last revised on <date>.' must occur exactly once in /samples/audit-report.md");
