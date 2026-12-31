@@ -160,10 +160,11 @@ test("MCP server card: the GET exposes ETag and the preflight answers 204 with t
 // 2026-12-27: card 1.17.1 (turva-mcp 1.17.1, site 3.319.1, Tek-1098: the MCP server package moves to 2.6.0; version-only bump of the card, length unchanged at 3964, digest moved).
 // 2026-12-30: card 1.17.2 (turva-mcp 1.17.2, site 3.322.1, outside read of 2026-12-28: character counts, get_page's description and the legal mirror; version-only bump of the card, length unchanged at 3964, digest moved).
 // 2026-12-30: card 1.17.3 (turva-mcp 1.17.3, site 3.322.3, outside read of 2026-12-30: the word rule of search_pages and the legal mirror; version-only bump of the card, length unchanged at 3964, digest moved).
+// 2026-12-31: card 1.17.4 (turva-mcp 1.17.4, site 3.322.5, Tek-1120, outside read of 2026-12-30: the legal mirror and three field descriptions of get_contact; version-only bump of the card, length unchanged at 3964, digest moved).
 test("MCP server card: the signed bytes are unchanged", async () => {
   const b = Buffer.from(await (await get("/.well-known/mcp/server-card.json")).arrayBuffer());
   assert.equal(b.length, 3964);
-  assert.equal(await sha256Hex(b), "b56b3ab9920b6840c8598323919a7bf4d8b9c60b591ee24b6c6c28ec0a5ddfca");
+  assert.equal(await sha256Hex(b), "98577440a146d7ea68dccce152b413da0a2a9e585bf2dc59c466145eb58192b1");
 });
 
 // ---------------------------------------------------------------- PGP v6 key

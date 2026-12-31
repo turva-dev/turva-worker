@@ -390,7 +390,15 @@ test("every canonical path answers at its .md address with the same bytes as the
     const negotiated = await get(path, { headers: { accept: "text/markdown" } });
     const a = await direct.text(), b = await negotiated.text();
     if (a !== b) broken.push(mdUrl + ": differs from the negotiated twin");
-    if (direct.headers.get("content-location") !== "https://turva.dev" + path) broken.push(mdUrl + ": content-location is not the page");
+    // RFC 9110 section 8.7: a plain GET of the address in Content-Location returns the same representation. The page address, which the
+    // header named until 3.322.4, answers a plain GET with HTML.
+    for (const [form, r] of [["direct", direct], ["negotiated", negotiated]] as const) {
+      const named = r.headers.get("content-location");
+      if (named !== "https://turva.dev" + mdUrl) { broken.push(mdUrl + ": content-location of the " + form + " answer is " + named); continue; }
+      const plain = await get(new URL(named).pathname, { headers: { accept: "text/html" } });
+      if (!/^text\/markdown\b/.test(plain.headers.get("content-type") || "") || await plain.text() !== a) broken.push(named + ": a plain GET returns another representation");
+      if (!(r.headers.get("link") || "").includes("<https://turva.dev" + path + '>; rel="canonical"')) broken.push(mdUrl + ": the " + form + " answer does not name the page as canonical");
+    }
   }
   assert.deepEqual(broken, [], "the .md address and the negotiated twin must be the same document");
 });
@@ -409,6 +417,7 @@ test("both address forms v2 names answer for a page, not only for the home page"
   const withHtml = await get("/guides/llms-txt.html.md");
   assert.equal(withHtml.status, 200, "/guides/llms-txt.html.md must answer");
   assert.equal(await withHtml.text(), await plain.text(), "both forms must return the same document");
+  assert.equal(withHtml.headers.get("content-location"), "https://turva.dev/guides/llms-txt.md", "the second form names the first");
   assert.equal((await get("/auth.html.md")).status, 404, "the form does not invent pages that do not exist");
 });
 
@@ -631,8 +640,8 @@ const briefEnv = {
   }
 };
 
-const getBrief = (path: string) =>
-  worker.fetch(new Request("https://turva.dev" + path, { method: "GET" }), briefEnv);
+const getBrief = (path: string, init: RequestInit = {}) =>
+  worker.fetch(new Request("https://turva.dev" + path, { method: "GET", ...init }), briefEnv);
 
 test("brief: the HTML answers, carries noindex and is not cached", async () => {
   const r = await getBrief("/brief/" + BRIEF_REC.id);
@@ -666,7 +675,20 @@ test("brief: .md answers byte for byte what the KV holds", async () => {
   assert.match(r.headers.get("content-type")!, /text\/markdown/);
   assert.equal(r.headers.get("x-robots-tag"), "noindex, nofollow");
   assert.equal(await r.text(), BRIEF_MD, "the markdown goes out unchanged");
-  assert.equal(r.headers.get("content-location"), "https://turva.dev/brief/" + BRIEF_REC.id);
+  assert.equal(r.headers.get("content-location"), "https://turva.dev/brief/" + BRIEF_REC.id + ".md");
+});
+
+test("brief: Content-Location names the address of the form that was served, also when Accept chose it", async () => {
+  const base = "https://turva.dev/brief/" + BRIEF_REC.id;
+  for (const [suffix, type] of [[".md", "text/markdown"], [".json", "application/json"]] as const) {
+    const direct = await getBrief("/brief/" + BRIEF_REC.id + suffix);
+    const negotiated = await getBrief("/brief/" + BRIEF_REC.id, { headers: { accept: type } });
+    assert.equal(direct.headers.get("content-location"), base + suffix);
+    assert.equal(negotiated.headers.get("content-location"), base + suffix, "negotiated " + type);
+    assert.ok((negotiated.headers.get("content-type") || "").startsWith(type), "negotiated " + type);
+    assert.equal(await negotiated.text(), await direct.text(), "the address in the header returns the same bytes");
+    for (const r of [direct, negotiated]) assert.ok((r.headers.get("link") || "").includes("<" + base + '>; rel="canonical"'), "the brief's own address stays the canonical one");
+  }
 });
 
 test("brief: .json answers the stored structure", async () => {

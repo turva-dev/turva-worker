@@ -228,13 +228,18 @@ test("the post on the two Cloudflare features sends its reader to the section th
 });
 
 test("AF7: an address in brackets names a port only when it has one", async () => {
-  const says = async (typed: string) => /That address names a port\./.test(await page("/llms-txt-validator?url=" + encodeURIComponent(typed)));
-  for (const typed of ["[foo]:", "[]:", "[]:80", "https://[foo]:", "ftp://[::1]:", "[not a host]:80", "[a b]:", "[" + "a".repeat(300) + "]:80", "[foo]:bar:baz", "user@[foo]:", "[::1]:\\8080", "example.com\\a.b:80", "\\\\example.com\\a:80", "https://\\example.com", "/example.com:8443"]) {
-    assert.equal(await says(typed), false, typed.slice(0, 40));
-  }
-  for (const typed of ["[::1]:8080", "https://[::1]:8080", "[::1]:abc", "https://[2001:db8::1]:8443/docs", "https://[::1]:8443\\", "[::1]:8443\\docs", "example.com:8443\\docs"]) assert.equal(await says(typed), true, typed);
-  // The URL parser reads a backslash before the host as a slash too.
-  for (const typed of ["https://\\example.com:8443", "\\\\example.com:8443", "\\example.com:8443", "//example.com:8443", "//localhost:abc"]) assert.equal(await says(typed), true, typed);
+  // Some of the addresses below are read as example.com. The stub answers them, so the run sends no request.
+  const real = globalThis.fetch;
+  globalThis.fetch = (async () => new Response("", { status: 404 })) as typeof fetch;
+  try {
+    const says = async (typed: string) => /That address names a port\./.test(await page("/llms-txt-validator?url=" + encodeURIComponent(typed)));
+    for (const typed of ["[foo]:", "[]:", "[]:80", "https://[foo]:", "ftp://[::1]:", "[not a host]:80", "[a b]:", "[" + "a".repeat(300) + "]:80", "[foo]:bar:baz", "user@[foo]:", "[::1]:\\8080", "example.com\\a.b:80", "\\\\example.com\\a:80", "https://\\example.com", "/example.com:8443"]) {
+      assert.equal(await says(typed), false, typed.slice(0, 40));
+    }
+    for (const typed of ["[::1]:8080", "https://[::1]:8080", "[::1]:abc", "https://[2001:db8::1]:8443/docs", "https://[::1]:8443\\", "[::1]:8443\\docs", "example.com:8443\\docs"]) assert.equal(await says(typed), true, typed);
+    // The URL parser reads a backslash before the host as a slash too.
+    for (const typed of ["https://\\example.com:8443", "\\\\example.com:8443", "\\example.com:8443", "//example.com:8443", "//localhost:abc"]) assert.equal(await says(typed), true, typed);
+  } finally { globalThis.fetch = real; }
 });
 
 test("AF8: a box that puts its text in the middle does so with every row of it", async () => {

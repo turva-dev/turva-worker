@@ -164,12 +164,12 @@ test("K10: /legal and /auth.md are monthly in the sitemap", async () => {
   }
 });
 
-// K11: the publisher node of a guide carries the same sameAs list as the business node of the home page, and the
-// hosted validator names the package it is based on, as the parity check does.
+// K11: the publisher node of a guide carries the same sameAs list as the business node of the home page. Until 3.322.4 the
+// hosted validator also said isBasedOn its npm package, but the package follows the hosted validator and not the other way round (Tek-1120).
 const ldBlocks = (html: string): any[] =>
   [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map((m) => JSON.parse(m[1]!));
 
-test("K11: guide publisher.sameAs equals the home business sameAs; the validator JSON-LD has isBasedOn", async () => {
+test("K11: guide publisher.sameAs equals the home business sameAs; the validator JSON-LD has no isBasedOn", async () => {
   const home = ldBlocks(await text("/")).flatMap((b) => (Array.isArray(b["@graph"]) ? b["@graph"] : [b]));
   const business = home.find((n: any) => n["@id"] === "https://turva.dev/#business");
   assert.ok(business && Array.isArray(business.sameAs) && business.sameAs.length >= 3, "home business sameAs");
@@ -179,7 +179,8 @@ test("K11: guide publisher.sameAs equals the home business sameAs; the validator
     assert.deepEqual(page.publisher.sameAs, business.sameAs, path);
   }
   const app = ldBlocks(await text("/llms-txt-validator")).find((b: any) => b["@type"] === "WebApplication");
-  assert.equal(app.isBasedOn, "https://www.npmjs.com/package/turva-llms-txt-validator");
+  assert.ok(app, "the validator page describes the application");
+  assert.ok(!("isBasedOn" in app), "the hosted validator is the original");
 });
 
 // P2: the default border of the outline controls is rgba(255,255,255,0.38), 3.56:1 on the page background.

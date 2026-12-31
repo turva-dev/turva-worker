@@ -9,7 +9,8 @@ import worker from "../src/worker.ts";
 // the OpenAPI document that has no parameter in the path and answers in JSON, the home page, the MCP server card at both of its addresses, the
 // JSON-LD of each page in the sitemap, the A2A answer about the services, the WebMCP get_services and a new ACP session. Their number is
 // pinned for each of these, so a field that goes away or appears there fails as well as one that turns. The sentences are read from the
-// source.
+// source. Since 2026-12-31 the amounts are read too: the price inside each offer's priceSpecification, the tax and the totals of an ACP
+// session, and the Finnish VAT rate in each place that writes it.
 const get = (path: string, init: RequestInit = {}) => worker.fetch(new Request("https://turva.dev" + path, init), {});
 const post = (path: string, body: object) => get(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 const KEY = /^(vatIncluded|vat_included|valueAddedTaxIncluded)$/;
@@ -49,20 +50,34 @@ test("VAT: the JSON-LD of every page in the sitemap says that the prices exclude
   const paths = [...(await (await get("/sitemap.xml")).text()).matchAll(/<loc>https:\/\/turva\.dev([^<]*)<\/loc>/g)].map((m) => m[1] || "/");
   assert.ok(paths.length > 80, "the sitemap lists the pages (saw " + paths.length + ")");
   const seen: Record<string, number> = {};
+  const priced: Record<string, number> = {};
+  const samePrice = (value: unknown, path: string): void => {
+    if (!value || typeof value !== "object") return;
+    const v = value as { price?: unknown; priceCurrency?: unknown; priceSpecification?: { price?: unknown; priceCurrency?: unknown } };
+    if (v.priceSpecification) {
+      priced[path] = (priced[path] || 0) + 1;
+      assert.ok(Number(v.price) > 0, path + ": an offer with a price specification states its price");
+      assert.deepEqual([v.priceSpecification.price, v.priceSpecification.priceCurrency, v.priceCurrency], [v.price, "EUR", "EUR"], path);
+    }
+    for (const child of Object.values(value)) samePrice(child, path);
+  };
   for (const path of paths) {
     const html = await (await get(path, { headers: { accept: "text/html" } })).text();
     // Plain string splits on the served page's own exact tags; no regex tag filter (CodeQL js/bad-tag-filter).
     const blocks = html.split('<script type="application/ld+json">').slice(1).map((s) => JSON.parse(s.split("</script>")[0]!));
     const count = countFalse(blocks, path);
     if (count) seen[path] = count;
+    samePrice(blocks, path);
   }
   assert.deepEqual(seen, { "/": 4, "/services": 4, "/agent-readiness-audit": 1 });
+  assert.deepEqual(priced, { "/": 4, "/services": 4, "/agent-readiness-audit": 1 }, "each offer with a VAT field gives its price twice, and the two are the same");
 });
 
 test("VAT: no sentence of the source says that a price includes VAT", () => {
   const src = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
-  const includes = /\b(?:includ\w+|incl?\.?)\s+VAT\b|\bVAT\s+(?:is\s+|are\s+)?included\b/gi;
+  const includes = /\b(?:includ\w+|incl?\.?)\s+(?:the\s+)?(?:\d+(?:[.,]\d+)?\s?%\s+)?(?:Finnish\s+)?VAT\b|\bVAT[\s-]+(?:of\s+\d+(?:[.,]\d+)?\s?%\s+)?(?:is\s+|are\s+)?(?:included|inclusive)\b/gi;
   assert.deepEqual("Prices include VAT. Fees including VAT, VAT included, incl. VAT, inc VAT.".match(includes), ["include VAT", "including VAT", "VAT included", "incl. VAT", "inc VAT"], "the pattern finds each form");
+  assert.deepEqual("Including 25,5% VAT, incl. 25.5 % Finnish VAT, includes the VAT, VAT-inclusive, VAT of 25,5% is included.".match(includes), ["Including 25,5% VAT", "incl. 25.5 % Finnish VAT", "includes the VAT", "VAT-inclusive", "VAT of 25,5% is included"], "the pattern finds each form that names the rate or the country");
   assert.deepEqual(src.match(includes) || [], []);
   assert.ok(src.match(/\bexclud\w+ VAT\b|\bVAT not included\b/g)!.length > 10, "the source says that prices exclude VAT");
 });
@@ -96,9 +111,22 @@ test("VAT: an ACP checkout session adds VAT on the invoice and totals without it
   for (const id of ["audit", "advisory", "implementation"]) {
     const res = await post("/api/acp/checkout_sessions", { items: [{ id }] });
     assert.equal(res.status, 201, id);
-    const totals = ((await res.json()) as { totals: { type: string; display_text: string }[] }).totals;
+    const session = (await res.json()) as { totals: { type: string; display_text: string; amount: number }[]; line_items: { base_amount: number; subtotal: number; tax: number; total: number }[] };
+    const totals = session.totals;
+    const amounts = (type: string) => totals.filter((t) => t.type === type).map((t) => t.amount);
+    const price = amounts("items_base_amount")[0]!;
+    assert.ok(price > 0, id + " has a price");
+    assert.deepEqual([amounts("items_base_amount"), amounts("subtotal"), amounts("tax"), amounts("total")], [[price], [price], [0], [price]], id);
+    assert.deepEqual(session.line_items.map((li) => [li.base_amount, li.subtotal, li.tax, li.total]), [[price, price, 0, price]], id);
     const text = (type: string) => totals.filter((t) => t.type === type).map((t) => t.display_text);
     assert.deepEqual(text("tax"), ["VAT (added on invoice)"], id);
     assert.deepEqual(text("total"), ["Total (excl. VAT)"], id);
   }
+});
+
+test("VAT: every place that writes the Finnish rate writes 25,5%", () => {
+  const src = readFileSync(new URL("../src/worker.ts", import.meta.url), "utf8");
+  const rates = [...src.matchAll(/\bVAT is (\d+(?:[.,]\d+)?)\s?%|(\d+(?:[.,]\d+)?)\s?% for Finnish customers/g)].map((m) => m[1] ?? m[2]);
+  assert.ok(rates.length >= 5, "the source writes the rate (saw " + rates.length + ")");
+  assert.deepEqual([...new Set(rates)], ["25,5"]);
 });

@@ -25,3 +25,28 @@ test("K1: each place that the sentence names describes a copy that stays longer"
   assert.match(section("AI tools"), /are kept for up to two years/);
   assert.match(section("Where the work runs"), /which can be more than thirty days after the earlier one closed/);
 });
+
+// The second outside read of 2026-12-30 (Tek-1120). K2: both sections that delete an old repository say how long it can be restored. K3: the
+// two resource catalogs differ in representativeQueries alone, so neither the guide nor the OpenAPI text names another difference.
+test("K2: each section of the legal page that deletes the old repository says that it can be restored for 90 days", async () => {
+  for (const t of [await text("/legal.md", "text/markdown"), visibleText(await text("/legal", "text/html"))]) {
+    assert.equal(t.split("A deleted repository can be restored for 90 days.").length - 1, 2);
+    assert.ok(t.includes("from turva.dev's backups within 16 weeks after that. A deleted repository can be restored for 90 days."));
+    assert.match(t, /Privacy last updated:(?:\*\*)? 2026-12-31/, "the changed paragraph moved the Privacy date");
+  }
+});
+
+test("K3: ard.json and ai-catalog.json differ in representativeQueries alone, and the texts about them say so", async () => {
+  const catalog = async (path: string) => JSON.parse(await text(path, "application/json"));
+  const ard = await catalog("/.well-known/ard.json"), ai = await catalog("/.well-known/ai-catalog.json");
+  assert.ok(ard.entries.length > 0 && ard.entries.every((e: any) => e.representativeQueries.length > 0));
+  assert.ok(ai.entries.every((e: any) => !("representativeQueries" in e)));
+  for (const e of ard.entries) delete e.representativeQueries;
+  assert.deepEqual(ard, ai);
+  const spec = await catalog("/openapi.json");
+  assert.equal(spec.paths["/.well-known/ard.json"].get.responses["200"].description, "Agentic Resource Discovery manifest with the same four resources as ai-catalog.json, plus representativeQueries on each entry");
+  assert.equal(ard.entries.length, 4);
+  const guide = await text("/guides/agentic-resource-discovery.md", "text/markdown");
+  assert.ok(guide.includes("turva.dev indexes the same four resources at both paths, and at both the MCP entry has the MCP Server Card media type."));
+  assert.ok(guide.includes("Only ard.json carries representativeQueries for each entry."));
+});

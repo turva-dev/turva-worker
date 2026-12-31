@@ -78,4 +78,4 @@ The site also signs several of its machine-readable manifests. An Ed25519 public
 
 ## Source and contact
 
-Maintained by Erik Rekola, turva.dev. Services, async only: Audit, Advisory, Implementation, MCP server security test, Agent operations and MCP server design. Add-ons to the audit are the €499 Correction add-on and Active security testing, which is priced by quote. Email info@turva.dev, web https://turva.dev, LinkedIn https://www.linkedin.com/in/erikrekola/. Licensed for reuse under the repository's MIT license.
+Maintained by Erik Rekola, turva.dev. Services, async only: Audit, Advisory, Implementation, MCP server security test, Agent operations and MCP server design. Add-ons to the audit are Active security testing, which is priced by quote, and the Correction add-on at €499 plus VAT. Email info@turva.dev, web https://turva.dev, LinkedIn https://www.linkedin.com/in/erikrekola/. Licensed for reuse under the repository's MIT license.

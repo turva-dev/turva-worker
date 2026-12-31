@@ -213,3 +213,19 @@ test("Tek-1021 U6: validator 503 retry time, scanner link, legal section links, 
   assert.ok(validator.includes('href="/legal#server-logs"'), "the validator page links the server logs section");
   assert.ok(SRC.includes("@media (prefers-contrast:more){main p.date{color:#A6AFAC;}}"), "the brief date line follows the high-contrast setting");
 });
+
+// The owner's choices of 2026-12-30 and 2026-12-31 (3.322.2, 3.322.4 and 3.322.5). The heading of /company and its business details keep the name.
+test("the home, company, services and audit pages do not open with the owner's name, and no email button of theirs has it", async () => {
+  for (const path of ["/", "/company", "/services", "/agent-readiness-audit"]) {
+    const res = await worker.fetch(new Request("https://turva.dev" + path, { headers: { accept: "text/markdown" } }), {});
+    assert.match(res.headers.get("content-type") || "", /^text\/markdown\b/, path);
+    const text = await res.text();
+    const opening = text.split(/^## /m)[0]!;
+    assert.ok(opening.length > 200, path + " has an opening");
+    assert.doesNotMatch(path === "/company" ? opening.replace(/^# .*$/m, "") : opening, /\bErik\b/, path + ": the opening");
+    assert.doesNotMatch(text, /\bI(?:'|\u2019)m \[?Erik\b/, path);
+    const mail = [...text.matchAll(/\[([^\]]*)\]\(mailto:/g)].map((m) => m[1]!);
+    assert.ok(path === "/" || mail.length > 0, path + " has an email link");
+    assert.deepEqual(mail.filter((label) => /\bErik\b/.test(label)), [], path + ": the email links");
+  }
+});

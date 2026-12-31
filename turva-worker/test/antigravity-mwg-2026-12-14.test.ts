@@ -231,7 +231,7 @@ test("K8: the navigation comment no longer says the menu is CSS-only and names N
 test("K9: no field gets the error colour before the page says what is wrong with it, and none has a static aria-invalid=\"false\"", async () => {
   for (const path of ["/markdown-parity-check", "/llms-txt-validator"]) {
     const html = await (await get(path, { headers: { Accept: "text/html" } })).text();
-    assert.ok(!html.includes("-invalid{") && !html.includes("-invalid:") && !/:invalid\b/.test(html), path + ": no rule for a state that the browser alone knows");
+    assert.ok(!/:[a-z-]*valid(?![\w-])/.test(html), path + ": no rule for a state that the browser alone knows");
     assert.ok(html.includes('.vform input[aria-invalid="true"]{'), path + ": the rule for the error that the page tells of");
     assert.ok(!/aria-invalid="false"/.test(html), path + ": no static aria-invalid=false");
   }
@@ -540,16 +540,17 @@ test("P1: the fold summary is a flex row and the sign is an ordinary flex item a
 // K18 (A35): the touch-target rules reach the footer, the crumb, the feed link, the contents links and the wide navigation.
 test("K18: under pointer:coarse the footer rows and links, crumb, feed link, contents links and desktop menu links reach 44 px", async () => {
   // Each block ends at its own brace, also when another block stands on the same line.
-  const blocks = [...SRC.matchAll(/@media \(pointer:coarse\)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].map((m) => m[1]!);
-  // Two rules with the same selector are a cascade, which this reading does not compute, so each selector has exactly one.
+  const coarse = [...SRC.matchAll(/@media\s*([^{}]*\(\s*pointer\s*:\s*coarse\s*\)[^{}]*)\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)].map((m) => ({ alone: /^\([^()]*\)\s*$/.test(m[1]!), css: m[2]! }));
+  const rulesOf = (sel: string, alone: boolean) => coarse.filter((b) => b.alone === alone).flatMap((b) => [...b.css.matchAll(/([^{}]+)\{([^}]*)\}/g)])
+    .filter((m) => m[1]!.split(",").map((s) => s.trim()).includes(sel)).map((m) => m[2]!);
+  // Two rules with the same selector are a cascade, which this reading does not compute, so each selector has exactly one. A block whose
+  // condition names more than the pointer, such as a width, can have another rule for it, but not another minimum height.
   const rule = (sel: string) => {
-    const found: string[] = [];
-    for (const b of blocks) {
-      for (const m of b.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
-        if (m[1]!.split(",").map((s) => s.trim()).includes(sel)) found.push(m[2]!);
-      }
-    }
+    const found = rulesOf(sel, true);
     assert.equal(found.length, 1, sel + " has one rule under pointer:coarse");
+    assert.ok(rulesOf(sel, false).every((r) => !/min-height/.test(r)), sel + " has no other minimum height beside another condition");
+    const heights = [...found[0]!.matchAll(/(?:^|;)\s*min-height\s*:\s*([^;]+)/g)].map((m) => m[1]!.trim());
+    assert.ok(heights.every((h) => h === "44px"), sel + " is not set lower later in its rule (saw " + heights.join(", ") + ")");
     return found[0]!;
   };
   for (const sel of [".tv-foot .ft-row", ".tv-foot .foot-meta a", ".crumb a", ".feed a", ".toc a", ".turva-nav .nv-menu a"]) {

@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.322.5 - the Markdown answer of a page names its .md address in Content-Location, and the Markdown and JSON forms of a brief name their own addresses there. The legal page now says also in the section on outreach records that a deleted repository can be restored for 90 days, and its privacy date is 2026-12-31. The guide to Agentic Resource Discovery says that the MCP Server Card media type stands in both catalogs, and the OpenAPI text names representativeQueries as their only difference. The structured data of the llms.txt validator no longer says that it is based on the npm package, because the package follows the hosted validator. The email buttons of /services and /agent-readiness-audit no longer have the owner's name. MCP server card 1.17.4.
 // turva.dev worker v3.322.4 - the company page opens with what is checked, its heading has the owner's first name alone and its first paragraph has no name, and the services page and the audit page no longer give the owner's name in their opening. No other page text changed. versions.mcp is unchanged.
 // turva.dev worker v3.322.3 - the legal page says where it describes the copies that can outlast the thirty days, and the validator page names the Content-Type of the home page among the conditions of a matching result. The search tool that the pages give to a browser's own agent reads a tab, a line break or a no-break space as a space between words. The OpenAPI text and the 400 page of the site search say numbers where they said digits, as the code has it. The Content-Security-Policy has the new hash of the one inline script. MCP server card 1.17.3.
 // turva.dev worker v3.322.2 - the home page no longer opens with the owner's first name, and its Business ID line ends at Tampere. No other page text changed. versions.mcp is unchanged.
@@ -7172,7 +7173,7 @@ Email [info@turva.dev](mailto:info@turva.dev) with the URL and your question. I'
 
 We work in writing. There are no calls or calendar links.
 
-[Email Erik](mailto:info@turva.dev)
+[Send an email](mailto:info@turva.dev)
 
 ## VAT
 
@@ -7191,7 +7192,7 @@ You [work directly with me](/company), in writing.
 
 We agree the work in writing before it starts. The audit uses public information by default and does not require production credentials. A test account is used only when you name it in writing and the written scope states what it allows. Your email reply that confirms the written scope is the order.
 
-[Email Erik about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A) [Read the sample report](/samples/audit-report)
+[Ask about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A) [Read the sample report](/samples/audit-report)
 
 ## When this helps
 
@@ -7263,7 +7264,7 @@ Each finding includes correction instructions and, where available, a link to th
 
 A synthetic [sample report](/samples/audit-report) shows the format. It holds the per-check scanner readings, the manual review, the AI visibility run, nine findings with their owners and acceptance tests, as well as the decisions the company makes.
 
-[Email Erik about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
+[Ask about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
 
 ## How the two weeks work
 
@@ -7304,7 +7305,7 @@ Send the URLs of up to two targets and your question to [info@turva.dev](mailto:
 
 We work in writing, with no calls or meetings.
 
-[Email Erik about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
+[Ask about an audit](mailto:info@turva.dev?subject=Agent-readiness%20audit&body=Site%20or%20API%20URL%3A%20%0AWhat%20the%20audit%20should%20answer%3A%20%0A)
 
 All prices exclude VAT. The [VAT rules](/services#vat) are on the services page.
 `,
@@ -7630,7 +7631,7 @@ When turva.dev researches a company for outreach, it records the company, its do
 
 The contact person's details are kept for 24 months from the latest contact. If turva.dev never wrote to the person, the 24 months run from the day the record entered turva.dev's deletion register, 11 December 2026 at the earliest. turva.dev then deletes the name, title, email address, notes and the public page's address. The company's name, its domain and the dates of contact stay.
 
-The contact person's details are in turva.dev's private GitHub repository, work folders, mailbox and Claude app sessions. When they are deleted, at 24 months or sooner on request, the earlier versions that hold them are removed from the repository's version history within 12 months, by moving to a new repository and deleting the old one, and from turva.dev's backups within 16 weeks after that.
+The contact person's details are in turva.dev's private GitHub repository, work folders, mailbox and Claude app sessions. When they are deleted, at 24 months or sooner on request, the earlier versions that hold them are removed from the repository's version history within 12 months, by moving to a new repository and deleting the old one, and from turva.dev's backups within 16 weeks after that. A deleted repository can be restored for 90 days.
 
 turva.dev researches companies and prepares its outreach in the Claude app, so Anthropic also processes the contact's details. Model training is turned off in the account used for this, which never handles client material. Anthropic's privacy policy says that Anthropic still uses inputs and outputs for model improvement when conversations or the account are flagged for safety review or when the user has reported the material to Anthropic.
 
@@ -7729,7 +7730,7 @@ If Cloudflare's bot protection or its challenge page is triggered, Cloudflare ca
 The terms apply to engagements started on or after the Terms date below, and the privacy sections from the Privacy date below.
 
 - **Terms last updated:** 2026-12-22
-- **Privacy last updated:** 2026-12-30
+- **Privacy last updated:** 2026-12-31
 `,
 
   "/guides/open-knowledge-format": `# Open Knowledge Format explained
@@ -8719,13 +8720,13 @@ The specification has its first release. As of 21 December 2026 the repository c
 
 ## What a scan checks, and why it matters now
 
-A technical scan can check whether a manifest resolves at the declared path, parses as valid JSON and holds valid entries, each with exactly one of url or inline data. A manual review reads whether those entries point at resources that work and whether the descriptions match what the resource does. Neither checks whether an agent has found the catalog through observed use. That is a separate question from whether the file exists and parses.
+A technical scan can check whether a manifest resolves at the declared path, parses as valid JSON and holds valid entries, each with exactly one of url or inline data. A manual review reads whether those entries point at resources that work and whether the descriptions match what the resource does. Neither checks whether an agent has found the catalog through observed use.
 
 Adoption has started. A June 2026 check by turva.dev, described in [Publishing an ai-catalog.json](/blog/publishing-an-ai-catalog), found no discoverable ai-catalog.json at the public well-known paths of the launch partners the [announcement](https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/) thanks. On 31 October 2026 turva.dev read files at /.well-known/ai-catalog.json on github.com and huggingface.co, both with the application/ai-catalog+json media type.
 
-turva.dev indexes the same four resources at both paths. The first is /.well-known/ard.json, with the MCP Server Card media type on its MCP entry and rel="ard" in every page head. The second is /.well-known/ai-catalog.json, for clients and scanners that read the AI Catalog path. Only ard.json carries representativeQueries for each entry. Each resource, its MCP server, A2A agent, API and agent skills, already resolves on its own.
+turva.dev indexes the same four resources at both paths, and at both the MCP entry has the MCP Server Card media type. The first is /.well-known/ard.json, which every page head names with rel="ard". The second is /.well-known/ai-catalog.json, for clients and scanners that read the AI Catalog path. Only ard.json carries representativeQueries for each entry. Each resource, its MCP server, A2A agent, API and agent skills, already resolves on its own.
 
-The separate MCP Server Card discovery document, from the extension repository that is still labeled experimental, keeps its own convention, an AI Catalog at /.well-known/ai-catalog.json. The card document and the ARD manifest are still described apart, not merged. For an audit of a site's discovery surface, contact info@turva.dev.
+The separate MCP Server Card discovery document, from the extension repository that is still labeled experimental, keeps its own convention, an AI Catalog at /.well-known/ai-catalog.json. For an audit of a site's discovery surface, contact info@turva.dev.
 
 ## Frequently asked
 
@@ -8742,6 +8743,8 @@ Not in Google Search, as far as Google has said. ARD is a discovery layer for AI
 At /.well-known/ai-catalog.json. ARD v1.0, released on 17 December 2026, also accepts /.well-known/ard.json, announced with a link rel="ard" in the page head, and says a consumer must fetch both paths and honor both relations. A first-time publisher should use ai-catalog.json, which is also the path the isitagentready.com scanner checks. Serving both, as turva.dev does, also reaches a client that reads only one of them.
 
 Updated 2026-12-21. The guide described ARD v0.91, a draft with the status Proposal. It now names v1.0 of the [ARD specification](https://github.com/ards-project/ard-spec/blob/main/spec/ard.md), dated 17 December 2026 with the status Release. The rules it quotes on paths, link relations, entries and representativeQueries are unchanged.
+
+Corrected 2026-12-31. The guide named the MCP Server Card media type only for turva.dev's ard.json. The MCP entry in ai-catalog.json has it too.
 
 ## Sources
 
@@ -10181,7 +10184,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.322.4",
+    "version": "3.322.5",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10278,7 +10281,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/.well-known/mcp/server-card.json": { "get": { "summary": "MCP Server Card", "operationId": "getMcpCard", "responses": { "200": { "description": "ok", "content": { "application/mcp-server-card+json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/agent-skills/index.json": { "get": { "summary": "Agent Skills index", "operationId": "getSkillsIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/api-catalog": { "get": { "summary": "API catalog", "operationId": "getApiCatalog", "responses": { "200": { "description": "ok", "content": { "application/linkset+json": { "schema": { "type": "object" } } } } } } },
-    "/.well-known/ard.json": { "get": { "summary": "ARD manifest", "operationId": "getArdManifest", "responses": { "200": { "description": "Agentic Resource Discovery manifest, the same four resources as ai-catalog.json, with representativeQueries on each entry and the MCP Server Card media type on the MCP entry", "content": { "application/ai-catalog+json": { "schema": { "type": "object" } } } } } } },
+    "/.well-known/ard.json": { "get": { "summary": "ARD manifest", "operationId": "getArdManifest", "responses": { "200": { "description": "Agentic Resource Discovery manifest with the same four resources as ai-catalog.json, plus representativeQueries on each entry", "content": { "application/ai-catalog+json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/ai-catalog.json": { "get": { "summary": "AI catalog (AI Catalog path, also read by ARD)", "operationId": "getAiCatalog", "responses": { "200": { "description": "ok", "content": { "application/ai-catalog+json": { "schema": { "type": "object" } } } } } } },
     "/v1/message:send": { "post": { "summary": "A2A message:send (HTTP+JSON transport, revision 0.3.0)", "operationId": "a2aMessageSend", "description": "Send an A2A message. Name one of the agent card skills with message.metadata.skillId (services, contact-info, company-info), or leave it out and the skills named in the message text are returned, falling back to all three. Responds with { message } carrying data parts. The answer is automatic: the message is not stored and nobody reads it. No authentication.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["message"], "properties": { "message": { "type": "object", "required": ["parts"], "properties": { "messageId": { "type": "string", "description": "A unique identifier for the message, typically a UUID, generated by the sender." }, "kind": { "type": "string", "enum": ["message"] }, "role": { "type": "string" }, "parts": { "type": "array", "maxItems": 32, "items": { "type": "object", "properties": { "kind": { "type": "string" }, "text": { "type": "string", "description": "Read for skill names when metadata.skillId is absent" } } } }, "metadata": { "type": "object", "properties": { "skillId": { "type": "string", "enum": ["services", "contact-info", "company-info"] } } } } } } }, "example": { "message": { "kind": "message", "messageId": "3f8c1a52-7e4b-4d19-9a6e-5c0b2d7f8e41", "role": "user", "parts": [{ "kind": "text", "text": "What does turva.dev sell?" }], "metadata": { "skillId": "services" } } } } } }, "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "invalid params or more than 32 parts gives -32602, a body that is not valid JSON gives -32700 and a body that cannot be read gives -32600", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } }, "413": { "description": "body larger than 16384 bytes", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/.well-known/agent-card.json": { "get": { "summary": "A2A Agent Card", "operationId": "getAgentCard", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -10324,7 +10327,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"nyH3iFb2iu5mrPSbgKJtYROwiiyPFqCCyyPTuUknPQGh8JCvkxZ3pfVk2KxEUGtXRn8rZW3m0tfI29Hsl96lBA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"c3h3ybQBrMiWs3-89_Y7vEMdXqu5UQZEB7IwNY3u-TrGNM_DJEtvozHlAzTVQ25XS0oJEM5yiI8Z-vuuXtvnBg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"vsl8Rr0eiB_UrYg1dpGuOHXuL9Rytl2Aw5n6lZplxTY8N9_DDkY0DyLHqyN7sd__55CWLNddCU-J5s5kcI7oDQ\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"4j_f_TN8pGMpR7_O_yosLctY5KBX8SPEsNz8YqZioZPgjLEVFx1dCS6j8po5FrDmIwvPcdF9sg29oEpxWfuwBw\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"c3h3ybQBrMiWs3-89_Y7vEMdXqu5UQZEB7IwNY3u-TrGNM_DJEtvozHlAzTVQ25XS0oJEM5yiI8Z-vuuXtvnBg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10342,7 +10345,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.17.3",
+  "version": "1.17.4",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10351,7 +10354,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.17.3",
+    "version": "1.17.4",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index, the site search and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10500,7 +10503,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.322.4",
+  "version": "3.322.5",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11298,7 +11301,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-30";
+const SITEMAP_LASTMOD = "2026-12-31";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -13098,7 +13101,10 @@ function serveMarkdown(body: string, canonicalUrl?: string | null) {
     "x-markdown-words": String(tokens)
   });
   if (canonicalUrl) {
-    headers.set("content-location", canonicalUrl);
+    // Content-Location is the address where a plain GET returns these same bytes, which is the .md address (RFC 9110 section 8.7). Until
+    // 3.322.4 it was the page address, and that one answers with HTML unless the request asks for Markdown (Tek-1120). The page address is
+    // the canonical link.
+    headers.set("content-location", markdownUrlFor(canonicalUrl));
     headers.append("Link", `<${canonicalUrl}>; rel="canonical"`);
   }
   appendAgentLinks(headers);
@@ -14146,7 +14152,6 @@ function buildValidatorAppJsonLd(canonicalUrl: string) {
     "operatingSystem": "Any",
     "inLanguage": "en",
     "isAccessibleForFree": true,
-    "isBasedOn": "https://www.npmjs.com/package/turva-llms-txt-validator",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
     "publisher": { "@id": "https://turva.dev/#business" }
   };
@@ -15454,7 +15459,7 @@ async function serveBrief(route: { id: string; variant: string }, pathname: stri
     // resource; an agent fetching it server-side is not affected.
     const mh = briefHeaders("default", rec.kieli);
     mh.set("content-type", "text/markdown; charset=utf-8");
-    mh.set("content-location", canonicalUrl);
+    mh.set("content-location", `${canonicalUrl}.md`);
     mh.append("Link", `<${canonicalUrl}>; rel="canonical"`);
     mh.set("x-markdown-words", String(rec.md.split(/\s+/).filter(Boolean).length));
     return new Response(rec.md, { status: 200, headers: mh });
@@ -15462,7 +15467,7 @@ async function serveBrief(route: { id: string; variant: string }, pathname: stri
   if (route.variant === "json") {
     const jh = briefHeaders("default", rec.kieli);
     jh.set("content-type", "application/json; charset=utf-8");
-    jh.set("content-location", canonicalUrl);
+    jh.set("content-location", `${canonicalUrl}.json`);
     jh.append("Link", `<${canonicalUrl}>; rel="canonical"`);
     return new Response(JSON.stringify(rec.json, null, 2) + "\n", { status: 200, headers: jh });
   }
