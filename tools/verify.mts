@@ -721,7 +721,7 @@ const securityDocDrift = (text: string, packages: Record<string, any>): string[]
   // version the lockfile resolves are stated beside it and are read too.
   same('miniflare', lastOf(/brings in `miniflare` (\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)/g), lockVersion('miniflare'));
   same('wrangler that brings in miniflare', lastOf(/wrangler (\d+\.\d+\.\d+) brings in `miniflare`/g), lockVersion('wrangler'));
-  same('ws resolved', /the lockfile still resolves (\d+\.\d+\.\d+)/.exec(flat)?.[1], lockVersion('ws'));
+  same('ws resolved', /the lockfile resolves (\d+\.\d+\.\d+)/.exec(flat)?.[1], lockVersion('ws'));
   same('runtime package count', /resolves the runtime tree to (\d+) packages/.exec(flat)?.[1],
     String(Object.entries(packages).filter(([k, v]) => k !== '' && !v.dev).length));
   return problems;
@@ -756,7 +756,7 @@ const securityDocDrift = (text: string, packages: Record<string, any>): string[]
   const mfStated = /brings\s+in\s+`miniflare`\s+\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?/g;
   check(drifts(changedLast(mfStated, () => 'brings in `miniflare` 0.0.1'), 'miniflare'), 'SECURITY.md gate self-test: a wrong miniflare version is caught');
   check(drifts(changedLast(/wrangler\s+\d+\.\d+\.\d+\s+brings\s+in/g, () => 'wrangler 4.0.0 brings in'), 'wrangler that brings in miniflare'), 'SECURITY.md gate self-test: a wrong version of the wrangler that brings in miniflare is caught');
-  check(drifts(changed(/the\s+lockfile\s+still\s+resolves\s+\d+\.\d+\.\d+/, () => 'the lockfile still resolves 0.0.1'), 'ws resolved'), 'SECURITY.md gate self-test: a wrong resolved ws version is caught');
+  check(drifts(changed(/the\s+lockfile\s+resolves\s+\d+\.\d+\.\d+/, () => 'the lockfile resolves 0.0.1'), 'ws resolved'), 'SECURITY.md gate self-test: a wrong resolved ws version is caught');
   {
     // A prerelease stated whole and equal to the lockfile passes; the same version stated without its prerelease part fails.
     const pre = '5.20261210.1-beta.2';

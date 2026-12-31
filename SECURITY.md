@@ -53,13 +53,17 @@ That version moved to `markdown-parity-check` 0.3.1, which uses `parse5` in its
 place. The toolchain advisories are still
 cleared as they appear, because this repository is a reference implementation
 people fork. `npm audit` finds no advisories in the runtime tree and none in
-the full tree, which adds the development packages. Checked 2026-12-28: both
-reported 0 vulnerabilities. The development tree had last held one advisory, GHSA-37g9-w4hg-h9qr
-in `ws` 8.21.0, which `miniflare` pulls in
-through wrangler. The advisory covers 8.0.0 to 8.22.2 and was in the development tree only. Since wrangler
-4.171.1, `miniflare` 5.20261203.0-beta declares `ws` at exactly 8.23.1, so the
-`overrides` entry that had forced `ws` to `^8.23.0` was removed on 2026-12-07, and the lockfile
-still resolves 8.23.1. On 2026-10-06 the full
+the full tree, which adds the development packages. Checked 2026-12-31: both
+reported 0 vulnerabilities. Until that day the lockfile held `ws` 8.23.1, which
+`miniflare` pulls in through wrangler. Four advisories cover that version:
+GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr, fixed in 8.23.2, and
+GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525, fixed in 8.23.4. All four are
+denial of service by a WebSocket peer: one fills the memory of the other side,
+one crashes its process and two keep it busy. `ws` is in the development tree
+only. `miniflare` 5.20261217.1 declares it at exactly 8.23.1, so an `overrides`
+entry in `package.json` forces `ws` to `^8.23.4` and the lockfile resolves
+8.23.4. The entry comes out when `miniflare` itself declares 8.23.4 or later.
+On 2026-10-06 the full
 tree reported three vulnerable packages: `wrangler`, `miniflare` and `sharp`.
 All three traced to `sharp` 0.35.4 and GHSA-wq5f-xc86-pv6w, a high advisory
 in the librsvg that `sharp` bundles. `miniflare` 5.20261006.0-alpha, which
@@ -68,7 +72,7 @@ wrangler 4.148.0 pulled in, pinned `sharp` at exactly 0.35.4.
 fixed release, until 2026-10-09, when wrangler 4.149.0 brought in `miniflare`
 5.20261006.1-alpha, which pins `sharp` at exactly 0.35.5. The override and
 the `allowScripts` key for 0.35.4 came out then. None of the advisories in this
-paragraph was in the runtime tree or reached the deployed Worker. Earlier advisories against `undici` are recorded with their dates in [docs/history.md](docs/history.md).
+paragraph was in the runtime tree or reached the deployed Worker. Earlier advisories against `undici` and `ws` are recorded with their dates in [docs/history.md](docs/history.md).
 Since 2026-12-12 the lockfile has held a `miniflare` that pins `undici` at
 exactly 8.13.1. `miniflare` 5.20261208.0 moved the pin from 7.30.2, and
 wrangler 4.177.0 brings in `miniflare` 5.20261217.1, which keeps it.
