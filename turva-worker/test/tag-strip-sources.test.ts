@@ -1,37 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { tagDeletes } from "../test-support/tag-deletes.ts";
 
-// CodeQL reads this public repository after each push, its tests included. A replace call that deletes tags in one pass can open the alert
-// js/incomplete-multi-character-sanitization, because a tag split around an inner one can survive a single pass. New tests have opened it
-// more than once, so this test looks for such calls before the push. A test that reads page text has visibleText and unwrapNumbers in
-// test-support/html-text.ts.
-//
-// It reads replace and replaceAll calls that hold their regular expression themselves and replace with an empty string, and tries each
-// expression that names the character < on the samples below. It is not CodeQL and does not promise its result: an expression held in a
-// variable or built with new RegExp, one that fits none of the samples and the other kinds of the same alert are left to CodeQL.
-const SAMPLES = [["<script", "<script>x</script>"], ["<script", '<script type="application/ld+json">x</script>'], ["<style", "<style>x</style>"], ["<iframe", "<iframe>x</iframe>"], ["<!--", "<!-- x -->"]] as const;
-const EXPRESSION = /\/((?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\[\n])+)\/([a-z]*)/.source;
-const EMPTY = /(?:""|''|``)/.source;
-// "", or a function that returns it: () => "", m => "", (m: string) => { return ""; }, function () { return ""; }
-const REPLACEMENT = "(?:(?:function\\s*)?(?:\\w+|\\([^()\\n]*\\))\\s*(?:=>\\s*)?(?:\\{\\s*return\\s+)?)?" + EMPTY + "(?:;?\\s*\\})?";
-const EMPTY_REPLACE = new RegExp("\\.replace(?:All)?\\s*\\(\\s*" + EXPRESSION + "\\s*,\\s*" + REPLACEMENT + "\\s*,?\\s*\\)", "g");
-// The accepted loop is do { prev = text; text = text.replace(...); } while (text !== prev); and nothing else, so that it runs until nothing changes.
-const LOOP_HEAD = /\bdo\s*\{\s*(\w+)\s*=\s*(?!\1\b)(\w+);\s*\2\s*=\s*\2$/;
-
-/** The calls that delete the start of a sample, each with its line and whether it stands in the accepted loop. */
-function tagDeletes(source: string): { line: number; repeated: boolean }[] {
-  return [...source.matchAll(EMPTY_REPLACE)].flatMap((call) => {
-    const [text, expression, flags] = [call[0], call[1]!, [...new Set(call[2] + "g")].join("")];
-    if (!expression.includes("<")) return [];
-    if (!SAMPLES.some(([start, sample]) => [...("a " + sample + " b\n" + sample + "\nc").matchAll(new RegExp(expression, flags))].some((m) => m[0].includes(start)))) return [];
-    const end = call.index + text.length;
-    const head = LOOP_HEAD.exec(source.slice(Math.max(0, call.index - 200), call.index));
-    const tail = source.slice(end, end + 200).replace(/\s+/g, "");
-    const repeated = head !== null && tail.startsWith(";}while(" + head[2] + "!==" + head[1] + ")");
-    return [{ line: source.slice(0, call.index).split("\n").length, repeated }];
-  });
-}
+// This test fails on a source that the scan sees deleting tags in one pass, because CodeQL opens an alert for that after the push. What it
+// reads, and what it leaves to CodeQL, is in test-support/tag-deletes.ts. turva-mcp holds the same scan and a test of its own. A test that
+// reads page text has visibleText and unwrapNumbers in test-support/html-text.ts.
 
 test("the scan finds no single-pass tag delete in the tests, the helpers, the Worker source and the checkers", () => {
   const files: string[] = [];
@@ -61,22 +35,29 @@ test("the scan finds a delete in the common spellings of the expression, the rep
     TAG, "/<[^>]+>/", "/<[^>]*>/g", "/<.*?>/g", "/<\\/?[a-z][^>]*>/gi", "/<\\/?\\w+[^>]*>/g", "/<(?:[^>]+)>/g", "/<([^>]+)>/g", "/<!?\\/?[^>]+>/g",
     "/<[^>]*>?/g", "/<[^<>]{0,500}>/g", "/<[^\\]>]+>/g", "/<[/a-z][^>]*>/g", "/<(?:\"[^\"]*\"|'[^']*'|[^>\"'])*>/g", "/\\s*<[^>]+>\\s*/g", "/(\\s)?<[^>]*>/g",
     "/\\s+|<[^>]+>/g", "/<script>/g", "/<script[\\s\\S]*?<\\/script>/g", "/<SCRIPT[^>]*>/gi", "/[ \\t]*<style[\\s\\S]*?<\\/style>/g", "/<iframe[^>]*>/g", "/\\s*<!--[\\s\\S]*?-->/g",
-    "/<!--[\\s\\S]*?-->\\n/g", "/\\n<[^>]+>/g", "/<script type=\"application\\/ld\\+json\">[\\s\\S]*?<\\/script>/g"
+    "/<!--[\\s\\S]*?-->\\n/g", "/\\n<[^>]+>/g", "/<script type=\"application\\/ld\\+json\">[\\s\\S]*?<\\/script>/g",
+    "/<[^>]*\\/>/g", "/<[a-z]+ class=\"[^\"]*\">/g", "/<[^>]+class=\"x\"[^>]*>/g", "/<script[^>]*src=[^>]*><\\/script>/g"
   ];
   for (const expression of expressions) assert.deepEqual(tagDeletes(call(expression, '""')), single, expression);
   const replacements = [
-    "''", "``", '"" ', '"",', '() => ""', 'm => ""', '(_m) => ""', '(m, p1) => ""', '(m: string) => ""', '() => { return ""; }', 'function () { return ""; }', "function (m) { return '' }"
+    "''", "``", '"" ', '"",', '() => ""', 'm => ""', '(_m) => ""', '(m, p1) => ""', '(m: string) => ""', '() => { return ""; }', 'function () { return ""; }', "function (m) { return '' }",
+    '(m): string => ""', '(m: string): string => ""', 'm => keep.has(m) ? m : ""', 'm => keep.has(m) ? "" : m', 'm => kept[m] || ""', 'm => keep.has(m) && ""', '(m) => { n++; return ""; }'
   ];
   for (const replacement of replacements) assert.deepEqual(tagDeletes(call(TAG, replacement)), single, replacement);
   for (const [from, to] of [[".replace(", ".replaceAll("], [".replace(", ".replace( "], [".replace(", ".replace ("], [", ", " , "], [", ", ",\n  "], [".replace(", "?.replace("]] as const) {
     assert.deepEqual(tagDeletes(call(TAG, '""').replace(from, to)), single, JSON.stringify(to));
+  }
+  for (const earlier of ['(/&nbsp;/g, () => " ")', "(/&nbsp;/g, spaces)", '(/&nbsp;/g, m => m + "")']) {
+    for (const replacement of ['() => { return ""; }', 'm => keep.has(m) ? m : ""', '""']) {
+      assert.deepEqual(tagDeletes("text = text.replace" + earlier + call(TAG, replacement).slice(11)), single, earlier + " then " + replacement);
+    }
   }
   assert.deepEqual(tagDeletes("assert.match(page.trim()" + call(TAG, '""').slice(11) + ".trim(), /x/);"), single);
 });
 
 test("the scan leaves alone a replacement that keeps something, another element, a single character and an anchored expression", () => {
   const kept = [
-    call(TAG, '" "'), call(TAG, '"$1"'), call(TAG, "(m) => m"), call(TAG, 'm => m + ""'), call('/<span class="nb">([^<]*)<\\/span>/g', '"$1"'),
+    call(TAG, '" "'), call(TAG, '"$1"'), call(TAG, "(m) => m"), call(TAG, 'm => m + ""'), call(TAG, 'm => m === "" ? "a" : m'), call('/<span class="nb">([^<]*)<\\/span>/g', '"$1"'),
     call('/<li class="kv">[\\s\\S]*?<\\/li>/g', '""'), call("/</g", '"&lt;"'), call("/</g", '""'), call("/^<[a-zA-Z0-9-]+/", '""'), call("/\\s+/g", '""')
   ];
   for (const text of kept) assert.deepEqual(tagDeletes(text), [], text);
@@ -99,4 +80,21 @@ test("the scan accepts only the loop that ends when the text no longer changes",
     "if (dirty) { prev = text; " + strip + " } while (text !== prev) {}"
   ];
   for (const text of others) assert.deepEqual(tagDeletes(text), single, text);
+});
+
+test("the scan reads an expression as CodeQL does, without its lookarounds and word boundaries", () => {
+  const inline = "/<\\/?(?:a|strong|em|b|i|span|code|abbr|sup|sub|small|nobr|mark)(?=[\\s/>])[^>]*>/gi"; // alert 43 of this repository, alert 3 of turva-mcp
+  for (const expression of [inline, "/<(?:a|i)(?![a-z])[^>]*>/g", "/<i\\b[^>]*>/g", "/<(?!br)[^>]+>/g", "/(?<!x)<s(?=[)\\]])[^>]*>/g", "/<cript[^>]*>/g"]) {
+    assert.deepEqual(tagDeletes(call(expression, '""')), single, expression);
+  }
+  for (const expression of ["/<\\/?(?:b|i)(?=[\\s/>])>/g", "/<a(?=\\s)[^>]*>/g", "/<a[(?=]>/g"]) assert.deepEqual(tagDeletes(call(expression, '""')), [], expression);
+});
+
+test("the scan follows an expression that a constant of the same file holds", () => {
+  for (const held of ["const TAGS = " + TAG + ";", "const TAGS: RegExp = " + TAG + ";", "let TAGS = " + TAG + ";"]) {
+    assert.deepEqual(tagDeletes(held + "\n" + call("TAGS", '""')), [{ line: 2, repeated: false }], held);
+    assert.deepEqual(tagDeletes(held + "\n" + call("TAGS", '" "')), [], held);
+  }
+  assert.deepEqual(tagDeletes("const SPACES = /\\s+/g;\n" + call("SPACES", '""')), []);
+  assert.deepEqual(tagDeletes(call("TAGS", '""')), [], "a name that this file does not hold is left to CodeQL");
 });

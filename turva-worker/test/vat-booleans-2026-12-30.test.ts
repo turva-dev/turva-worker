@@ -16,13 +16,20 @@ const get = (path: string, init: RequestInit = {}) => worker.fetch(new Request("
 const post = (path: string, body: object) => get(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 const KEY = /^(vatIncluded|vat_included|valueAddedTaxIncluded)$/;
 
+/** The line without its inline tags. The delete repeats until nothing changes, so that no tag is left behind when one stood inside another. */
+function withoutInlineTags(line: string): string {
+  let prev;
+  do { prev = line; line = line.replace(/<\/?(?:a|strong|em|b|i|span|code|abbr|sup|sub|small|nobr|mark)(?=[\s/>])[^>]*>/gi, ""); } while (line !== prev);
+  return line;
+}
+
 /** Every distinct piece of a source that speaks of the tax: each line but a line comment, inline tags taken out, cut at sentence ends,
  * escaped newlines, double quotes and the other tags. A piece speaks of the tax when it has the word in any letter case, a figure with a
  * % sign beside "Finnish" or "rate", or a figure with the word percent beside both. Two things get past it: a sentence with none of
  * these, and one whose cut leaves only approved pieces, as the quotes do in: Prices include "VAT". */
 function vatSentences(src: string): string[] {
   const pieces = src.split(/\r?\n/).filter((line) => !/^\s*\/\//.test(line))
-    .flatMap((line) => line.replace(/<\/?(?:a|strong|em|b|i|span|code|abbr|sup|sub|small|nobr|mark)(?=[\s/>])[^>]*>/gi, "")
+    .flatMap((line) => withoutInlineTags(line)
       .split(/(?<=[.!?])(?<!(?:incl|excl|inc)\.)\s+|\\n|"|<[^>]*>/i))
     .map((s) => s.trim())
     .filter((s) => /\b(?:vat|tax|taxes|alv)\b|arvonlis/i.test(s) || (/\d\s?%/.test(s) && /\b(?:Finnish|rate)\b/i.test(s)) || (/\d\s?per\s?cent\b/i.test(s) && /\bFinnish\b/i.test(s) && /\brate\b/i.test(s)));
