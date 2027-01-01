@@ -761,12 +761,14 @@ function parityBody(n: number) {
 
 test("parity limits: the README states the numbers the code enforces", () => {
   const p = parityParts();
-  const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
+  for (const file of ["README.md", "docs/reference.md"]) {
+  const readme = readFileSync(new URL("../../" + file, import.meta.url), "utf8");
   const stated = /HTML up to (\d+) KiB, Markdown up to (\d+) KiB and at most (\d+(?: \d{3})*) block pairs/.exec(readme);
-  assert.ok(stated, "the README sentence with the three limits is there");
+  assert.ok(stated, file + ": the sentence with the three limits is there");
   assert.equal(Number(stated![1]) * 1024, p.PARITY_MAX_HTML_BYTES);
   assert.equal(Number(stated![2]) * 1024, p.PARITY_MAX_MARKDOWN_BYTES);
   assert.equal(Number(stated![3].replace(/ /g, "")), p.PARITY_LIMITS.maxAlignmentPairs);
+  }
   assert.equal(p.PARITY_MAX_HTML_BYTES, 524288);
   assert.equal(p.PARITY_MAX_MARKDOWN_BYTES, 131072);
   assert.equal(p.PARITY_LIMITS.maxAlignmentPairs, 250000);

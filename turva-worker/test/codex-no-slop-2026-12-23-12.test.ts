@@ -269,7 +269,8 @@ test("every file in public/ is named by the Worker or is on this list with its r
     "_headers", // read by Cloudflare as the header rules
     // Dated records of the scanner's answers.
     "evidence/isitagentready-turva-dev-2026-11-09.txt", "evidence/isitagentready-turva-dev-2026-11-15.txt",
-    "evidence/isitagentready-turva-dev-2026-11-25.json", "evidence/isitagentready-turva-dev-2026-11-29.json"
+    "evidence/isitagentready-turva-dev-2026-11-25.json", "evidence/isitagentready-turva-dev-2026-11-29.json",
+    "evidence/isitagentready-turva-dev-2026-12-08.json"
   ];
   const files = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => (e.parentPath + "/" + e.name).replaceAll("\\", "/").slice(dir.length).replace(/^\//, ""));
   assert.ok(files.length > 90, `${files.length} files`);

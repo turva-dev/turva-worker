@@ -53,7 +53,7 @@ turva.dev scanned 567 company sites with one independent scanner between 28 June
 
 ## Reference measurements for turva.dev
 
-turva.dev is the reference build maintained alongside this repository. Measured on `https://turva.dev` on 2026-12-08:
+turva.dev is the reference build maintained alongside this repository. Measured on `https://turva.dev` on 2027-01-01:
 
 - isitagentready.com (Cloudflare’s agent-readiness scanner): 100 / 100, Level 5 Agent-Native.
 
@@ -72,7 +72,7 @@ The site also signs several of its machine-readable manifests. An Ed25519 public
 ## Verify
 
 - isitagentready scanner: https://isitagentready.com/
-- Raw scanner response of the 2026-12-08 measurement: https://turva.dev/evidence/isitagentready-turva-dev-2026-12-08.json
+- Raw scanner response of the 2027-01-01 measurement: https://turva.dev/evidence/isitagentready-turva-dev-2027-01-01.json
 - Guides index: https://turva.dev/guides
 - Company record (Finnish Business Information System): https://tietopalvelu.ytj.fi/yritys/3600281-7
 

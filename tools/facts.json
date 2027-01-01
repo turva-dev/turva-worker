@@ -3,8 +3,8 @@
   "businessId": "3600281-7",
   "vatId": "FI36002817",
   "versions": {
-    "site": "3.323.1",
-    "mcp": "1.17.9"
+    "site": "3.323.2",
+    "mcp": "1.17.10"
   },
   "mtaSts": {
     "txtId": "20260910202321",
@@ -95,7 +95,7 @@
     "githubPerson": "https://github.com/erekola"
   },
   "agentReadiness": {
-    "measuredAt": "2026-12-08",
+    "measuredAt": "2027-01-01",
     "isitagentready": {
       "level": "Level 5",
       "score": "100/100",
@@ -188,22 +188,22 @@
   },
   "security": {
     "_measuredAtComment": "measuredAt is the date of the Internet.nl runs, the website test and the email test. It is not the latest date of all scanners: Hardenize has its own measuredAt below and may be newer. Each Internet.nl block repeats its own measuredAt, and verify.mts requires every date to be a real day and the top-level date to be the later of the two Internet.nl dates.",
-    "measuredAt": "2026-12-08",
+    "measuredAt": "2027-01-01",
     "hardenize": {
       "result": "all 24 categories passed",
       "url": "https://www.hardenize.com/report/turva.dev",
-      "measuredAt": "2026-12-08"
+      "measuredAt": "2027-01-01"
     },
     "internetnl": {
       "score": "98/100",
       "url": "https://internet.nl/site/turva.dev/",
-      "measuredAt": "2026-12-08"
+      "measuredAt": "2027-01-01"
     },
     "internetnlMail": {
       "score": "90/100",
       "url": "https://internet.nl/mail/turva.dev/",
-      "measuredAt": "2026-12-08"
+      "measuredAt": "2027-01-01"
     },
-    "advisoriesCheckedAt": "2026-12-31"
+    "advisoriesCheckedAt": "2027-01-01"
   }
 }

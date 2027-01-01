@@ -53,8 +53,8 @@ That version moved to `markdown-parity-check` 0.3.1, which uses `parse5` in its
 place. The toolchain advisories are still
 cleared as they appear, because this repository is a reference implementation
 people fork. `npm audit` finds no advisories in the runtime tree and none in
-the full tree, which adds the development packages. Checked 2026-12-31: both
-reported 0 vulnerabilities. Until that day the lockfile held `ws` 8.23.1, which
+the full tree, which adds the development packages. Checked 2027-01-01: both
+reported 0 vulnerabilities. Until 2026-12-31 the lockfile held `ws` 8.23.1, which
 `miniflare` pulls in through wrangler. Four advisories cover that version:
 GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr, fixed in 8.23.2, and
 GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525, fixed in 8.23.4. All four are

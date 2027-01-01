@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.323.2 - measurement day 2027-01-01: the scanner (isitagentready.com, two API runs with the check list its page sends by default), Internet.nl (website and mail), Hardenize and the npm advisories were measured again and every reading stayed the same, so the pages carry the new date and link a new unedited raw response /evidence/isitagentready-turva-dev-2027-01-01.json. All 24 guides were read against their sources, and three of them state the scanner's level rule or its scope more exactly. Two links open the reference documents of the npm packages. MCP server card 1.17.10.
 // turva.dev worker v3.323.1 - the legal page says that turva.dev has moved its private repository to one without visitors' IP addresses and deleted the old one. Privacy last updated 2027-01-01. MCP server card 1.17.9.
 // turva.dev worker v3.323.0 - /.well-known/poppy.json follows version 1.0 of the Personal Agent Protocol and says that personal agents browse signed out. The two answers that version still asks for are here: the new address /oauth/revoke answers 200 without a body, and a refresh request at /oauth/token gets invalid_grant. No token is issued. The services page, the audit page and one guide say who does the review in an audit. The sample report follows the scanner's current recipes and no longer gives advice that could stop a certificate renewal. The legal page names the legal basis for questions that do not lead to an engagement. Dated corrections in the blog posts. MCP server card 1.17.8.
 // turva.dev worker v3.322.9 - the legal page says that earlier versions of client files can remain in backups, restore points and session records, and neither it nor the services page says any more that only backups hold them. The VAT line of an ACP checkout session says that VAT is added where it applies. /auth.md no longer promises to describe corrections of metadata, and the validator page says when the summary check gives a warning. MCP server card 1.17.7.
@@ -128,7 +129,7 @@
 // turva.dev worker v3.287.6 - the sample audit report links each FAIL cell to its finding F1 to F9 and words F3 more plainly; the selection guide states the re-scan window; the audit fix implementation add-on carries a purchaseWindow in the MCP server card (1.15.21), the home JSON and the WebMCP get_services tool, and is named in four descriptions; the x402 guide notes that it is a draft.
 // turva.dev worker v3.287.5 - the front page Why? link after "We work in writing." points to the /company section My background, which names the accident, instead of How we work.
 // turva.dev worker v3.287.4 - the /company page names the reason for the 2021 to early 2026 career break, an accident in which Erik lost his ability to speak, and says that this is why there are no calls or meetings; the front page line "We work in writing." gets a Why? link to that section.
-// turva.dev worker v3.287.3 - measurement day 2026-12-08: the scanner (isitagentready.com, two API runs with the check list its page sends by default), Internet.nl (website and mail), Hardenize and the npm advisories were measured again and every reading stayed the same, so the front page, the two audit guides, HOME_JSON and the security sentence carry the new date and link a new unedited raw response /evidence/isitagentready-turva-dev-2026-12-08.json; the MCP server card moves to 1.15.20.
+// turva.dev worker v3.287.3 - measurement day 2026-12-08: the scanner (isitagentready.com, two API runs with the check list its page sends by default), Internet.nl (website and mail), Hardenize and the npm advisories were measured again and every reading stayed the same, so the front page, the two audit guides, HOME_JSON and the security sentence carry the new date and link a new unedited raw response of that day; the MCP server card moves to 1.15.20.
 // turva.dev worker v3.287.2 - fixes from the ChatGPT outside read of 2026-12-08 (Tek-973): every home of each corrected claim in the sample report says the same thing, so the eight waiting scanner checks get their fix in F6 with the reason apart, every line that names the acceptance script says it is delivered when turva.dev does the fixes or that its output goes into the retest report, the request to the business directory is sent by the implementer that D1 names, the exception products, the Sitemap line, the D4 dependency, the commerce false-claim rule and the 109 priced simple products read the same everywhere, and the scoring totals are dated; the home page, /services and the audit-choice guide give the add-on's whole purchase window; the search and token OpenAPI descriptions name the cleaning, the unit of both search limits and the 16,384 byte body cap, and the search heading escapes Markdown in the echoed query; the hosted validator names a missing Location header and a too long redirect chain, ends a section at a setext H1, ignores a list marker inside a raw HTML block, states its head limit in UTF-16 code units and names the inputs that make two results match; the services share card states the advisory exit terms; and the MCP server card moves to 1.15.19.
 // turva.dev worker v3.287.1 - the hosted Markdown parity check moves from markdown-parity-check 0.2.56 to 0.2.57 (2026-12-08): inline HTML in a Markdown paragraph or heading shares the stack of open elements with the raw HTML blocks, more foreign content, select and table shapes follow the browser's tree-building rules, and deep svg and math pages read faster. Every page of the site still passes its own check with no finding. No page text changed.
 // turva.dev worker v3.287.0 - fixes from the ChatGPT outside read of 2026-12-07: the audit guides and the sample report give every finding a fix instruction and the reason to leave a gap open only in addition to it (Tek-317), sample finding F8 carries its fix and the reason it waits, the sample names who holds the non-implementation parts of the source total and where the acceptance script and its output are delivered, the audit guide states the validator's redirect rule and the neutral check result, the commerce FAQ loads the embedded session from the continue_url, auth.md and its JSON pathways name the same fields, every business-day note excludes Finnish public holidays as /legal does, the search limit is stated in UTF-16 code units, /guides says a section can be newer than its guide's check date, the closed token endpoint answers unsupported_grant_type for a grant type it does not list, the hosted validator keeps the late-summary line number past a heading-like line inside an HTML block, the services share card is og-services-v4.jpg with the advisory terms, and the MCP server card moves to 1.15.18.
@@ -3644,7 +3645,7 @@ Corrected 2026-12-31. A sentence said the latest audit "produced 220 findings" a
 
 A Markdown version can leave out part of a page or send a reader to a different link. I built markdown-parity-check to compare what the two versions contain.
 
-My own tools page gave the checker something to report. A check recorded on 11 September 2026 found a Related heading and four links in its Markdown version that the HTML page left out. The comparison returned five errors. That dated result is recorded in the [tool's README](https://github.com/turva-dev/markdown-parity-check#command-line-and-hosted-page).
+My own tools page gave the checker something to report. A check recorded on 11 September 2026 found a Related heading and four links in its Markdown version that the HTML page left out. The comparison returned five errors. That dated result is recorded in the [tool's reference](https://github.com/turva-dev/markdown-parity-check/blob/main/docs/reference.md#command-line-and-hosted-page).
 
 The difference was structural rather than missing content. The HTML page linked to the same four destinations from its tool cards, so nothing was unreachable, but the Markdown reader got a Related section the HTML reader never saw. Neither version looked broken on its own.
 
@@ -5425,7 +5426,7 @@ The browser page and the JSON response run the same checks, listed below.
 
 ## What the validator checks
 
-Eight checks examine the file. The [package README](https://github.com/turva-dev/llms-txt-validator#how-links-headings-and-list-items-are-read) lists which forms of Markdown links, headings and list items the checks read.
+Eight checks examine the file. The [package reference](https://github.com/turva-dev/llms-txt-validator/blob/main/docs/reference.md#how-links-headings-and-list-items-are-read) lists which forms of Markdown links, headings and list items the checks read.
 
 - It exists at /llms.txt and returns HTTP 200.
 - It is plain text, not an HTML error page. A body that starts with \`<!doctype\`, \`<html\`, \`<head\` or \`<body\` after any leading white space counts as an HTML page, in any letter case and also when the name goes on, as in \`<header>\`.
@@ -6838,11 +6839,11 @@ Sample report. See how I explain a finding, show the evidence and describe the f
 
 Research. Read what I measured across company websites and AI assistants. Each study includes its methods, dates and limits. These are research observations, not client results. [Website agent-readiness study](/blog/website-agent-readiness-567-sites), [What AI assistants call an agent-readiness audit](/blog/what-ai-assistants-call-an-agent-readiness-audit) and [Thirty days after the brief](/blog/thirty-days-after-the-brief).
 
-My own site. The audit's scanner read turva.dev at 100/100, Level 5, Agent-Native, with the check list the scanner's own page sends by default. Cloudflare runs the scanner and also hosts this site, and scanner results can change. I publish [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-12-08.json), unedited. [Run the scan yourself](https://isitagentready.com/) or [read the source](https://github.com/turva-dev/turva-worker).
+My own site. The audit's scanner read turva.dev at 100/100, Level 5, Agent-Native, with the check list the scanner's own page sends by default. Cloudflare runs the scanner and also hosts this site, and scanner results can change. I publish [the scanner API's raw response](/evidence/isitagentready-turva-dev-2027-01-01.json), unedited. [Run the scan yourself](https://isitagentready.com/) or [read the source](https://github.com/turva-dev/turva-worker).
 
-isitagentready.com · Measured 2026-12-08
+isitagentready.com · Measured 2027-01-01
 
-I also publish the site's security checks. Hardenize reads the domain's security configuration. Internet.nl tests the website and the mail against current internet standards. They measure different things from the agent-readiness scan, and like it they are measurable rather than asserted. I measured all three on 2026-12-08. The scanner reading above was taken on the same day.
+I also publish the site's security checks. Hardenize reads the domain's security configuration. Internet.nl tests the website and the mail against current internet standards. They measure different things from the agent-readiness scan, and like it they are measurable rather than asserted. I measured all three on 2027-01-01. The scanner reading above was taken on the same day.
 
 - Hardenize: all 24 categories passed. [hardenize.com/report/turva.dev](https://www.hardenize.com/report/turva.dev)
 - Internet.nl website test: 98/100. [internet.nl/site/turva.dev](https://internet.nl/site/turva.dev/)
@@ -8047,7 +8048,7 @@ The table below records each surface's current status from the [repository's ref
 
 ## Manual review
 
-A technical scan reads what a page serves, not what a person notices on the path an agent would take. Manual review follows the instructions a site publishes, such as an llms.txt entry or a documentation link in auth.md, and checks that they match what the site returns. It checks whether structured data agrees with the prose beside it and whether an error page reveals too much. It also tests what the scanner does not, such as a redirect chain or a stale sitemap entry. The finding is usually a contradiction between two places, not a missing file.
+A technical scan reads what a page serves, not what a person notices on the path an agent would take. Manual review follows the instructions a site publishes, such as an llms.txt entry or a documentation link in auth.md, and checks that they match what the site returns. It checks whether structured data agrees with the prose beside it and whether an error page reveals too much. It also tests what the scanner does not, such as a redirect chain or a stale sitemap entry. The usual finding is a contradiction between two places.
 
 Manual review also reads the agent-facing files themselves, because a JSON file or a JSON-LD block can be served and still fail to parse or arrive cut short.
 
@@ -8057,17 +8058,17 @@ The MCP specification tells clients to treat tool annotations as untrusted unles
 
 ## AI-answer observations
 
-Observed AI answers are a third kind of evidence, separate from the scan and the manual review. They mean asking ChatGPT, Perplexity and similar assistants the questions a buyer would ask, and recording which sources they name and what they get wrong. It records what selected assistants answer on the test date. It does not establish which site changes caused the answer, but it can surface outdated information that a scan would not catch.
+Observed AI answers are a third kind of evidence, separate from the scan and the manual review. They mean asking ChatGPT, Perplexity and similar assistants the questions a buyer would ask, and recording which sources they name and what they get wrong. The record does not establish which site changes caused the answer, but it can surface outdated information that a scan would not catch.
 
 ## Findings and verification
 
-Each scored check passes or fails. Rows the scanner's page marks optional, and commerce, are shown but not counted. A check a run leaves out is marked neutral in the raw response and does not count either. Each failure comes with a fix instruction, and with the reason to leave the gap open where that is justified. It links to this site's guide for that surface where one exists.
+Each scored check passes or fails, unless the scanner reports that it could not check it. Rows marked optional, and commerce, stay out of the score, though a pass on an OAuth or auth.md row counts toward Level 5. A check that a run leaves out is neutral and does not count. Each failure comes with a fix instruction, and with the reason to leave the gap open where that is justified. It links to this site's guide for that surface where one exists.
 
-turva.dev applies the same standard to its own site. Measured by an independent scanner, turva.dev reaches 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-12-08. The scanner's public link opens its start page, where anyone can run a new check but which does not keep this result.
+turva.dev applies the same standard to its own site. Measured by an independent scanner, turva.dev reaches 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2027-01-01. The scanner's public link opens its start page, where anyone can run a new check but which does not keep this result.
 
-turva.dev publishes [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-12-08.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. Cloudflare runs the scanner and also hosts turva.dev. [Measure agent-readiness with evidence](/guides/measurement-led-agent-readiness) says what that run left out.
+turva.dev publishes [the scanner API's raw response](/evidence/isitagentready-turva-dev-2027-01-01.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. Cloudflare runs the scanner and also hosts turva.dev. [Measure agent-readiness with evidence](/guides/measurement-led-agent-readiness) says what that run left out.
 
-The reading is one scan on one day against one named scanner, and does not stand in for manual review or for how an assistant answers a buyer's question. A rescan after a fix shows whether that fix passed. The audit a client receives runs the same three kinds of check against their site.
+The reading is one scan on one day against one named scanner, and does not stand in for manual review or for how an assistant answers a buyer's question.
 
 ## How do I audit my website for AI agent readiness?
 
@@ -8089,11 +8090,13 @@ An agent-readiness audit measures how well an AI agent can find and read a websi
 
 **What does an agent-readiness audit check?**
 
-It checks the surfaces an agent reaches first, covering discoverability, content accessibility, bot access control, API/auth/MCP and skill discovery, and commerce. Each check passes or fails, or is marked neutral when a run leaves it out, and only scored checks count.
+It checks the surfaces an agent reaches first, covering discoverability, content accessibility, bot access control, API/auth/MCP and skill discovery, and commerce. Each check passes or fails, unless it is marked neutral or cannot be checked. Only scored checks enter the score.
 
 **What does an agent-readiness audit produce?**
 
 A pass or fail on each scored check, and for each failure a concrete fix, with the reason to leave the gap open where that is justified. The scanner reads scored checks before the fixes and again on the re-scan day you choose. A direct test verifies manual-review fixes.
+
+Corrected 2027-01-01. The guide said that optional rows are not counted. A pass on an OAuth or auth.md row counts toward Level 5.
 
 ## Sources
 
@@ -8894,7 +8897,7 @@ A scan and a self-assessment can differ after a change, such as a deploy that dr
 
 A scan runs its selected checks against the live site. These include whether a sitemap exists and parses, and whether the API catalog and markdown responses carry the content type the scanner expects: application/linkset+json (RFC 9727) and text/markdown. Whether the sitemap lists every page the site should publish is a completeness question for a manual review.
 
-Each scored check passes or fails on the day it ran, against the site version live that day. Rows the scanner's page marks optional, and commerce, are shown but carry no score.
+Each scored check passes or fails on the day it ran, unless the scanner could not check it. Rows marked optional, and commerce, carry no score. A pass on an OAuth or auth.md row still counts toward Level 5.
 
 ## What a manual review adds
 
@@ -8902,7 +8905,7 @@ The review reads the surfaces a scanner does not score. One is whether an exampl
 
 ## What an observed AI answer shows
 
-Asking a named assistant a buyer's question and recording the answer shows which sources that assistant named and what it answered on that date, not the site's technical readiness. The answer can change on a later run without the site changing at all.
+Asking a named assistant a buyer's question and recording the answer shows which sources that assistant named and what it answered on that date, not the site's technical readiness.
 
 Some platforms also report how a site's pages appear in their AI answers, and such a report is the platform's own count. AI Performance in Bing Webmaster Tools counts how often a site's pages are displayed as sources in answers on Microsoft's AI surfaces and select partner integrations. The generative AI performance report in Google Search Console counts the impressions and clicks from AI Overviews and AI Mode. Each report covers only the AI surfaces its platform names, over a period.
 
@@ -8918,9 +8921,9 @@ On 13 October 2026 Microsoft announced Topics Portfolio as a beta, with one-, tw
 
 Each conclusion should say which of the three it rests on and when it was taken. An audit reports the exact checks that pass or fail. Each failure comes with a fix, and with the reason to leave the gap open where that is justified. A later scan is checked against the categories the report named.
 
-Measured by an independent scanner, turva.dev reaches 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2026-12-08. The scanner's public link opens its start page, where anyone can run a new check, and that page does not keep the result recorded here.
+Measured by an independent scanner, turva.dev reaches 100/100 and Level 5, Agent-Native, on isitagentready.com. Measured 2027-01-01. The scanner's public link opens its start page, where anyone can run a new check, and that page does not keep the result recorded here.
 
-turva.dev publishes [the scanner API's raw response](/evidence/isitagentready-turva-dev-2026-12-08.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. A second run a few seconds later returned the same result. The two checks that page leaves out of its default run, A2A Agent Card and AP2, appear in the file as neutral and do not count. A later scan can read a different check set, so it is reported as a new measurement, not a re-confirmation.
+turva.dev publishes [the scanner API's raw response](/evidence/isitagentready-turva-dev-2027-01-01.json) from a run that day, unedited, made with the check list the scanner's own page sends by default. A second run a few seconds later returned the same result. The two checks that page leaves out of its default run, A2A Agent Card and AP2, appear in the file as neutral and do not count. A later scan can read a different check set, so it is reported as a new measurement, not a re-confirmation.
 
 For an audit that reports measured results, naming the method behind each one, contact info@turva.dev.
 
@@ -9151,8 +9154,6 @@ If an agent passes raw HTML to its model, the markup, scripts and layout can add
 
 A prospecting sample of 567 company sites revealed recurring technical gaps. This guide explains the patterns while keeping the sample and scanner limitations visible.
 
-In the sample, company sites were often weak for agents, and the gaps recurred.
-
 The evidence here is [a scan of 567 company sites](/blog/website-agent-readiness-567-sites) with one independent scanner between 28 June and 3 September 2026. The scan grew out of [an earlier write-up of sixteen Finnish sites](/blog/agent-readiness-finnish-b2b). The sample is a prospecting list and not a random draw, so read it as what recurred in the sites reviewed, not as a count of the whole web.
 
 Of the 567 sites, 485 read Level 1 of 5 and 74 read Level 0. Eight read above Level 1. The write-up reads Level 1 as the floor a default CMS ships, but the study did not record which CMS each site runs.
@@ -9165,7 +9166,7 @@ A site that builds its content with client-side JavaScript, without server rende
 
 No llms.txt and a thin or missing sitemap leave an agent to follow page links. A site can point to a Markdown version another way, with an [alternate link or an HTTP Link header](https://llmstxt.org/), and it can advertise a search endpoint in the page head.
 
-Among the 74 Level 0 sites, 68 have a first-fix note. Among those notes, robots.txt appears in 45 and the sitemap in 38, with 29 naming both. I read them as describing a robots.txt the CMS shipped by default and a sitemap that is missing or never announced in it. The study did not record which CMS each site runs, so that is my reading. Among the 439 Level 1 sites with a note, the sitemap appears in 102 and llms.txt in 99.
+Among the 74 Level 0 sites, 68 have a first-fix note. Among those notes, robots.txt appears in 45 and the sitemap in 38, with 29 naming both. I read them as describing a robots.txt the CMS shipped by default and a sitemap that is missing or never announced in it. Among the 439 Level 1 sites with a note, the sitemap appears in 102 and llms.txt in 99.
 
 ## Content
 
@@ -9181,9 +9182,9 @@ Among the 439 Level 1 sites with a note, robots.txt appears in 72, structured da
 
 ## Verification
 
-The discovery and content gaps often do not need a rebuild. The work can be done at the edge or in a few small files, and the result shows up in a scanner on the next run against the live site. Rendering and data correctness can reach into the application or the system the data comes from, so their effort is estimated site by site.
+The discovery and content gaps often do not need a rebuild. The work can be done at the edge or in a few small files, and a fix to a scored check shows up on the scanner's next run. Verify llms.txt with a direct request, because the scanner does not score it. Rendering and data correctness can reach into the application or the system the data comes from, so their effort is estimated site by site.
 
-For discovery, a site does not have to change its structure. It has to publish what agents already look for and verify with a fresh scan.
+For discovery, a site publishes what agents already look for and verifies it with a fresh scan and direct requests.
 
 turva.dev runs this exact review and reports each gap with a concrete fix, and with the reason to leave it open where that is justified. For an audit, contact info@turva.dev.
 
@@ -9200,6 +9201,8 @@ It depends on the gap. Discovery and content work often fits in a few small file
 **Which gap costs a company site the most?**
 
 In my reading, the costliest is client-side rendering that can return only an app shell to non-browser agents. The measured sample did not record rendering. Even so, a client that reads only the first response cannot see content added later by JavaScript.
+
+Corrected 2027-01-01. The guide said that every discovery and content fix shows up in a scanner. The scanner does not score llms.txt.
 
 ## Sources
 
@@ -9372,7 +9375,7 @@ An agent needs three things. Which of them must be machine-readable depends on w
 
 OpenAI documents the Agentic Commerce Protocol as a connective layer for product discovery in ChatGPT, and announced it in September 2025 as the technology behind Instant Checkout.
 
-Google and Shopify introduced the Universal Commerce Protocol in early 2026, with its own discovery manifest at /.well-known/ucp. Shopify turns on agentic checkout in ChatGPT by default for eligible stores, unless automatic enabling of new channels is off or the store is on the Agentic plan. Removing ChatGPT's access to the products through Shopify Catalog also turns that checkout off. One eligibility requirement is that the store sells to customers in the United States, though it can be based elsewhere.
+Google and Shopify introduced the Universal Commerce Protocol in early 2026, with its own discovery manifest at /.well-known/ucp. Shopify's help page says agentic checkout in ChatGPT is on by default for eligible stores, unless, for example, automatic enabling of new channels is off or the store is on the Agentic plan. Removing ChatGPT's access to the products through Shopify Catalog also turns that checkout off. One requirement is selling to customers in the United States, though the store can be based elsewhere.
 
 An A2A Agent Card describes the interface, AP2 authorizes agent payments, ACP carries the checkout, and x402 lets an agent meet a price with HTTP 402 and continue. A site needs only the standards its buyers' agents speak, declared where they look.
 
@@ -10242,7 +10245,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.323.1",
+    "version": "3.323.2",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10386,7 +10389,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"od1_xXl4WyhPuSh259HPt_JgNvm16E_fkz5KhwnA1To8U2GNnZxLUTRUGNPmzuyA1ObHSybNsk1Qscxh7ySDCA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1-s7p2yA63YVTAfHOvNbx3sycCe0GcSVhqgJ5I_e1O2fYtNp6fU1_07DHd0B64XPOAXtuxxjE86EgXHYFznhAg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"5pc4u_85kDaNUhIycUAV5GS2F8vs_CTMRoNX_mRtpOydMc1e-7DTazbJTW29tmCdFvNIn2s1ElXZh_KQr2EPDg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1-s7p2yA63YVTAfHOvNbx3sycCe0GcSVhqgJ5I_e1O2fYtNp6fU1_07DHd0B64XPOAXtuxxjE86EgXHYFznhAg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10404,7 +10407,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.17.9",
+  "version": "1.17.10",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10413,7 +10416,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.17.9",
+    "version": "1.17.10",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index, the site search and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10567,7 +10570,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.323.1",
+  "version": "3.323.2",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -12304,7 +12307,7 @@ const META_BY_PATH = {
   },
   "/guides/agent-commerce-discovery": {
     title: "Agent commerce discovery: A2A, AP2, ACP and UCP · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Commerce discovery describes the interfaces and payment-related capabilities a service supports. This guide shows where A2A, AP2 v0.1, ACP and UCP declare them.",
     image: "/og-guide-agent-commerce-discovery.jpg",
     imageAlt: "turva.dev guide card: Agent commerce discovery: A2A, AP2, ACP and UCP. What each agent commerce discovery surface is and where it lives."
@@ -12320,14 +12323,14 @@ const META_BY_PATH = {
   },
   "/guides/agentic-resource-discovery": {
     title: "Agentic Resource Discovery and resource catalogs · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Resource catalogs describe the agent-facing interfaces a site exposes. See what an ARD manifest holds, where it is served and how it differs from llms.txt.",
     image: "/og-guide-agentic-resource-discovery.jpg",
     imageAlt: "turva.dev guide card: Agentic Resource Discovery and ai-catalog.json. The envelope and entries of an ai-catalog.json, and how it differs from other surfaces."
   },
   "/guides/open-knowledge-format": {
     title: "Open Knowledge Format explained · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Open Knowledge Format describes knowledge as linked Markdown documents. This guide explains the bundle structure and the domain meaning it leaves open.",
     image: "/og-guide-open-knowledge-format.jpg",
     imageAlt: "turva.dev guide card: Open Knowledge Format explained. Google Cloud's open markdown spec for giving AI agents context."
@@ -12399,126 +12402,126 @@ const META_BY_PATH = {
   },
   "/guides/agent-readiness-audit": {
     title: "What a website and API agent-readiness audit covers · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "A technical scan, manual review and observed AI answers reveal different problems. See what each one checks and how a rescan or a direct test verifies a fix.",
     image: "/og-guide-agent-readiness-audit.jpg",
     imageAlt: "turva.dev guide card: What an agent-readiness audit is. How well AI agents can find and read a website or API, and what it declares they can do."
   },
   "/guides/llms-txt": {
     title: "llms.txt explained · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "An llms.txt file offers a curated map of a site for clients that choose to read it. Learn its structure, discovery links and limits.",
     image: "/og-guide-llms-txt.jpg",
     imageAlt: "turva.dev guide card: llms.txt explained. A plain text guide that tells AI agents what a site contains and where its key content lives."
   },
   "/guides/mcp-server-card": {
     title: "MCP server cards and discovery · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "A server card tells a client how to reach an MCP server before it connects. See what the card states, where to publish it and where discovery can fail.",
     image: "/og-guide-mcp-server-card.jpg",
     imageAlt: "turva.dev guide card: MCP server cards explained. The JSON file that lets an agent discover a site's MCP server and connect to it."
   },
   "/guides/agents-json": {
     title: "What agents.json describes · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "agents.json is one pattern for describing actions and endpoints for automated clients. Treat it as a specific format and not as a universal requirement.",
     image: "/og-guide-agents-json.jpg",
     imageAlt: "turva.dev guide card: What agents.json declares. The actions and endpoints an AI agent can use on a site."
   },
   "/guides/x402-agent-payments": {
     title: "x402 and HTTP payment flows · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "x402 describes an HTTP-based payment flow. A payment declaration, an accepted payment and settlement are different states and should be documented separately.",
     image: "/og-guide-x402-agent-payments.jpg",
     imageAlt: "turva.dev guide card: x402 and agent payments. HTTP 402 lets agents discover a price, pay and continue without a human checkout."
   },
   "/guides/response-headers-for-agents": {
     title: "Response headers for AI clients · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Response headers describe formats, discovery links and request policy. Check both what a header declares and whether the server behaves accordingly.",
     image: "/og-guide-response-headers-for-agents.jpg",
     imageAlt: "turva.dev guide card: Response headers that help agents. What Link, Vary and RateLimit say before a client parses the page."
   },
   "/guides/seo-vs-agent-readiness": {
     title: "SEO and agent-readiness: overlap and differences · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "SEO, AI-answer visibility and technical agent access overlap, but they answer different questions. Use the measurement that matches the outcome you want.",
     image: "/og-guide-seo-vs-agent-readiness.jpg",
     imageAlt: "turva.dev guide card: SEO and agent-readiness are not the same. SEO makes a site rank for people. Agent-readiness makes it legible and usable by AI agents."
   },
   "/guides/json-ld-structured-data": {
     title: "JSON-LD and structured data for AI clients · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Structured data makes page facts explicit, but those facts must agree with the visible page and underlying source.",
     image: "/og-guide-json-ld-structured-data.jpg",
     imageAlt: "turva.dev guide card: JSON-LD and structured data for agents. A page's facts as data an agent can read without parsing prose."
   },
   "/guides/well-known-for-agents": {
     title: "The /.well-known directory for agent discovery · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Well-known URLs give clients predictable places to look for specific metadata. Publish the documents your service supports and name the convention behind each.",
     image: "/og-guide-well-known-for-agents.jpg",
     imageAlt: "turva.dev guide card: The /.well-known directory for agents. Where agents look for a site's machine-readable manifests."
   },
   "/guides/agent-authentication": {
     title: "Authentication and authorization for AI agents · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Authentication identifies a client, and authorization determines what it may do. Discovery metadata explains the flow, but the service must enforce permissions.",
     image: "/og-guide-agent-authentication.jpg",
     imageAlt: "turva.dev guide card: How agents authenticate. Scoped access without handing over a password. OAuth discovery, protected resources and auth.md."
   },
   "/guides/measurement-led-agent-readiness": {
     title: "Measure agent-readiness with evidence · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "A scan is one source of evidence. Combine it with direct technical checks and observed AI answers, and record the method and date behind every conclusion.",
     image: "/og-guide-measurement-led-agent-readiness.jpg",
     imageAlt: "turva.dev guide card: Agent-readiness should be measured, not asserted. A checklist records intentions. An independent scanner records what its checks find."
   },
   "/guides/prerendering-for-agents": {
     title: "When AI clients cannot read rendered pages · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Some clients read the initial HTTP response without a browser. Compare that response with the rendered page before choosing server rendering or Markdown.",
     image: "/og-guide-prerendering-for-agents.jpg",
     imageAlt: "turva.dev guide card: Prerendering, and why some agents see empty pages. A client that does not run JavaScript can get only the loading shell of a rendered page."
   },
   "/guides/sitemaps-and-robots-for-agents": {
     title: "Sitemaps, robots.txt and AI crawler access · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Sitemaps describe published URLs, while robots.txt communicates crawler rules. Neither file guarantees retrieval or replaces access control.",
     image: "/og-guide-sitemaps-and-robots-for-agents.jpg",
     imageAlt: "turva.dev guide card: Sitemaps, robots.txt and agent access. Whether an agent is welcomed in and what it can find. Neither file replaces access control."
   },
   "/guides/markdown-for-agents": {
     title: "Serving Markdown to AI clients · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "A Markdown representation can make published content easier for text-based clients to consume. Keep its facts and links aligned with the HTML page.",
     image: "/og-guide-markdown-for-agents.jpg",
     imageAlt: "turva.dev guide card: Serving markdown to agents. The same content without the markup, and how to measure the tokens it saves."
   },
   "/guides/agent-readiness-aeo-geo": {
     title: "Agent-readiness, AEO and GEO · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "AEO, GEO and agent-readiness describe overlapping work around discovery, answers and automated use. Compare their aims without treating them as one score.",
     image: "/og-guide-agent-readiness-aeo-geo.jpg",
     imageAlt: "turva.dev guide card: Agent-readiness, AEO and GEO: how they relate. What each one optimizes for, and where they overlap."
   },
   "/guides/agentic-commerce-readiness": {
     title: "Agentic commerce readiness · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Agent commerce involves product data, permitted actions and a supported checkout path. A readiness review records which steps work and where the test stops.",
     image: "/og-guide-agentic-commerce-readiness.jpg",
     imageAlt: "turva.dev guide card: Agentic commerce readiness: selling to AI shopping agents. What a shopping agent needs to discover an offer, drive a checkout and complete a purchase."
   },
   "/guides/letting-agents-act-on-data": {
     title: "Define what an agent may do with your data · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Reliable agent operations depend on usable inputs, explicit permissions and observable outcomes. Define the allowed actions and when a person must decide.",
     image: "/og-guide-letting-agents-act-on-data.jpg",
     imageAlt: "turva.dev guide card: Letting agents act on data: the decision envelope. Data that arrives intact and a decision envelope that bounds what the agent may do."
   },
   "/guides/ai-agent-use-cases": {
     title: "AI agent use cases and their operating limits · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Explore examples of agents reading data and taking permitted actions. Each use case needs a clear input, an allowed action and a condition for stopping.",
     image: "/og-guide-ai-agent-use-cases.jpg",
     imageAlt: "turva.dev guide card: AI agent use cases: where agents read data and make decisions. Commerce, monitoring, field support, remote operations, back-office data work and autonomy at the edge."
@@ -12526,21 +12529,21 @@ const META_BY_PATH = {
   "/guides/get-cited-by-ai-assistants": {
     title: "Make your website easier for AI assistants to find and cite · turva.dev",
     titleTag: "Help AI assistants find and cite your website · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Clear, accessible content and consistent facts help retrieval systems understand a site. No site directly controls whether an assistant then cites it.",
     image: "/og-guide-get-cited-by-ai-assistants.jpg",
     imageAlt: "turva.dev guide card: Make your website easier for AI assistants to find and cite. Readable content, structured data and corroboration across sources."
   },
   "/guides/choosing-an-agent-readiness-audit": {
     title: "How to choose an agent-readiness audit · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "Compare agent-readiness audits by scope, evidence, deliverables and follow-up checks. See what turva.dev charges for its own audit and how long it takes.",
     image: "/og-guide-choosing-an-agent-readiness-audit.jpg",
     imageAlt: "turva.dev guide card: Choosing an agent-readiness audit. What to compare, and what turva.dev's own audit costs, how long it takes and what you get."
   },
   "/guides/agent-readiness-gaps": {
     title: "Common agent-readiness gaps in a measured sample · turva.dev",
-    checked: "2026-12-29",
+    checked: "2027-01-01",
     description: "A prospecting sample of 567 company sites revealed recurring technical gaps. This guide explains the patterns and what the sample can and cannot show.",
     image: "/og-guide-agent-readiness-gaps.jpg",
     imageAlt: "turva.dev guide card: Common agent-readiness gaps in a measured sample. A prospecting sample of 567 company sites revealed recurring technical gaps."

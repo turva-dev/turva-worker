@@ -59,7 +59,7 @@ test("SK4 and SK5: the audit guide states the redirect rule and the neutral resu
   assert.doesNotMatch(md, /without following a redirect to another host/);
   // 2026-12-14 (round 34 K10): the sentence now reads "It follows a redirect only within the same host or between its www and bare forms."
   assert.match(md, /It follows a redirect only within the same host or between its www and bare forms\./);
-  assert.match(md, /Each check passes or fails, or is marked neutral when a run leaves it out, and only scored checks count\./);
+  assert.match(md, /Each check passes or fails, unless it is marked neutral or cannot be checked\. Only scored checks enter the score\./);
 });
 
 test("SK8: the commerce FAQ says the embedded session is loaded from the continue_url", async () => {
