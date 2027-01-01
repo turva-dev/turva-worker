@@ -32,7 +32,9 @@ test("K2: each section of the legal page that deletes the old repository says th
   for (const t of [await text("/legal.md", "text/markdown"), visibleText(await text("/legal", "text/html"))]) {
     assert.equal(t.split("A deleted repository can be restored for 90 days.").length - 1, 2);
     assert.ok(t.includes("from turva.dev's backups within 16 weeks after that. A deleted repository can be restored for 90 days."));
-    assert.match(t, /Privacy last updated:(?:\*\*)? 2026-12-31/, "the changed paragraph moved the Privacy date");
+    // 2027-01-01 (Tek-1059): the server-log section says that the old private repository is deleted, so the Privacy date moved again.
+    assert.ok(t.includes("On 1 January 2027 turva.dev moved to a repository without those addresses and deleted the old one. A deleted repository can be restored for 90 days."));
+    assert.match(t, /Privacy last updated:(?:\*\*)? 2027-01-01/, "the changed paragraph moved the Privacy date");
   }
 });
 

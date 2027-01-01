@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.323.1 - the legal page says that turva.dev has moved its private repository to one without visitors' IP addresses and deleted the old one. Privacy last updated 2027-01-01. MCP server card 1.17.9.
 // turva.dev worker v3.323.0 - /.well-known/poppy.json follows version 1.0 of the Personal Agent Protocol and says that personal agents browse signed out. The two answers that version still asks for are here: the new address /oauth/revoke answers 200 without a body, and a refresh request at /oauth/token gets invalid_grant. No token is issued. The services page, the audit page and one guide say who does the review in an audit. The sample report follows the scanner's current recipes and no longer gives advice that could stop a certificate renewal. The legal page names the legal basis for questions that do not lead to an engagement. Dated corrections in the blog posts. MCP server card 1.17.8.
 // turva.dev worker v3.322.9 - the legal page says that earlier versions of client files can remain in backups, restore points and session records, and neither it nor the services page says any more that only backups hold them. The VAT line of an ACP checkout session says that VAT is added where it applies. /auth.md no longer promises to describe corrections of metadata, and the validator page says when the summary check gives a warning. MCP server card 1.17.7.
 // turva.dev worker v3.322.8 - the legal page and the services page say that the restore point of a later overlapping engagement is removed within thirty days of that engagement closing. The sample report says when its retest lapses, the structured data for the implementation day names the building of an MCP server, not all work on one, as a separate engagement, and /auth.md links to the services page. MCP server card 1.17.6.
@@ -7619,7 +7620,7 @@ The site search sends only your search text to Cloudflare AI Search. Cloudflare 
 
 When turva.dev analyzes a traffic spike, it reads the addresses behind it from Cloudflare's analytics. On the Pro plan this site uses, Cloudflare's [security analytics documentation](https://developers.cloudflare.com/waf/analytics/security-analytics/) gives up to 31 days of both security analytics and security events. The site's rate limits count requests per IP address (the /64 prefix for IPv6) inside Cloudflare, and turva.dev does not store those counts. The analysis it saves keeps the network operator and the request counts without the addresses.
 
-Analyses saved before 25 September 2026 also held addresses, which were removed from them that day. Earlier versions of those files, and of notes that quoted addresses from them, are still in the version history of turva.dev's private GitHub repository. By 15 January 2027 turva.dev will move to a repository without them and delete the old one. A deleted repository can be restored for 90 days. turva.dev's backups drop the earlier versions within 16 weeks of the deletion.
+Analyses saved before 25 September 2026 also held addresses, which were removed from them that day. Earlier versions of those files, and of notes that quoted addresses from them, stayed in the version history of turva.dev's private GitHub repository. On 1 January 2027 turva.dev moved to a repository without those addresses and deleted the old one. A deleted repository can be restored for 90 days. turva.dev's backups drop the earlier versions within 16 weeks of the deletion.
 
 Cloudflare's own processing follows its [privacy policy](https://www.cloudflare.com/privacypolicy/).
 
@@ -7786,7 +7787,7 @@ If Cloudflare's bot protection or its challenge page is triggered, Cloudflare ca
 The terms apply to engagements started on or after the Terms date below, and the privacy sections from the Privacy date below.
 
 - **Terms last updated:** 2026-12-22
-- **Privacy last updated:** 2026-12-31
+- **Privacy last updated:** 2027-01-01
 `,
 
   "/guides/open-knowledge-format": `# Open Knowledge Format explained
@@ -10241,7 +10242,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.323.0",
+    "version": "3.323.1",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10385,7 +10386,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"Mi9ikpdwnjUvgAGQs7OPKmlFnDmRSzWzRwOkaj7CLWt6k7Za6Yu2XmdRfhjX8Inu5gELyu3YifMBTK7vUgE0AQ\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1-s7p2yA63YVTAfHOvNbx3sycCe0GcSVhqgJ5I_e1O2fYtNp6fU1_07DHd0B64XPOAXtuxxjE86EgXHYFznhAg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"od1_xXl4WyhPuSh259HPt_JgNvm16E_fkz5KhwnA1To8U2GNnZxLUTRUGNPmzuyA1ObHSybNsk1Qscxh7ySDCA\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1-s7p2yA63YVTAfHOvNbx3sycCe0GcSVhqgJ5I_e1O2fYtNp6fU1_07DHd0B64XPOAXtuxxjE86EgXHYFznhAg\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10403,7 +10404,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "name": "dev.turva/turva-mcp",
   "title": "turva.dev",
   "description": "Read-only MCP server for turva.dev with the service catalog, prices and published scan evidence.",
-  "version": "1.17.8",
+  "version": "1.17.9",
   "websiteUrl": "https://turva.dev/",
   "repository": { "url": "https://github.com/turva-dev/turva-mcp", "source": "github" },
   "remotes": [
@@ -10412,7 +10413,7 @@ const MCP_SERVER_CARD = JSON.stringify({
   "serverInfo": {
     "name": "turva-mcp",
     "title": "turva.dev",
-    "version": "1.17.8",
+    "version": "1.17.9",
     "description": "Public read-only MCP server for turva.dev. Exposes the service catalog (audit, advisory, implementation, MCP server security test, agent operations, MCP server design) with prices or quote-on-request terms, the fixed €499 correction add-on sold only with the audit, the active security testing add-on to the audit quoted on request, agent-readiness and web and email security scan evidence for its own domain, engagement principles: async-only, no calls and no calendar links, the contact and privacy details, the page index, the site search and the markdown of pages on turva.dev. Prices exclude VAT. No authentication, no write operations."
   },
   "transport": {
@@ -10566,7 +10567,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.323.0",
+  "version": "3.323.1",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11364,7 +11365,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2026-12-31";
+const SITEMAP_LASTMOD = "2027-01-01";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
