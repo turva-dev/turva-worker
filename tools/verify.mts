@@ -153,6 +153,9 @@ const answerCache = new Map<string, () => Response>();
 let ownRequestsSent = 0;
 let ownRequestsReused = 0;
 const sentByHost = new Map<string, number>();
+// A value that came from a server is printed with its control characters (C0, DEL and C1) as visible escapes, such as \x1b,
+// so one value stays on one line and cannot move the terminal's cursor.
+const shown = (text: unknown): string => String(text).replace(/[\u0000-\u001F\u007F-\u009F]/g, (c) => '\\x' + c.charCodeAt(0).toString(16).padStart(2, '0'));
 const askedByRequest = new Map<string, number>();
 const noteAsked = (input: string | URL | Request, init: any, sent: boolean) => {
   try {
@@ -282,8 +285,8 @@ for (const [k, rel] of Object.entries(DOCS)) {
 type VerifyFactsService = { id: string; name: string; priceKey: string | null }; type VerifyBundled = { id: string; name: string; price: number; requires: string; scope: string };
 type VerifyQuoted = { id: string; name: string; price: unknown; requires: string; url: string; scope: string };
 let fails = 0, passes = 0, unmeasured = 0;
-const ok  = (m: string) => { passes++; console.log('  pass  ' + m); };
-const bad = (m: string) => { fails++;  console.log('  FAIL  ' + m); };
+const ok  = (m: string) => { passes++; console.log('  pass  ' + shown(m)); };
+const bad = (m: string) => { fails++;  console.log('  FAIL  ' + shown(m)); };
 // A check that could not be TAKEN is not a check that FAILED, and reporting it as a failure is
 // what teaches a reader to skip the report (Tek-118, Tek-261). Added 2026-08-29 after the live
 // step was red in three shipped runs and in a dry run with no deploy: the cause was a DNS
@@ -291,7 +294,7 @@ const bad = (m: string) => { fails++;  console.log('  FAIL  ' + m); };
 // narrow, see TRANSIENT below: a missing record, a wrong policy or a non-200 stays a FAIL,
 // because a gate that can call its own blindness a pass is worse than no gate (finding of
 // 2026-08-10).
-const unmet = (m: string) => { unmeasured++; console.log('  SKIP  ' + m); };
+const unmet = (m: string) => { unmeasured++; console.log('  SKIP  ' + shown(m)); };
 // Codes that mean "this machine could not ask", never "the answer was wrong". ENOTFOUND and
 // ENODATA are absent on purpose: they are answers, and a missing MTA-STS record is a finding.
 // A DoH resolver's HTTP 5xx or 429 is in the set (EDOHHTTP): the resolver failed or throttled us,
@@ -398,7 +401,7 @@ const retryTransient = async <T,>(fn: () => Promise<T>) => {
 const readRecord = async <T,>(label: string, doh: () => Promise<unknown>, system: () => Promise<T>) => {
   try { const viaDoh = await doh() as T; dnsSources[label] = 'doh'; return viaDoh; } catch (e) {
     if (!transientCode(e)) throw e;
-    console.log(`  note  ${label}: DNS-over-HTTPS did not answer (${errWhy(e)}), falling back to this machine's own resolver`);
+    console.log(`  note  ${label}: DNS-over-HTTPS did not answer (${shown(errWhy(e))}), falling back to this machine's own resolver`);
   }
   let last;
   for (let i = 0; i < 3; i++) {
@@ -4262,7 +4265,7 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
       liveInfo = (result._meta && result._meta[SERVER_INFO_KEY]) || {};
       const lagging = liveInfo.version !== facts.versions.mcp || ((card.serverInfo || {}).version !== facts.versions.mcp);
       if (!lagging || tryN >= 2) break;
-      console.log(`  note  MCP version read differs from facts.json ${facts.versions.mcp} (live ${liveInfo.version}, card ${(card.serverInfo || {}).version}); reading again in 5 s (read ${tryN + 2} of 3)`);
+      console.log(`  note  MCP version read differs from facts.json ${facts.versions.mcp} (live ${shown(liveInfo.version)}, card ${shown((card.serverInfo || {}).version)}); reading again in 5 s (read ${tryN + 2} of 3)`);
       await new Promise((r) => setTimeout(r, 5000));
     }
     // K11 (P1): the version below is read from cardBytes, and no read of the card in this loop is the request the signature
@@ -4882,9 +4885,9 @@ type FaqLdNode = { '@type'?: string; mainEntity?: { name: string; acceptedAnswer
   }
 }
 if (LIVE) {
-  console.log(`\n  note  requests to the site's own hosts: ${ownRequestsSent} sent (${[...sentByHost].map(([h, n]) => h + ' ' + n).join(', ')}), ${ownRequestsReused} answered from this run's cache (${ownRequestsSent + ownRequestsReused} asked), ${rateWaits} rate-limit waits, ${Math.round(throttledMs / 1000)} s paused by the sliding window of ${REQUEST_WINDOW_MAX} per ${REQUEST_WINDOW_MS / 1000} s`);
+  console.log(`\n  note  requests to the site's own hosts: ${ownRequestsSent} sent (${[...sentByHost].map(([h, n]) => shown(h) + ' ' + n).join(', ')}), ${ownRequestsReused} answered from this run's cache (${ownRequestsSent + ownRequestsReused} asked), ${rateWaits} rate-limit waits, ${Math.round(throttledMs / 1000)} s paused by the sliding window of ${REQUEST_WINDOW_MAX} per ${REQUEST_WINDOW_MS / 1000} s`);
   const often = [...askedByRequest].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  if (often.length) console.log(`  note  most often asked of the site: ${often.map(([w, n]) => w + ' x' + n).join(', ')}`);
+  if (often.length) console.log(`  note  most often asked of the site: ${often.map(([w, n]) => shown(w) + ' x' + n).join(', ')}`);
 }
 if (!LIVE) {
   console.log('\n(static run - add --live on a networked machine to GET the fixed list of declared surfaces in the live block and verify signatures; --twins adds every canonical page)');

@@ -34,8 +34,8 @@
       "simple": { "limit": 10, "period": 60 }
     },
     {
-      // Tek-910. The same validator: about 30 validations a minute for one checked host, so no single
-      // site receives a stream of signed requests from here. Also fails closed (503) when missing.
+      // Tek-910. The same validator: about 30 validations a minute for one checked host name, with www.
+      // and the bare domain as one; other subdomains are counted separately. Also fails closed (503) when missing.
       "name": "VALIDATOR_HOST_LIMITER",
       "namespace_id": "1004",
       "simple": { "limit": 30, "period": 60 }

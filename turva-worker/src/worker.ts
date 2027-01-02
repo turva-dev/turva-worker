@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.323.3 - the hosted Markdown parity check counts 6 for each pseudo-class without an argument after the first in one compound selector, and its refusal and its Limits say so. The hosted llms.txt validator reads raw inline HTML and autolinks before link brackets also while it finds code spans. The validator page, its API description, its 429 message and one dated blog post say that the limit of about 30 validations a minute counts a host name. The blog post also says that www and the bare domain count as one. MCP server card 1.17.10.
 // turva.dev worker v3.323.2 - measurement day 2027-01-01: the scanner (isitagentready.com, two API runs with the check list its page sends by default), Internet.nl (website and mail), Hardenize and the npm advisories were measured again and every reading stayed the same, so the pages carry the new date and link a new unedited raw response /evidence/isitagentready-turva-dev-2027-01-01.json. All 24 guides were read against their sources, and three of them state the scanner's level rule or its scope more exactly. Two links open the reference documents of the npm packages. MCP server card 1.17.10.
 // turva.dev worker v3.323.1 - the legal page says that turva.dev has moved its private repository to one without visitors' IP addresses and deleted the old one. Privacy last updated 2027-01-01. MCP server card 1.17.9.
 // turva.dev worker v3.323.0 - /.well-known/poppy.json follows version 1.0 of the Personal Agent Protocol and says that personal agents browse signed out. The two answers that version still asks for are here: the new address /oauth/revoke answers 200 without a body, and a refresh request at /oauth/token gets invalid_grant. No token is issued. The services page, the audit page and one guide say who does the review in an audit. The sample report follows the scanner's current recipes and no longer gives advice that could stop a certificate renewal. The legal page names the legal basis for questions that do not lead to an engagement. Dated corrections in the blog posts. MCP server card 1.17.8.
@@ -983,7 +984,7 @@ The npm package of the validator signs nothing. It runs on the user's own machin
 
 ## A limit that shipped with the signing
 
-A signed request carries turva.dev's name to someone else's server. I set a limit that shipped in the same release as the signing: about 10 validations a minute from one IP address and about 30 a minute against one site, with www and the bare domain counted as one site. When the limiter itself fails, the validator answers 503 instead of fetching. Without a usable key, the validator fetches unsigned as it did before, and the directory answers 503.
+A signed request carries turva.dev's name to someone else's server. I set a limit that shipped in the same release as the signing: about 10 validations a minute from one IP address and about 30 a minute against one host name, with www and the bare domain counted as one. Other subdomains are counted separately. When the limiter itself fails, the validator answers 503 instead of fetching. Without a usable key, the validator fetches unsigned as it did before, and the directory answers 503.
 
 ## Practice first
 
@@ -1057,6 +1058,8 @@ No. Only the hosted validator at turva.dev signs its requests. The npm package r
 **How can I test my own Web Bot Auth signature against Cloudflare?**
 
 Send a signed GET to https://crawltest.com/cdn-cgi/web-bot-auth. A 401 naming an unknown key means the key is not registered. It does not confirm the header form, because a request in dictionary syntax got the same 401 on 13 December. A 200 means Cloudflare verified the request.
+
+Corrected 2027-01-02. The section on the limit said 30 a minute against one site. The limit counts host names, so a subdomain other than www has its own count.
 
 Corrected 2026-12-13. The paragraph under the table on [Cloudflare's test endpoint](https://crawltest.com/cdn-cgi/web-bot-auth) said: "The 401 and its message show that Cloudflare parsed the format and did not know the key." A request in dictionary syntax, signed with a throwaway key, got the same 401 and the same message, so the paragraph, the last item under Method and limits and the FAQ answer on testing a signature now say only what a 401 and a 200 show.
 
@@ -5462,7 +5465,7 @@ The address you enter is part of the request URL, so it appears in the Worker lo
 
 The hosted validator signs its requests with Web Bot Auth. While its signing key is configured, each request carries a Signature-Agent header naming https://turva.dev. The public key is at https://turva.dev/.well-known/http-message-signatures-directory. Without a usable key the requests go out unsigned. The npm package signs nothing.
 
-Requests carry the User-Agent turva-llms-txt-validator (+https://turva.dev/llms-txt-validator). The limits are approximate and counted per Cloudflare location. There, one IP address (an IPv6 client counts by its /64 prefix) can run about 10 validations per minute. Together, visitors can validate one site about 30 times per minute.
+Requests carry the User-Agent turva-llms-txt-validator (+https://turva.dev/llms-txt-validator). The limits are approximate and counted per Cloudflare location. There, one IP address (an IPv6 client counts by its /64 prefix) can run about 10 validations per minute. Together, visitors can validate one host name about 30 times per minute.
 
 When the checked site is not on Cloudflare, the Worker can set CF-Connecting-IP, and X-Real-IP is stripped by default, as Cloudflare's [HTTP headers documentation](https://developers.cloudflare.com/fundamentals/reference/http-headers/) says. The validator sets both to the fixed address 2a06:98c0:3600::103, which the documentation names for a Worker's requests to another zone. Cloudflare adds a CF-Worker header with the zone name, turva.dev.
 
@@ -5509,9 +5512,9 @@ It does not score the page. A pass does not prove that both versions mean the sa
 
 ## What this version checks
 
-The site's own Worker renders both versions, so a check sends no network request. It does not check the site's two tool pages, this page and the llms.txt validator, because a check must never start another check or a fetch.
+The site's Worker renders both versions, so a check sends no network request. It does not check the site's two tool pages, this page and the llms.txt validator, because a check must never start another check or a fetch.
 
-To check another site, run the same comparison on your own machine:
+To check another site, run it on your own machine:
 
     npx --yes markdown-parity-check --url https://example.com/page
 
@@ -5537,7 +5540,7 @@ JavaScript is not run, so the page is compared as the server sent it.
 
 Every page in the turva.dev sitemap that this check accepts passes with no error and no warning, and a failing page stops the site's release. [My own site is my proof of work](/blog/my-own-site-is-my-proof-of-work) tells how the pages got there.
 
-A check of turva.dev's tools page on 11 September 2026 found a Related heading and four links in its Markdown that the HTML left out. [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree) covers that finding in full. That page passed again on 2 October 2026.
+A check of turva.dev's tools page on 11 September 2026 found a Related heading and four links in its Markdown that the HTML left out. [HTML and Markdown can disagree](/blog/html-and-markdown-can-disagree) covers that finding. That page passed again on 2 October 2026.
 
 The [website and API audit](/agent-readiness-audit) measures agent readiness with an independent public scanner, published security scans, a manual review and recorded AI answers.
 
@@ -5546,9 +5549,9 @@ The [website and API audit](/agent-readiness-audit) measures agent readiness wit
 - One page and its Markdown version per check.
 - HTML up to 512 KiB and Markdown up to 128 KiB.
 - Up to 250 000 block pairs. A larger page ends with an error, never a partial result.
-- A link target over 8192 characters ends the check with a 422 that names the length.
-- A CSS selector of up to 300 characters. The hosted version answers 422 for invalid selectors, more than one ~, over 6 descendant combinators per comma-separated part, nested functional pseudo-classes or a total cost of more than 24. Each comma-separated part and each branch in :is(), :where(), :not() or :matches() counts 1, each descendant combinator or ~ adds 1, and an alias such as :disabled adds its expansion's cost. Also refused: :has(), :lang(), :selected, :checked, :nth-child(), :nth-last-child(), :nth-of-type(), :nth-last-of-type() and the combinators < and ||.
-- About 10 checks per minute from one IP address at each Cloudflare location. An IPv6 client counts by its /64 prefix.
+- A link target over 8192 characters gets a 422 naming the length.
+- A CSS selector of up to 300 characters. The hosted version answers 422 for invalid selectors, more than one ~, over 6 descendant combinators per comma-separated part, nested functional pseudo-classes or a total cost of more than 24. Each comma-separated part and each branch in :is(), :where(), :not() or :matches() counts 1, each descendant combinator or ~ adds 1, and an alias such as :disabled adds its expansion's cost. Each further argument-free pseudo-class in a compound selector adds 6. Also refused: :has(), :lang(), :selected, :checked, :nth-child(), :nth-last-child(), :nth-of-type(), :nth-last-of-type() and the combinators < and ||.
+- About 10 checks per minute from one IP address per Cloudflare location. An IPv6 client counts by its /64 prefix.
 
 The command-line tool accepts larger pages and runs those selectors.
 
@@ -10245,7 +10248,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.323.2",
+    "version": "3.323.3",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10365,7 +10368,7 @@ const OPENAPI_SPEC = JSON.stringify({
     "/api/acp/checkout_sessions/{session_id}": { "get": { "summary": "Retrieve an ACP checkout session", "operationId": "acpGetCheckoutSession", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "session", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "GET only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/complete": { "post": { "summary": "Complete an ACP checkout session", "operationId": "acpCompleteCheckoutSession", "description": "Scope is agreed in writing before payment, and no API completes the session. The response is 422 intervention_required, never 200.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "422": { "description": "intervention_required: human confirmation in writing is required before this session can complete", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/api/acp/checkout_sessions/{session_id}/cancel": { "post": { "summary": "Cancel an ACP checkout session", "operationId": "acpCancelCheckoutSession", "description": "Cancels the session in this response only. Sessions are stateless and nothing is stored, so a later GET on the same id returns a session in not_ready_for_payment rather than this one.", "parameters": [{ "name": "session_id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "canceled", "content": { "application/json": { "schema": { "type": "object" } } } }, "404": { "description": "unknown session id", "content": { "application/json": { "schema": { "type": "object" } } } }, "405": { "description": "POST only", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
-    "/llms-txt-validator": { "get": { "summary": "llms.txt validator, JSON form", "operationId": "validateLlmsTxt", "description": "Send Accept: application/json to get the report as JSON. Without that header the same address answers the HTML page. With Accept: text/markdown it answers the Markdown version of that page instead, which carries no report. The validator always reads /llms.txt at the root of the host, and a path other than / or /llms.txt in the address is reported and not used.", "parameters": [{ "name": "url", "in": "query", "required": true, "description": "A public domain such as example.com.", "schema": { "type": "string" } }], "responses": { "200": { "description": "The report: target, summary and checks", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "No address, an address that is not a public domain or a file that could not be fetched. The body is { error }, or { error, docs } when url is missing", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Rate limited. The site-wide limiter answers in plain text. The validator also has its own limits, about 10 validations per minute per IP address (the /64 prefix for IPv6) and about 30 per minute per checked site, each counted separately at every Cloudflare location, and answers a JSON request with { error }. Retry-After is 60 seconds", "content": { "text/plain": { "schema": { "type": "string" } }, "application/json": { "schema": { "type": "object" } } } }, "503": { "description": "The validator's rate limiter is unavailable, so nothing was fetched. A JSON request gets { error }. Retry-After is 60 seconds", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
+    "/llms-txt-validator": { "get": { "summary": "llms.txt validator, JSON form", "operationId": "validateLlmsTxt", "description": "Send Accept: application/json to get the report as JSON. Without that header the same address answers the HTML page. With Accept: text/markdown it answers the Markdown version of that page instead, which carries no report. The validator always reads /llms.txt at the root of the host, and a path other than / or /llms.txt in the address is reported and not used.", "parameters": [{ "name": "url", "in": "query", "required": true, "description": "A public domain such as example.com.", "schema": { "type": "string" } }], "responses": { "200": { "description": "The report: target, summary and checks", "content": { "application/json": { "schema": { "type": "object" } } } }, "400": { "description": "No address, an address that is not a public domain or a file that could not be fetched. The body is { error }, or { error, docs } when url is missing", "content": { "application/json": { "schema": { "type": "object" } } } }, "429": { "description": "Rate limited. The site-wide limiter answers in plain text. The validator also has its own limits, about 10 validations per minute per IP address (the /64 prefix for IPv6) and about 30 per minute per checked host name, each counted separately at every Cloudflare location, and answers a JSON request with { error }. Retry-After is 60 seconds", "content": { "text/plain": { "schema": { "type": "string" } }, "application/json": { "schema": { "type": "object" } } } }, "503": { "description": "The validator's rate limiter is unavailable, so nothing was fetched. A JSON request gets { error }. Retry-After is 60 seconds", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/markdown-parity-check": { "post": { "summary": "Compare the main content of a turva.dev page with its Markdown version", "operationId": "checkMarkdownParity", "description": "Checks the published pages of turva.dev only. A well-formed address outside turva.dev's published pages answers 403. An address with credentials or the address of a Markdown page answers 400. Localhost, an IP literal or a Markdown address on another site answers 422. The response is an HTML page or a JSON report in the format of the markdown-parity-check package. In the JSON report, summary.exitCode is 0, 1 or 2. Each response below says when it is JSON.", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "description": "A field that is not listed here answers 400.", "additionalProperties": false, "required": ["url"], "properties": { "url": { "type": "string", "description": "Full https address of a published turva.dev page" }, "markdownUrl": { "type": "string", "description": "Optional separate Markdown address on the same site" }, "selector": { "type": "string", "description": "Optional CSS selector for the HTML content" }, "strict": { "type": "boolean", "description": "Count warnings as failures" }, "frontMatter": { "type": "string", "enum": ["keep", "strip"], "description": "Keep or strip front matter at the top of the Markdown" } } } }, "application/x-www-form-urlencoded": { "schema": { "type": "object", "required": ["url"], "description": "The form on the /markdown-parity-check page sends these fields.", "properties": { "url": { "type": "string", "description": "Full https address of a published turva.dev page" }, "markdown_url": { "type": "string", "description": "Optional separate Markdown address on the same site" }, "selector": { "type": "string", "description": "Optional CSS selector for the HTML content" }, "strict": { "type": "string", "description": "on counts warnings as failures. Any other value, or none, does not." }, "front_matter": { "type": "string", "enum": ["keep", "strip"], "description": "Keep or strip front matter at the top of the Markdown. Empty or absent is keep." } } } } } }, "responses": { "200": { "description": "A pass or a fail report. A JSON report comes back when the request's Content-Type starts with application/json, or when Accept gives JSON a weight above zero and either that weight is higher than HTML's or no range matches HTML. The most specific range sets each weight, wildcards included. Every other request, including one with a tie or no Accept, gets the HTML page.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "400": { "description": "Malformed request or invalid field. A JSON report comes back when the request's Content-Type starts with application/json, or when Accept gives JSON a weight above zero and either that weight is higher than HTML's or no range matches HTML. The most specific range sets each weight, wildcards included. Every other request, including one with a tie or no Accept, gets the HTML page.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "403": { "description": "This version does not check that address. A JSON report comes back when the request's Content-Type starts with application/json, or when Accept gives JSON a weight above zero and either that weight is higher than HTML's or no range matches HTML. The most specific range sets each weight, wildcards included. Every other request, including one with a tie or no Accept, gets the HTML page.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "413": { "description": "Request body larger than 8192 bytes. A JSON report comes back when the request's Content-Type starts with application/json, or when Accept gives JSON a weight above zero and either that weight is higher than HTML's or no range matches HTML. The most specific range sets each weight, wildcards included. Every other request, including one with a tie or no Accept, gets the HTML page.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "415": { "description": "Send the check as application/json, or as application/x-www-form-urlencoded from the form on this page. A JSON report comes back when the request's Content-Type starts with application/json, or when Accept gives JSON a weight above zero and either that weight is higher than HTML's or no range matches HTML. The most specific range sets each weight, wildcards included. Every other request, including one with a tie or no Accept, gets the HTML page.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "422": { "description": "The address was refused or the comparison could not finish. A JSON report comes back when the request's Content-Type starts with application/json, or when Accept gives JSON a weight above zero and either that weight is higher than HTML's or no range matches HTML. The most specific range sets each weight, wildcards included. Every other request, including one with a tie or no Accept, gets the HTML page.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } }, "429": { "description": "Too many checks. Retry-After says when to retry. A JSON report comes back when the request's Content-Type starts with application/json, or when Accept gives JSON a weight above zero and either that weight is higher than HTML's or no range matches HTML. The most specific range sets each weight, wildcards included. Every other request, including one with a tie or no Accept, gets the HTML page. The check's own limiter follows this rule, and the site-wide limiter answers with plain text.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "500": { "description": "An unhandled error. A JSON report comes back when the request's Content-Type starts with application/json, or when Accept gives JSON a weight above zero and either that weight is higher than HTML's or no range matches HTML. The most specific range sets each weight, wildcards included. Every other request, including one with a tie or no Accept, gets the HTML page. The check's own 500 follows this rule, and the site-wide handler answers with plain text.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } }, "text/plain": { "schema": { "type": "string" } } } }, "503": { "description": "Busy or unavailable. Retry-After says when to retry. A JSON report comes back when the request's Content-Type starts with application/json, or when Accept gives JSON a weight above zero and either that weight is higher than HTML's or no range matches HTML. The most specific range sets each weight, wildcards included. Every other request, including one with a tie or no Accept, gets the HTML page.", "content": { "application/json": { "schema": { "type": "object" } }, "text/html": { "schema": { "type": "string" } } } } } } },
     "/api/acp": { "get": { "summary": "ACP base: lists the checkout session routes and points at the discovery manifest", "operationId": "getAcpIndex", "responses": { "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
     "/v1/tasks/{id}": { "get": { "summary": "A2A task lookup", "operationId": "getA2aTask", "description": "message:send answers at once with a message and never creates a task, so every task id is unknown and this answers the A2A error -32001 task not found.", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "404": { "description": "task not found (-32001)", "content": { "application/json": { "schema": { "type": "object" } } } } } } },
@@ -10570,7 +10573,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.323.2",
+  "version": "3.323.3",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11368,7 +11371,7 @@ const WEBMCP_SCRIPT = `<script>
 })();
 <\/script>`;
 
-const SITEMAP_LASTMOD = "2027-01-01";
+const SITEMAP_LASTMOD = "2027-01-02";
 const SITEMAP_ENTRIES = [
   ["/", "weekly", "1.0"],
   ["/services", "monthly", "0.9"],
@@ -11790,7 +11793,7 @@ const META_BY_PATH = {
     title: "My validator signs Web Bot Auth the Cloudflare way · turva.dev",
     description: "The newest Web Bot Auth draft and Cloudflare want two forms of one header. My llms.txt validator uses Cloudflare's. A local test signed with its key got a 200.",
     date: "2026-12-13",
-    modified: "2026-12-13",
+    modified: "2027-01-02",
     kind: "Build notes",
     image: "/og-web-bot-auth-the-cloudflare-way.jpg",
     imageAlt: "turva.dev blog card: My validator signs Web Bot Auth the Cloudflare way. Cloudflare's test endpoint answered a request signed with the production key with HTTP 200.",
@@ -16383,10 +16386,10 @@ async function validatorLimit(request: Request, env: Env | undefined, host: stri
     if ((await env.VALIDATOR_LIMITER.limit({ key: "val:" + ip })).success !== true) {
       return { status: 429, message: "Too many validations from your IP address. Wait a minute and try again." };
     }
-    // One bucket per site: the validator treats www.example.com and example.com as the same site (reqApex in fetchLlmsTxt).
+    // One bucket per host name, with www.example.com and example.com as one (reqApex in fetchLlmsTxt). Other subdomains have buckets of their own.
     const apex = host.startsWith("www.") ? host.slice(4) : host;
     if ((await env.VALIDATOR_HOST_LIMITER.limit({ key: "valhost:" + apex })).success !== true) {
-      return { status: 429, message: "Too many validations of this site in the last minute. Wait a minute and try again." };
+      return { status: 429, message: "Too many validations of this host name in the last minute. Wait a minute and try again." };
     }
   } catch {
     return { status: 503, message: "The validator is unavailable because its rate limiter did not answer. Try again later." };
@@ -16529,7 +16532,8 @@ type LlmsTxtInput = FetchRedirect | (Partial<FetchedLlmsTxt> & Pick<FetchedLlmsT
 // costs nothing however far apart they sit. Runs are grouped by length and every group is read
 // with one forward pointer, so the scan stays linear on a document of unmatched runs. The
 // package turva-llms-txt-validator mirrors this from 0.6.0.
-// literal, called with rising positions, is true for a backtick run that lies in a link target and so opens no span.
+// literal, called with rising positions, is true for a backtick run that lies in a link target, in raw inline HTML or in an
+// autolink and so opens no span.
 function codeSpanMask(text: string, lineBlocks: number[] = readBlocks(text.split("\n")), literal?: (at: number, mask: Uint8Array) => boolean): Uint8Array {
   const mask = new Uint8Array(text.length);
   const runs = [];
@@ -17777,10 +17781,20 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
   // a line that opens an HTML block of types 1 to 6, the ones that can interrupt a paragraph: "a <!--x [a](b)" followed by
   // a "<div>" line holds one link (independent check of 2026-12-04).
   // CommonMark reads the destination and the title of an inline link or image when it reaches the "]", so a backtick in
-  // them opens no code span, while a span that opened earlier still takes the "]" with it. This walks the brackets up to
-  // each backtick run that asks, so it sees the spans found before that run.
+  // them opens no code span, while a span that opened earlier still takes the "]" with it. It reads code spans, autolinks
+  // and raw inline HTML from left to right, whichever starts first, so a bracket or a backtick inside a tag or an autolink
+  // is no bracket and opens no span. This walks the text up to each backtick run that asks, so it sees the spans found
+  // before that run.
+  const paragraphEnds: number[] = [];
+  for (let k = text.indexOf("\n"); k !== -1; k = text.indexOf("\n", k + 1)) {
+    if (blankAt(k)) { paragraphEnds.push(k); continue; }
+    const e = text.indexOf("\n", k + 1);
+    const next = text.slice(k + 1, e === -1 ? text.length : e);
+    if (HTML_TYPE6.test(next) || RAW_HTML_BLOCKS.some(([re]) => re.test(next))) paragraphEnds.push(k);
+  }
   const targetWalk = (): ((at: number, mask: Uint8Array) => boolean) => {
-    let q = 0, skipTo = -1;
+    let q = 0, skipTo = -1, htmlEnd = 0;
+    const rawHtmlEnd = rawHtmlReader(text, paragraphEnds);
     // One entry per open "[", true for an image. A link "[" below dead holds a link already and can make none.
     let open: boolean[] = [], dead = 0;
     return (at, mask) => {
@@ -17788,6 +17802,10 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
         if (mask[q] || (defCharMask && defCharMask[q])) continue;
         const c = text[q];
         if (c === "\\") { if (text[q + 1] !== "\n") q++; }
+        else if (c === "<") {
+          const end = rawHtmlEnd(q);
+          if (end !== -1) { htmlEnd = end; q = end - 1; }
+        }
         else if (c === "[") open.push(text[q - 1] === "!" && !isEscaped(text, q - 1));
         else if (c === "]" && open.length > 0) {
           const image = open.pop();
@@ -17804,17 +17822,10 @@ function collectLinks(text: string, defs?: Map<string, string>, lineBlocks?: num
         }
         else if (c === "\n" && blankAt(q)) { open = []; dead = 0; }
       }
-      return at <= skipTo;
+      return at <= skipTo || at < htmlEnd;
     };
   };
-  const code = codeSpanMask(text, blocksForCode, text.includes("](") ? targetWalk() : undefined);
-  const paragraphEnds: number[] = [];
-  for (let k = text.indexOf("\n"); k !== -1; k = text.indexOf("\n", k + 1)) {
-    if (blankAt(k)) { paragraphEnds.push(k); continue; }
-    const e = text.indexOf("\n", k + 1);
-    const next = text.slice(k + 1, e === -1 ? text.length : e);
-    if (HTML_TYPE6.test(next) || RAW_HTML_BLOCKS.some(([re]) => re.test(next))) paragraphEnds.push(k);
-  }
+  const code = codeSpanMask(text, blocksForCode, text.includes("](") || text.includes("<") ? targetWalk() : undefined);
   const inline = inlineHtmlMask(text, code, paragraphEnds);
   // The brackets that closeOf paired and whose "]" has not been reached yet, innermost last. The text of a link may hold
   // balanced brackets ("[rewrite Optional[T] to T](x)") and backslash-escaped ones, so a label ends at the "]" that closeOf
@@ -17904,10 +17915,10 @@ const INLINE_AUTOLINK = /<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\x00-\x20<>]*>/y;
 const INLINE_EMAIL = /<[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*>/y;
 const INLINE_OPEN_TAG = /<[A-Za-z][A-Za-z0-9-]*(?:[ \t\n]+[A-Za-z_:][A-Za-z0-9_.:-]*(?:[ \t\n]*=[ \t\n]*(?:[^ \t\n"'=<>`]+|'[^']*'|"[^"]*"))?)*[ \t\n]*\/?>/y;
 const INLINE_CLOSE_TAG = /<\/[A-Za-z][A-Za-z0-9-]*[ \t\n]*>/y;
-function inlineHtmlMask(text: string, code: Uint8Array, paragraphEnds: number[]): Uint8Array {
-  const mask = new Uint8Array(text.length);
-  if (!text.includes("<")) return mask;
-  // The first index of s at or after from, with a cache that serves the forward-moving scan below.
+// Returns a reader of the raw inline HTML or the autolink that starts at the "<" at p: the index after it, or -1 when none
+// starts there. The caller asks with rising positions and rules out a "<" in a code span or after a backslash.
+function rawHtmlReader(text: string, paragraphEnds: number[]): (p: number) => number {
+  // The first index of s at or after from, with a cache that serves the forward-moving callers.
   const found: Record<string, number> = Object.create(null);
   const nextOf = (s: string, from: number): number => {
     const last = found[s];
@@ -17927,8 +17938,7 @@ function inlineHtmlMask(text: string, code: Uint8Array, paragraphEnds: number[])
     const m = re.exec(text);
     return m ? p + m[0].length : -1;
   };
-  for (let p = text.indexOf("<"); p !== -1; p = text.indexOf("<", p + 1)) {
-    if (code[p] || isEscaped(text, p)) continue;
+  return (p) => {
     let end = -1;
     if (text.startsWith("<!--", p)) {
       if (text.startsWith("<!-->", p)) end = p + 5;
@@ -17946,9 +17956,19 @@ function inlineHtmlMask(text: string, code: Uint8Array, paragraphEnds: number[])
       if (end === -1) end = sticky(INLINE_OPEN_TAG, p);
       if (end === -1) end = sticky(INLINE_CLOSE_TAG, p);
     }
-    if (end === -1) continue;
+    if (end === -1) return -1;
     const stop = nextParagraphEnd(p);
-    if (stop !== -1 && stop < end) continue;
+    return stop !== -1 && stop < end ? -1 : end;
+  };
+}
+function inlineHtmlMask(text: string, code: Uint8Array, paragraphEnds: number[]): Uint8Array {
+  const mask = new Uint8Array(text.length);
+  if (!text.includes("<")) return mask;
+  const rawHtmlEnd = rawHtmlReader(text, paragraphEnds);
+  for (let p = text.indexOf("<"); p !== -1; p = text.indexOf("<", p + 1)) {
+    if (code[p] || isEscaped(text, p)) continue;
+    const end = rawHtmlEnd(p);
+    if (end === -1) continue;
     mask.fill(1, p, end);
     p = end - 1;
   }
@@ -20019,6 +20039,13 @@ const PARITY_MAX_SELECTOR_CHARS = 300;
 // three worst shapes count 138, 147 and 141, none of the 35 selectors that the tests and documents admitted before counts above 12 (the
 // largest are "main article p, main section p, main div p, main li p" and "a b c, d e f, g h i, j k l"), and a hill climb over shapes that pass
 // every limit and the budget of 24 found 171 ms at worst (a sample, not a bound).
+// Re-read of 2027-01-02: a pseudo-class without an argument, such as :only-of-type, counts PARITY_REPEAT_COST for each one after
+// the first in one compound selector (the tokens between two combinators), those inside its arguments included, and an alias adds
+// it on top of its own cost (:parent, which css-select expands to :not(:empty), took 248 ms eight times over). A single use adds no repeat price. Before the price,
+// "div:only-child:only-child", a space, 20 times :only-of-type and " * * ~ * * * *" counted 8 and took 973 ms against 101 ms for "main"
+// (the whole handler in Node.js 26 on /samples/audit-report, medians of 3). On a quieter machine "div :only-of-type * * ~ * * * *" took
+// 114 ms with one :only-of-type, 164 ms with three and 234 ms with four, and "main" 55 ms. At the price of 6 that chain admits three.
+// These are samples, not a bound.
 // Re-read of 2026-12-22: css-select replaces an alias, a pseudo-class without an argument such as :disabled, with a longer selector when it
 // compiles, and the budget counted the alias as nothing. ":is(:disabled, ... 15 branches) * * * ~ * * * *" counted 23 and took 1 131 ms on
 // /samples/audit-report, against 81 ms with z in place of :disabled (medians of 3, the whole handler in Node.js). PARITY_ALIAS_COST holds
@@ -20032,6 +20059,7 @@ const PARITY_ALIAS_COST = new Map<string, number>([
 const PARITY_MAX_SIBLING_COMBINATORS = 1;
 const PARITY_MAX_DESCENDANTS = 6;
 const PARITY_MAX_BUDGET = 24;
+const PARITY_REPEAT_COST = 6;
 const PARITY_MAX_HAS = 0;
 const PARITY_MAX_NEST = 1;
 const PARITY_MAX_NTH = 0;
@@ -20415,7 +20443,24 @@ function parityParsedShape(selector: string): { siblings: number; has: number; n
     }
     return sum;
   };
-  shape.budget = weigh(parsed);
+  // The argument-free pseudo-classes in some tokens, those inside arguments included.
+  const plain = (tokens: CssWhatSelector[]): number => tokens.reduce((n, token) => {
+    if (token.type !== "pseudo") return n;
+    if (Array.isArray(token.data)) return n + token.data.reduce((m, sequence) => m + plain(sequence), 0);
+    return n + (token.data === null ? 1 : 0);
+  }, 0);
+  // Each one after the first in a compound, the tokens between two combinators, costs PARITY_REPEAT_COST.
+  const repeats = (sequence: CssWhatSelector[]): number => {
+    let sum = 0;
+    let start = 0;
+    for (let i = 0; i <= sequence.length; i++) {
+      if (i < sequence.length && !["descendant", "child", "sibling", "adjacent", "parent", "column-combinator"].includes(sequence[i].type)) continue;
+      sum += Math.max(0, plain(sequence.slice(start, i)) - 1) * PARITY_REPEAT_COST;
+      start = i + 1;
+    }
+    return sum;
+  };
+  shape.budget = weigh(parsed) + parsed.reduce((sum, sequence) => sum + repeats(sequence), 0);
   return shape;
 }
 
@@ -20431,7 +20476,7 @@ function parityRefuseSelector(selector: string | undefined): ParityError | null 
   const alias = () => new ParityError("selector_too_complex", 422, "The CSS selector uses the :selected or :checked pseudo-class, which css-select expands into :has() and this hosted version does not run.", "selector");
   const lang = () => new ParityError("selector_too_complex", 422, "The CSS selector uses the :lang() pseudo-class, which this hosted version does not run.", "selector");
   const descendants = () => new ParityError("selector_too_complex", 422, "The CSS selector has more than " + PARITY_MAX_DESCENDANTS + " descendant combinators in one comma-separated part. A descendant combinator is a space between two selectors. This hosted version runs at most " + PARITY_MAX_DESCENDANTS + " in each part. Use fewer.", "selector");
-  const budget = () => new ParityError("selector_too_complex", 422, "This selector's total cost is more than " + PARITY_MAX_BUDGET + ", the limit of this hosted version. Each comma-separated part and each branch of an :is(), :where(), :not() or :matches() argument counts 1, and each descendant combinator and each ~ in it adds 1. When css-select expands a pseudo-class such as :disabled into a longer selector, the pseudo-class adds the cost of that selector. Use a smaller selector.", "selector");
+  const budget = () => new ParityError("selector_too_complex", 422, "This selector's total cost is more than " + PARITY_MAX_BUDGET + ", the limit of this hosted version. Each comma-separated part and each branch of an :is(), :where(), :not() or :matches() argument counts 1, and each descendant combinator and each ~ in it adds 1. When css-select expands a pseudo-class such as :disabled into a longer selector, the pseudo-class adds the cost of that selector. In one compound selector, such as li:first-child:last-child, each pseudo-class without an argument after the first adds " + PARITY_REPEAT_COST + ". Pseudo-classes inside an argument in that compound selector count too. Use a smaller selector.", "selector");
   // The cheap counters run first and the nesting depth last: it is also one linear pass, and an nth pseudo-class is refused
   // before it, so it never has to read inside an " of " clause.
   if (parityCountSiblingCombinators(selector) > PARITY_MAX_SIBLING_COMBINATORS) return siblings();
