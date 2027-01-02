@@ -443,6 +443,12 @@
     "subhead": "Every scanner check, nine findings with evidence and acceptance tests. Synthetic.",
     "white": "What an audit report looks like,"
   },
+  "og-scanners-ask-for-ai-tool-credentials.jpg": {
+    "green": "for AI tool credentials",
+    "kicker": "Blog",
+    "subhead": "25 addresses asked for 390 paths in 22 minutes. No key file was there to find.",
+    "white": "Scanners are asking my site"
+  },
   "og-services-v4.jpg": {
     "green": "security testing as a quoted add-on",
     "kicker": "Services",

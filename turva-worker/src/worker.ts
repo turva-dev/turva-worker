@@ -1,4 +1,5 @@
 // src/worker.ts
+// turva.dev worker v3.324.0 - New blog post /blog/scanners-ask-for-ai-tool-credentials (Build notes) on the AI tool settings and key files that scanners asked this site for in 30 days, with its OG card, index row, sitemap row, llms.txt line and FAQ; versions.mcp unchanged.
 // turva.dev worker v3.323.3 - the hosted Markdown parity check counts 6 for each pseudo-class without an argument after the first in one compound selector, and its refusal and its Limits say so. The hosted llms.txt validator reads raw inline HTML and autolinks before link brackets also while it finds code spans. The validator page, its API description, its 429 message and one dated blog post say that the limit of about 30 validations a minute counts a host name. The blog post also says that www and the bare domain count as one. MCP server card 1.17.10.
 // turva.dev worker v3.323.2 - measurement day 2027-01-01: the scanner (isitagentready.com, two API runs with the check list its page sends by default), Internet.nl (website and mail), Hardenize and the npm advisories were measured again and every reading stayed the same, so the pages carry the new date and link a new unedited raw response /evidence/isitagentready-turva-dev-2027-01-01.json. All 24 guides were read against their sources, and three of them state the scanner's level rule or its scope more exactly. Two links open the reference documents of the npm packages. MCP server card 1.17.10.
 // turva.dev worker v3.323.1 - the legal page says that turva.dev has moved its private repository to one without visitors' IP addresses and deleted the old one. Privacy last updated 2027-01-01. MCP server card 1.17.9.
@@ -385,6 +386,7 @@ Final price is confirmed in writing after scope is agreed. The audit, advisory, 
 
 ## Blog
 - [Blog](https://turva.dev/blog.md): Dated studies and technical notes on website agent-readiness, AI answers and implementation. Each study states its method and its limits.
+- [Scanners are asking my site for AI tool credentials](https://turva.dev/blog/scanners-ask-for-ai-tool-credentials.md): In 22 minutes, 25 addresses asked my site for 390 paths, including files where Claude Code and other AI tools can keep keys. No key file was there.
 - [My busiest gate kept blocking a bug that was already fixed](https://turva.dev/blog/my-gate-outlived-the-bug.md): One of my gates blocked 308 commands over a Claude Code bug that, according to the changelog, was already gone. The gate got in the way of the test for the bug.
 - [Zero findings one day, six real ones the next](https://turva.dev/blog/zero-findings-one-day-six-the-next.md): An AI penetration tester running on DeepSeek reported nine findings in the four repos where a source scanner had found none a day earlier. Six were real.
 - [What a source scanner skipped in my repos](https://turva.dev/blog/what-a-source-scanner-skipped-in-my-repos.md): OpenHack skipped my main source file and every .mts file. With them in, it reported 0 findings, and three hardenings from triaging its risks shipped anyway.
@@ -653,6 +655,101 @@ Corrected 2026-09-28. The engagement principles said no tracking, no analytics, 
 `;
 
 const PAGE_MARKDOWN = {
+  "/blog/scanners-ask-for-ai-tool-credentials": `# Scanners are asking my site for AI tool credentials
+
+2027-01-02
+
+Late on 21 December, 25 addresses in six networks asked my site, turva.dev, for 390 different paths in 22 minutes. They all sent the same browser string, and 313 of the paths were each requested by only one of them, which looks like one list split between many addresses. Among them were \`/.claude/.credentials.json\`, \`/.cursor/mcp.json\`, \`/claude_desktop_config.json\` and \`/litellm_config.yaml\`. I already knew what gets looked for. None of those files was there to find.
+
+If you build with AI tools, your own machine probably has some of these files, and some of them hold working keys. Claude Code, for example, [keeps its login](https://code.claude.com/docs/en/authentication) in \`~/.claude/.credentials.json\` on Linux and Windows. Such a file belongs on your own machine. In a public web folder a key file is a leak, and it can end up there when a deploy copies more than it was meant to. Somebody is already checking my site for that mistake.
+
+## What they asked for
+
+Those 25 addresses made 525 requests that night, and a short second visit of 14 requests with the same browser string followed on 23 December. Of all the paths they asked for, 61 had to do with AI tools or model providers:
+
+| What the path points to | Paths | Examples |
+| --- | --- | --- |
+| Claude and Anthropic files | 27 | \`/.claude/.credentials.json\`, \`/root/.claude/.credentials.json\`, \`/claude.env\` |
+| MCP client settings | 7 | \`/.cursor/mcp.json\`, \`/.vscode/mcp.json\`, \`/cline_mcp_settings.json\` |
+| Other coding assistants | 4 | \`/.aider.conf.yml\`, \`/.continue/config.json\` |
+| Azure OpenAI, Bedrock and LiteLLM settings | 12 | \`/azure-openai.env\`, \`/bedrock.json\`, \`/litellm_config.yaml\` |
+| Model and configuration endpoints | 11 | \`/v1/models\`, \`/api/llm/config\`, \`/model/info\` |
+
+The only answers with status 200 that these visits got were public pages and files, such as the front page, the guides and \`robots.txt\`.
+
+A rate limit did not catch this. My site limits each address to about 100 requests per 60 seconds, and none of the 525 requests on 21 December was answered with 429, too many requests. The busiest address made 32 of them, and no address made more than 15 in one minute. Even from a single address, the 525 requests spread evenly over the 22 minutes would have been about 24 a minute. A key file is safe from this when it is not on the server.
+
+## Ordinary scans asked for AI tool files too
+
+A second pattern came from ten addresses at two hosting providers between 7 and 25 December. Their runs lasted a minute or two each and went mostly for ordinary targets: \`.env\`, \`wp-config\` and backup paths. Each address also asked for between 1 and 13 AI tool paths, such as \`/.codex/config.toml\`, \`/.roo/mcp.json\` and \`/.env.openai\`. The largest run, on the afternoon of 23 December, made 2 127 requests for 320 paths within one minute, and 11 of the paths were AI-related. That one did hit the rate limit, and 615 of its requests were answered with 429. The limit is [approximate by design](/blog/enforcing-the-rate-limit-i-advertised), so a fast burst can get more than 100 requests past it. Of the 1 512 requests not answered with 429, all but two got 301, 403 or 404, and the two with 200 were the front page and a script file.
+
+## Thirty days in numbers
+
+The count for all 30 days uses a stricter list than the one behind the 61 paths. Apart from the total on the first row, the table covers only certain names of settings and key files of AI tools and model providers, at the root of the site:
+
+| Measure, 3 December to 1 January | Value |
+| --- | --- |
+| All requests to turva.dev | 345 645 |
+| Requests on the stricter list | 328 |
+| Addresses behind them | 39 |
+| Days on which they came | 11 |
+| Answered with 429, too many requests | 152 |
+| Answered with 404, not found | 69 |
+| Answered with 301, a redirect | 66 |
+| Answered with 403, forbidden | 41 |
+| Answered with 200 | 0 |
+
+None of the 152 answers with 429 went to the group of 25 addresses or to its second visit.
+
+## Check your own site
+
+- Request the example paths above from your own domain and follow any redirect. If the final answer is 200, open the body, because some sites answer every unknown path with their front page.
+- Look through the files your deploy uploads, including the folders that start with a dot, which are easy to miss in a file listing.
+- Keep the key out of the settings file where the tool allows it. Claude Code [expands environment variables](https://code.claude.com/docs/en/mcp) in \`.mcp.json\`, so the file can name a variable and hold no key. Set the variable outside the folder you deploy, because scanners ask for \`.env\` files too.
+- If a key file was ever served, take it down, revoke the key and issue a new one, because a copy may already have been taken.
+
+## What I would tell another developer
+
+It pays to follow what is being looked for and to block every path that is not in use. And I definitely recommend putting everything behind an edge network. A service of that kind, such as Cloudflare, sits between visitors and your server and can turn requests away before they arrive. It does not by itself make a key file in the public folder safe.
+
+I first thought about putting up a honeypot for these scans. I would gladly have spent a little time and money to annoy criminals. A new domain for it would get almost no visits, so I am burying the idea for now. I will certainly put up a honeypot of some kind in the future.
+
+## Method and limits
+
+- The data is Cloudflare's own analytics for turva.dev from 3 December 2026 to 1 January 2027, in UTC. A Claude Code session ran the queries on 2 January 2027, and three runs of the stricter list gave the same result.
+- Apart from the total, the request counts are Cloudflare's estimates from sampled data, and the addresses, days and paths are the ones seen in the sample. The sampling kept about one request in ten until 14 December and nearly all of them from 15 December, so rare paths from the first 12 days may be missing.
+- The stricter list is not complete. It matches certain names at the root of the site, so it leaves out files under other folders, such as \`/root/.claude/.credentials.json\`, and some files at the root, such as \`/claude.env\` and \`/bedrock.json\`. It also leaves out \`/v1/models\`, \`/CLAUDE.md\`, \`/AGENTS.md\` and \`/.well-known/mcp.json\`, which ordinary bots fetch too.
+- One operator behind the 25 addresses is an inference from the shared browser string, the same 22 minutes and the small overlap between the paths each address asked for. It is not proven.
+- The data shows what was asked for, not who asked. I cannot say whether the visitors were AI agents.
+- I have no figures for an earlier month, so I cannot say that this is new or growing, and one site says nothing about others.
+- Nine of the paths were searched for in my own tools and tests, to rule out my own testing. No tool or test contains them. One outside AI tool I use fetches web pages by itself. Its requests were not checked, and nothing in the data ties an address to it.
+- Addresses were used only for counting and were not saved.
+
+## Frequently asked
+
+**Which AI tool files do scanners look for?**
+
+On turva.dev they asked for the settings and key files of Claude Code, Claude Desktop, Cursor, VS Code, Cline, Roo, Aider, Continue, Codex, GitHub Copilot and LiteLLM. They also asked for environment files named after Anthropic, OpenAI, Azure OpenAI and Ollama.
+
+**Did any scanner get a key file from turva.dev?**
+
+No sign of it. None of the files was on the site, and in the sampled data no request on the stricter list got a 200 answer in the 30 days. The group of 21 December got a 200 only for public pages and files.
+
+**Does a rate limit stop this kind of scan?**
+
+Not a slow one, if the limit is set like mine. My site, turva.dev, allows each address about 100 requests per 60 seconds. On 21 December, 25 addresses made 525 requests there in 22 minutes. No address made more than 15 in one minute, and none of the requests was answered with 429, too many requests. A much faster scan by another source, on the afternoon of 23 December, did hit the limit, but only 615 of its 2 127 requests were answered with 429.
+
+**What should I do if one of these files was public?**
+
+Take the file down, revoke the key and issue a new one, because a copy may already have been taken. Then check what else the same deploy uploaded.
+
+## Related
+
+- [Reducing secret exposure in coding-agent workflows](/blog/agent-secret-hygiene)
+- [Every response promised a rate limit. Nothing enforced it.](/blog/enforcing-the-rate-limit-i-advertised)
+- [Zero findings one day, six real ones the next](/blog/zero-findings-one-day-six-the-next)
+`,
+
   "/blog/my-gate-outlived-the-bug": `# My busiest gate kept blocking a bug that was already fixed
 
 2026-12-29
@@ -5690,8 +5787,9 @@ Dated studies, protocol notes, build notes and lab notes from turva.dev. Each st
 
 ## Browse all articles
 
-59 articles.
+60 articles.
 
+- [Scanners are asking my site for AI tool credentials](/blog/scanners-ask-for-ai-tool-credentials). 2027-01-02. Build notes. In 22 minutes, 25 addresses asked my site for 390 paths, including files where Claude Code and other AI tools can keep keys. No key file was there.
 - [My busiest gate kept blocking a bug that was already fixed](/blog/my-gate-outlived-the-bug). 2026-12-29. Lab notes. One of my gates blocked 308 commands over a Claude Code bug that, according to the changelog, was already gone. The gate got in the way of the test for the bug.
 - [Zero findings one day, six real ones the next](/blog/zero-findings-one-day-six-the-next). 2026-12-22. Build notes. An AI penetration tester running on DeepSeek reported nine findings in the four repos where a source scanner had found none a day earlier. Six were real.
 - [What a source scanner skipped in my repos](/blog/what-a-source-scanner-skipped-in-my-repos). 2026-12-20. Build notes. OpenHack skipped my main source file and every .mts file. With them in, it reported 0 findings, and three hardenings from triaging its risks shipped anyway.
@@ -10248,7 +10346,7 @@ const OPENAPI_SPEC = JSON.stringify({
   "openapi": "3.1.0",
   "info": {
     "title": "turva.dev Agent API",
-    "version": "3.323.3",
+    "version": "3.324.0",
     "description": "Read-only metadata + endpoints that declare payment, for AI agents. MPP and x402 on the /api/agent/* routes. The x402 manifest also names /x402 and /api as challenge roots. ACP checkout sessions live under /api/acp/checkout_sessions and are stateless. The free endpoint index is /api/v1. This document also lists the free llms.txt validator, the free Markdown parity check, the ACP index and the A2A task routes.",
     "contact": { "name": "Erik Rekola", "email": "info@turva.dev", "url": "https://turva.dev/" },
     "license": { "name": "Proprietary", "url": "https://turva.dev/legal#intellectual-property" }
@@ -10392,7 +10490,7 @@ const AGENT_JSON = JSON.stringify({
 
 // --- signed manifests (provenance) ---
 const JWKS_JSON = "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"fZpH2DFoup6FI_leaxJWrvpfP4xf8gPLjh6okbFOrJU\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}";
-const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"5pc4u_85kDaNUhIycUAV5GS2F8vs_CTMRoNX_mRtpOydMc1e-7DTazbJTW29tmCdFvNIn2s1ElXZh_KQr2EPDg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"1-s7p2yA63YVTAfHOvNbx3sycCe0GcSVhqgJ5I_e1O2fYtNp6fU1_07DHd0B64XPOAXtuxxjE86EgXHYFznhAg\"\n    }\n  }\n}";
+const SIGNATURES_JSON = "{\n  \"keys\": \"https://turva.dev/.well-known/jwks.json\",\n  \"signed_bytes\": \"Each signature covers the response body of its path exactly as served, byte for byte. Verify the raw bytes against the Ed25519 key in jwks.json. Do not parse and re-serialize the JSON first, because that changes the whitespace and the signature will not match.\",\n  \"signatures\": {\n    \"/.well-known/ai-plugin.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/agent.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"pF8DUKoBHKXruKTRQCpfkYKe4exldEDhxYptrescNtXW6WsF8BHBlDknPiq3LFWnifLAoSHM7jfB8E1hqjKjAw\"\n    },\n    \"/.well-known/mcp/server-card.json\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"5pc4u_85kDaNUhIycUAV5GS2F8vs_CTMRoNX_mRtpOydMc1e-7DTazbJTW29tmCdFvNIn2s1ElXZh_KQr2EPDg\"\n    },\n    \"/llms.txt\": {\n      \"alg\": \"EdDSA\",\n      \"kid\": \"PZRTs_ImGOXwRYOPD6K4nwNN7q52PRdTsRcxGYzxEjQ\",\n      \"signature\": \"tv3jNY5f2ecrngCs7CnFG_uu5Fev6dP1er-7fujzw8OMl9PFlG0HOS1cC3IqLRe568rvOrhljkdHNXOifxetCw\"\n    }\n  }\n}";
 
 // The four keys the Server Card schema requires live at the top level, and the keys the
 // deployed convention uses live beside them. The schema restricts neither additional nor
@@ -10573,7 +10671,7 @@ const A2A_AGENT_CARD = JSON.stringify({
   "description": "Public read-only agent interface for turva.dev, an independent agent-readiness audit and advisory business operated by Erik Rekola. Exposes the service catalog with prices or quote-on-request terms, contact channels and company information over HTTP+JSON. No authentication and no write operations.",
   "url": "https://turva.dev",
   "preferredTransport": "HTTP+JSON",
-  "version": "3.323.3",
+  "version": "3.324.0",
   "provider": {
     "organization": "turva.dev",
     "url": "https://turva.dev/"
@@ -11411,6 +11509,7 @@ const SITEMAP_ENTRIES = [
   ["/guides/letting-agents-act-on-data", "monthly", "0.7"],
   ["/guides/ai-agent-use-cases", "monthly", "0.7"],
   ["/blog", "weekly", "0.7"],
+  ["/blog/scanners-ask-for-ai-tool-credentials", "monthly", "0.6"],
   ["/blog/my-gate-outlived-the-bug", "monthly", "0.6"],
   ["/blog/zero-findings-one-day-six-the-next", "monthly", "0.6"],
   ["/blog/what-a-source-scanner-skipped-in-my-repos", "monthly", "0.6"],
@@ -11752,7 +11851,7 @@ function getBlogFeedXml() {
   return _blogFeedCache;
 }
 
-const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/my-gate-outlived-the-bug", "/blog/zero-findings-one-day-six-the-next", "/blog/what-a-source-scanner-skipped-in-my-repos", "/blog/web-bot-auth-the-cloudflare-way", "/blog/microsofts-flagged-cves", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
+const CANONICAL_PATHS = new Set(["/", "/services", "/agent-readiness-audit", "/samples/audit-report", "/blog/scanners-ask-for-ai-tool-credentials", "/blog/my-gate-outlived-the-bug", "/blog/zero-findings-one-day-six-the-next", "/blog/what-a-source-scanner-skipped-in-my-repos", "/blog/web-bot-auth-the-cloudflare-way", "/blog/microsofts-flagged-cves", "/blog/my-audit-report-kept-eight-folders", "/blog/llms-txt-files-changed-in-four-days", "/blog/four-more-outside-reads-of-my-tla-plus-models", "/blog/why-i-built-two-cloudflare-agent-features-myself", "/blog/finnish-health-sites-and-ai-training", "/blog/everyone-has-the-same-models", "/blog/my-agents-notes-were-already-a-graph", "/blog/why-i-back-up-every-night", "/blog/what-a-publisher-owes-someone-elses-agent", "/blog/finnish-crypto-providers-and-ai-agents", "/blog/keeping-my-lab-and-client-work-apart", "/blog/tla-plus-in-numbers", "/blog/what-shopify-changed-for-agent-shopping", "/blog/three-outside-reviews-of-my-tla-plus-models", "/blog/microsofts-own-cve-count", "/blog/thirteen-review-rounds-and-one-rollback", "/blog/twelve-days-of-tla-plus", "/blog/cloud-agents-on-my-desktop", "/blog/browser-my-agent-and-i-run", "/blog/clean-windows-install-for-agent-work", "/blog/why-i-publish-every-guide", "/blog/my-own-site-is-my-proof-of-work", "/blog/local-agent-memory", "/blog/html-and-markdown-can-disagree", "/blog/i-rebuilt-turva-dev-around-the-report", "/blog/agent-readiness-identity-vendors", "/blog/two-auth-md-dialects", "/blog/thirty-days-after-the-brief", "/blog/what-ai-assistants-call-an-agent-readiness-audit", "/company", "/contact", "/legal", "/guides", "/guides/agent-readiness-audit", "/guides/llms-txt", "/guides/mcp-server-card", "/guides/agents-json", "/guides/x402-agent-payments", "/guides/response-headers-for-agents", "/guides/seo-vs-agent-readiness", "/guides/json-ld-structured-data", "/guides/well-known-for-agents", "/guides/agent-authentication", "/guides/measurement-led-agent-readiness", "/guides/prerendering-for-agents", "/guides/sitemaps-and-robots-for-agents", "/guides/markdown-for-agents", "/guides/agent-readiness-gaps", "/guides/choosing-an-agent-readiness-audit", "/guides/get-cited-by-ai-assistants", "/blog", "/blog/agent-access-is-now-a-setting", "/blog/cheaper-pages-for-agents", "/guides/agent-commerce-discovery", "/blog/owning-your-fediverse-identity", "/blog/reliable-agent-decisions", "/blog/verifiable-agent-identity", "/guides/agent-readiness-aeo-geo", "/guides/agentic-commerce-readiness", "/guides/letting-agents-act-on-data", "/guides/ai-agent-use-cases", "/guides/open-knowledge-format", "/blog/open-knowledge-format", "/guides/agentic-resource-discovery", "/blog/publishing-an-ai-catalog", "/badge", "/llms-txt-validator", "/markdown-parity-check", "/blog/free-llms-txt-validator", "/blog/moving-source-to-codeberg", "/blog/cheaper-pages-revisited", "/blog/re-checking-the-guides", "/blog/honesty-and-the-checker", "/blog/agent-readiness-finnish-b2b", "/blog/agent-secret-hygiene", "/blog/measuring-the-ai-patch-surge", "/blog/enforcing-the-rate-limit-i-advertised", "/blog/the-twin-is-the-page", "/blog/finishing-the-optional-commerce-checks", "/blog/checks-that-pass-for-the-wrong-reason", "/blog/red-reading-that-measured-my-own-client", "/blog/i-thought-it-was-a-small-job", "/blog/my-gate-could-not-see-a-sixth", "/blog/agent-readiness-code-hosts", "/blog/website-agent-readiness-567-sites", "/blog/trace-runtime-attestation", "/tools"]);
 
 function getCanonicalForPath(pathname: string) {
   if (CANONICAL_PATHS.has(pathname)) {
@@ -11762,6 +11861,15 @@ function getCanonicalForPath(pathname: string) {
 }
 
 const META_BY_PATH = {
+  "/blog/scanners-ask-for-ai-tool-credentials": {
+    title: "Scanners are asking my site for AI tool credentials · turva.dev",
+    titleTag: "Scanners ask my site for AI tool credentials · turva.dev",
+    description: "In 22 minutes, 25 addresses asked my site for 390 paths, including files where Claude Code and other AI tools can keep keys. No key file was there.",
+    date: "2027-01-02",
+    kind: "Build notes",
+    image: "/og-scanners-ask-for-ai-tool-credentials.jpg",
+    imageAlt: "turva.dev blog card: Scanners are asking my site for AI tool credentials. 25 addresses asked for 390 paths in 22 minutes. No key file was there to find.",
+  },
   "/blog/my-gate-outlived-the-bug": {
     title: "My busiest gate kept blocking a bug that was already fixed · turva.dev",
     titleTag: "My gate kept blocking a bug already fixed · turva.dev",
@@ -14066,6 +14174,7 @@ ${json}
 // (the homepage and /guides do not go through here), against the twins that carry a
 // Frequently asked section. A page in the twins and in neither list fails the run.
 const GUIDE_PAGE_FAQ = {
+  "/blog/scanners-ask-for-ai-tool-credentials": mdFaqBlocks("/blog/scanners-ask-for-ai-tool-credentials", "Frequently asked").pairs,
   "/blog/my-gate-outlived-the-bug": mdFaqBlocks("/blog/my-gate-outlived-the-bug", "Frequently asked").pairs,
   "/blog/zero-findings-one-day-six-the-next": mdFaqBlocks("/blog/zero-findings-one-day-six-the-next", "Frequently asked").pairs,
   "/blog/what-a-source-scanner-skipped-in-my-repos": mdFaqBlocks("/blog/what-a-source-scanner-skipped-in-my-repos", "Frequently asked").pairs,
@@ -14383,6 +14492,7 @@ function withAnchorAliases(pathname: string, html: string) {
 // Lab notes are about the workstation, not a reader's site, so they get none.
 const BLOG_NEXT = 'Need this checked on your own site? <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>';
 const BLOG_NEXT_BY_PATH: Record<string, string> = {
+  "/blog/scanners-ask-for-ai-tool-credentials": 'My audit reads what your site publishes for automated clients. It does not read your code. <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>',
   "/blog/zero-findings-one-day-six-the-next": 'My audit reads what your site publishes for automated clients. It does not read your code. <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>',
   "/blog/what-a-source-scanner-skipped-in-my-repos": 'My audit reads what your site publishes for automated clients. It does not read your code. <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>',
   "/blog/enforcing-the-rate-limit-i-advertised": 'My audit reads what your site publishes for automated clients. It does not read your code. <a class="btn-ghost" href="/agent-readiness-audit">See the website and API audit</a> <a class="btn-ghost" href="/samples/audit-report">Read the sample report</a>'
